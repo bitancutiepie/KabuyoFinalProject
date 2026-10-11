@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KaBuyo - Drive Your Dream Car Home Today | Automotive Marketplace</title>
+  <meta name="description"
+    content="Find your perfect ride or get the best cash offer for your car today right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.">
+
+  <!-- Google Fonts: Manrope, Lexend, Inter, Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Fullscreen Video Intro -->
+  <div id="loading-screen" class="video-loader">
+    <video id="intro-video" class="video-loader__video" autoplay muted playsinline>
+      <source src="assets/FinalBackground.mp4" type="video/mp4">
+    </video>
+    <div class="video-loader__fade"></div>
+  </div>
+
+  <div class="main-site-content" id="main-site">
+
+    <!-- Site Header (Node 48:1518) -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="#hero" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="#cars" class="active" id="nav-cars">Cars</a>
+          <a href="#compare" id="nav-compare">Compare</a>
+          <a href="#loans" id="nav-loans">Loan Calculator</a>
+          <a href="#sell" id="nav-sell">Sell Your Car</a>
+          <a href="#about" id="nav-about">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="btn-sign-in" id="btn-signin">Sign In</button>
+          <button class="btn-test-drive" id="btn-book-test-drive">Book a Test Drive</button>
+          <button class="btn-icon-globe" id="btn-language" aria-label="Select Language / Region">
+            <span class="material-symbols-outlined">language</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-wrapper">
+
+      <!-- Section 1: Hero Section (Node 48:1318) -->
+      <section class="hero-section" id="hero">
+        <div class="hero-vignette"></div>
+
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Drive Your Dream
+            <span class="bold-line">Car Home Today</span>
+          </h1>
+          <p class="hero-description">
+            Find your perfect ride or get the best cash offer for your car today &mdash; right here in CJM Auto Garage
+            Calayaan, Sta. Teresita, Batangas.
+          </p>
+
+          <div class="hero-buttons">
+            <button class="btn-browse" id="btn-browse-cars">
+              <span class="material-symbols-outlined">search</span>
+              <span>Browse Cars</span>
+            </button>
+            <button class="btn-dashboard" id="btn-buyer-dashboard">
+              <span class="material-symbols-outlined">speed</span>
+              <span>Buyer Dashboard</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Filter Bar -->
+        <div class="hero-filter-bar" id="hero-filter">
+          <div class="filter-group">
+            <span class="filter-label">Budget Cap</span>
+            <span class="filter-value">₱600,000</span>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Make / Brand</span>
+            <span class="filter-value placeholder">All Makes (Toyota, Mitsu...)</span>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Body Type</span>
+            <span class="filter-value placeholder">All Types (Sedan, SUV...)</span>
+          </div>
+
+          <button class="btn-search-inventory" id="btn-search-inventory">
+            <span class="material-symbols-outlined">search</span>
+            <span>Search Inventory</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) -->
+      <section class="brand-strip-section" id="brands">
+        <div class="brand-strip-container">
+          <span class="brand-tag">ISUZU</span>
+          <span class="brand-tag">NISSAN</span>
+          <span class="brand-tag">MITSUBISHI</span>
+          <span class="brand-tag">SUZUKI</span>
+          <span class="brand-tag">TOYOTA</span>
+          <span class="brand-tag">KIA</span>
+          <span class="brand-tag">FORD</span>
+          <span class="brand-tag">HONDA</span>
+        </div>
+      </section>
+
+      <!-- Section 3: Featured Cars (Node 48:812) -->
+      <section class="featured-section" id="cars">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <div class="section-subtitle-tag">Curated Collection</div>
+            <h2 class="section-title">Featured Cars</h2>
+            <p class="section-desc">Hand-inspected, immaculate condition, available for immediate delivery.</p>
+          </div>
+          <a href="#all-cars" class="section-link" id="link-view-all-cars">
+            <span>View All Cars (48)</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="cars-grid">
+          <!-- Car Card 1: Toyota Innova -->
+          <article class="car-card" id="car-card-innova">
+            <div class="car-image-container">
+              <img src="assets/car-innova.png" alt="Toyota Innova (1st Gen, AN40)" loading="lazy">
+              <span class="car-badge">
+                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+                <span>AVAILABLE</span>
+              </span>
+              <button class="btn-favorite" aria-label="Add to favorites">
+                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
+              </button>
+            </div>
+
+            <span class="car-make">TOYOTA</span>
+            <h3 class="car-title">Toyota Innova</h3>
+            <div class="car-variant">(1st Gen, AN40)</div>
+            <div class="car-price">₱380,000</div>
+
+            <div class="car-specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Year</span>
+                <span class="spec-val">2014</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Mileage</span>
+                <span class="spec-val">58,000 km</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Trans</span>
+                <span class="spec-val">Manual</span>
+              </div>
+            </div>
+
+            <button class="btn-card-details">
+              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+              <span>View Details</span>
+            </button>
+          </article>
+
+          <!-- Car Card 2: Mitsubishi Adventure -->
+          <article class="car-card" id="car-card-adventure">
+            <div class="car-image-container">
+              <img src="assets/car-adventure.png" alt="2015 Mitsubishi Adventure Super Sport" loading="lazy">
+              <span class="car-badge badge-reserved">
+                <span class="material-symbols-outlined" style="font-size: 14px;">lock_clock</span>
+                <span>RESERVED · 38H LEFT</span>
+              </span>
+              <button class="btn-favorite" aria-label="Add to favorites">
+                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
+              </button>
+            </div>
+
+            <span class="car-make">MITSUBISHI</span>
+            <h3 class="car-title">2015 Mitsubishi Adventure</h3>
+            <div class="car-variant">Super Sport</div>
+            <div class="car-price">₱520,000</div>
+
+            <div class="car-specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Year</span>
+                <span class="spec-val">2015</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Mileage</span>
+                <span class="spec-val">64,200 km</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Trans</span>
+                <span class="spec-val">Manual</span>
+              </div>
+            </div>
+
+            <button class="btn-card-details">
+              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+              <span>View Details</span>
+            </button>
+          </article>
+
+          <!-- Car Card 3: Isuzu Crosswind -->
+          <article class="car-card" id="car-card-crosswind">
+            <div class="car-image-container">
+              <img src="assets/car-crosswind.png" alt="2016 Isuzu Crosswind XT 2.5L" loading="lazy">
+              <span class="car-badge">
+                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+                <span>AVAILABLE</span>
+              </span>
+              <button class="btn-favorite" aria-label="Add to favorites">
+                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
+              </button>
+            </div>
+
+            <span class="car-make">ISUZU</span>
+            <h3 class="car-title">2016 Isuzu Crosswind</h3>
+            <div class="car-variant">XT 2.5L</div>
+            <div class="car-price">₱560,000</div>
+
+            <div class="car-specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Year</span>
+                <span class="spec-val">2016</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Mileage</span>
+                <span class="spec-val">48,500 km</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Trans</span>
+                <span class="spec-val">Manual</span>
+              </div>
+            </div>
+
+            <button class="btn-card-details">
+              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+              <span>View Details</span>
+            </button>
+          </article>
+
+          <!-- Car Card 4: Isuzu Sportivo -->
+          <article class="car-card" id="car-card-sportivo">
+            <div class="car-image-container">
+              <img src="assets/car-sportivo.png" alt="2021 Isuzu Sportivo X 2.5 Ddi" loading="lazy">
+              <span class="car-badge">
+                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+                <span>AVAILABLE</span>
+              </span>
+              <button class="btn-favorite" aria-label="Add to favorites">
+                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
+              </button>
+            </div>
+
+            <span class="car-make">ISUZU</span>
+            <h3 class="car-title">2021 Isuzu Sportivo</h3>
+            <div class="car-variant">X 2.5 Ddi</div>
+            <div class="car-price">₱520,000</div>
+
+            <div class="car-specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Year</span>
+                <span class="spec-val">2021</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Mileage</span>
+                <span class="spec-val">42,100 km</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Trans</span>
+                <span class="spec-val">Automatic</span>
+              </div>
+            </div>
+
+            <button class="btn-card-details">
+              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+              <span>View Details</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 5: How It Works / Proven Process (Node 62:927) -->
+      <section class="process-section" id="process">
+        <div class="process-layout">
+          <div class="process-copy">
+            <div class="section-subtitle-tag">Our Proven Process</div>
+            <div class="headline-hollow">Proven Process</div>
+            <div class="headline-solid">You Can Trust</div>
+            <p>
+              From certified 180-point inspection to white-glove doorstep delivery, experience a frictionless
+              acquisition
+              standard built on complete transparency and mechanical truthfulness.
+            </p>
+          </div>
+
+          <div class="process-cards-grid">
+            <!-- Step 01 -->
+            <div class="process-card">
+              <div class="process-card-top">
+                <div class="process-icon-box">
+                  <span class="material-symbols-outlined">analytics</span>
+                </div>
+                <span class="process-num">01</span>
+              </div>
+              <h3 class="process-card-title">Verified Inspection</h3>
+              <p class="process-card-desc">180-point mechanical & diagnostic audit with pristine provenance.</p>
+            </div>
+
+            <!-- Step 02 -->
+            <div class="process-card">
+              <div class="process-card-top">
+                <div class="process-icon-box">
+                  <span class="material-symbols-outlined">lock</span>
+                </div>
+                <span class="process-num">02</span>
+              </div>
+              <h3 class="process-card-title">48-Hr Reservation</h3>
+              <p class="process-card-desc">Instant vehicle lock with 100% refundable escrow deposit.</p>
+            </div>
+
+            <!-- Step 03 -->
+            <div class="process-card">
+              <div class="process-card-top">
+                <div class="process-icon-box">
+                  <span class="material-symbols-outlined">speed</span>
+                </div>
+                <span class="process-num">03</span>
+              </div>
+              <h3 class="process-card-title">VIP Test Drive</h3>
+              <p class="process-card-desc">Delivered directly to your residence or private BGC track.</p>
+            </div>
+
+            <!-- Step 04 -->
+            <div class="process-card">
+              <div class="process-card-top">
+                <div class="process-icon-box">
+                  <span class="material-symbols-outlined">local_shipping</span>
+                </div>
+                <span class="process-num">04</span>
+              </div>
+              <h3 class="process-card-title">White-Glove Transfer</h3>
+              <p class="process-card-desc">Full LTO registry deed transfer & enclosed trailer delivery.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Services Grid + Mobile App Showcase (Node 7759:783) -->
+      <section class="services-showcase-section" id="services">
+        <div class="services-showcase-layout">
+          <div class="services-2x2-grid">
+            <div class="service-feature-card">
+              <div class="service-icon-box">
+                <span class="material-symbols-outlined">location_on</span>
+              </div>
+              <h3 class="service-card-title">Doorstep Test Drive</h3>
+              <p class="service-card-desc">Scheduled concierge test runs delivered safely to your gate in Metro Manila.
+              </p>
+            </div>
+
+            <div class="service-feature-card">
+              <div class="service-icon-box">
+                <span class="material-symbols-outlined">settings</span>
+              </div>
+              <h3 class="service-card-title">180-Point Inspection</h3>
+              <p class="service-card-desc">Full mechanical, structural, and electrical diagnostics on every listing.</p>
+            </div>
+
+            <div class="service-feature-card">
+              <div class="service-icon-box">
+                <span class="material-symbols-outlined">account_balance</span>
+              </div>
+              <h3 class="service-card-title">Low-Interest Loans</h3>
+              <p class="service-card-desc">Fast 24-hour approval terms through BDO, BPI, Security Bank, & EastWest.</p>
+            </div>
+
+            <div class="service-feature-card">
+              <div class="service-icon-box">
+                <span class="material-symbols-outlined">payments</span>
+              </div>
+              <h3 class="service-card-title">Instant Consignment</h3>
+              <p class="service-card-desc">Guaranteed highest market valuation payouts with zero owner paperwork hassle.
+              </p>
+            </div>
+          </div>
+
+          <div class="phone-mockup-wrapper">
+            <img src="assets/phone-mockup.png" alt="KaBuyo Mobile Application Showcase" loading="lazy">
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: Stats Counter Row (Node 48:1177) -->
+      <section class="stats-section" id="stats">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Years in Business</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">5,000+</div>
+            <div class="stat-label">Happy Customers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">15</div>
+            <div class="stat-label">Cities in PH</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">30+</div>
+            <div class="stat-label">Cars in Stock</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 9: Testimonials / Stories (Node 48:1199) -->
+      <section class="testimonials-section" id="testimonials">
+        <div class="testimonials-header">
+          <div class="section-subtitle-tag">Verified Experience</div>
+          <h2 class="section-title">Stories from Our Customers</h2>
+          <p class="section-desc">Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.</p>
+        </div>
+
+        <div class="testimonials-grid">
+          <!-- Testimonial 1 -->
+          <article class="testimonial-card card-1">
+            <div class="testimonial-content">
+              <div>
+                <div class="handover-badge">
+                  <span class="dot"></span>
+                  <span>PROOF OF HANDOVER</span>
+                </div>
+                <div class="star-rating">★★★★★</div>
+                <p class="testimonial-quote">
+                  &ldquo;Dineliver nila ang unit diretso dito sa taal ng maayos. Tugmang-tugma ang 180-point inspection
+                  report nila sa naging findings ng sarili kong mekaniko.&rdquo;
+                </p>
+              </div>
+
+              <div class="client-meta">
+                <div class="client-avatar">EM</div>
+                <div class="client-info">
+                  <span class="client-name">Eduardo Montinola</span>
+                  <span class="client-purchase">Taal Batangas · Purchased Isuzu Pick-up</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Testimonial 2 -->
+          <article class="testimonial-card card-2">
+            <div class="testimonial-content">
+              <div>
+                <div class="handover-badge">
+                  <span class="dot"></span>
+                  <span>PROOF OF HANDOVER</span>
+                </div>
+                <div class="star-rating">★★★★★</div>
+                <p class="testimonial-quote">
+                  &ldquo;Na-hold ng 48-hour online reservation yung dalawang interesadong buyer habang inaayos ng bangko
+                  ko ang credit line ko. Walang under-the-table na patong o bidding. Napaka-smooth at
+                  propesyonal.&rdquo;
+                </p>
+              </div>
+
+              <div class="client-meta">
+                <div class="client-avatar">CZ</div>
+                <div class="client-info">
+                  <span class="client-name">Carmela Zobel-Reyes</span>
+                  <span class="client-purchase">Bauan, Batangas · Purchased Toyota Innova</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Testimonial 3 -->
+          <article class="testimonial-card card-3">
+            <div class="testimonial-content">
+              <div>
+                <div class="handover-badge">
+                  <span class="dot"></span>
+                  <span>PROOF OF HANDOVER</span>
+                </div>
+                <div class="star-rating">★★★★★</div>
+                <p class="testimonial-quote">
+                  &ldquo;4 na araw lang, nabenta agad ang Wigo ko sa 98% ng target price ko. Pagka-sign-off, pasok agad
+                  ang bayad sa loob ng 2 oras.&rdquo;
+                </p>
+              </div>
+
+              <div class="client-meta">
+                <div class="client-avatar">RT</div>
+                <div class="client-info">
+                  <span class="client-name">Rafael Tanjuatco</span>
+                  <span class="client-purchase">Ibaan, Batangas · Consigned Toyota Wigo</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 10: Sell Your Car CTA Band (Node 48:1303) -->
+      <section class="cta-band-section" id="sell">
+        <div class="cta-band-card">
+          <div class="cta-copy">
+            <div class="cta-badge">
+              <span class="material-symbols-outlined" style="font-size: 14px;">verified</span>
+              <span>GUARANTEED LIQUIDITY · 72 HOURS</span>
+            </div>
+            <h2 class="cta-title">Consign or Sell Your Vehicle in 72 Hours</h2>
+            <p class="cta-desc">
+              Highest market valuation guarantee with zero hidden marketing fees. We handle insurance, secure escrow,
+              viewing staging, and transfer of title.
+            </p>
+          </div>
+
+          <button class="btn-cta-appraisal" id="btn-submit-appraisal">
+            Submit Your Car for Appraisal
+          </button>
+        </div>
+      </section>
+
+    </div><!-- /.page-wrapper -->
+
+    <!-- Site Footer (Node 48:1417) -->
+    <footer class="site-footer">
+      <div class="page-wrapper">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="#hero" class="brand-logo">
+              <img src="assets/footer-logo.png" alt="KaBuyo Logo">
+              <span class="brand-name">KaBuyo</span>
+            </a>
+            <p class="footer-brand-desc">
+              The best selling automotive marketplace and dealership platform in the Philippines.
+            </p>
+
+            <div class="footer-hq">
+              <span class="footer-hq-label">HEADQUARTERS</span>
+              <span class="footer-hq-text">Calayaan, Sta, Teresita, Taal Batangas, Manila, Philippines</span>
+              <span class="footer-hq-text">+63 2 8888 2277</span>
+              <span class="footer-hq-text">concierge@kabuyo.ph</span>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col-title">Cars</div>
+            <ul class="footer-col-links">
+              <li><a href="#sedans">Sedans</a></li>
+              <li><a href="#suvs">SUVs</a></li>
+              <li><a href="#sports">Sports & GT</a></li>
+              <li><a href="#electric">Electric & Hybrid</a></li>
+              <li><a href="#certified">Certified Pre-Owned</a></li>
+              <li><a href="#all-inventory">All Inventory</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col-title">Buyers</div>
+            <ul class="footer-col-links">
+              <li><a href="#how-to-buy">How to Buy</a></li>
+              <li><a href="#reservation">48-Hour Reservation</a></li>
+              <li><a href="#loan-calculator">Loan Calculator</a></li>
+              <li><a href="#virtual-showroom">Virtual Showroom</a></li>
+              <li><a href="#test-drive">Test Drive Booking</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col-title">Sellers</div>
+            <ul class="footer-col-links">
+              <li><a href="#consign">Consign Your Car</a></li>
+              <li><a href="#valuation">Valuation Tool</a></li>
+              <li><a href="#seller-protection">Seller Protection</a></li>
+              <li><a href="#fleet">Fleet Consignment</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col-title">Company</div>
+            <ul class="footer-col-links">
+              <li><a href="#about-us">About Kabuyo</a></li>
+              <li><a href="#showrooms">Showroom Locations</a></li>
+              <li><a href="#press">Press & Media</a></li>
+              <li><a href="#careers">Careers</a></li>
+              <li><a href="#support">Contact Support</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>&copy; 2025 Kabuyo Technologies Inc. All rights reserved.</div>
+
+          <div class="footer-legal-links">
+            <a href="#terms">Terms of Service</a>
+            <span>·</span>
+            <a href="#privacy">Privacy Policy</a>
+            <span>·</span>
+            <a href="#cookies">Cookie Settings</a>
+          </div>
+
+          <div class="footer-security-badges">
+            <span class="material-symbols-outlined" style="font-size: 18px;">verified_user</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">lock</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">security</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /.main-site-content -->
+
+  <script>
+    (function () {
+      const loader = document.getElementById('loading-screen');
+      const video = document.getElementById('intro-video');
+      const site = document.getElementById('main-site');
+      let dismissed = false;
+
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        if (loader) loader.classList.add('video-loader--out');
+        if (site) site.classList.add('site-revealed');
+        setTimeout(() => {
+          if (loader) loader.remove();
+        }, 1900);
+      }
+
+      // Smooth slow fade out when the video finishes
+      if (video) {
+        video.addEventListener('ended', dismiss);
+      }
+
+      // Allow tap/click to dismiss if user wants to proceed immediately
+      if (loader) {
+        loader.addEventListener('click', dismiss);
+      }
+
+      // Fallback: auto-dismiss after 8 seconds in case autoplay is paused/blocked
+      setTimeout(dismiss, 8000);
+    })();
+  </script>
+
+</body>
+
+</html>
