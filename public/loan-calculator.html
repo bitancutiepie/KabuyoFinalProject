@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Estimator & Loan Calculator | KaBuyo</title>
+  <meta name="description"
+    content="Calculate tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with zero hidden fees.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
+
+  <div class="main-site-content site-revealed">
+
+    <!-- Header Navigation -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="index.html" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
+          <a href="cars.html">Buy Cars</a>
+          <a href="sell.html">Sell Your Car</a>
+          <a href="contact.html">About Us</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span>My Account</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-header Breadcrumb Bar -->
+    <div class="sub-header-bar" style="background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+      <div class="breadcrumbs">
+        <a href="index.html">HOME</a>
+        <span class="separator">/</span>
+        <a href="cars.html">VERIFIED CARS</a>
+        <span class="separator">/</span>
+        <span class="current">LOAN CALCULATOR</span>
+      </div>
+    </div>
+
+    <!-- Page Hero Banner (Node 100:1712) -->
+    <div style="padding: 40px var(--section-padding-x) 24px;">
+      <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px;">
+        <span>VERIFIED BANK PARTNER RATES &middot; 24H PRE-APPROVAL</span>
+      </div>
+      <h1 style="font-family: var(--font-heading); font-size: 42px; font-weight: 700; color: #fff; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;">
+        FINANCE ESTIMATOR &amp; LOAN<br>CALCULATOR
+      </h1>
+      <p style="font-family: var(--font-body); font-size: 14px; color: #9ca3af; max-width: 660px; line-height: 1.6; margin-bottom: 24px;">
+        Calculate your tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with transparent interest terms and zero hidden appraisal fees.
+      </p>
+
+      <div style="display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);">
+        <span class="material-symbols-outlined" style="font-size: 20px; color: #9ca3af;">verified_user</span>
+        <div>
+          <div style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; letter-spacing: 0.1em;">ACCREDITATION</div>
+          <div style="font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: #ffffff;">BSP-Regulated Rates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Bento Grid Section -->
+    <main class="page-wrapper" style="padding: 10px var(--section-padding-x) 80px;">
+
+      <div class="loan-bento-wrapper">
+
+        <!-- Left Column: Interactive Loan Configuration Bento -->
+        <div class="loan-config-dark-box">
+          
+          <!-- Select Inventory Vehicle -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;">SELECT VERIFIED INVENTORY VEHICLE</span>
+              <span style="font-size: 11px; color: #6b7280; cursor: pointer;">Custom Amount</span>
+            </div>
+
+            <div class="loan-vehicle-chips-row">
+              <div class="loan-vehicle-chip active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span class="compare-badge-pill tier-tag" style="font-size: 8px; padding: 2px 6px;">SUV</span>
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #fff;">radio_button_checked</span>
+                </div>
+                <div style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px;">2021 Isuzu Sportivo X</div>
+                <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">&#8369;720,000</div>
+              </div>
+
+              <div class="loan-vehicle-chip">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span class="compare-badge-pill tier-tag" style="font-size: 8px; padding: 2px 6px;">MPV</span>
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #6b7280;">radio_button_unchecked</span>
+                </div>
+                <div style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px;">2014 Toyota Innova</div>
+                <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">&#8369;680,000</div>
+              </div>
+
+              <div class="loan-vehicle-chip">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span class="compare-badge-pill tier-tag" style="font-size: 8px; padding: 2px 6px;">DIESEL 7-SEATER</span>
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #6b7280;">radio_button_unchecked</span>
+                </div>
+                <div style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px;">2015 Mitsubishi Adv.</div>
+                <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">&#8369;520,000</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cash Valuation Input -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;">VEHICLE CASH VALUATION (PHP)</span>
+              <span style="font-size: 11px; color: #6b7280;">Philippine Peso (&#8369;)</span>
+            </div>
+            <div style="position: relative;">
+              <input type="text" class="auth-input-dark" value="&#8369; 720,000" style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; padding: 14px 20px;">
+            </div>
+            
+            <!-- Quick Presets -->
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px;">
+              <span style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.08em;">PRESETS:</span>
+              <button type="button" class="compare-badge-pill tier-tag" style="cursor: pointer; background: #1c2026;">&#8369;500K</button>
+              <button type="button" class="compare-badge-pill tier-tag" style="cursor: pointer; background: #2a303c; color: #fff;">&#8369;720K</button>
+              <button type="button" class="compare-badge-pill tier-tag" style="cursor: pointer; background: #1c2026;">&#8369;1.0M</button>
+              <button type="button" class="compare-badge-pill tier-tag" style="cursor: pointer; background: #1c2026;">&#8369;1.5M</button>
+              <button type="button" class="compare-badge-pill tier-tag" style="cursor: pointer; background: #1c2026;">&#8369;2.0M</button>
+            </div>
+          </div>
+
+          <!-- Down Payment Contribution -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;">DOWN PAYMENT CONTRIBUTION</span>
+              <span style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">30% (&#8369;216,000)</span>
+            </div>
+            <input type="range" min="10" max="50" value="30" style="width: 100%; accent-color: #fff; cursor: pointer; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="compare-badge-pill tier-tag" style="padding: 2px 8px;">10%</button>
+                <button type="button" class="compare-badge-pill tier-tag" style="padding: 2px 8px;">20%</button>
+                <button type="button" class="compare-badge-pill lowest-tag" style="padding: 2px 8px;">30%</button>
+                <button type="button" class="compare-badge-pill tier-tag" style="padding: 2px 8px;">40%</button>
+                <button type="button" class="compare-badge-pill tier-tag" style="padding: 2px 8px;">50%</button>
+              </div>
+              <span style="font-family: var(--font-label); font-size: 11px; color: #9ca3af; font-weight: 600;">NET LOAN PRINCIPAL: <strong style="color: #fff;">&#8369;504,000</strong></span>
+            </div>
+          </div>
+
+          <!-- Loan Term (Tenure) -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;">LOAN TERM (TENURE)</span>
+              <span style="font-size: 11px; color: #9ca3af;">36 Months Recommended</span>
+            </div>
+
+            <div class="loan-tenure-cards-row">
+              <div class="loan-tenure-card">
+                <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">12</div>
+                <div style="font-size: 10px; color: #9ca3af;">Months</div>
+              </div>
+              <div class="loan-tenure-card">
+                <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">24</div>
+                <div style="font-size: 10px; color: #9ca3af;">Months</div>
+              </div>
+              <div class="loan-tenure-card active">
+                <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">36</div>
+                <div style="font-size: 10px; color: #fff;">Months</div>
+              </div>
+              <div class="loan-tenure-card">
+                <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">48</div>
+                <div style="font-size: 10px; color: #9ca3af;">Months</div>
+              </div>
+              <div class="loan-tenure-card">
+                <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">60</div>
+                <div style="font-size: 10px; color: #9ca3af;">Months</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Annual Interest Rate -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+              <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;">ANNUAL INTEREST RATE (APR)</span>
+              <span style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff;">8.50% <span style="font-size: 12px; color: #9ca3af; font-weight: 400;">p.a.</span></span>
+            </div>
+            <div style="font-size: 11px; color: #6b7280; margin-bottom: 12px;">Fixed Add-on per annum</div>
+            <input type="range" min="7" max="12" step="0.25" value="8.5" style="width: 100%; accent-color: #fff; cursor: pointer; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 11px; color: #9ca3af; display: inline-flex; align-items: center; gap: 4px;">
+                <span class="material-symbols-outlined" style="font-size: 14px;">account_balance</span>
+                <span>Lowest Partner APR: BDO 8.25% &middot; BPI 8.50% &middot; SecBank 8.75%</span>
+              </span>
+              <span class="compare-badge-pill tier-tag" style="font-size: 9px;">PRIME RATE TIER</span>
+            </div>
+          </div>
+
+          <!-- Applicant Profile -->
+          <div>
+            <div style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px;">APPLICANT EMPLOYMENT PROFILE (FAST TRACK)</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              <div style="background: #181b20; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 12px; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #fff;"></span>
+                  <span style="font-size: 11px; font-weight: 700; color: #fff;">Locally Employed</span>
+                </div>
+                <div style="font-size: 10px; color: #6b7280;">ITR &amp; 3-Mo Payslips</div>
+              </div>
+
+              <div style="background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #6b7280;"></span>
+                  <span style="font-size: 11px; font-weight: 600; color: #9ca3af;">OFW / Seafarer</span>
+                </div>
+                <div style="font-size: 10px; color: #6b7280;">POEA / Remittances</div>
+              </div>
+
+              <div style="background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #6b7280;"></span>
+                  <span style="font-size: 11px; font-weight: 600; color: #9ca3af;">Self-Employed / Corp</span>
+                </div>
+                <div style="font-size: 10px; color: #6b7280;">DTI &amp; Bank Statements</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: White Amortization Summary Panel -->
+        <div class="loan-white-summary-card">
+          
+          <!-- Top Tabs -->
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px;">
+            <div style="padding: 6px 14px; background: #111827; color: #ffffff; border-radius: 9999px; font-family: var(--font-label); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;">ESTIMATED AMORTIZATION</div>
+            <div style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #6b7280; letter-spacing: 0.06em; cursor: pointer;">FIXED REPAYMENT</div>
+          </div>
+
+          <!-- Monthly Payment Hero Strip -->
+          <div class="loan-summary-dark-hero">
+            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px;">MONTHLY PAYMENT</div>
+            <div style="font-family: var(--font-heading); font-size: 40px; font-weight: 800; color: #ffffff; line-height: 1; margin-bottom: 8px;">
+              &#8369;17,570 <span style="font-size: 16px; font-weight: 400; color: #9ca3af;">/ month</span>
+            </div>
+            <div style="font-size: 11px; color: #9ca3af; letter-spacing: 0.04em;">FOR 36 MONTHS @ 8.50% APR ON &#8369;504,000 NET LOAN</div>
+          </div>
+
+          <!-- Donut Chart Block -->
+          <div class="loan-summary-chart-box">
+            <div style="position: relative; width: 100px; height: 100px;">
+              <svg width="100" height="100" viewBox="0 0 36 36">
+                <!-- Background track -->
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#2a2e36" stroke-width="4"/>
+                <!-- Principal: 79.7% -->
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="79.7, 100"/>
+                <!-- Interest: 20.3% -->
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#6b7280" stroke-width="4" stroke-dasharray="20.3, 100" stroke-dashoffset="-79.7"/>
+              </svg>
+              <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;">
+                <span class="material-symbols-outlined" style="font-size: 14px;">directions_car</span>
+                <span style="font-family: var(--font-label); font-size: 11px; font-weight: 700;">36M</span>
+              </div>
+            </div>
+
+            <div style="font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 10px; color: #9ca3af; text-transform: uppercase;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #ffffff;"></span>
+                  <span>PRINCIPAL (79.7%)</span>
+                </div>
+                <div style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; margin-left: 12px;">&#8369;504,000</div>
+              </div>
+
+              <div>
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 10px; color: #9ca3af; text-transform: uppercase;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #6b7280;"></span>
+                  <span>TOTAL INTEREST (20.3%)</span>
+                </div>
+                <div style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; margin-left: 12px;">&#8369;128,520</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown Table -->
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+            <div style="display: flex; justify-content: space-between; color: #4b5563;">
+              <span>Vehicle Cash Price</span>
+              <strong style="color: #111827;">&#8369;720,000</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; color: #4b5563;">
+              <span>Down Payment (30%)</span>
+              <strong style="color: #111827;">-&#8369;216,000</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; color: #4b5563;">
+              <span>Net Financed Principal</span>
+              <strong style="color: #111827;">&#8369;504,000</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; color: #4b5563;">
+              <span>Total Interest (3 Yrs)</span>
+              <strong style="color: #111827;">&#8369;128,520</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; color: #4b5563;">
+              <span>LTO 2025 Transfer Fees</span>
+              <span style="padding: 2px 8px; background: #f3f4f6; border-radius: 6px; font-size: 11px; font-weight: 700; color: #111827;">FREE PROMO (&#8369;0)</span>
+            </div>
+
+            <div style="height: 1px; background: #e5e7eb; margin: 6px 0;"></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+              <span style="font-weight: 700; color: #111827;">Total Acquisition Cost</span>
+              <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #111827;">&#8369;848,520</span>
+            </div>
+          </div>
+
+          <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">
+            *Estimates only. No real loan is processed on this screen. Final approved amortization, insurance, and chattel mortgage fees depend on underwriting review by partner lending banks.
+          </div>
+
+          <a href="cars.html" style="padding: 14px; background: #374151; color: #fff; border-radius: 9999px; text-decoration: none; text-align: center; font-family: var(--font-label); font-size: 13px; font-weight: 700; display: block;">
+            Find cars in this budget &rarr;
+          </a>
+
+          <a href="contact.html" style="padding: 14px; border: 1px solid #111827; background: transparent; color: #111827; border-radius: 12px; text-decoration: none; text-align: center; font-family: var(--font-label); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">description</span>
+            <span>Apply for 24-Hour Bank Pre-Approval</span>
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Section: Seamless Financing with Zero Surprises -->
+      <div style="margin-top: 80px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px;">KABUYO ASSURANCE PROTOCOL</div>
+            <h2 style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: #ffffff; letter-spacing: -0.01em;">SEAMLESS FINANCING WITH ZERO SURPRISES</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase;">
+            <span class="material-symbols-outlined" style="font-size: 16px; color: #2ecc71;">check_circle</span>
+            <span>100% TRANSPARENT PHILIPPINE BANKING TERMS</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+          <div style="background: #e5e7eb; border-radius: 18px; padding: 28px; color: #111827;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+              <span class="material-symbols-outlined" style="font-size: 20px;">bolt</span>
+            </div>
+            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; margin-bottom: 8px;">Instant Pre-Approval</div>
+            <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin-bottom: 24px;">Fast 24-hour bank review through BDO, BPI, Security Bank &amp; EastWest without tedious branch queues.</p>
+            <a href="#" style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #111827; text-decoration: none;">TURNAROUND &lt; 24H &rarr;</a>
+          </div>
+
+          <div style="background: #e5e7eb; border-radius: 18px; padding: 28px; color: #111827;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+              <span class="material-symbols-outlined" style="font-size: 20px;">receipt_long</span>
+            </div>
+            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; margin-bottom: 8px;">Zero Hidden Charges</div>
+            <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin-bottom: 24px;">Comprehensive vehicle transfer fees, chattel mortgage, and documentation transparently packaged upfront.</p>
+            <a href="#" style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #111827; text-decoration: none;">FREE 2025 LTO PROMO &rarr;</a>
+          </div>
+
+          <div style="background: #e5e7eb; border-radius: 18px; padding: 28px; color: #111827;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+              <span class="material-symbols-outlined" style="font-size: 20px;">tune</span>
+            </div>
+            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; margin-bottom: 8px;">Flexible Down Payment</div>
+            <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin-bottom: 24px;">Start with as low as 10% down payment on certified vehicles to preserve maximum personal liquidity.</p>
+            <a href="#" style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #111827; text-decoration: none;">10% TO 50% RANGES &rarr;</a>
+          </div>
+
+          <div style="background: #e5e7eb; border-radius: 18px; padding: 28px; color: #111827;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+              <span class="material-symbols-outlined" style="font-size: 20px;">local_shipping</span>
+            </div>
+            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; margin-bottom: 8px;">Doorstep Contract Sign</div>
+            <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin-bottom: 24px;">Mobile notary dispatch and vehicle turnover straight to your home or office anywhere in Metro Manila.</p>
+            <a href="#" style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #111827; text-decoration: none;">VIP CONCIERGE DELIVERY &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner Accreditation Banner -->
+      <div style="margin-top: 40px; background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 10px; background: #181b20; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+            <span class="material-symbols-outlined" style="font-size: 24px; color: #9ca3af;">shield_with_heart</span>
+          </div>
+          <div>
+            <div style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px;">Kabuyo 175-Point Certified Pre-Owned Vehicles</div>
+            <div style="font-size: 12px; color: #9ca3af;">Every vehicle financed under our platform includes verified clean titles, flood-free certification, and genuine mileage verification.</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Banking Partners:</span>
+          <span style="padding: 6px 14px; background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #fff;">BDO</span>
+          <span style="padding: 6px 14px; background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #fff;">BPI</span>
+          <span style="padding: 6px 14px; background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #fff;">Security Bank</span>
+          <span style="padding: 6px 14px; background: #181b20; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #fff;">EastWest</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
+      <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+      <div style="display: flex; gap: 24px;">
+        <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
+        <a href="#" style="color: inherit; text-decoration: none;">Terms of Service</a>
+        <a href="#" style="color: inherit; text-decoration: none;">VIP Security Protocol</a>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+
+</html>

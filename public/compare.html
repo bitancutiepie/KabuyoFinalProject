@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Certified Vehicles | KaBuyo Parallel Specification Audit</title>
+  <meta name="description"
+    content="Parallel specification audit and telemetry diagnostics for certified vehicles on KaBuyo.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
+
+  <div class="main-site-content site-revealed">
+
+    <!-- Header Navigation -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="index.html" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
+          <a href="cars.html">Buy Cars</a>
+          <a href="sell.html">Sell Your Car</a>
+          <a href="contact.html">About Us</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span>My Account</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-header Breadcrumb Bar -->
+    <div class="sub-header-bar" style="background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+      <div class="breadcrumbs">
+        <a href="index.html">HOME</a>
+        <span class="separator">></span>
+        <a href="cars.html">VERIFIED CARS</a>
+        <span class="separator">></span>
+        <span class="current">VEHICLE COMPARISON MATRIX</span>
+      </div>
+    </div>
+
+    <!-- Page Hero Banner (Node 7833:524) -->
+    <div style="padding: 40px var(--section-padding-x) 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px;">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: #9ca3af;"></span>
+          <span>PARALLEL SPECIFICATION AUDIT</span>
+        </div>
+        <h1 style="font-family: var(--font-heading); font-size: 42px; font-weight: 700; color: #fff; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px;">
+          COMPARE CERTIFIED<br>VEHICLES
+        </h1>
+        <p style="font-family: var(--font-body); font-size: 14px; color: #9ca3af; max-width: 620px; line-height: 1.6;">
+          Evaluate verified mechanical status, real telemetry diagnostics, powertrain ratings, and transparent escrow valuations side by side.
+        </p>
+      </div>
+
+      <!-- Top Right Controls -->
+      <div class="compare-hero-actions">
+        <div class="compare-switch-pill">
+          <span>HIGHLIGHT DIFFERENCES</span>
+          <div class="compare-switch-thumb"></div>
+        </div>
+
+        <button type="button" style="padding: 10px 20px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #fff; font-family: var(--font-label); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+          <span class="material-symbols-outlined" style="font-size: 16px;">download</span>
+          <span>EXPORT DOSSIER</span>
+        </button>
+
+        <a href="compare.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #9ca3af; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.08em;">
+          <span>&#8635; CLEAR ALL</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Comparison Section -->
+    <main class="page-wrapper" style="padding: 20px var(--section-padding-x) 80px;">
+
+      <!-- Top Staged Row (4 Columns) -->
+      <div class="compare-matrix-grid-4col">
+
+        <!-- Column 1: Active Audit Units -->
+        <div class="compare-active-staged-box">
+          <div>
+            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">ACTIVE AUDIT UNITS</div>
+            <div style="font-family: var(--font-heading); font-size: 26px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">3 Vehicles Staged</div>
+            <p style="font-size: 12px; color: #9ca3af; line-height: 1.5;">160-point multi-system inspection and clean title verified by BDO Private Bank Escrow.</p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #2ecc71; font-weight: 600;">
+            <span class="material-symbols-outlined" style="font-size: 15px;">check_circle</span>
+            <span>LTO Clearances Active</span>
+          </div>
+        </div>
+
+        <!-- Column 2: 2021 Isuzu Sportivo X -->
+        <div class="compare-vehicle-stage-card">
+          <div class="card-close-btn">&times;</div>
+          <div class="compare-stage-img-wrap">
+            <img src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Isuzu Sportivo X">
+            <div style="position: absolute; bottom: 10px; left: 10px;">
+              <span class="compare-badge-pill verified-green">
+                <span class="material-symbols-outlined" style="font-size: 12px;">verified_user</span>
+                <span>160-PT PASS</span>
+              </span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">2021 Isuzu Sportivo X 2.5 Ddi</div>
+          <div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px;">Automatic &middot; 4JA1 Turbo Diesel Intercooled</div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+            <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;720,000</span>
+            <span style="font-size: 11px; color: #9ca3af;">Est. &#8369;14,850/mo</span>
+          </div>
+          <a href="reserve.html" class="btn-auth-white" style="padding: 10px 16px; font-size: 11px; text-decoration: none; margin-bottom: 8px;">RESERVE (&#8369;10,000)</a>
+          <a href="test-drive.html" style="font-size: 11px; color: #9ca3af; text-decoration: none; text-align: center; display: block;">Book Test Drive &rarr;</a>
+        </div>
+
+        <!-- Column 3: 2014 Toyota Innova -->
+        <div class="compare-vehicle-stage-card">
+          <div class="card-close-btn">&times;</div>
+          <div class="compare-stage-img-wrap">
+            <img src="assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png" alt="2014 Toyota Innova">
+            <div style="position: absolute; bottom: 10px; left: 10px;">
+              <span class="compare-badge-pill verified-green">
+                <span class="material-symbols-outlined" style="font-size: 12px;">verified_user</span>
+                <span>CASA MAINTAINED</span>
+              </span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">2014 Toyota Innova 2.5 D-4D E</div>
+          <div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px;">Manual &middot; 2KD-FTV D-4D Common Rail</div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+            <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;680,000</span>
+            <span style="font-size: 11px; color: #9ca3af;">Est. &#8369;13,920/mo</span>
+          </div>
+          <a href="reserve.html" class="btn-auth-white" style="padding: 10px 16px; font-size: 11px; text-decoration: none; margin-bottom: 8px;">RESERVE (&#8369;10,000)</a>
+          <a href="test-drive.html" style="font-size: 11px; color: #9ca3af; text-decoration: none; text-align: center; display: block;">Book Test Drive &rarr;</a>
+        </div>
+
+        <!-- Column 4: 2015 Mitsubishi Adventure -->
+        <div class="compare-vehicle-stage-card">
+          <div class="card-close-btn">&times;</div>
+          <div class="compare-stage-img-wrap">
+            <img src="assets/car_2015_Mitsubishi_Adventure_Supe.png" alt="2015 Mitsubishi Adventure">
+            <div style="position: absolute; bottom: 10px; left: 10px;">
+              <span class="compare-badge-pill reserved-amber">
+                <span class="material-symbols-outlined" style="font-size: 12px;">timer</span>
+                <span>RESERVED &middot; 32H LEFT</span>
+              </span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">2015 Mitsubishi Adventure SS</div>
+          <div style="font-size: 11px; color: #9ca3af; margin-bottom: 12px;">Manual &middot; 4D56 Naturally Aspirated</div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+            <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;520,000</span>
+            <span style="font-size: 11px; color: #9ca3af;">Est. &#8369;10,750/mo</span>
+          </div>
+          <a href="contact.html" style="padding: 10px 16px; font-size: 11px; text-decoration: none; margin-bottom: 8px; background: rgba(255,255,255,0.12); color: #fff; border-radius: 9999px; font-family: var(--font-label); font-weight: 700; text-align: center; display: block; letter-spacing: 0.06em;">WAITLIST / INQUIRE</a>
+          <a href="contact.html" style="font-size: 11px; color: #9ca3af; text-decoration: none; text-align: center; display: block;">Notify on Release &rarr;</a>
+        </div>
+
+      </div>
+
+      <!-- Section 1: Core Valuation & Escrow Financing -->
+      <div class="compare-section-strip">
+        <span class="material-symbols-outlined" style="font-size: 16px;">account_balance_wallet</span>
+        <span>1. CORE VALUATION & ESCROW FINANCING</span>
+      </div>
+      <table class="compare-data-table">
+        <tbody>
+          <tr>
+            <td class="col-label">Cash Listing Price</td>
+            <td class="col-val" style="width: 28%; font-weight: 700; font-size: 16px;">&#8369;720,000</td>
+            <td class="col-val" style="width: 28%; font-weight: 700; font-size: 16px;">&#8369;680,000</td>
+            <td class="col-val" style="width: 28%; font-weight: 700; font-size: 16px;">
+              <span>&#8369;520,000</span>
+              <span class="compare-badge-pill lowest-tag" style="margin-left: 12px;">LOWEST PRICE</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-label">Est. Monthly Loan (36 Mos)</td>
+            <td class="col-val">&#8369;14,850 / mo</td>
+            <td class="col-val">&#8369;13,920 / mo</td>
+            <td class="col-val">
+              <span>&#8369;10,750 / mo</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 12px; font-size: 9px;">LOWEST AMORT.</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-label">All-Inclusive Registration</td>
+            <td class="col-val" style="color: #9ca3af;">&#10003; Included (2025 LTO + Transfer)</td>
+            <td class="col-val" style="color: #9ca3af;">&#10003; Included (2025 LTO + Transfer)</td>
+            <td class="col-val" style="color: #9ca3af;">&#10003; Included (2025 LTO + Transfer)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Section 2: Mechanical & Powertrain Telemetry -->
+      <div class="compare-section-strip">
+        <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
+        <span>2. MECHANICAL & POWERTRAIN TELEMETRY</span>
+      </div>
+      <table class="compare-data-table">
+        <tbody>
+          <tr>
+            <td class="col-label">Model Year</td>
+            <td class="col-val">
+              <span style="font-weight: 700;">2021</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 12px; font-size: 9px;">NEWEST MODEL</span>
+            </td>
+            <td class="col-val">2014</td>
+            <td class="col-val">2015</td>
+          </tr>
+          <tr>
+            <td class="col-label">Verified Odometer</td>
+            <td class="col-val">
+              <span style="font-weight: 700;">42,100 KM</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 12px; font-size: 9px;">LOWEST ODO</span>
+            </td>
+            <td class="col-val">78,400 KM</td>
+            <td class="col-val">64,200 KM</td>
+          </tr>
+          <tr>
+            <td class="col-label">Engine & Displacement</td>
+            <td class="col-val">2.5L 4JA1-L<br><span style="font-size: 11px; color: #9ca3af;">Turbo Diesel Intercooled</span></td>
+            <td class="col-val">
+              2.5L 2KD-FTV D-4D<br><span style="font-size: 11px; color: #9ca3af;">Common Rail Direct Injection</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 8px; font-size: 9px;">260 NM TORQUE</span>
+            </td>
+            <td class="col-val">2.5L 4D56<br><span style="font-size: 11px; color: #9ca3af;">Naturally Aspirated Diesel</span></td>
+          </tr>
+          <tr>
+            <td class="col-label">Transmission</td>
+            <td class="col-val">
+              <span>4-Speed Automatic</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 12px; font-size: 9px;">AUTO COMFORT</span>
+            </td>
+            <td class="col-val">5-Speed Manual</td>
+            <td class="col-val">5-Speed Manual</td>
+          </tr>
+          <tr>
+            <td class="col-label">Fuel Type & Efficiency</td>
+            <td class="col-val">Diesel &middot; 13.8 km/L combined</td>
+            <td class="col-val">
+              <span>Diesel &middot; 14.5 km/L</span>
+              <span class="compare-badge-pill lowest-tag" style="margin-left: 12px; font-size: 9px;">MOST EFFICIENT</span>
+            </td>
+            <td class="col-val">Diesel &middot; 12.2 km/L combined</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Section 3: Cabin Architecture & Utility -->
+      <div class="compare-section-strip">
+        <span class="material-symbols-outlined" style="font-size: 16px;">airline_seat_recline_extra</span>
+        <span>3. CABIN ARCHITECTURE & UTILITY</span>
+      </div>
+      <table class="compare-data-table">
+        <tbody>
+          <tr>
+            <td class="col-label">Seating Layout</td>
+            <td class="col-val">7-Seater (Captain 2nd Row + Folding 3rd)</td>
+            <td class="col-val">
+              <span>8-Seater (Bench 2nd + Side Jump)</span>
+              <span class="compare-badge-pill lowest-tag" style="margin-left: 12px; font-size: 9px;">MAX CAPACITY</span>
+            </td>
+            <td class="col-val">7-Seater (Dual Facing Rear Bench)</td>
+          </tr>
+          <tr>
+            <td class="col-label">Air Conditioning</td>
+            <td class="col-val">Dual High-Output Overhead Vents</td>
+            <td class="col-val">Triple Row Rear Ceiling Blower</td>
+            <td class="col-val">Dual Air-Conditioning System</td>
+          </tr>
+          <tr>
+            <td class="col-label">Infotainment & Audio</td>
+            <td class="col-val">Smart Touchscreen, BT & Cam</td>
+            <td class="col-val">2-DIN Pioneer Stereo, Aux / USB</td>
+            <td class="col-val">1-DIN Alpine Head Unit</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Section 4: Atelier Verification & Provenance -->
+      <div class="compare-section-strip">
+        <span class="material-symbols-outlined" style="font-size: 16px;">verified</span>
+        <span>4. ATELIER VERIFICATION & PROVENANCE</span>
+      </div>
+      <table class="compare-data-table">
+        <tbody>
+          <tr>
+            <td class="col-label">Condition Score</td>
+            <td class="col-val">
+              <span>Kabuyo Vault &middot; 98 / 100</span>
+              <span class="compare-badge-pill tier-tag" style="margin-left: 12px; font-size: 9px;">TIER-1 CERTIFIED</span>
+            </td>
+            <td class="col-val">Casa Maintained &middot; 94 / 100</td>
+            <td class="col-val">1-Owner Fresh &middot; 92 / 100</td>
+          </tr>
+          <tr>
+            <td class="col-label">MMDA Plate Coding</td>
+            <td class="col-val">Ending 4 (Tuesday Coding)</td>
+            <td class="col-val">Ending 6 (Wednesday Coding)</td>
+            <td class="col-val">Ending 9 (Friday Coding)</td>
+          </tr>
+          <tr>
+            <td class="col-label">Warranty & Return Charter</td>
+            <td class="col-val">48h Return + 1-Yr Powertrain</td>
+            <td class="col-val">48h Return + 6-Mo Engine</td>
+            <td class="col-val">48h Return + 3-Mo Engine</td>
+          </tr>
+          <tr style="background: rgba(255,255,255,0.02);">
+            <td class="col-label" style="color: #fff; font-weight: 700;">NEXT ACTION<br><span style="font-size: 10px; color: #6b7280; font-weight: 400;">Lock in Allocation</span></td>
+            <td class="col-val">
+              <a href="reserve.html" class="btn-auth-white" style="padding: 10px 16px; font-size: 11px; text-decoration: none; width: auto; display: inline-flex;">RESERVE (&#8369;10,000)</a>
+              <div style="margin-top: 6px;"><a href="test-drive.html" style="font-size: 11px; color: #9ca3af; text-decoration: none;">Book Test Drive &rarr;</a></div>
+            </td>
+            <td class="col-val">
+              <a href="reserve.html" class="btn-auth-white" style="padding: 10px 16px; font-size: 11px; text-decoration: none; width: auto; display: inline-flex;">RESERVE (&#8369;10,000)</a>
+              <div style="margin-top: 6px;"><a href="test-drive.html" style="font-size: 11px; color: #9ca3af; text-decoration: none;">Book Test Drive &rarr;</a></div>
+            </td>
+            <td class="col-val">
+              <a href="contact.html" style="padding: 10px 16px; font-size: 11px; text-decoration: none; background: rgba(255,255,255,0.12); color: #fff; border-radius: 9999px; font-family: var(--font-label); font-weight: 700; display: inline-flex; letter-spacing: 0.06em;">WAITLIST / INQUIRE</a>
+              <div style="margin-top: 6px;"><a href="contact.html" style="font-size: 11px; color: #9ca3af; text-decoration: none;">Notify on Release &rarr;</a></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Four Assurance Pillars (Pods) -->
+      <div class="four-assurance-pods">
+        <div class="assurance-pod-card">
+          <span class="material-symbols-outlined" style="font-size: 22px; color: #9ca3af; margin-bottom: 12px;">local_shipping</span>
+          <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;">Doorstep Test Drive</div>
+          <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Scheduled concierge test runs delivered safely to your gate in Metro Manila.</div>
+        </div>
+
+        <div class="assurance-pod-card">
+          <span class="material-symbols-outlined" style="font-size: 22px; color: #9ca3af; margin-bottom: 12px;">verified_user</span>
+          <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;">180-Point Inspection</div>
+          <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Full mechanical, structural, and electrical diagnostics on every listing.</div>
+        </div>
+
+        <div class="assurance-pod-card">
+          <span class="material-symbols-outlined" style="font-size: 22px; color: #9ca3af; margin-bottom: 12px;">account_balance</span>
+          <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;">Low-Interest Loans</div>
+          <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Fast 24-hour approval terms through BDO, BPI, Security Bank & EastWest.</div>
+        </div>
+
+        <div class="assurance-pod-card">
+          <span class="material-symbols-outlined" style="font-size: 22px; color: #9ca3af; margin-bottom: 12px;">sell</span>
+          <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;">Instant Consignment</div>
+          <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Guaranteed highest market valuation payouts with zero owner paperwork hassle.</div>
+        </div>
+      </div>
+
+      <!-- Atelier Concierge Line Banner -->
+      <div class="concierge-callout-card">
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center;">
+            <span class="material-symbols-outlined" style="font-size: 24px;">headset_mic</span>
+          </div>
+          <div>
+            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #374151; letter-spacing: 0.1em; text-transform: uppercase;">&bull; ATELIER CONCIERGE LINE</div>
+            <div style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: #000; margin-bottom: 4px;">Unsure which vehicle fits your requirements?</div>
+            <div style="font-size: 12px; color: #374151;">Connect directly with a certified appraisal specialist for a bespoke comparative telemetry review or off-registry search.</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+          <a href="tel:+6328888KABUYO" style="padding: 12px 20px; border-radius: 9999px; background: #111827; color: #fff; font-family: var(--font-label); font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">call</span>
+            <span>+63 (2) 8888-KABUYO</span>
+          </a>
+
+          <a href="contact.html" style="padding: 12px 22px; border-radius: 9999px; background: #ffffff; color: #000; font-family: var(--font-label); font-size: 12px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
+            <span class="material-symbols-outlined" style="font-size: 16px;">chat</span>
+            <span>SPEAK WITH CAR SPECIALIST</span>
+          </a>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
+      <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+      <div style="display: flex; gap: 24px;">
+        <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
+        <a href="#" style="color: inherit; text-decoration: none;">Terms of Service</a>
+        <a href="#" style="color: inherit; text-decoration: none;">VIP Security Protocol</a>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+
+</html>

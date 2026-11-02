@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
@@ -39,19 +39,20 @@
         </a>
 
         <nav class="site-nav" aria-label="Main Navigation">
-          <a href="#cars" class="active" id="nav-cars">Cars</a>
-          <a href="#compare" id="nav-compare">Compare</a>
-          <a href="#loans" id="nav-loans">Loan Calculator</a>
-          <a href="#sell" id="nav-sell">Sell Your Car</a>
-          <a href="#about" id="nav-about">About</a>
+          <a href="index.html" class="active" id="nav-home">Home</a>
+          <a href="cars.html" id="nav-cars">Buy Cars</a>
+          <a href="sell.html" id="nav-sell">Sell Your Car</a>
+          <a href="compare.html" id="nav-compare">Compare</a>
+          <a href="loan-calculator.html" id="nav-loans">Loan Calculator</a>
+          <a href="contact.html" id="nav-contact">Contact Us</a>
         </nav>
 
         <div class="header-actions">
-          <button class="btn-sign-in" id="btn-signin">Sign In</button>
-          <button class="btn-test-drive" id="btn-book-test-drive">Book a Test Drive</button>
-          <button class="btn-icon-globe" id="btn-language" aria-label="Select Language / Region">
-            <span class="material-symbols-outlined">language</span>
-          </button>
+          <a href="signin.html" class="btn-sign-in" id="btn-signin" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Sign In</a>
+          <a href="test-drive.html" class="btn-test-drive" id="btn-book-test-drive" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Book a Test Drive</a>
+          <a href="index-signed-in.html" class="btn-icon-globe" id="btn-signed-in-demo" aria-label="Preview Signed-In View" title="Preview Signed In State" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+            <span class="material-symbols-outlined">account_circle</span>
+          </a>
         </div>
       </div>
     </header>
@@ -73,14 +74,14 @@
           </p>
 
           <div class="hero-buttons">
-            <button class="btn-browse" id="btn-browse-cars">
+            <a href="cars.html" class="btn-browse" id="btn-browse-cars" style="text-decoration: none;">
               <span class="material-symbols-outlined">search</span>
               <span>Browse Cars</span>
-            </button>
-            <button class="btn-dashboard" id="btn-buyer-dashboard">
-              <span class="material-symbols-outlined">speed</span>
-              <span>Buyer Dashboard</span>
-            </button>
+            </a>
+            <a href="loan-calculator.html" class="btn-dashboard" id="btn-calculate-loan" style="text-decoration: none;">
+              <span class="material-symbols-outlined">calculate</span>
+              <span>Calculate My Loan</span>
+            </a>
           </div>
         </div>
 
@@ -101,10 +102,10 @@
             <span class="filter-value placeholder">All Types (Sedan, SUV...)</span>
           </div>
 
-          <button class="btn-search-inventory" id="btn-search-inventory">
+          <a href="cars.html" class="btn-search-inventory" id="btn-search-inventory" style="text-decoration: none;">
             <span class="material-symbols-outlined">search</span>
             <span>Search Inventory</span>
-          </button>
+          </a>
         </div>
       </section>
 
@@ -130,7 +131,7 @@
             <h2 class="section-title">Featured Cars</h2>
             <p class="section-desc">Hand-inspected, immaculate condition, available for immediate delivery.</p>
           </div>
-          <a href="#all-cars" class="section-link" id="link-view-all-cars">
+          <a href="cars.html" class="section-link" id="link-view-all-cars">
             <span>View All Cars (48)</span>
             <span class="material-symbols-outlined">arrow_forward</span>
           </a>
@@ -170,10 +171,10 @@
               </div>
             </div>
 
-            <button class="btn-card-details">
+            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
               <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
               <span>View Details</span>
-            </button>
+            </a>
           </article>
 
           <!-- Car Card 2: Mitsubishi Adventure -->
@@ -209,10 +210,10 @@
               </div>
             </div>
 
-            <button class="btn-card-details">
+            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
               <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
               <span>View Details</span>
-            </button>
+            </a>
           </article>
 
           <!-- Car Card 3: Isuzu Crosswind -->
@@ -248,10 +249,10 @@
               </div>
             </div>
 
-            <button class="btn-card-details">
+            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
               <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
               <span>View Details</span>
-            </button>
+            </a>
           </article>
 
           <!-- Car Card 4: Isuzu Sportivo -->
@@ -287,10 +288,10 @@
               </div>
             </div>
 
-            <button class="btn-card-details">
+            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
               <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
               <span>View Details</span>
-            </button>
+            </a>
           </article>
         </div>
       </section>
@@ -530,9 +531,9 @@
             </p>
           </div>
 
-          <button class="btn-cta-appraisal" id="btn-submit-appraisal">
+          <a href="sell.html" class="btn-cta-appraisal" id="btn-submit-appraisal" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
             Submit Your Car for Appraisal
-          </button>
+          </a>
         </div>
       </section>
 

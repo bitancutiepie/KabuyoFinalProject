@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certified Inventory Registry | KaBuyo Pre-Owned Automotive</title>
+  <meta name="description"
+    content="Browse verified certified pre-owned vehicles with 160-point mechanical inspection at CJM Auto Garage, Calayaan, Sta. Teresita.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
+
+  <div class="main-site-content site-revealed">
+
+    <!-- Header Navigation -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="index.html" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
+          <a href="cars.html" class="active">Buy Cars</a>
+          <a href="sell.html">Sell Your Car</a>
+          <a href="contact.html">About Us</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span>My Account</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-header Breadcrumb Bar -->
+    <div class="sub-header-bar" style="background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+      <div class="breadcrumbs">
+        <a href="index.html">ATELIER HOME</a>
+        <span class="separator">/</span>
+        <a href="cars.html">MARKETPLACE INVENTORY</a>
+        <span class="separator">/</span>
+        <span class="current">PHILIPPINE CERTIFIED REGISTRY</span>
+      </div>
+
+      <div class="operational-status-wrap">
+        <span class="operational-badge" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #fff;">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: #fff;"></span>
+          <span>Vault Sync Active</span>
+        </span>
+        <span style="font-family: var(--font-label); font-size: 11px; color: #6b7280; letter-spacing: 0.06em;">160-Point Physical Verification Enforced</span>
+      </div>
+    </div>
+
+    <!-- Main Content Area: Sidebar Filters + 3x2 Grid -->
+    <main class="page-wrapper main-content-layout" style="padding-top: 32px; padding-bottom: 120px;">
+      
+      <div class="inventory-grid-layout" style="grid-template-columns: 290px 1fr; gap: 32px;">
+
+        <!-- Left Filters Sidebar -->
+        <aside class="filters-sidebar" style="background: #111317; border: 1px solid rgba(255,255,255,0.08);">
+          <div class="filter-head" style="margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="font-size: 18px; color: #fff;">tune</span>
+              <span class="filter-title" style="font-size: 14px;">FILTERS</span>
+            </div>
+            <a href="cars.html" class="filter-reset-link" style="color: #6b7280; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;">RESET ALL</a>
+          </div>
+
+          <!-- Active Filter Chips -->
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
+              <span>SUV &amp; MPV</span>
+              <span style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span>
+            </span>
+            <span style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
+              <span>160-Pt Passed</span>
+              <span style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span>
+            </span>
+          </div>
+
+          <!-- Assurance Tier -->
+          <div class="filter-block">
+            <div class="filter-head">
+              <span class="filter-title">ASSURANCE TIER</span>
+              <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">verified_user</span>
+            </div>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: #fff;">
+                <span>160-Point Certified</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">11</span>
+            </label>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: #fff;">
+                <span>Clean Title Only</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">24</span>
+            </label>
+          </div>
+
+          <!-- Manufacturer -->
+          <div class="filter-block">
+            <div class="filter-head">
+              <span class="filter-title">MANUFACTURER</span>
+              <span style="font-size: 10px; color: #6b7280;">5 Selected</span>
+            </div>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: #fff;">
+                <span>Toyota</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">14</span>
+            </label>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: #fff;">
+                <span>Isuzu</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">10</span>
+            </label>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: #fff;">
+                <span>Mitsubishi</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">8</span>
+            </label>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" style="accent-color: #fff;">
+                <span>Honda</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">6</span>
+            </label>
+            <label class="filter-option">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" style="accent-color: #fff;">
+                <span>Ford</span>
+              </span>
+              <span style="color: #6b7280; font-size: 11px;">5</span>
+            </label>
+          </div>
+
+          <!-- Body Architecture -->
+          <div class="filter-block">
+            <div class="filter-head">
+              <span class="filter-title">BODY ARCHITECTURE</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span class="compare-badge-pill lowest-tag" style="padding: 4px 10px; cursor: pointer;">SUV</span>
+              <span class="compare-badge-pill lowest-tag" style="padding: 4px 10px; cursor: pointer;">MPV / AUV</span>
+              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">SEDAN</span>
+              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">PICKUP</span>
+              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">HATCHBACK</span>
+            </div>
+          </div>
+
+          <!-- Budget Range -->
+          <div class="filter-block">
+            <div class="filter-head">
+              <span class="filter-title">BUDGET RANGE</span>
+              <span style="font-size: 10px; color: #6b7280;">PHP (&#8369;)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px;">
+              <span>&#8369;400,000</span>
+              <span>&#8369;2,500,000</span>
+            </div>
+            <input type="range" min="400000" max="2500000" value="1200000" style="width: 100%; accent-color: #fff; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 10px; color: #6b7280;">
+              <span>Min: &#8369;400K</span>
+              <span>Max: &#8369;2.5M</span>
+            </div>
+          </div>
+
+          <!-- Model Year Interval -->
+          <div class="filter-block">
+            <div class="filter-head">
+              <span class="filter-title">MODEL YEAR INTERVAL</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label style="font-size: 10px; color: #6b7280; display: block; margin-bottom: 4px;">From</label>
+                <input type="text" class="auth-input-dark" value="2014" style="padding: 8px 12px; font-size: 12px;">
+              </div>
+              <div>
+                <label style="font-size: 10px; color: #6b7280; display: block; margin-bottom: 4px;">To</label>
+                <input type="text" class="auth-input-dark" value="2024" style="padding: 8px 12px; font-size: 12px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Transmission & Fuel Type -->
+          <div class="filter-block" style="border-bottom: none;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+              <div>
+                <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 8px;">TRANSMISSION</div>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="trans" checked style="accent-color: #fff;">
+                    <span>Automatic</span>
+                  </span>
+                </label>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="trans" style="accent-color: #fff;">
+                    <span>Manual</span>
+                  </span>
+                </label>
+              </div>
+
+              <div>
+                <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 8px;">FUEL TYPE</div>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="fuel" checked style="accent-color: #fff;">
+                    <span>Diesel</span>
+                  </span>
+                </label>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="fuel" style="accent-color: #fff;">
+                    <span>Gasoline</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <button type="button" style="width: 100%; padding: 12px; background: #22262e; color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; font-family: var(--font-label); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;">
+              REFINE SPEC MATRIX
+            </button>
+          </div>
+
+        </aside>
+
+        <!-- Right Content: Inventory Toolbar + Grid + Pagination -->
+        <div>
+          
+          <!-- Top Results Bar -->
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: #fff;"></span>
+              <div>
+                <span style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">Showing 24 of 48 Certified Vehicles</span>
+                <span style="font-size: 11px; color: #6b7280; margin-left: 10px;">Pre-inspected Philippine fleet units</span>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #9ca3af;">
+                <span style="font-family: var(--font-label); font-weight: 600; text-transform: uppercase; font-size: 10px; color: #6b7280;">SORT:</span>
+                <span style="color: #fff; font-weight: 600;">Newest Arrivals</span>
+                <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">expand_more</span>
+              </div>
+
+              <div style="display: flex; gap: 4px; border-left: 1px solid rgba(255,255,255,0.08); padding-left: 16px;">
+                <span class="material-symbols-outlined" style="font-size: 18px; color: #fff; cursor: pointer;">grid_view</span>
+                <span class="material-symbols-outlined" style="font-size: 18px; color: #6b7280; cursor: pointer;">view_agenda</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3x2 Car Grid -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            
+            <!-- Card 1: 2021 Isuzu Sportivo X -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">AVAILABLE &middot; 160-PT PASS</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>ISUZU</span>
+                    <span>NCR Vault &middot; Quezon City</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2021 Sportivo X 2.5 Ddi</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2021 &bull; 34,812 KM &bull; DIESEL AT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;720,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;14,850/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" checked style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: 2014 Toyota Innova -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png" alt="2014 Toyota Innova" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">AVAILABLE &middot; SINGLE OWNER</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>TOYOTA</span>
+                    <span>NCR Vault &middot; Taguig</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2014 Innova 2.5 D-4D E</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2014 &bull; 62,490 KM &bull; DIESEL MT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;540,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;11,280/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" checked style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: 2015 Mitsubishi Adventure -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2015_Mitsubishi_Adventure_Supe.png" alt="2015 Mitsubishi Adventure" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">AVAILABLE &middot; CLEAN TITLE</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>MITSUBISHI</span>
+                    <span>Visayas &middot; Cebu Hub</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2015 Adventure Super...</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2015 &bull; 78,110 KM &bull; DIESEL MT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;435,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;8,950/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" checked style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: 2023 Toyota Fortuner GR-S -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2023_Toyota_Fortuner_2_8_GR_S_.png" alt="2023 Toyota Fortuner" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill reserved-amber" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">RESERVED &middot; 34H LEFT</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>TOYOTA</span>
+                    <span>NCR Vault &middot; Alabang</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2023 Fortuner 2.8 GR-S</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2023 &bull; 14,210 KM &bull; DIESEL AT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;2,390,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;48,500/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: 2020 Mitsubishi Montero Sport GT -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2020_Mitsubishi_Montero_Sport_.png" alt="2020 Montero Sport" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">AVAILABLE &middot; 160-PT PASS</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>MITSUBISHI</span>
+                    <span>NCR Vault &middot; Makati</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2020 Montero Sport GT</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2020 &bull; 41,500 KM &bull; DIESEL AT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;1,420,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;28,900/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 6: 2022 Toyota Vios 1.5 G CVT -->
+            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+              <div style="position: relative; height: 190px;">
+                <img src="assets/car_2022_Toyota_Vios_1_5_G_Philipp.png" alt="2022 Toyota Vios" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 12px; left: 12px;">
+                  <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">AVAILABLE &middot; LOW MILEAGE</span>
+                </div>
+                <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
+                </div>
+              </div>
+
+              <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+                    <span>TOYOTA</span>
+                    <span>NCR Vault &middot; Ortigas</span>
+                  </div>
+                  <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">2022 Vios 1.5 G CVT</h3>
+                  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">2022 &bull; 19,800 KM &bull; GASOLINE AT</div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+                    <div>
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
+                      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">&#8369;760,000</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
+                      <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;15,700/mo</div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
+                      <input type="checkbox" style="accent-color: #fff;">
+                      <span>COMPARE</span>
+                    </label>
+                    <a href="car-details.html" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Pagination Bar -->
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+            <div style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; letter-spacing: 0.08em; text-transform: uppercase;">
+              DISPLAYING 1-6 OF 24 FILTERED UNITS
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 12px; font-weight: 700;">
+              <span style="color: #6b7280; cursor: pointer;">&lt; PREVIOUS</span>
+              <span style="width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #000; display: flex; align-items: center; justify-content: center;">1</span>
+              <span style="width: 28px; height: 28px; border-radius: 50%; color: #9ca3af; display: flex; align-items: center; justify-content: center; cursor: pointer;">2</span>
+              <span style="width: 28px; height: 28px; border-radius: 50%; color: #9ca3af; display: flex; align-items: center; justify-content: center; cursor: pointer;">3</span>
+              <span style="color: #6b7280;">...</span>
+              <span style="width: 28px; height: 28px; border-radius: 50%; color: #9ca3af; display: flex; align-items: center; justify-content: center; cursor: pointer;">8</span>
+              <span style="color: #fff; cursor: pointer;">NEXT &gt;</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Floating Docked Compare Drawer (Docked Bar!) -->
+    <div class="docked-compare-drawer">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #22262e; display: flex; align-items: center; justify-content: center; color: #fff;">
+          <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-family: var(--font-label); font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.08em;">PARALLEL SPEC MATRIX</span>
+            <span style="padding: 2px 6px; background: #22262e; border-radius: 4px; font-size: 9px; font-weight: 700; color: #fff;">3 / 4 Slots</span>
+          </div>
+          <div style="font-size: 10px; color: #6b7280;">3 of 4 Vehicles Selected for Parallel Audit</div>
+        </div>
+      </div>
+
+      <!-- Selected Chips with Thumbnails -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="docked-compare-chip">
+          <img src="assets/car_Sportivo_X.png" alt="Sportivo X">
+          <span>2021 Sportivo X</span>
+          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
+        </div>
+
+        <div class="docked-compare-chip">
+          <img src="assets/car_Toyota_Innova.png" alt="Innova">
+          <span>2014 Innova 2.5</span>
+          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
+        </div>
+
+        <div class="docked-compare-chip">
+          <img src="assets/car_Mitsubishi_Adventure.png" alt="Adventure">
+          <span>2015 Adventure</span>
+          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; text-decoration: none; letter-spacing: 0.06em;">CLEAR ALL</a>
+        <a href="compare.html" class="btn-auth-white" style="padding: 10px 20px; font-size: 12px; text-decoration: none; width: auto;">
+          <span>COMPARE (3 VEHICLES)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
+      <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+      <div style="display: flex; gap: 24px;">
+        <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
+        <a href="#" style="color: inherit; text-decoration: none;">Terms of Service</a>
+        <a href="#" style="color: inherit; text-decoration: none;">VIP Security Protocol</a>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+
+</html>

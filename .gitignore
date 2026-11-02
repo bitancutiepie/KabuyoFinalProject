@@ -1,6 +1,17 @@
-.agents/
-.claude/
+# Node modules & build artifacts
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment variables
+.env
+
+# OS files
 .DS_Store
 Thumbs.db
-node_modules/
+
+# IDE & AI Assistant caches
+.vscode/
+.agents/
+.claude/
 skills-lock.json
