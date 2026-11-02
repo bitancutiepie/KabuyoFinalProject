@@ -920,7 +920,7 @@ img {
 }
 
 .phone-mockup-wrapper img {
-  max-width: 420px;
+  max-width: 520px;
   height: auto;
   filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
 }
