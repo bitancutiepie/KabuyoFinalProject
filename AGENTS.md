@@ -34,3 +34,19 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 - Do not ship a front-end-only solution; the backend (Node/Express) is required.
 - Do not ship non-responsive layouts.
 - Prefer incremental, non-breaking changes; preserve existing working functionality.
+
+## Git & Branch Workflow (mandatory)
+
+`docs/TEAM.md` is the source of truth for who owns which files. Read it before changing anything.
+
+- `main` and `dev` are **owner-only**. Never commit or push to them. Work on a `feat/`, `fix/`, or `chore/` branch and open a pull request into `dev`.
+- Never run `git push --force`, `git reset --hard`, `git clean -fd`, `git branch -D`, or `git add .`.
+- Never commit `.env*`, `node_modules/`, logs, build output, or any file over 5 MB.
+- One task = one branch = one pull request. Do not bundle unrelated work.
+- Only touch the files listed in the task. Shared files (`server/app.js`, `package.json`, `public/css/styles.css`, `public/js/main.js`, `docs/**`, `.github/**`) belong to the owner — ask first.
+- New page styling or scripting goes in a new per-page file (`public/css/<page>.css`, `public/js/<page>.js`), never in the shared files.
+- In a merge conflict, only resolve files you own. Otherwise stop and report it.
+
+### The `/git` helper is pre-approved
+
+The `team-git` skill (run as `/git`) may run its normal non-destructive steps without asking each time: status, fetch, `pull --ff-only`, switch, create branch, add explicit paths, commit, rebase your own branch, and push your own branch. It must still ask before anything destructive (force push, reset, clean, deleting branches or remote refs).

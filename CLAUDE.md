@@ -34,3 +34,14 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 - Do not ship a front-end-only solution; the backend (Node/Express) is required.
 - Do not ship non-responsive layouts.
 - Prefer incremental, non-breaking changes; preserve existing working functionality.
+
+## Git & Branch Workflow (mandatory)
+
+Same rules as `AGENTS.md`. `docs/TEAM.md` is the source of truth for file ownership.
+
+- `main` and `dev` are owner-only. Work on a `feat/`, `fix/`, or `chore/` branch and open a pull request into `dev`.
+- Never `git push --force`, `git reset --hard`, `git clean -fd`, `git branch -D`, or `git add .`.
+- Never commit `.env*`, `node_modules/`, logs, build output, or files over 5 MB.
+- Only touch files listed in the task; shared files belong to the owner.
+- New per-page styling/scripting goes in its own file (`public/css/<page>.css`, `public/js/<page>.js`).
+- Use the `/git` helper instead of improvising git commands.

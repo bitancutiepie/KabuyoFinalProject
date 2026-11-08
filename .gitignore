@@ -5,6 +5,14 @@ yarn-error.log
 
 # Environment variables
 .env
+.env.*
+!.env.example
+
+# Local state of the /git helper (per machine, never shared)
+.opencode/state/
+
+# Unused duplicate hero asset — the site uses landing_hero_bg.mp4 (0.45 MB) instead
+public/assets/landing_hero_bg.gif
 
 # OS files
 .DS_Store
