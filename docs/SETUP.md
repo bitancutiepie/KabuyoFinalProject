@@ -77,7 +77,7 @@ git pull
 New-Item -ItemType Directory -Force $env:USERPROFILE\.config\opencode\skills\team-git | Out-Null
 Copy-Item .opencode\skills\team-git\SKILL.md $env:USERPROFILE\.config\opencode\skills\team-git\ -Force
 New-Item -ItemType Directory -Force $env:USERPROFILE\.config\opencode\commands | Out-Null
-Copy-Item .opencode\commands\git.md $env:USERPROFILE\.config\opencode\commands\ -Force
+Copy-Item .opencode\commands\*.md $env:USERPROFILE\.config\opencode\commands\ -Force
 # back to your own branch:
 git switch <your-branch>
 ```
