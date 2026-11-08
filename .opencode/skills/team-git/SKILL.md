@@ -1,6 +1,6 @@
 ---
 name: Team Git Flow
-description: Guided git helper for the KaBuyo team. Use when a member starts, finishes, updates, or gets stuck on a feature, when someone needs to just look at the latest site, or when the owner reviews or releases. Runs every git command for people who do not know git.
+description: Guided git helper for the KaBuyo team. Use when a member starts, finishes, updates, or gets stuck on a feature, when someone is confused about where they are or what to do next, when someone needs to just look at the latest site, or when the owner reviews or releases. Runs every git command for people who do not know git.
 ---
 
 # Team Git Flow
@@ -50,18 +50,83 @@ Fix with `git config --local user.name "<login>"` only after they say yes.
 
 ## Actions
 
-Pick the action from what the person asked. If they just typed `/git` with nothing, show this menu with the `question` tool and let them choose:
+Pick the action from what the person asked. If they just typed `/git` with nothing, show this menu with the `question` tool and let them choose. Write the label **and** the explanation, in this shape:
 
-1. Start a new feature
-2. Finish my feature and send it for review
-3. Update my branch / fix a conflict
-4. Show me where I am
-5. Something broke, help me fix it
-6. Just show me the latest site (designer)
-7. Review a teammate's work (owner)
-8. Release dev to main (owner)
+| # | Choice | Explanation shown to them |
+|---|---|---|
+| 1 | Start a new feature | "I got a task. Give me my own copy to work in." |
+| 2 | Finish my feature | "It works now. Save it and send it to Joshua." |
+| 3 | Update / fix a conflict | "Joshua changed something, or git is complaining." |
+| 4 | Where am I? | "I don't know what branch I'm on or what to do next." |
+| 5 | Something broke | "There's an error and I don't understand it." |
+| 6 | Show me the latest site | "I just want to look at it." (designer) |
+| 7 | Review a teammate's work | "Check a pull request before merging." (owner) |
+| 8 | Release to main | "Ship what's on dev." (owner) |
+
+If they clicked 4, or said anything like "I'm lost", "I don't know", "what do I do", "help", "saan na ako" — do **not** ask them to pick again. Run the lost person's path below instead.
 
 ---
+
+## If they are lost — diagnose first, ask nothing
+
+People often don't have the words for their problem. Do **not** make them pick from a menu. Run the checks, work out which situation they are in, then say in plain words: where they are, what happened, and the one thing to do next.
+
+### The checks
+
+```bash
+git rev-parse --abbrev-ref HEAD
+git status
+git log --oneline -5
+git rev-list --left-right --count origin/dev...HEAD
+git stash list
+git status --porcelain
+```
+
+Read the long `git status` output for these phrases and act on them:
+
+- "You are currently rebasing" / "rebase in progress" → unfinished rebase
+- "You are currently merging" / "All conflicts fixed but you are still merging" → unfinished merge
+- "HEAD detached" / "not currently on any branch" → detached HEAD
+
+### The state table
+
+| What you see | What it means, in their words | The one next step |
+|---|---|---|
+| On `dev`, nothing changed | "You're on the shared branch, your copy is up to date, nothing is in progress." | Nothing. Ask which task the owner gave them. |
+| On `dev`, files changed | "You started working on the shared branch by mistake. Your work is safe — it just isn't in its own branch yet." | Action 5 → "committed to the wrong branch" |
+| On `feat/*`, uncommitted changes | "You have unsaved edits sitting on your branch." | Action 2 (finish) |
+| On `feat/*`, commits ahead, not pushed | "You have work saved that nobody has seen yet." | Action 2 (finish) |
+| On `feat/*`, pushed, not merged | "Your work is sent and waiting for the owner. There is nothing to do." | Nothing. Offer `git status` only. |
+| On `feat/*`, already merged into `dev` | "Your work is already in the project. This branch is finished and keeping it will cause confusion." | Action 3 → clean up |
+| Rebase or merge in progress | "You're halfway through an operation. Nothing is lost, it's just paused." | `git rebase --abort` (or `git merge --abort`), then Action 3 |
+| Detached HEAD | "You're looking at an old copy without a branch name. Your work is still here." | Action 5 → "detached HEAD" |
+| Wrong name on the commits | "Your work is being credited to the wrong person." | Action 5 → "wrong name" |
+| `git stash list` is not empty | "You put some work aside earlier and forgot about it." | Ask first: `git stash list`, then `git stash pop` only if they want it back |
+| No `.git` folder | "You opened opencode in the wrong folder." | Give them the correct path and stop |
+| Nothing looks wrong | "Nothing is broken. You're in a normal state." | Say so plainly. Being confused is not an error. |
+
+### How to answer a lost person
+
+1. **One card, then one action.** Never a list of five options.
+2. Say what is **safe** first: "Nothing you did is lost", "This branch is only yours", "This cannot break the project."
+3. Name the single thing they type, e.g. "type `/git finish`" — never a raw git command.
+4. End with: "If that doesn't look right, tell me what you see and I'll look again."
+5. Then **offer to do it now** with the `question` tool: "Want me to do that now?" Most people just want it done.
+
+### Questions they will ask — answer directly, no command first
+
+- **"Did I break anything?"** Not unless you pushed to `dev` or `main`, and git blocks that anyway. Your own branch cannot affect anyone.
+- **"What is a branch?"** Your own copy of the project. Nothing you do there reaches the real one until the owner merges it.
+- **"What is a pull request?"** A message saying "here is my work, please check it and add it". The owner clicks the button, not you.
+- **"Why can't I push?"** Either you're on the shared branch, or someone changed the same file after you started. Both are normal and fixable.
+- **"What is a conflict?"** Two people changed the same lines in the same file. Git can't guess which is right, so it asks a human.
+- **"Will I lose my work?"** Very unlikely. Even a deleted commit can be recovered for weeks with `git reflog`. The helper never deletes anything without asking.
+- **"What do I type?"** One of: `/git start`, `/git finish`, `/git sync`, `/git status`, `/git fix`, `/git look`. If unsure, `/git status`.
+- **"Can I just start over?"** Yes, if the work is already sent. Ask first, and never delete someone else's branch.
+
+### When it is genuinely beyond you
+
+If the repo itself is broken (corrupt index, unreachable remote, a merge nobody understands): stop. Tell them to copy their changed files somewhere safe, and hand it to the owner with a drafted message. Never experiment on a shared branch.
 
 ## Action 1 — Start a feature
 
@@ -224,18 +289,19 @@ Finish with: "Once `<owner>` merges it, run `/git sync` and I will clean up your
 
 ## Action 4 — Show me where I am
 
-Read-only. Report a card and nothing else:
+Read-only. First run the checks from **"If they are lost"**, then report one card and nothing else:
 
 ```
-Branch    feat/12-reservation-form (from dev)
-You       Cejp16 — developer
+You are   Cejp16 — developer
+Branch    feat/12-reservation-form (your own copy, from dev)
 Task      Reservation form (#12)
-Commits   3 ahead of dev, dev is 2 ahead of you
-Changed   2 files not committed yet
-Shared    0 warnings
-PR        <link or "not opened yet">
-Next      /git sync  then  /git finish
+Status    3 commits ahead of dev · dev is 2 commits ahead of you
+Changed   2 files not saved yet
+Safe?     Yes — this branch is only yours, nothing here can break the project
+Type      /git sync   then   /git finish
 ```
+
+If the person seems unsure rather than just curious, skip the card and use the lost-person answer instead: one plain sentence about where they are, then one action, then offer to do it.
 
 Compute with:
 ```bash
@@ -305,12 +371,13 @@ Refuse politely if `git config user.name` is not the `owner` in `TEAM.md`.
 Always finish with the same card — this is how the owner keeps a linear picture of the project:
 
 ```
-Branch    <branch>
 You       <login> — <role>
+Branch    <branch>
 Task      <task> (#<issue>)
 Status    <ahead/behind dev, commits, changed files>
 Warnings  <n or none>
-Next      <the single next thing to do>
+Safe?     <yes / what is at risk and why>
+Type      <the single thing they should type next>
 ```
 
 Then one sentence in plain English. No command output, no jargon.

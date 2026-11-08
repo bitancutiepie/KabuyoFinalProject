@@ -45,6 +45,14 @@ Type this and press enter:
 
 You should see 8 choices. If you do, you are done — close this file and never think about git again.
 
+## If you get lost
+
+You do not need to know the right command. Just say it in plain words inside opencode:
+
+> "I'm lost" · "where am I" · "what do I do next" · "did I break anything"
+
+The helper reads your repo, tells you where you are in one sentence, says whether anything is at risk, and gives you **one** thing to type. Anything you did on your own branch cannot break the project — there is nothing to panic about.
+
 ---
 
 ## What each role does
