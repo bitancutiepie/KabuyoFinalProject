@@ -60,31 +60,39 @@ The helper reads your repo, tells you where you are in one sentence, says whethe
 
 ## If you already started a feature before this
 
-You do **not** need to throw anything away. One command does the whole rescue:
+You do **not** need to throw anything away.
 
-```
-/git-adopt
-```
+**Your branch is old, so it does not have the helper yet.** That is the only tricky part, and it is solved by one paste. Do this once:
 
-It saves your work, makes a backup copy, pushes your branch so nothing can be lost, puts your work on top of the new `dev`, moves your pages into `public/`, and renames your branch to the proper pattern. If it finds a conflict it stops and asks you instead of guessing.
+1. Open `docs/BOOTSTRAP.md` and copy the block of text in it.
+2. Paste it into opencode as your message, and answer what it asks.
+3. Restart opencode.
 
-**But first — your branch is old, so it probably doesn't have the helper yet.** Do this once, in this order:
+That block is just a message — it tells the agent to read the helper straight from `dev` **without switching your branch**, then adopt your branch: save the work, make a backup, push it, rebase onto the new `dev`, move your pages into `public/`, and rename the branch.
+
+After that, `/git-adopt` and every other command exists for good, on every branch.
+
+Why it works this way: the helper lives inside the project, so an old branch cannot see it. Reading it from `dev` for one message breaks the loop.
+
+<details>
+<summary>Fallback — do it by hand</summary>
 
 ```powershell
+git add <your files>
+git commit -m "wip: save before team setup"
+git fetch origin dev
 git switch dev
 git pull
-# now copy the helper to your personal opencode folder (one time):
 New-Item -ItemType Directory -Force $env:USERPROFILE\.config\opencode\skills\team-git | Out-Null
 Copy-Item .opencode\skills\team-git\SKILL.md $env:USERPROFILE\.config\opencode\skills\team-git\ -Force
 New-Item -ItemType Directory -Force $env:USERPROFILE\.config\opencode\commands | Out-Null
 Copy-Item .opencode\commands\*.md $env:USERPROFILE\.config\opencode\commands\ -Force
-# back to your own branch:
 git switch <your-branch>
 ```
 
-Restart opencode, then run `/git-adopt`.
+If git refuses to switch because of uncommitted changes: `git stash -u`, do the steps, switch back, then `git stash pop`.
 
-Why the copy: the helper lives inside the project, so it only exists on branches that already contain it. The personal copy makes it available on **every** branch, including old ones. The project version still wins when it exists, so you always get the newest one on `dev`.
+</details>
 
 ---
 
