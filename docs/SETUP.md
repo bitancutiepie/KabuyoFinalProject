@@ -37,13 +37,16 @@ Close opencode completely and open it again **inside the `KabuyoFinalProject` fo
 
 ## 5. Test that it works
 
-Type this and press enter:
+Type `/git` and the list pops up. You will see one shortcut per action:
 
 ```
-/git
+/git-start    /git-finish    /git-sync    /git-status    /git-fix
+/git-look     /git-review    /git-release /git-adopt
 ```
 
-You should see 9 choices. If you do, you are done — close this file and never think about git again.
+Pick the one you need and press enter. If you cannot remember which one, type `/git` alone — it opens a menu that explains each choice in plain words.
+
+That is it. Never think about git again.
 
 ## If you get lost
 
@@ -60,7 +63,7 @@ The helper reads your repo, tells you where you are in one sentence, says whethe
 You do **not** need to throw anything away. One command does the whole rescue:
 
 ```
-/git adopt
+/git-adopt
 ```
 
 It saves your work, makes a backup copy, pushes your branch so nothing can be lost, puts your work on top of the new `dev`, moves your pages into `public/`, and renames your branch to the proper pattern. If it finds a conflict it stops and asks you instead of guessing.
@@ -79,7 +82,7 @@ Copy-Item .opencode\commands\git.md $env:USERPROFILE\.config\opencode\commands\ 
 git switch <your-branch>
 ```
 
-Restart opencode, then run `/git adopt`.
+Restart opencode, then run `/git-adopt`.
 
 Why the copy: the helper lives inside the project, so it only exists on branches that already contain it. The personal copy makes it available on **every** branch, including old ones. The project version still wins when it exists, so you always get the newest one on `dev`.
 
@@ -89,9 +92,9 @@ Why the copy: the helper lives inside the project, so it only exists on branches
 
 | You are | Your everyday command |
 |---|---|
-| Developer (Cejp16, leannkirstenn) | `/git start` when the owner gives you a task, `/git finish` when it works |
-| Designer (adrianbalbuena26) | `/git look` to see the latest site |
-| Owner (bitancutiepie) | `/git review` before merging, `/git release` at milestones |
+| Developer (Cejp16, leannkirstenn) | `/git-start` when the owner gives you a task, `/git-finish` when it works |
+| Designer (adrianbalbuena26) | `/git-look` to see the latest site |
+| Owner (bitancutiepie) | `/git-review` before merging, `/git-release` at milestones |
 
 Full list of commands and when to use them: `docs/TEAM.md`.
 
@@ -108,14 +111,14 @@ Check these in order — it is almost always the first one:
 
 ## Three rules you must not break
 
-1. Never type git commands to "fix" something. Run `/git fix` and paste the error.
+1. Never type git commands to "fix" something. Run `/git-fix` and paste the error.
 2. Never edit `public/css/styles.css`, `public/js/main.js`, `package.json`, `server/app.js`, or anything in `docs/` — those belong to the owner.
 3. Never resolve a merge conflict in a file you do not own. Send it to the owner instead.
 
 ## If you are stuck
 
 ```
-/git fix
+/git-fix
 ```
 
 Then paste the exact error message. Nothing you do on your own branch can break the project, so there is nothing to panic about.

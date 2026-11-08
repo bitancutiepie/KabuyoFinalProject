@@ -111,7 +111,7 @@ Read the long `git status` output for these phrases and act on them:
 
 1. **One card, then one action.** Never a list of five options.
 2. Say what is **safe** first: "Nothing you did is lost", "This branch is only yours", "This cannot break the project."
-3. Name the single thing they type, e.g. "type `/git finish`" — never a raw git command.
+3. Name the single thing they type, e.g. "type `/git-finish`" — never a raw git command.
 4. End with: "If that doesn't look right, tell me what you see and I'll look again."
 5. Then **offer to do it now** with the `question` tool: "Want me to do that now?" Most people just want it done.
 
@@ -123,7 +123,7 @@ Read the long `git status` output for these phrases and act on them:
 - **"Why can't I push?"** Either you're on the shared branch, or someone changed the same file after you started. Both are normal and fixable.
 - **"What is a conflict?"** Two people changed the same lines in the same file. Git can't guess which is right, so it asks a human.
 - **"Will I lose my work?"** Very unlikely. Even a deleted commit can be recovered for weeks with `git reflog`. The helper never deletes anything without asking.
-- **"What do I type?"** One of: `/git start`, `/git finish`, `/git sync`, `/git status`, `/git fix`, `/git look`. If unsure, `/git status`.
+- **"What do I type?"** One of: `/git-start`, `/git-finish`, `/git-sync`, `/git-status`, `/git-fix`, `/git-look`. If unsure, `/git-status`.
 - **"Can I just start over?"** Yes, if the work is already sent. Ask first, and never delete someone else's branch.
 
 ### When it is genuinely beyond you
@@ -258,7 +258,7 @@ If the repo itself is broken (corrupt index, unreachable remote, a merge nobody 
    Next     paste the body, click Create pull request, then wait for <owner>
    ```
 
-Finish with: "Once `<owner>` merges it, run `/git sync` and I will clean up your branch and bring your copy up to date."
+Finish with: "Once `<owner>` merges it, run `/git-sync` and I will clean up your branch and bring your copy up to date."
 
 ## Action 3 — Update my branch / fix a conflict
 
@@ -301,7 +301,7 @@ Task      Reservation form (#12)
 Status    3 commits ahead of dev · dev is 2 commits ahead of you
 Changed   2 files not saved yet
 Safe?     Yes — this branch is only yours, nothing here can break the project
-Type      /git sync   then   /git finish
+Type      /git-sync   then   /git-finish
 ```
 
 If the person seems unsure rather than just curious, skip the card and use the lost-person answer instead: one plain sentence about where they are, then one action, then offer to do it.
@@ -409,7 +409,7 @@ For work that started **before** the helper existed, or on a branch cut from an 
    git push origin --delete <old-name>
    ```
    Ask before deleting the old remote branch. Keep `backup/<branch>` until the work is merged.
-9. **Write the state file**, close with the card, and end with `Type: /git finish`.
+9. **Write the state file**, close with the card, and end with `Type: /git-finish`.
 
 **If the branch turns out to be a throwaway** (a test, no real work): say so plainly, then offer cleanup — `git branch -d <name>` locally and `git push origin --delete <name>`. Never delete without a yes.
 

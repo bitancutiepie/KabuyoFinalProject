@@ -26,7 +26,7 @@ Group of 4. Confirmed allowed for this project.
 2. **One task = one branch = one pull request.** When the owner gives you a feature, you start a branch. When it works, you send it. Then you stop and wait.
 3. **You touch only the files the task lists.** If you think another file needs changing, say so — do not edit it.
 4. **New styling or scripting for a feature goes in its own new file**, named after the page: `public/css/reserve.css`, `public/js/reserve.js`. The big shared `styles.css` and `main.js` stay with the owner.
-5. **Push your branch the same day you create it.** Work that only exists on your laptop is invisible to the owner, cannot be reviewed, and cannot be recovered if your machine breaks. `/git start` points you at this already — but if you ever work outside the helper, push first, ask questions later.
+5. **Push your branch the same day you create it.** Work that only exists on your laptop is invisible to the owner, cannot be reviewed, and cannot be recovered if your machine breaks. `/git-start` points you at this already — but if you ever work outside the helper, push first, ask questions later.
 
 Why rule 4 matters: the shared files are the only place two people can overwrite each other's work. Separate files make that impossible.
 
@@ -37,24 +37,24 @@ Why rule 4 matters: the shared files are the only place two people can overwrite
 ```
 task from owner
    ↓
-you:  /git start        → your own copy, nobody else affected
+you:  /git-start        → your own copy, nobody else affected
    ↓
 you: build the feature  (with opencode)
    ↓
-you:  /git finish       → commit + send for review + link to pull request
+you:  /git-finish       → commit + send for review + link to pull request
    ↓
 owner: review, then merge
    ↓
-you:  /git sync         → clean up, get the latest
+you:  /git-sync         → clean up, get the latest
 ```
 
-Adrian skips all of it and just runs `/git look`.
+Adrian skips all of it and just runs `/git-look`.
 
 ---
 
 ## When you get stuck
 
-Never try to fix git by guessing. Run `/git fix`, paste the exact error, and the helper walks you through it. `git rebase --abort` always puts things back the way they were — it is safe to ask for it.
+Never try to fix git by guessing. Run `/git-fix`, paste the exact error, and the helper walks you through it. `git rebase --abort` always puts things back the way they were — it is safe to ask for it.
 
 If a conflict appears in a file you do not own: **do not resolve it.** Send the owner this:
 
@@ -106,7 +106,7 @@ members:
     owns: []
 
 # Developer `owns` lists start empty on purpose.
-# The owner fills them in when handing out a task, or the /git start flow records
+# The owner fills them in when handing out a task, or the /git-start flow records
 # the task's file list in .opencode/state/team-git.json.
 ```
 
