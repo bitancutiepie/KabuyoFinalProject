@@ -62,6 +62,7 @@ Pick the action from what the person asked. If they just typed `/git` with nothi
 | 6 | Show me the latest site | "I just want to look at it." (designer) |
 | 7 | Review a teammate's work | "Check a pull request before merging." (owner) |
 | 8 | Release to main | "Ship what's on dev." (owner) |
+| 9 | I already have an old branch | "I started before the helper existed. Bring my work into the new setup." |
 
 If they clicked 4, or said anything like "I'm lost", "I don't know", "what do I do", "help", "saan na ako" — do **not** ask them to pick again. Run the lost person's path below instead.
 
@@ -98,6 +99,7 @@ Read the long `git status` output for these phrases and act on them:
 | On `feat/*`, commits ahead, not pushed | "You have work saved that nobody has seen yet." | Action 2 (finish) |
 | On `feat/*`, pushed, not merged | "Your work is sent and waiting for the owner. There is nothing to do." | Nothing. Offer `git status` only. |
 | On `feat/*`, already merged into `dev` | "Your work is already in the project. This branch is finished and keeping it will cause confusion." | Action 3 → clean up |
+| On an old branch with real work, and `.opencode/` is missing | "You started before the helper existed. Your work is fine — it is just sitting in the old layout." | Action 9 |
 | Rebase or merge in progress | "You're halfway through an operation. Nothing is lost, it's just paused." | `git rebase --abort` (or `git merge --abort`), then Action 3 |
 | Detached HEAD | "You're looking at an old copy without a branch name. Your work is still here." | Action 5 → "detached HEAD" |
 | Wrong name on the commits | "Your work is being credited to the wrong person." | Action 5 → "wrong name" |
@@ -185,6 +187,7 @@ If the repo itself is broken (corrupt index, unreachable remote, a merge nobody 
 1. **Are they on the right branch?** If `HEAD` is `dev` or `main`, stop immediately:
    > You are on the shared branch, not your own. That is why git is refusing. Let me move your work to a proper branch first.
    Then run Action 5, case "committed to the wrong branch".
+   If the branch exists but does not match `^(feat|fix|chore)/`, do not refuse — offer to rename it (`git branch -m feat/<issue>-<slug>`, then push the new name and delete the old one). Say why in one sentence: "the name is how everyone knows whose work this is."
 2. **Look at what changed:**
    ```bash
    git status --porcelain
@@ -365,6 +368,50 @@ Refuse politely if `git config user.name` is not the `owner` in `TEAM.md`.
 2. `git log --oneline origin/main..origin/dev` → short changelog, plain words.
 3. Print: open PR `dev` → `main`, use **Create a merge commit** (not squash), then tag `v0.<n>`.
 4. After merge: `git switch main`, `git pull --ff-only`, `git tag -a v0.4 -m "..."`, `git push origin v0.4`.
+
+## Action 9 — Adopt an existing branch
+
+For work that started **before** the helper existed, or on a branch cut from an old `dev`. This is a rescue, not a new feature. Nothing may be lost.
+
+**Ask for nothing first — read the repo.**
+
+1. **Save whatever is uncommitted.** Run `git status --porcelain`.
+   - If `HEAD` is `dev` or `main`: `git switch -c feat/adopt-<slug>` so the work lands on a branch before anything else.
+   - Then commit explicitly: `git add "<file>" ...` and `git commit -m "chore(<area>): save work before rebase"`. Show the file list first.
+2. **Safety copy, always:** `git branch backup/<branch>-<yyyymmdd>`. It costs nothing and it is the thing that saves the day.
+3. **Push what already exists, ugly name and all:** `git push -u origin <branch>`. From this moment the owner can see it and nothing can be lost.
+4. **Measure the gap:**
+   ```bash
+   git fetch origin
+   git rev-list --count HEAD..origin/dev
+   git diff --name-only origin/dev...HEAD
+   ```
+5. **Explain the gap in plain words**, per file:
+   - not in `origin/dev` at all → brand new file, applies cleanly
+   - exists on `dev` but in a different folder now → move it after the rebase
+   - renamed or deleted on `dev` → **this is the one that will conflict**
+6. **Rebase onto the new base:**
+   ```bash
+   git rebase origin/dev
+   ```
+   Conflicts follow the normal policy: their own file → resolve with them; shared file → stop and draft a message for the owner.
+7. **Fix the layout.** If their pages sit at the repo root but `dev` uses `public/`:
+   ```bash
+   git mv browse.html public/browse.html
+   git mv browse.css  public/css/browse.css
+   git mv browse.js   public/js/browse.js
+   ```
+   Then fix the `href` / `src` inside the page and any links pointing at it, and commit: `chore(<area>): move <page> into the public layout`.
+8. **Rename to the convention:**
+   ```bash
+   git branch -m feat/<issue>-<slug>
+   git push -u origin feat/<issue>-<slug>
+   git push origin --delete <old-name>
+   ```
+   Ask before deleting the old remote branch. Keep `backup/<branch>` until the work is merged.
+9. **Write the state file**, close with the card, and end with `Type: /git finish`.
+
+**If the branch turns out to be a throwaway** (a test, no real work): say so plainly, then offer cleanup — `git branch -d <name>` locally and `git push origin --delete <name>`. Never delete without a yes.
 
 ## Ending every action
 

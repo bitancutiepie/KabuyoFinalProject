@@ -20,14 +20,15 @@ Group of 4. Confirmed allowed for this project.
 
 ---
 
-## The four rules
+## The five rules
 
 1. **`main` and `dev` are read-only for everyone except the owner.** You never push to them. You work on your own branch and send it back as a pull request.
 2. **One task = one branch = one pull request.** When the owner gives you a feature, you start a branch. When it works, you send it. Then you stop and wait.
 3. **You touch only the files the task lists.** If you think another file needs changing, say so — do not edit it.
 4. **New styling or scripting for a feature goes in its own new file**, named after the page: `public/css/reserve.css`, `public/js/reserve.js`. The big shared `styles.css` and `main.js` stay with the owner.
+5. **Push your branch the same day you create it.** Work that only exists on your laptop is invisible to the owner, cannot be reviewed, and cannot be recovered if your machine breaks. `/git start` points you at this already — but if you ever work outside the helper, push first, ask questions later.
 
-The reason for rule 4: the shared files are the only place two people can overwrite each other's work. Separate files make that impossible.
+Why rule 4 matters: the shared files are the only place two people can overwrite each other's work. Separate files make that impossible.
 
 ---
 
