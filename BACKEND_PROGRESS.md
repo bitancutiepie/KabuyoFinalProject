@@ -100,6 +100,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ---
 
+## What is left (front end only — every endpoint is live)
+
+The only known gaps. All three are page-local: no server or shared file needs to
+change, and the API already returns everything each page needs.
+
+| Task | Files | What to do |
+|---|---|---|
+| Make the detail page follow the link | `public/car-details.html`, `public/js/car-details.js` (new) | Cards now link to `car-details.html?carId=N`. Read the parameter and render `GET /api/cars/:id` — title, price, specs, gallery, and the reviews list from `GET /api/cars/:id/reviews`. |
+| Reserve links should pass the car | `public/compare.html` | `reserve.html?carId=N`. The reserve page already renders whatever car the id points at; without it, it falls back to car 1. |
+| Wire the remaining forms | `public/contact.html`, `public/test-drive.html` | `POST /api/inquiries` and `POST /api/test-drives` are live and accept the field names already in the markup. Show `error.fields` inline. |
+
+Rule of thumb: if a page needs a new field in a response, ask first — the
+contract in `docs/API.md` changes before the code does.
+
+---
+
 ## Verified against the live database
 
 | Check | Result |
