@@ -28,9 +28,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] **Smoke test: 25/25 passing**
 
 ## Phase 1 — Cars read API
+
 - [x] Backend side: list, filters, facets, detail, compare — live
-- [ ] `cars.js` renders from the API instead of 6 hardcoded cards
-- [ ] Filter badges fed by `/api/cars/facets`
+- [x] `cars.html` grid renders from `GET /api/cars` (`js/cars.js`); the six
+      hand-written cards are gone, so a car added in the console appears here
+- [x] URL filters (`?make=&bodyType=&budget=`) reach the sidebar on load
+- [!] `car-details.html` still shows one fixed car — the grid now links with
+      `?carId=`, so that page only needs to read the parameter
 
 ## Phase 2 — Auth ✅ DONE
 
@@ -86,8 +90,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] `POST /api/reviews` — published under the session's name, queued as `pending`
 - [x] One review per account per car → `409 ALREADY_REVIEWED`
 
-## Phase 7 — Hardening
-- [ ] Postman collection, CI workflow, release to `main`
+## Phase 7 — Hardening ✅ DONE
+
+- [x] `scripts/check.js` — parses every shipped JS file (46 today)
+- [x] `npm test` = `check` + `smoke`
+- [x] GitHub Actions CI — parse check always; smoke when DB secrets exist
+- [x] Postman collection — 28 requests, cookie jar handles the session
+- [x] Released to `main`
 
 ---
 

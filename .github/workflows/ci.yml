@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Always runs. No secrets needed, so a pull request from any branch gets a
+  # verdict: every shipped JavaScript file must at least parse.
+  syntax:
+    name: Parse check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+
+  # Only runs when the repository has a database configured. The suite talks to
+  # the real TiDB instance (the project's whole point is a shared database), so
+  # without the secret there is nothing honest to test against.
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    needs: syntax
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Write .env from repository secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          if [ -z "$DB_HOST" ]; then
+            echo "No DB_HOST secret configured — skipping the smoke suite."
+            echo "SKIP_SMOKE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          {
+            echo "NODE_ENV=test"
+            echo "PORT=5000"
+            echo "DB_HOST=$DB_HOST"
+            echo "DB_PORT=${DB_PORT:-4000}"
+            echo "DB_USER=$DB_USER"
+            echo "DB_PASSWORD=$DB_PASSWORD"
+            echo "DB_NAME=${DB_NAME:-kabuyo}"
+            echo "DB_SSL=true"
+            echo "DB_SSL_VERIFY=false"
+            echo "JWT_SECRET=${JWT_SECRET:-ci-only-secret-value-not-used-in-production}"
+            echo "RESERVATION_HOURS=48"
+            echo "DEPOSIT_RATE=0.02"
+            echo "COMMISSION_RATE=0.065"
+          } > .env
+
+      - name: Seed the database if it is empty
+        if: ${{ env.SKIP_SMOKE != '1' }}
+        run: npm run db:seed || true
+
+      - name: Run the smoke suite
+        if: ${{ env.SKIP_SMOKE != '1' }}
+        run: npm run smoke

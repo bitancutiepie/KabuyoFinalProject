@@ -1,0 +1,511 @@
+{
+  "info": {
+    "name": "KaBuyo API",
+    "description": "KaBuyo automotive marketplace — Node/Express REST API.\n\nHOW TO USE\n1. Set `baseUrl` (default http://localhost:5000).\n2. Run **Auth → Sign in (buyer)** first. Postman keeps the httpOnly cookie in its cookie jar and sends it on every later request, exactly like a browser.\n3. Run **Auth → Sign in (admin)** before the Admin folder.\n4. **Reservations → Place a hold** stores `reservationId` and `reservationRef` as collection variables for the receipt/cancel requests that follow.\n\nCHANGING THE DATA\nThese requests write to the shared TiDB database. Re-running *Place a hold* while a hold is live correctly returns 409 CAR_ALREADY_HELD — cancel it first (PATCH /:id/cancel) or pick another `carId`.\n\nSeeded accounts: admin@kabuyo.ph / Admin123!, buyer@kabuyo.ph / Buyer123!.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "carId", "value": "1" },
+    { "key": "reservationId", "value": "" },
+    { "key": "reservationRef", "value": "" },
+    { "key": "consignmentRef", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('database reachable', () => pm.expect(pm.response.json().data.database.reachable).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "List cars (filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cars?brand=Toyota&sort=price-asc&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars"],
+              "query": [
+                { "key": "brand", "value": "Toyota" },
+                { "key": "sort", "value": "price-asc" },
+                { "key": "limit", "value": "12" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('returns an items array', () => pm.expect(pm.response.json().data.items).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Facets (sidebar counts)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/cars/facets", "host": ["{{baseUrl}}"], "path": ["api", "cars", "facets"] }
+          }
+        },
+        {
+          "name": "Car detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cars/{{carId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "{{carId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compare two cars",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cars/compare?ids=1,2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "compare"],
+              "query": [{ "key": "ids", "value": "1,2" }]
+            }
+          }
+        },
+        {
+          "name": "Published reviews",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cars/{{carId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "{{carId}}", "reviews"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Tester\",\n  \"email\": \"postman+{{$timestamp}}@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"password\": \"Postman123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('no password hash in the response', () => pm.expect(pm.response.text()).to.not.include('$2b$'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"buyer@kabuyo.ph\",\n  \"password\": \"Buyer123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('cookie is httpOnly', () => {",
+                  "  const raw = pm.response.headers.get('set-cookie') || '';",
+                  "  pm.expect(raw.toLowerCase()).to.include('httponly');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@kabuyo.ph\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('admin session', () => pm.expect(pm.response.json().data.user.role).to.eql('admin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Place a hold",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carId\": {{carId}},\n  \"buyerName\": \"Demo Buyer\",\n  \"buyerEmail\": \"buyer@kabuyo.ph\",\n  \"buyerPhone\": \"+63 917 000 0002\",\n  \"contactMethod\": \"phone\",\n  \"notes\": \"Postman run\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reservations", "host": ["{{baseUrl}}"], "path": ["api", "reservations"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.reservation) {",
+                  "  pm.collectionVariables.set('reservationId', body.data.reservation.id);",
+                  "  pm.collectionVariables.set('reservationRef', body.data.reservation.ref);",
+                  "  pm.test('deposit is 2% of the list price', () => {",
+                  "    pm.expect(body.data.reservation.deposit).to.eql(Math.round(body.data.reservation.car.price * 0.02));",
+                  "  });",
+                  "} else {",
+                  "  pm.test('conflict explained', () => pm.expect(body.error.code).to.eql('CAR_ALREADY_HELD'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My reservations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "me"]
+            }
+          }
+        },
+        {
+          "name": "Receipt",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationRef}}/receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationRef}}", "receipt"]
+            }
+          }
+        },
+        {
+          "name": "Cancel hold",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consignment",
+      "item": [
+        {
+          "name": "Submit a car to sell",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "brand", "value": "Toyota", "type": "text" },
+                { "key": "model", "value": "Fortuner", "type": "text" },
+                { "key": "year", "value": "2019", "type": "text" },
+                { "key": "mileage", "value": "48000", "type": "text" },
+                { "key": "price", "value": "1250000", "type": "text" },
+                { "key": "transmission", "value": "automatic", "type": "text" },
+                { "key": "fuel", "value": "diesel", "type": "text" },
+                { "key": "sellerName", "value": "Postman Tester", "type": "text" },
+                { "key": "sellerContact", "value": "+63 917 000 0000", "type": "text" },
+                { "key": "sellerEmail", "value": "postman@kabuyo.test", "type": "text" },
+                { "key": "consent", "value": "on", "type": "text" },
+                { "key": "photos", "src": [], "type": "file" },
+                { "key": "shotTypes", "value": "front-straight", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sell-submissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sell-submissions"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('commission is 6.5%', () => {",
+                  "  pm.expect(pm.response.json().data.submission.pricing.commissionAmount).to.eql(81250);",
+                  "});",
+                  "pm.collectionVariables.set('consignmentRef', pm.response.json().data.submission.ref);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My consignments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/sell-submissions/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sell-submissions", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Engagement",
+      "item": [
+        {
+          "name": "Send an inquiry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carId\": {{carId}},\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"message\": \"Is this unit still available for a viewing this weekend?\",\n  \"type\": \"general\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/inquiries", "host": ["{{baseUrl}}"], "path": ["api", "inquiries"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request a test drive",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carId\": {{carId}},\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"preferredDate\": \"2099-01-15\",\n  \"preferredTime\": \"morning\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/test-drives", "host": ["{{baseUrl}}"], "path": ["api", "test-drives"] }
+          }
+        },
+        {
+          "name": "Post a review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carId\": {{carId}},\n  \"rating\": 5,\n  \"body\": \"Spotless unit, the handover was painless.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('queued for moderation', () => pm.expect(pm.response.json().data.review.status).to.eql('pending'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "analytics", "summary"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK (admin cookie required)', () => pm.response.to.have.status(200));",
+                  "pm.test('all five chart feeds present', () => {",
+                  "  const charts = pm.response.json().data.charts;",
+                  "  pm.expect(charts).to.have.all.keys('sales', 'topBrands', 'inventory', 'priceBands', 'funnel');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inventory list",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "cars"]
+            }
+          }
+        },
+        {
+          "name": "Add a vehicle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockNo\": \"PM-{{$timestamp}}\",\n  \"brand\": \"Toyota\",\n  \"model\": \"Wigo\",\n  \"variant\": \"G\",\n  \"year\": 2022,\n  \"price\": 610000,\n  \"bodyType\": \"hatchback\",\n  \"mileageKm\": 12000,\n  \"transmission\": \"automatic\",\n  \"fuel\": \"gasoline\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "cars"]
+            }
+          }
+        },
+        {
+          "name": "Reservation ledger",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations"]
+            }
+          }
+        },
+        {
+          "name": "Consignment queue",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/sell-submissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "sell-submissions"]
+            }
+          }
+        },
+        {
+          "name": "Inquiry inbox",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/inquiries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "inquiries"]
+            }
+          }
+        },
+        {
+          "name": "Test drive schedule",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/test-drives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "test-drives"]
+            }
+          }
+        },
+        {
+          "name": "Review moderation queue",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reviews?status=pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reviews"],
+              "query": [{ "key": "status", "value": "pending" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

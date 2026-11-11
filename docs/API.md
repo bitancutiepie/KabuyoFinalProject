@@ -22,11 +22,18 @@ The server serves the API **and** the site, so open `http://localhost:5000/cars.
 |---|---|---|
 | `npm run dev` | everyone | Server with auto-reload |
 | `npm run start` | everyone | Server, no reload |
-| `npm run smoke` | everyone | 25 assertions against the live DB |
+| `npm run check` | everyone | Parses every JavaScript file (no database needed) |
+| `npm test` | everyone | `check` + `smoke` |
+| `npm run smoke` | everyone | 112 assertions against the live DB |
 | `npm run db:seed` | everyone | Adds demo rows **only if the DB is empty** |
+| `npm run db:views` | owner | Replaces the analytics views without touching data |
 | `npm run db:reset` | **owner only** | Drops and rebuilds the database |
 
 Check it is alive: <http://localhost:5000/api/health>
+
+**Postman:** import `docs/Kabuyo.postman_collection.json` (28 requests, every
+endpoint). Run **Auth → Sign in (buyer)** first — Postman keeps the httpOnly
+cookie in its jar and reuses it, so the rest of the collection just works.
 
 ```json
 { "ok": true, "data": { "status": "ok", "database": { "reachable": true, "latencyMs": 42 } } }
