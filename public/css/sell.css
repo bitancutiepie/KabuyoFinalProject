@@ -962,3 +962,47 @@
     display: none !important;
   }
 }
+
+/* -- Submission feedback ---------------------------------------------------
+   Added with the real submit. Field errors come back from the API, so the
+   page needs one place to show them. */
+
+.sell-alert {
+  display: none;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sell-alert.is-visible {
+  display: block;
+}
+
+.sell-alert.is-error {
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.auth-input-dark.has-error,
+.field select.has-error {
+  border-color: rgba(248, 113, 113, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+}
+
+.sell-success-payout {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #9ca3af;
+  line-height: 1.6;
+}
+
+.sell-success-payout strong {
+  color: #ffffff;
+}
+
+#sell-submit[disabled] {
+  cursor: not-allowed;
+}

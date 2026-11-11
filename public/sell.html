@@ -82,9 +82,10 @@
           <!-- Success panel (hidden until submitted) -->
           <section id="sell-success" class="sell-success" hidden>
             <div class="sell-success-icon"><span class="material-symbols-outlined">check_circle</span></div>
-            <h3>Submission ready</h3>
-            <p>Your vehicle dossier has been prepared and marked for review.</p>
+            <h3>Submission received</h3>
+            <p id="success-message">Your vehicle dossier is on file. Our acquisition team reviews new consignments within one business day.</p>
             <div class="sell-success-ref">Reference <strong id="success-ref">&mdash;</strong></div>
+            <p id="success-payout" class="sell-success-payout"></p>
             <div class="sell-actions">
               <button type="button" class="btn-auth-white" id="success-download">Print / save as PDF</button>
               <button type="button" class="btn-ghost" id="success-again">Start another submission</button>
@@ -92,6 +93,8 @@
           </section>
 
           <div id="sell-form-body">
+
+            <p id="sell-alert" class="sell-alert" role="alert"></p>
 
             <!-- VEHICLE INFORMATION -->
             <section class="sell-section" id="section-vehicle">
@@ -283,7 +286,7 @@
               <div id="review-dossier" class="dossier"></div>
 
               <label class="checkbox-label sell-consent">
-                <input type="checkbox" id="sell-consent">
+                <input type="checkbox" id="sell-consent" name="consent">
                 <span>I confirm that the vehicle information and photos are accurate, and I agree to be contacted by CJM Auto Garage about this submission.</span>
               </label>
 
@@ -351,6 +354,7 @@
 
   </div>
 
+  <script src="js/api.js"></script>
   <script src="js/sell.js"></script>
 
 </body>

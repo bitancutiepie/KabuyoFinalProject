@@ -474,6 +474,117 @@ function downloadDossier() {
   if (wasHidden) body.hidden = true;
 }
 
+/* ---------------------------------------------------------------------------
+   Submission
+   ------------------------------------------------------------------------- */
+
+function showAlert(message) {
+  const box = $('#sell-alert');
+  if (!box) return;
+  box.textContent = message || '';
+  box.className = message ? 'sell-alert is-visible is-error' : 'sell-alert';
+}
+
+function clearFieldErrors() {
+  document.querySelectorAll('#sell-form .has-error').forEach((node) => node.classList.remove('has-error'));
+}
+
+const FIELD_INPUT = {
+  brand: 'car-brand',
+  brandOther: 'car-brand-other',
+  model: 'car-model',
+  modelOther: 'car-model-other',
+  year: 'car-year',
+  mileage: 'car-mileage',
+  price: 'sell-price',
+  sellerName: 'seller-name',
+  sellerContact: 'seller-contact',
+  sellerEmail: 'seller-email',
+  consent: 'sell-consent',
+  photos: 'photo-count',
+};
+
+function paintFieldErrors(error) {
+  const fields = (error && error.fields) || {};
+  let first = null;
+
+  Object.keys(fields).forEach((name) => {
+    const id = FIELD_INPUT[name];
+    const node = id ? document.getElementById(id) : null;
+    if (node) node.classList.add('has-error');
+    if (!first) first = fields[name];
+  });
+
+  return first;
+}
+
+/** Builds the multipart body: the form's own fields plus the photo files. */
+function buildSubmission() {
+  const data = new FormData($('#sell-form'));
+
+  Object.keys(photos).forEach((shotId) => {
+    const entry = photos[shotId];
+    if (!entry || !entry.file) return;
+    data.append('photos', entry.file, entry.file.name);
+    data.append('shotTypes', shotId);
+  });
+
+  return data;
+}
+
+async function submitSubmission(button) {
+  showAlert('');
+  clearFieldErrors();
+
+  if (missingItems().length) {
+    updateGate();
+    return;
+  }
+
+  if (!window.KabuyoApi) {
+    showAlert('The KaBuyo service could not be reached. Refresh the page and try again.');
+    return;
+  }
+
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = 'SUBMITTING...';
+
+  try {
+    const result = await window.KabuyoApi.sell.submit(buildSubmission());
+    const submission = result.submission;
+
+    // The printed dossier and the on-screen panel must show the same reference.
+    refId = submission.ref;
+
+    $('#success-ref').textContent = submission.ref;
+    $('#success-message').textContent =
+      'Your ' + submission.vehicle.year + ' ' + submission.vehicle.brand + ' ' +
+      submission.vehicle.model + ' is on file. Our acquisition team reviews new consignments within one business day.';
+
+    const payout = $('#success-payout');
+    if (payout) {
+      payout.innerHTML =
+        'Asking <strong>' + peso(submission.pricing.askingPrice) + '</strong> &middot; ' +
+        'commission <strong>' + peso(submission.pricing.commissionAmount) + '</strong> (' +
+        submission.pricing.commissionRateLabel + ') &middot; ' +
+        'your net payout <strong>' + peso(submission.pricing.netPayout) + '</strong>';
+    }
+
+    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
+
+    $('#sell-form-body').hidden = true;
+    $('#sell-success').hidden = false;
+    $('#sell-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (error) {
+    const first = paintFieldErrors(error);
+    showAlert(first || error.message || 'Could not submit your consignment. Please try again.');
+    button.disabled = false;
+    button.innerHTML = original;
+    $('#sell-alert').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const brandSelect = $('#car-brand');
   Object.keys(VEHICLE_DATA).sort().forEach((brand) => brandSelect.add(new Option(brand, brand)));
@@ -527,14 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#sell-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (missingItems().length) {
-      updateGate();
-      return;
-    }
-    $('#success-ref').textContent = refId;
-    $('#sell-form-body').hidden = true;
-    $('#sell-success').hidden = false;
-    $('#sell-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    submitSubmission($('#sell-submit'));
   });
 
   loadDraft();

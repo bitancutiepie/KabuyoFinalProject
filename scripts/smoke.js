@@ -6,6 +6,8 @@
  */
 process.env.NODE_ENV = 'test';
 
+const fs = require('fs');
+const path = require('path');
 const app = require('../server/app');
 const db = require('../server/config/db');
 
@@ -295,6 +297,72 @@ async function main() {
     method: 'POST', cookie: buyerCookie, body: { carId: 1, buyerPhone: '+63 917 000 0003' },
   })).body?.error?.code === 'CAR_UNAVAILABLE');
 
+  // ── consignment (sell) submissions ────────────────────────────────────
+  function buildForm(overrides = {}) {
+    const form = new FormData();
+    const base = {
+      brand: 'Toyota',
+      model: 'Fortuner',
+      year: '2019',
+      mileage: '48,000',
+      price: '1,250,000',
+      transmission: 'automatic',
+      fuel: 'diesel',
+      condition: 'excellent',
+      sellerName: 'Smoke Tester',
+      sellerContact: '+63 917 000 0000',
+      sellerEmail: 'smoke@kabuyo.test',
+      consent: 'on',
+      ...overrides,
+    };
+    Object.entries(base).forEach(([key, value]) => {
+      if (value !== null) form.append(key, value);
+    });
+    form.append('photos', new Blob([Buffer.from('fake-jpeg-bytes')], { type: 'image/jpeg' }), 'front.jpg');
+    form.append('shotTypes', 'front-straight');
+    return form;
+  }
+
+  const noVehicle = await fetch(`${base}/api/sell-submissions`, { method: 'POST', body: buildForm({ brand: '' }) });
+  const noVehicleBody = await noVehicle.json();
+  check('consignment without a brand → 400', noVehicle.status === 400);
+  check('consignment error is field-scoped', Boolean(noVehicleBody?.error?.fields?.brand));
+
+  const noPhoto = new FormData();
+  noPhoto.append('brand', 'Toyota');
+  noPhoto.append('model', 'Fortuner');
+  noPhoto.append('year', '2019');
+  noPhoto.append('price', '1250000');
+  noPhoto.append('sellerName', 'Smoke Tester');
+  noPhoto.append('sellerContact', '+63 917 000 0000');
+  noPhoto.append('sellerEmail', 'smoke@kabuyo.test');
+  noPhoto.append('consent', 'on');
+  const photoMissing = await fetch(`${base}/api/sell-submissions`, { method: 'POST', body: noPhoto });
+  const photoMissingBody = await photoMissing.json();
+  check('consignment without a photo → 400', photoMissing.status === 400);
+  check('photo error is field-scoped', Boolean(photoMissingBody?.error?.fields?.photos));
+
+  const sellRes = await fetch(`${base}/api/sell-submissions`, {
+    method: 'POST',
+    body: buildForm(),
+    headers: { Cookie: buyerCookie },
+  });
+  const sellBody = await sellRes.json();
+  const submission = sellBody?.data?.submission;
+  check('consignment submission → 201', sellRes.status === 201);
+  check('submission returns a reference', /^KB-SELL-\d{6}$/.test(submission?.ref || ''));
+  check('commission is 6.5% of the asking price', submission?.pricing?.commissionAmount === 81250);
+  check('net payout is the asking price minus commission', submission?.pricing?.netPayout === 1168750);
+  check('submission stores the photo', submission?.photos === 1);
+
+  const mineSell = await call(base, '/api/sell-submissions/me', { cookie: buyerCookie });
+  check('my consignments list the submission', (mineSell.body?.data?.items || []).some((s) => s.ref === submission.ref));
+
+  const peekSell = await call(base, `/api/sell-submissions/${submission.ref}`, {
+    cookie: adminLogin.cookie,
+  });
+  check('admin can read a submission by reference', peekSell.status === 200);
+
   // ── auth: logout ──────────────────────────────────────────────────────
   const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
   check('logout → 200', out.status === 200);
@@ -322,6 +390,27 @@ async function main() {
       [smokeUser.id]
     );
     await db.execute('DELETE FROM reservations WHERE user_id = ?', [smokeUser.id]);
+
+    // Consignments: unlink the photos on disk before the rows go, otherwise the
+    // uploads directory fills with files nothing points at.
+    const uploads = await db.query(
+      `SELECT p.file_path FROM sell_photos p
+       JOIN sell_submissions s ON s.id = p.submission_id
+       WHERE s.user_id = ?`,
+      [smokeUser.id]
+    );
+    uploads.forEach((row) => {
+      const file = path.join(__dirname, '..', 'server', 'uploads', path.basename(row.file_path));
+      try {
+        fs.unlinkSync(file);
+      } catch {
+        /* already gone */
+      }
+    });
+    await db.execute(
+      'DELETE FROM sell_submissions WHERE user_id = ?',
+      [smokeUser.id]
+    );
 
     // Leave the showroom exactly as this run found it.
     if (touchedCars.length) {
