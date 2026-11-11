@@ -1,10 +1,13 @@
-/** Reviews — reading is live, posting lands in Phase 6. */
+/** Reviews — reading published ones is live, writing queues them for moderation. */
 const express = require('express');
+const { body } = require('express-validator');
 const asyncHandler = require('../utils/asyncHandler');
 const { ok } = require('../utils/respond');
 const { AppError } = require('../middleware/errors');
+const { validate } = require('../middleware/validate');
+const engagement = require('../models/engagement.model');
+const audit = require('../utils/audit');
 const db = require('../config/db');
-const stub = require('./_stub');
 
 const router = express.Router();
 
@@ -39,6 +42,58 @@ router.get(
 );
 
 // POST /api/reviews
-router.post('/reviews', stub('Posting a review', 6));
+router.post(
+  '/reviews',
+  [
+    body('carId').isInt({ min: 1 }).withMessage('Choose a vehicle to review.'),
+    body('rating')
+      .isInt({ min: 1, max: 5 })
+      .withMessage('Give the vehicle a rating from 1 to 5.'),
+    body('body')
+      .optional({ checkFalsy: true })
+      .trim()
+      .isLength({ max: 2000 })
+      .withMessage('Keep your review under 2000 characters.'),
+    body('authorName').optional({ checkFalsy: true }).trim().isLength({ max: 120 }),
+  ],
+  validate,
+  asyncHandler(async (req, res) => {
+    // A signed-in review is published under the account's name — the client
+    // cannot choose somebody else's name to post under.
+    let authorName = String(req.body.authorName || '').trim();
+
+    if (req.user) {
+      const account = await db.one('SELECT full_name FROM users WHERE id = ?', [req.user.id]);
+      if (account && account.full_name) authorName = account.full_name;
+    }
+
+    if (authorName.length < 2) {
+      throw AppError.badRequest('Enter the name to publish with.', {
+        authorName: 'Enter the name to publish with.',
+      });
+    }
+
+    const review = await engagement.createReview(
+      { ...req.body, authorName, body: req.body.body },
+      req.user ? req.user.id : null
+    );
+
+    if (req.user) {
+      await audit.log(req.user.id, 'review.create', 'reviews', review.id);
+    }
+
+    return ok(
+      res,
+      {
+        review: {
+          id: review.id,
+          status: review.status,
+          message: 'Thanks — your review is queued for moderation and appears once approved.',
+        },
+      },
+      201
+    );
+  })
+);
 
 module.exports = router;

@@ -15,9 +15,7 @@ const SELECT = `
   FROM sell_submissions s
 `;
 
-function makeRef(prefix) {
-  return `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-}
+const { makeRef } = require('../utils/ref');
 
 function toSubmission(row) {
   if (!row) return null;

@@ -363,6 +363,83 @@ async function main() {
   });
   check('admin can read a submission by reference', peekSell.status === 200);
 
+  // ── inquiries, test drives, reviews ───────────────────────────────────
+  const inquiry = await call(base, '/api/inquiries', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { name: 'Smoke Tester', email: 'smoke@kabuyo.test', message: 'Is this unit still available for viewing this weekend?', carId: 1 },
+  });
+  check('inquiry → 201', inquiry.status === 201);
+  check('inquiry returns a reference', /^KB-INQ-\d{6}$/.test(inquiry.body?.data?.inquiry?.ref || ''));
+
+  const shortInquiry = await call(base, '/api/inquiries', {
+    method: 'POST',
+    body: { name: 'Smoke Tester', email: 'smoke@kabuyo.test', message: 'hi' },
+  });
+  check('one-word inquiry → 400, field-scoped', shortInquiry.status === 400 && Boolean(shortInquiry.body?.error?.fields?.message));
+
+  const phantomCar = await call(base, '/api/inquiries', {
+    method: 'POST',
+    body: { name: 'Smoke Tester', email: 'smoke@kabuyo.test', message: 'About a car that is not in the database.', carId: 9999 },
+  });
+  check('inquiry about a missing car → 404', phantomCar.status === 404);
+
+  const testDrive = await call(base, '/api/test-drives', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: {
+      name: 'Smoke Tester',
+      email: 'smoke@kabuyo.test',
+      phone: '+63 917 000 0000',
+      carId: 1,
+      preferredDate: '2099-01-15',
+      preferredTime: 'morning',
+    },
+  });
+  check('test drive request → 201', testDrive.status === 201);
+  check('test drive returns a reference', /^KB-TD-\d{6}$/.test(testDrive.body?.data?.testDrive?.ref || ''));
+
+  const pastDrive = await call(base, '/api/test-drives', {
+    method: 'POST',
+    body: {
+      name: 'Smoke Tester',
+      email: 'smoke@kabuyo.test',
+      phone: '+63 917 000 0000',
+      preferredDate: '2001-01-01',
+    },
+  });
+  check('test drive in the past → 400', pastDrive.status === 400 && Boolean(pastDrive.body?.error?.fields?.preferredDate));
+
+  const before = await get(base, '/api/cars/1/reviews');
+  const review = await call(base, '/api/reviews', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, rating: 5, body: 'Spotless unit, the handover was painless.' },
+  });
+  check('posting a review → 201', review.status === 201);
+  check('a new review is queued, not published', review.body?.data?.review?.status === 'pending');
+
+  const after = await get(base, '/api/cars/1/reviews');
+  check(
+    'a pending review is not visible to the public',
+    (after.body?.data?.items || []).length === (before.body?.data?.items || []).length
+  );
+
+  const duplicateReview = await call(base, '/api/reviews', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, rating: 4 },
+  });
+  check('reviewing the same car twice → 409', duplicateReview.status === 409);
+  check('the duplicate error keeps the same envelope', duplicateReview.body?.error?.code === 'ALREADY_REVIEWED');
+
+  const badRating = await call(base, '/api/reviews', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, rating: 9 },
+  });
+  check('rating outside 1-5 → 400', badRating.status === 400);
+
   // ── auth: logout ──────────────────────────────────────────────────────
   const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
   check('logout → 200', out.status === 200);
@@ -411,6 +488,10 @@ async function main() {
       'DELETE FROM sell_submissions WHERE user_id = ?',
       [smokeUser.id]
     );
+
+    await db.execute('DELETE FROM inquiries WHERE user_id = ?', [smokeUser.id]);
+    await db.execute('DELETE FROM test_drives WHERE user_id = ?', [smokeUser.id]);
+    await db.execute('DELETE FROM reviews WHERE user_id = ?', [smokeUser.id]);
 
     // Leave the showroom exactly as this run found it.
     if (touchedCars.length) {

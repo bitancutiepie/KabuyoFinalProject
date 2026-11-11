@@ -39,10 +39,7 @@ const PUBLIC_COLUMNS = `
   deposit_amount, created_at, expires_at, updated_at
 `;
 
-/** Human-friendly, unique-enough identifier: KB-RES-482913. */
-function makeRef(prefix) {
-  return `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-}
+const { makeRef } = require('../utils/ref');
 
 function toReservation(row) {
   if (!row) return null;
