@@ -7,17 +7,20 @@
  *
  * Design notes
  * ------------
- * 1. Remaining time is always computed as `expiresAt - Date.now()`. It is never
- *    decremented from a counter, so a sleeping laptop, a frozen tab or a page
- *    left open for two days still shows the truth.
- * 2. One interval updates only the digit text nodes. The list is re-rendered
+ * 1. The ledger lives in the database, not in this browser. Reservations are
+ *    read from `GET /api/reservations/me`, which means the same list appears on
+ *    a phone, a laptop and a lab computer — and clearing site data no longer
+ *    destroys a buyer's reservations.
+ * 2. Remaining time is still computed as `expiresAt - Date.now()`, never
+ *    decremented from a counter, so a sleeping laptop or a frozen tab shows the
+ *    truth the moment it wakes.
+ * 3. One interval updates only the digit text nodes. The list is re-rendered
  *    only when something structural changes (a hold expires, a card crosses the
  *    6-hour warning threshold, or the user takes an action).
- * 3. Records live in localStorage under `kabuyo.reservations.v1`. When storage
- *    is unavailable (private mode, locked-down browser) the page keeps working
- *    from memory and says so in a notice.
- * 4. All stored values are treated as untrusted: they are validated on read and
- *    escaped on render, because anyone can edit localStorage by hand.
+ * 4. The server owns the clock. When a hold runs out, this page stops counting
+ *    and refetches; it never decides on its own that a hold is over.
+ * 5. Values coming back from the API are escaped on render. The backend is
+ *    trusted, but a car title is dealer-supplied text.
  */
 
 (function () {
@@ -27,10 +30,8 @@
      Constants
      ---------------------------------------------------------------------- */
 
-  var STORAGE_KEY = 'kabuyo.reservations.v1';
   var HOLD_MS = 48 * 60 * 60 * 1000;          // 48-hour allocation window
   var EXPIRING_SOON_MS = 6 * 60 * 60 * 1000;  // amber threshold
-  var DEPOSIT_RATE = 0.02;                    // matches reserve.html: 2.0%
   var TICK_MS = 1000;
   var DEALER = 'CJM Auto Garage — Batangas Flagship Pavilion';
 
@@ -46,9 +47,8 @@
   var recordIndex = Object.create(null); // id -> record, rebuilt on render
   var activeFilter = 'all';
   var timerHandle = null;
-  var storageOk = true;
-  var memoryFallback = [];
   var lastScreenReaderMinute = -1;
+  var loading = false;
 
   var dom = {};
 
@@ -71,10 +71,6 @@
     return '₱' + Math.round(value).toLocaleString('en-PH');
   }
 
-  function depositFor(price) {
-    return Math.round(Number(price) * DEPOSIT_RATE);
-  }
-
   function escapeHtml(value) {
     return String(value === null || value === undefined ? '' : value)
       .replace(/&/g, '&amp;')
@@ -86,16 +82,6 @@
 
   function setText(node, text) {
     if (node && node.textContent !== text) node.textContent = text;
-  }
-
-  function relativeFrom(ms) {
-    var minutes = Math.round(ms / 60000);
-    if (minutes < 1) return 'just now';
-    if (minutes < 60) return minutes + ' min ago';
-    var hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours + ' hour' + (hours === 1 ? '' : 's') + ' ago';
-    var days = Math.floor(hours / 24);
-    return days + ' day' + (days === 1 ? '' : 's') + ' ago';
   }
 
   function dateLabel(iso) {
@@ -121,85 +107,50 @@
   }
 
   /* ------------------------------------------------------------------------
-     Storage
+     API → view model
      ---------------------------------------------------------------------- */
 
-  function detectStorage() {
-    try {
-      var probe = '__kabuyo_probe__';
-      window.localStorage.setItem(probe, '1');
-      window.localStorage.removeItem(probe);
-      return true;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function isUsableRecord(item) {
-    return Boolean(item) &&
-      typeof item === 'object' &&
-      typeof item.id === 'string' &&
-      item.id.length > 0 &&
-      Boolean(parseDate(item.expiresAt));
-  }
-
-  function normaliseRecord(item) {
-    var status = item.status;
-    var known = status === STATUS_ACTIVE || status === STATUS_COMPLETED ||
-      status === STATUS_CANCELLED || status === 'expired';
-    if (!known) status = STATUS_ACTIVE;
+  /** One reservation from the API, flattened into the shape the cards use. */
+  function toRecord(item) {
+    var car = item.car || {};
     return {
-      id: item.id,
-      carId: typeof item.carId === 'string' ? item.carId : '',
-      name: typeof item.name === 'string' ? item.name : 'Reserved vehicle',
-      brand: typeof item.brand === 'string' ? item.brand : '',
-      year: Number(item.year) || null,
-      image: typeof item.image === 'string' ? item.image : 'assets/car_CAR_LISTINGS.png',
-      price: Number(item.price) || 0,
-      deposit: Number(item.deposit) || depositFor(Number(item.price) || 0),
-      dealer: typeof item.dealer === 'string' ? item.dealer : DEALER,
-      status: status,
-      createdAt: parseDate(item.createdAt) ? item.createdAt : new Date().toISOString(),
+      id: String(item.id),
+      ref: item.ref,
+      carId: car.id ? String(car.id) : '',
+      name: car.title || 'Reserved vehicle',
+      brand: car.brand || '',
+      year: car.year || null,
+      image: car.image || 'assets/car_CAR_LISTINGS.png',
+      price: Number(car.price) || 0,
+      deposit: Number(item.deposit) || 0,
+      dealer: DEALER,
+      status: item.status,
+      createdAt: item.createdAt,
       expiresAt: item.expiresAt,
-      closedAt: parseDate(item.closedAt) ? item.closedAt : null
+      closedAt: item.closedAt
     };
   }
 
-  function readStore() {
-    if (!storageOk) return memoryFallback.slice();
-
-    var raw = null;
-    try {
-      raw = window.localStorage.getItem(STORAGE_KEY);
-    } catch (err) {
-      storageOk = false;
-      showNotice('This browser is not allowing saved data, so reservations are kept in memory only for this visit.');
-      return memoryFallback.slice();
-    }
-
-    if (!raw) return [];
+  async function loadLedger() {
+    if (loading) return;
+    loading = true;
 
     try {
-      var parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) throw new Error('stored value is not a list');
-      return parsed.filter(isUsableRecord).map(normaliseRecord);
-    } catch (err) {
-      showNotice('Your saved reservations could not be read, so the ledger was started fresh. Nothing was deleted from the page.');
-      return [];
-    }
-  }
-
-  function writeStore() {
-    if (storageOk) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      var data = await window.KabuyoApi.reservations.mine();
+      records = (data.items || []).map(toRecord);
+      hideNotice();
+      renderAll();
+    } catch (error) {
+      if (error && error.status === 401) {
+        var next = encodeURIComponent('my-reservations.html');
+        window.location.href = 'signin.html?next=' + next;
         return;
-      } catch (err) {
-        storageOk = false;
-        showNotice('This browser is not allowing saved data, so reservations are kept in memory only for this visit.');
       }
+      showNotice('Could not load your reservations. Check your connection and press Refresh.');
+      if (!records.length) renderEmptyState();
+    } finally {
+      loading = false;
     }
-    memoryFallback = records.slice();
   }
 
   /* ------------------------------------------------------------------------
@@ -226,23 +177,6 @@
     return 'active';
   }
 
-  /**
-   * Persisted status only flips to expired once, so the record keeps a stable
-   * closed state instead of being recomputed from the clock forever.
-   */
-  function syncExpired(now) {
-    var changed = false;
-    records.forEach(function (record) {
-      if (record.status === STATUS_ACTIVE && isExpired(record, now)) {
-        record.status = 'expired';
-        record.closedAt = new Date(now).toISOString();
-        changed = true;
-      }
-    });
-    if (changed) writeStore();
-    return changed;
-  }
-
   function matchesFilter(record, now, filter) {
     var zone = zoneOf(record, now);
     if (filter === 'all') return true;
@@ -264,15 +198,12 @@
 
       if (openA && openB) return parseDate(a.expiresAt) - parseDate(b.expiresAt);
       if (openA !== openB) return openA ? -1 : 1;
-
-      var closedA = parseDate(a.closedAt) || parseDate(a.expiresAt) || 0;
-      var closedB = parseDate(b.closedAt) || parseDate(b.expiresAt) || 0;
-      return closedB - closedA;
+      return (parseDate(b.closedAt) || 0) - (parseDate(a.closedAt) || 0);
     });
   }
 
   /* ------------------------------------------------------------------------
-     Rendering
+     Markup
      ---------------------------------------------------------------------- */
 
   function badgeText(record, zone) {
@@ -314,21 +245,20 @@
 
   function actionsMarkup(record, zone) {
     var id = escapeHtml(record.id);
-    var viewCar = '<a class="card-action card-action-primary" href="car-details.html">View car</a>';
+    var viewCar = '<a class="card-action card-action-primary" href="car-details.html?carId=' + escapeHtml(record.carId) + '">View car</a>';
+    var receipt = '<a class="card-action" href="reservation-confirmation.html?ref=' + escapeHtml(record.ref) + '">Receipt</a>';
 
     if (zone === 'active' || zone === 'expiring') {
-      return viewCar +
+      return viewCar + receipt +
         '<button type="button" class="card-action" data-action="complete" data-id="' + id + '">Mark complete</button>' +
         '<button type="button" class="card-action card-action-danger" data-action="cancel" data-id="' + id + '">Cancel</button>';
     }
 
     if (zone === 'expired') {
-      return '<a class="card-action card-action-primary" href="cars.html">Reserve again</a>' +
-        '<button type="button" class="card-action" data-action="dismiss" data-id="' + id + '">Dismiss</button>';
+      return '<a class="card-action card-action-primary" href="cars.html">Reserve again</a>' + receipt;
     }
 
-    return viewCar +
-      '<button type="button" class="card-action" data-action="dismiss" data-id="' + id + '">Dismiss</button>';
+    return viewCar + receipt;
   }
 
   function cardMarkup(record, now) {
@@ -356,7 +286,7 @@
       '<h2 class="card-heading">' + escapeHtml(record.name) + '</h2>' +
       '<p class="card-meta">' + metaBits.join(' &middot; ') + '</p>' +
       '</div>' +
-      '<p class="card-id">' + escapeHtml(record.id) + '</p>' +
+      '<p class="card-id">' + escapeHtml(record.ref) + '</p>' +
       countdownMarkup(record, zone, remaining) +
       '<div>' +
       '<div class="card-progress-head">' +
@@ -374,6 +304,17 @@
       '</article>';
   }
 
+  /* ------------------------------------------------------------------------
+     Rendering
+     ---------------------------------------------------------------------- */
+
+  function renderEmptyState() {
+    dom.list.innerHTML = '';
+    dom.list.hidden = true;
+    dom.empty.hidden = false;
+    setText(dom.summary, 'No reservations yet.');
+  }
+
   function renderList(now) {
     var visible = sortedForView(now);
 
@@ -381,9 +322,7 @@
     records.forEach(function (record) { recordIndex[record.id] = record; });
 
     if (!records.length) {
-      dom.list.innerHTML = '';
-      dom.list.hidden = true;
-      dom.empty.hidden = false;
+      renderEmptyState();
       return;
     }
 
@@ -471,16 +410,11 @@
     var total = records.length;
     if (!total) {
       setText(dom.summary, 'No reservations yet.');
-      dom.clearAll.hidden = true;
-      // The empty state carries its own loader button; hide the duplicate.
-      dom.loadSamplesAction.hidden = true;
       return;
     }
 
     var visible = sortedForView(now).length;
     setText(dom.summary, 'Showing ' + visible + ' of ' + total + ' reservation' + (total === 1 ? '' : 's'));
-    dom.clearAll.hidden = false;
-    dom.loadSamplesAction.hidden = false;
   }
 
   function updateScreenReaderSummary(now) {
@@ -510,7 +444,6 @@
 
   function renderAll() {
     var now = Date.now();
-    syncExpired(now);
     updateKpis(now);
     updateCounts(now);
     renderList(now);
@@ -535,10 +468,16 @@
 
   function tick() {
     var now = Date.now();
-    var expiredSomething = syncExpired(now);
 
-    if (expiredSomething || zoneChangedSinceRender(now)) {
-      renderAll();
+    // A card that has just run out of time needs the server's version of the
+    // story (the reservation is now `expired` and the car is back on the floor),
+    // so refetch rather than relabel it locally.
+    if (zoneChangedSinceRender(now)) {
+      var ranOut = records.some(function (record) {
+        return record.status === STATUS_ACTIVE && isExpired(record, now);
+      });
+      if (ranOut) loadLedger();
+      else renderAll();
       return;
     }
 
@@ -565,8 +504,15 @@
      ---------------------------------------------------------------------- */
 
   function showNotice(message) {
+    if (!dom.notice) return;
     dom.notice.textContent = message;
     dom.notice.hidden = false;
+  }
+
+  function hideNotice() {
+    if (!dom.notice) return;
+    dom.notice.textContent = '';
+    dom.notice.hidden = true;
   }
 
   /* ------------------------------------------------------------------------
@@ -580,144 +526,46 @@
     return null;
   }
 
-  function cancelReservation(id) {
-    var record = findRecord(id);
-    if (!record) return;
-    var ok = window.confirm('Cancel reservation ' + record.id + '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.');
-    if (!ok) return;
-
-    record.status = STATUS_CANCELLED;
-    record.closedAt = new Date().toISOString();
-    writeStore();
-    renderAll();
-  }
-
-  function completeReservation(id) {
-    var record = findRecord(id);
-    if (!record) return;
-    var ok = window.confirm('Mark ' + record.id + ' as completed?\n\nThis simulates finalising the purchase. The hold closes and the deposit is no longer counted as held.');
-    if (!ok) return;
-
-    record.status = STATUS_COMPLETED;
-    record.closedAt = new Date().toISOString();
-    writeStore();
-    renderAll();
-  }
-
-  function dismissReservation(id) {
-    var record = findRecord(id);
-    if (!record) return;
-    var ok = window.confirm('Remove ' + record.id + ' from this browser?\n\nThe record cannot be restored. This only affects your own copy of the ledger.');
-    if (!ok) return;
-
-    records = records.filter(function (item) { return item.id !== id; });
-    writeStore();
-    renderAll();
-  }
-
-  function clearAll() {
-    if (!records.length) return;
-    var ok = window.confirm('Remove all ' + records.length + ' reservation' + (records.length === 1 ? '' : 's') + ' from this browser?\n\nThis cannot be undone.');
-    if (!ok) return;
-
-    records = [];
-    writeStore();
-    renderAll();
-  }
-
-  /* ------------------------------------------------------------------------
-     Sample data (demo only — replaced by the API when the backend lands)
-     ---------------------------------------------------------------------- */
-
-  function buildSamples(now) {
-    var minute = 60 * 1000;
-    var hour = 60 * minute;
-    var day = 24 * hour;
-
-    return [
-      {
-        id: 'KB-RES-89211',
-        carId: 'sportivo-x-2021',
-        name: '2021 Sportivo X 2.5 Ddi',
-        brand: 'Isuzu',
-        year: 2021,
-        image: 'assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png',
-        price: 720000,
-        deposit: 14400,
-        dealer: DEALER,
-        status: STATUS_ACTIVE,
-        createdAt: new Date(now - 11 * minute).toISOString(),
-        expiresAt: new Date(now - 11 * minute + HOLD_MS).toISOString()
-      },
-      {
-        id: 'KB-RES-89304',
-        carId: 'vios-2022',
-        name: '2022 Vios 1.5 G CVT',
-        brand: 'Toyota',
-        year: 2022,
-        image: 'assets/car_2022_Toyota_Vios_1_5_G_Philipp.png',
-        price: 760000,
-        deposit: 15200,
-        dealer: DEALER,
-        status: STATUS_ACTIVE,
-        createdAt: new Date(now - (HOLD_MS - 4 * hour - 12 * minute)).toISOString(),
-        expiresAt: new Date(now + 4 * hour + 12 * minute).toISOString()
-      },
-      {
-        id: 'KB-RES-88817',
-        carId: 'montero-sport-2020',
-        name: '2020 Montero Sport GT',
-        brand: 'Mitsubishi',
-        year: 2020,
-        image: 'assets/car_2020_Mitsubishi_Montero_Sport_.png',
-        price: 1420000,
-        deposit: 28400,
-        dealer: DEALER,
-        status: 'expired',
-        createdAt: new Date(now - 4 * day).toISOString(),
-        expiresAt: new Date(now - 2 * day).toISOString(),
-        closedAt: new Date(now - 2 * day).toISOString()
-      },
-      {
-        id: 'KB-RES-88102',
-        carId: 'fortuner-2023',
-        name: '2023 Fortuner 2.8 GR-S',
-        brand: 'Toyota',
-        year: 2023,
-        image: 'assets/car_2023_Toyota_Fortuner_2_8_GR_S_.png',
-        price: 2390000,
-        deposit: 47800,
-        dealer: DEALER,
-        status: STATUS_COMPLETED,
-        createdAt: new Date(now - 6 * day).toISOString(),
-        expiresAt: new Date(now - 4 * day).toISOString(),
-        closedAt: new Date(now - 5 * day).toISOString()
-      }
-    ];
-  }
-
-  function loadSamples() {
-    var now = Date.now();
-    var existing = Object.create(null);
-    records.forEach(function (record) { existing[record.id] = true; });
-
-    var fresh = buildSamples(now).filter(function (sample) {
-      return !existing[sample.id];
-    });
-
-    if (!fresh.length) {
-      window.alert('The sample reservations are already in your ledger.');
-      return;
+  function setBusy(button, busy, label) {
+    if (!button) return;
+    if (busy) {
+      button.disabled = true;
+      button.textContent = label || 'Working…';
+    } else {
+      button.disabled = false;
     }
+  }
 
-    if (records.length) {
-      var ok = window.confirm('Add ' + fresh.length + ' sample reservation' + (fresh.length === 1 ? '' : 's') + ' alongside your current list?');
-      if (!ok) return;
+  async function cancelReservation(id, button) {
+    var record = findRecord(id);
+    if (!record) return;
+    var ok = window.confirm('Cancel reservation ' + record.ref + '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.');
+    if (!ok) return;
+
+    setBusy(button, true, 'Cancelling…');
+    try {
+      await window.KabuyoApi.reservations.cancel(id);
+      await loadLedger();
+    } catch (error) {
+      showNotice(error.message || 'Could not cancel that reservation.');
+      setBusy(button, false, 'Cancel');
     }
+  }
 
-    records = records.concat(fresh.map(normaliseRecord));
-    writeStore();
-    renderAll();
+  async function completeReservation(id, button) {
+    var record = findRecord(id);
+    if (!record) return;
+    var ok = window.confirm('Mark ' + record.ref + ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.');
+    if (!ok) return;
+
+    setBusy(button, true, 'Completing…');
+    try {
+      await window.KabuyoApi.reservations.complete(id);
+      await loadLedger();
+    } catch (error) {
+      showNotice(error.message || 'Could not complete that reservation.');
+      setBusy(button, false, 'Mark complete');
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -748,26 +596,27 @@
       var id = actionButton.getAttribute('data-id');
       if (!id) return;
 
-      if (action === 'cancel') cancelReservation(id);
-      else if (action === 'complete') completeReservation(id);
-      else if (action === 'dismiss') dismissReservation(id);
+      if (action === 'cancel') cancelReservation(id, actionButton);
+      else if (action === 'complete') completeReservation(id, actionButton);
     });
 
-    dom.loadSamplesAction.addEventListener('click', loadSamples);
-    dom.loadSamplesEmpty.addEventListener('click', loadSamples);
-    dom.clearAll.addEventListener('click', clearAll);
-
-    // A second tab changing the ledger should not show stale data here.
-    window.addEventListener('storage', function (event) {
-      if (event.key !== STORAGE_KEY) return;
-      records = readStore();
-      renderAll();
-    });
+    if (dom.refresh) {
+      dom.refresh.addEventListener('click', function () {
+        setBusy(dom.refresh, true, 'Refreshing…');
+        loadLedger().then(function () {
+          setBusy(dom.refresh, false);
+          dom.refresh.textContent = 'Refresh';
+        });
+      });
+    }
 
     // Catch up immediately when the tab comes back into view instead of waiting
     // for the next tick (background tabs get their timers throttled).
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) tick();
+      if (!document.hidden) {
+        tick();
+        loadLedger();
+      }
     });
   }
 
@@ -780,14 +629,12 @@
     dom.empty = document.getElementById('empty-state');
     dom.tabs = document.getElementById('filter-tabs');
     dom.summary = document.getElementById('list-summary');
-    dom.notice = document.getElementById('storage-notice');
+    dom.notice = document.getElementById('ledger-notice');
     dom.kpiActive = document.getElementById('kpi-active');
     dom.kpiExpiring = document.getElementById('kpi-expiring');
     dom.kpiValue = document.getElementById('kpi-value');
     dom.kpiDeposits = document.getElementById('kpi-deposits');
-    dom.clearAll = document.getElementById('clear-all-action');
-    dom.loadSamplesAction = document.getElementById('load-samples-action');
-    dom.loadSamplesEmpty = document.getElementById('load-samples-empty');
+    dom.refresh = document.getElementById('refresh-action');
     dom.screenReaderSummary = document.getElementById('screen-reader-summary');
   }
 
@@ -796,14 +643,15 @@
 
     if (!dom.list || !dom.tabs) return; // page not present; nothing to do
 
-    storageOk = detectStorage();
-    if (!storageOk) {
-      showNotice('This browser is not allowing saved data, so reservations are kept in memory only for this visit.');
+    if (!window.KabuyoApi) {
+      showNotice('The KaBuyo service could not be reached. Refresh the page to try again.');
+      return;
     }
 
-    records = readStore();
+    records = [];
     renderAll();
     bindEvents();
+    loadLedger();
     startTimer();
   }
 

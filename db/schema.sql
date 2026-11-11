@@ -297,14 +297,19 @@ SELECT
 FROM cars
 GROUP BY band;
 
+-- Revenue is counted from completed reservations, not from the transactions
+-- ledger: a reservation produces one deposit row and the deposit is voided if
+-- the hold lapses, so summing transactions would report money that was never
+-- banked. A completed sale is worth the full vehicle price.
 CREATE OR REPLACE VIEW v_sales_by_month AS
 SELECT
-  DATE_FORMAT(paid_at, '%Y-%m') AS month,
-  COUNT(*)                      AS deals,
-  COALESCE(SUM(amount), 0)      AS revenue
-FROM transactions
-WHERE status = 'simulated_paid'
-GROUP BY DATE_FORMAT(paid_at, '%Y-%m');
+  DATE_FORMAT(r.updated_at, '%Y-%m')  AS month,
+  COUNT(*)                            AS deals,
+  COALESCE(SUM(c.price), 0)           AS revenue
+FROM reservations r
+JOIN cars c ON c.id = r.car_id
+WHERE r.status = 'completed'
+GROUP BY DATE_FORMAT(r.updated_at, '%Y-%m');
 
 CREATE OR REPLACE VIEW v_funnel AS
 SELECT

@@ -13,7 +13,8 @@
     "db:reset": "node scripts/db-reset.js",
     "db:seed": "node scripts/db-seed.js",
     "smoke": "node scripts/smoke.js",
-    "test": "node scripts/smoke.js"
+    "test": "node scripts/smoke.js",
+    "db:views": "node scripts/db-views.js"
   },
   "keywords": [
     "kabuyo",

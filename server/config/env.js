@@ -72,6 +72,9 @@ const config = {
 
   business: {
     reservationHours: num('RESERVATION_HOURS', 48),
+    // 2% of the list price, matching the rate reserve.html prints. Kept here so
+    // the page, the API and the receipt can never disagree about the number.
+    depositRate: num('DEPOSIT_RATE', 0.02),
     commissionRate: num('COMMISSION_RATE', 0.065),
     expirySweepSeconds: num('EXPIRY_SWEEP_SECONDS', 60),
   },

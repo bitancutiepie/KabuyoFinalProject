@@ -104,11 +104,18 @@ async function main() {
     (facets.body?.data?.bodyTypes || []).reduce((sum, f) => sum + f.count, 0) === 6
   );
 
-  // ── detail + hold ─────────────────────────────────────────────────────
+  // ── detail ────────────────────────────────────────────────────────────
   const detail = await get(base, '/api/cars/4');
   check('GET /api/cars/4 → 200', detail.status === 200);
-  check('reserved car exposes its active hold', detail.body?.data?.hold !== null);
-  check('hold reports hours remaining', detail.body?.data?.hold?.hoursLeft === 34, `hours=${detail.body?.data?.hold?.hoursLeft}`);
+  // The seeded demo hold expires 34 hours after seeding, so its presence is a
+  // fact about when the database was seeded — not something to assert here.
+  // The live hold behaviour is covered by the reservations block below, which
+  // creates its own hold and cleans it up.
+  check(
+    'detail returns a well-formed hold field',
+    detail.body?.data?.hold === null ||
+      (detail.body?.data?.hold?.hoursLeft > 0 && detail.body?.data?.hold?.hoursLeft <= 48)
+  );
 
   const missing = await get(base, '/api/cars/99999');
   check('unknown car → 404', missing.status === 404);
@@ -193,6 +200,101 @@ async function main() {
   const adminOnAdmin = await call(base, '/api/admin/analytics/summary', { cookie: adminLogin.cookie });
   check('admin passes the role gate (501 until Phase 5)', adminOnAdmin.status === 501);
 
+  // ── reservations: the 48-hour hold ────────────────────────────────────
+  const noPhone = await call(base, '/api/reservations', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1 },
+  });
+  check(
+    'reserving without a phone → 400, field-scoped',
+    noPhone.status === 400 && Boolean(noPhone.body?.error?.fields?.buyerPhone)
+  );
+
+  const hold = await call(base, '/api/reservations', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: {
+      carId: 1,
+      buyerName: 'Smoke Tester',
+      buyerEmail: 'smoke@kabuyo.test',
+      buyerPhone: '+63 917 000 0000',
+      contactMethod: 'phone',
+      notes: 'smoke run',
+    },
+  });
+  check('place a hold → 201', hold.status === 201);
+  const reservation = hold.body?.data?.reservation;
+  check('hold returns a receipt-style reference', /^KB-RES-\d{6}$/.test(reservation?.ref || ''));
+  check('deposit is 2% of the list price', reservation?.deposit === 14400);
+  check('hold has ~48 hours left', reservation?.hoursLeft >= 47 && reservation?.hoursLeft <= 48);
+  check('hold reports the remaining balance', reservation?.balance === 705600);
+
+  const heldCar = await call(base, `/api/cars/1`);
+  check('the car is now marked reserved', heldCar.body?.data?.status === 'reserved');
+  check('the car exposes its active hold', Boolean(heldCar.body?.data?.hold));
+
+  const conflict = await call(base, '/api/reservations', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, buyerPhone: '+63 917 000 0001' },
+  });
+  check('second hold on the same car → 409 CAR_ALREADY_HELD', conflict.body?.error?.code === 'CAR_ALREADY_HELD');
+
+  const mine = await call(base, '/api/reservations/me', { cookie: buyerCookie });
+  check('my reservations lists the hold', mine.body?.data?.items?.length === 1);
+  check('my reservations counts it as active', mine.body?.data?.counts?.active === 1);
+
+  const receipt = await call(base, `/api/reservations/${reservation.ref}/receipt`, {
+    cookie: buyerCookie,
+  });
+  check('receipt → 200', receipt.status === 200);
+  check('receipt carries the deposit line', receipt.body?.data?.receipt?.payment?.amount === 14400);
+  check('receipt is sealed as simulated', receipt.body?.data?.receipt?.payment?.status === 'simulated_paid');
+
+  const strangerReceipt = await call(base, '/api/reservations/KB-RES-000000/receipt', {
+    cookie: buyerCookie,
+  });
+  check("someone else's/unknown reference → 404", strangerReceipt.status === 404);
+
+  const cancelled = await call(base, `/api/reservations/${reservation.id}/cancel`, {
+    method: 'PATCH',
+    cookie: buyerCookie,
+  });
+  check('cancel → 200', cancelled.status === 200);
+  check('cancel closes the hold', cancelled.body?.data?.reservation?.status === 'cancelled');
+
+  const freeAgain = await call(base, '/api/cars/1');
+  check('cancelling releases the car', freeAgain.body?.data?.status === 'available');
+  check('the release clears the hold', freeAgain.body?.data?.hold === null);
+
+  const cancelTwice = await call(base, `/api/reservations/${reservation.id}/cancel`, {
+    method: 'PATCH',
+    cookie: buyerCookie,
+  });
+  check('cancelling twice → 409 RESERVATION_CLOSED', cancelTwice.body?.error?.code === 'RESERVATION_CLOSED');
+
+  // Reserve again, then finish the purchase, so both terminal states are real.
+  const second = await call(base, '/api/reservations', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, buyerPhone: '+63 917 000 0002' },
+  });
+  check('the car can be reserved again after a cancel → 201', second.status === 201);
+
+  const completed = await call(base, `/api/reservations/${second.body?.data?.reservation?.id}/complete`, {
+    method: 'PATCH',
+    cookie: buyerCookie,
+  });
+  check('complete → 200', completed.status === 200);
+  check('complete closes the hold as completed', completed.body?.data?.reservation?.status === 'completed');
+
+  const soldCar = await call(base, '/api/cars/1');
+  check('completing a sale marks the car sold', soldCar.body?.data?.status === 'sold');
+  check('a sold car refuses a new hold', (await call(base, '/api/reservations', {
+    method: 'POST', cookie: buyerCookie, body: { carId: 1, buyerPhone: '+63 917 000 0003' },
+  })).body?.error?.code === 'CAR_UNAVAILABLE');
+
   // ── auth: logout ──────────────────────────────────────────────────────
   const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
   check('logout → 200', out.status === 200);
@@ -207,7 +309,29 @@ async function main() {
 
   server.close();
 
-  // Remove the throwaway account this run created.
+  // Remove everything this run created, in FK order. The smoke buyer's holds
+  // must go before the account, otherwise ON DELETE SET NULL orphans them.
+  const smokeUser = await db.one('SELECT id FROM users WHERE email = ?', [email]);
+  if (smokeUser) {
+    const touchedCars = (
+      await db.query('SELECT DISTINCT car_id FROM reservations WHERE user_id = ?', [smokeUser.id])
+    ).map((row) => row.car_id);
+
+    await db.execute(
+      'DELETE FROM transactions WHERE reservation_id IN (SELECT id FROM reservations WHERE user_id = ?)',
+      [smokeUser.id]
+    );
+    await db.execute('DELETE FROM reservations WHERE user_id = ?', [smokeUser.id]);
+
+    // Leave the showroom exactly as this run found it.
+    if (touchedCars.length) {
+      await db.query(
+        "UPDATE cars SET status = 'available' WHERE id IN (?) AND status IN ('reserved', 'sold')",
+        [touchedCars]
+      );
+    }
+  }
+
   await db.execute(
     'DELETE FROM audit_log WHERE user_id IN (SELECT id FROM users WHERE email = ?)',
     [email]

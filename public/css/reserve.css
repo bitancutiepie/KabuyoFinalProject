@@ -94,3 +94,56 @@
     transition: none;
   }
 }
+
+/* -- Reservation form feedback --------------------------------------------
+   Field errors and the one-page alert. Same visual language as auth.css,
+   kept here because reserve.html does not load that file. */
+
+.form-error {
+  display: none;
+  margin: 6px 0 0;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f87171;
+}
+
+.form-error:not(:empty) {
+  display: block;
+}
+
+.auth-input-dark.has-error {
+  border-color: rgba(248, 113, 113, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+}
+
+.reserve-alert {
+  display: none;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reserve-alert.is-visible {
+  display: block;
+}
+
+.reserve-alert.is-error {
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.reserve-alert.is-notice {
+  background: rgba(96, 165, 250, 0.1);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+#confirm-reservation[disabled] {
+  opacity: 0.65;
+  cursor: progress;
+}

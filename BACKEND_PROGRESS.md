@@ -1,7 +1,7 @@
 # KaBuyo Backend — Build Progress
 
 **Live checklist.** This file is updated as work lands, so you can watch it tick.
-Branch: `feat/api-scaffold` · Target: `dev`
+Branch: `feat/api-reservations` · Target: `dev`
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
@@ -45,12 +45,20 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [ ] `account-required.html` redirect for guests on protected pages
 - [ ] Admin redirect once `public/admin/index.html` exists (Phase 5)
 
-## Phase 3 — Reservations
-- [x] 48-hour window + expiry sweeper written
+## Phase 3 — Reservations ✅ DONE
+
+- [x] 48-hour window + expiry sweeper (also voids the deposit when a hold lapses)
 - [x] One-active-hold-per-car enforced by the database (verified: duplicate rejected)
-- [ ] `POST /api/reservations` handler
-- [ ] `reserve.html` posts to the API
-- [ ] `my-reservations.js` reads `/api/reservations/me`
+- [x] `POST /api/reservations` — transaction, `SELECT … FOR UPDATE`, 2% deposit, 409 `CAR_ALREADY_HELD` / `CAR_UNAVAILABLE`
+- [x] `GET /api/reservations/me` + `counts` — replaces the `localStorage` ledger
+- [x] `PATCH /:id/cancel` (voids the deposit, frees the car) · `/complete` (car → sold)
+- [x] `GET /:ref/receipt` — owner/admin only
+- [x] `reserve.html` reads `?carId=`, posts the form, handles 409 · new `js/reserve.js`
+- [x] `reservation-confirmation.html` renders from `?ref=` with a real countdown · new `js/reservation-confirmation.js`
+- [x] `my-reservations.js` reads the API (815 → ~600 lines, no localStorage)
+- [x] Revenue view now counts completed reservations instead of receipt rows
+- [!] `car-details.html` / `compare.html` still link to `reserve.html` without
+      `?carId=` — they fall back to car 1 until those pages pass the id
 
 ## Phase 4 — Sell submissions
 - [x] Upload middleware (JPG/PNG/WebP/PDF, 5 MB, 11 files)
@@ -83,7 +91,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | Duplicate email, case-insensitive | ✅ 409 with `error.fields.email` |
 | Login failure leaks nothing | ✅ same generic 401 for wrong password and unknown email |
 | Site served from the same origin | ✅ 200 on all pages |
-| Smoke test | ✅ 42 passed, 0 failed |
+| Place a hold → 201, deposit ₱14,400, 48h window | ✅ verified in a live browser session |
+| Second hold on the same car | ✅ 409 `CAR_ALREADY_HELD` |
+| Cancel → car back to `available`, deposit voided | ✅ verified |
+| Complete → car `sold`, hold `completed` | ✅ verified, then reverted |
+| Smoke test | ✅ 66 passed, 0 failed |
 
 ## Log
 
@@ -93,3 +105,5 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | +15m | TiDB Cloud Starter verified reachable from this machine |
 | +45m | Schema + seed applied; unique-hold constraint proven |
 | +75m | Server boots, 25/25 smoke assertions pass, `docs/API.md` published |
+| Phase 2 | Auth live; 42/42 smoke assertions pass |
+| Phase 3 | Reservations live; 66/66 smoke assertions pass |

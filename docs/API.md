@@ -108,7 +108,7 @@ means one thing to review and one place to fix.
 | `GET /api/auth/me` | ✅ live |
 | `POST /api/auth/logout` | ✅ live |
 | `POST /api/auth/register` · `POST /api/auth/login` | ✅ live |
-| `POST /api/reservations` · `GET /api/reservations/me` · `PATCH /:id/cancel` · `PATCH /:id/complete` | ⏳ Phase 3 |
+| `POST /api/reservations` · `GET /api/reservations/me` · `PATCH /:id/cancel` · `PATCH /:id/complete` | ✅ live |
 | `POST /api/sell-submissions` · `GET /api/sell-submissions/me` | ⏳ Phase 4 |
 | `/api/admin/*` (inventory, review queue, analytics) | ⏳ Phase 5 |
 | `POST /api/inquiries` · `POST /api/test-drives` · `POST /api/reviews` | ⏳ Phase 6 |
@@ -273,13 +273,17 @@ Seeded accounts:
 
 ---
 
-## 7. Reservations — Phase 3
+## 7. Reservations — **live**
+
+A hold is placed inside one transaction: the car row is locked, any hold that
+has already run out is retired, and the unique index
+`uq_reservations_active_car` makes a second simultaneous hold impossible.
 
 ### `POST /api/reservations` (auth required)
 
 ```json
 {
-  "carId": 4,
+  "carId": 1,
   "buyerName": "Juan Dela Cruz",
   "buyerEmail": "juan@example.com",
   "buyerPhone": "+63 917 123 4567",
@@ -288,13 +292,35 @@ Seeded accounts:
 }
 ```
 
-`contactMethod`: `phone` | `whatsapp` | `email` — matches the radio group on
-`reserve.html`.
+`carId` is the only required field — buyer details default to the signed-in
+account, so a form only sends what it wants to override. `contactMethod`:
+`phone` | `whatsapp` | `email`, matching the radio group on `reserve.html`.
+`notes` is capped at 250 characters.
+
+The deposit is **2% of the list price**, computed on the server, and is written
+as a `simulated_paid` row in `transactions`. The car flips to `reserved` and
+`expires_at` becomes `NOW() + 48 hours`.
 
 Response `201`:
 
 ```json
-{ "refNo": "KBY-R-7K2M9Q", "expiresAt": "2026-11-13T06:12:00.000Z", "hoursLeft": 48, "depositAmount": 0 }
+{
+  "reservation": {
+    "id": 8,
+    "ref": "KB-RES-379106",
+    "status": "active",
+    "car": { "id": 1, "title": "2021 Sportivo X 2.5 Ddi", "price": 720000, "priceLabel": "₱720,000", "image": "…", "status": "reserved" },
+    "buyer": { "name": "…", "email": "…", "phone": "…", "contactMethod": "phone", "notes": null },
+    "deposit": 14400,
+    "depositLabel": "₱14,400",
+    "balance": 705600,
+    "balanceLabel": "₱705,600",
+    "createdAt": "2026-11-11T12:18:58.000Z",
+    "expiresAt": "2026-11-13T12:18:58.000Z",
+    "closedAt": null,
+    "hoursLeft": 48
+  }
+}
 ```
 
 **`409 CAR_ALREADY_HELD`** when someone else holds the car. That is the state
@@ -302,28 +328,39 @@ your reserve form must handle:
 
 ```js
 try {
-  const hold = await KabuyoApi.reservations.create(payload);
-  location.href = `reservation-confirmation.html?ref=${hold.refNo}`;
+  const { reservation } = await KabuyoApi.reservations.create(payload);
+  location.href = `reservation-confirmation.html?ref=${reservation.ref}`;
 } catch (err) {
   if (err.code === 'CAR_ALREADY_HELD') showHeldBanner(err.message);
   else KabuyoApi.showFieldErrors(form, err);
 }
 ```
 
+Other failures: `409 CAR_UNAVAILABLE` (sold or hidden), `404 NOT_FOUND`
+(unknown car), `400` with `error.fields` for a bad phone or name.
+
 ### `GET /api/reservations/me` (auth required)
 
 Replaces the `localStorage` ledger on `my-reservations.html`. Returns
-`{ items: [...] }`, each with `refNo`, `car` (name, image, price),
-`status`, `createdAt`, `expiresAt`, `hoursLeft`.
+`{ items: [...], counts: { active, completed, cancelled, expired } }`, newest
+first. Each item has the same shape `POST` returns.
 
 ### `PATCH /api/reservations/:id/cancel` · `/complete`
 
-No body. Returns the updated reservation.
+No body. Returns `{ reservation }` with the new status.
 
-### `GET /api/reservations/:ref/receipt`
+- **cancel** → `cancelled`, the deposit row is voided, the car returns to
+  `available`.
+- **complete** → `completed`, the car becomes `sold`.
+- Both answer `409 RESERVATION_CLOSED` if the hold is no longer active, and
+  `404 NOT_FOUND` if it belongs to another account (the same answer as "does
+  not exist", so a reference cannot be probed).
 
-For `reservation-confirmation.html`. Includes the car, buyer snapshot, deposit
-and receipt number.
+### `GET /api/reservations/:ref/receipt` (auth required)
+
+For `reservation-confirmation.html`. The reservation plus `payment`
+(`receiptNo`, `amount`, `status`, `paidAt`). Only the owner or an admin can read
+it.
 
 ---
 

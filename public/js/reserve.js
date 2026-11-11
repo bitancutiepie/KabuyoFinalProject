@@ -1,0 +1,204 @@
+/**
+ * Reserve page — places the 48-hour hold.
+ *
+ * The page used to be a static mock: it hardcoded the 2021 Isuzu's price and
+ * pointed the "Confirm Reservation" link straight at the confirmation screen,
+ * so anyone could reach a "reserved" state without a vehicle, an account or a
+ * deposit. It now reads `?carId=`, shows that car's real numbers from the API,
+ * and posts the form.
+ *
+ * Deposit maths lives on the server (2% of list price). The number shown here
+ * is only a preview — the receipt renders whatever the server actually charged.
+ */
+(function () {
+  'use strict';
+
+  const DEPOSIT_RATE = 0.02;
+  const DEFAULT_CAR_ID = 1;
+
+  const form = document.getElementById('reserve-form');
+  const confirmButton = document.getElementById('confirm-reservation');
+  if (!form || !confirmButton) return;
+
+  const alertBox = document.getElementById('reserve-alert');
+  const params = new URLSearchParams(location.search);
+  const carId = Number(params.get('carId')) || DEFAULT_CAR_ID;
+
+  let car = null;
+  let currentUser = null;
+
+  const peso = (value) => '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
+  const depositFor = (price) => Math.round(Number(price || 0) * DEPOSIT_RATE);
+  const el = (id) => document.getElementById(id);
+  const setText = (id, text) => {
+    const node = el(id);
+    if (node) node.textContent = text;
+  };
+
+  function showAlert(message, kind) {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.className = 'reserve-alert is-visible ' + (kind === 'notice' ? 'is-notice' : 'is-error');
+  }
+
+  function clearAlert() {
+    if (alertBox) alertBox.className = 'reserve-alert';
+  }
+
+  function clearFieldErrors() {
+    form.querySelectorAll('[data-error]').forEach((node) => {
+      node.textContent = '';
+    });
+    form.querySelectorAll('.has-error').forEach((node) => node.classList.remove('has-error'));
+  }
+
+  function paintFieldErrors(error) {
+    if (!error || !error.fields) return;
+    let first = null;
+    Object.entries(error.fields).forEach(([name, message]) => {
+      const slot = form.querySelector('[data-error="' + name + '"]');
+      if (slot) slot.textContent = message;
+      const input = form.elements[name];
+      if (input && input.classList) input.classList.add('has-error');
+      if (!first) first = message;
+    });
+    return first;
+  }
+
+  // ── Paint the page from the real vehicle ──────────────────────────────
+  function renderCar(data) {
+    car = data;
+    const price = data.price;
+    const deposit = depositFor(price);
+
+    document.title = 'Secure Your Reservation | ' + data.title + ' | KaBuyo';
+    setText('breadcrumb-car', data.title.toUpperCase());
+    setText('summary-stock', data.stockNo || '—');
+    setText('summary-title', data.title);
+    setText('summary-category', [data.bodyLabel, data.color].filter(Boolean).join(' · '));
+    setText('summary-year', data.year);
+    setText('summary-mileage', data.mileageLabel);
+    setText('summary-gearbox', data.transmissionLabel);
+    setText('summary-price', data.priceLabel);
+    setText('summary-deposit', '− ' + peso(deposit));
+    setText('summary-balance', peso(price - deposit));
+    setText('summary-assurance', (data.assuranceLabel || '').toUpperCase() || 'VERIFIED LISTING');
+    setText('deposit-basis', data.priceLabel);
+    setText('deposit-amount', peso(deposit));
+
+    const image = el('summary-image');
+    if (image && data.primaryImage) {
+      image.src = data.primaryImage;
+      image.alt = data.title;
+    }
+
+    const carLink = el('breadcrumb-car');
+    if (carLink) carLink.href = 'car-details.html?carId=' + data.id;
+
+    if (data.status === 'reserved' || data.status === 'sold') {
+      confirmButton.disabled = true;
+      showAlert(
+        data.status === 'sold'
+          ? 'This vehicle has been sold.'
+          : 'Another buyer is holding this vehicle right now. It returns to the showroom if that hold expires.',
+        'notice'
+      );
+    }
+  }
+
+  // ── Who is reserving? ─────────────────────────────────────────────────
+  function prefillBuyer(user) {
+    currentUser = user;
+    if (!user) {
+      showAlert('Sign in to place a 48-hour hold — we need a verified account to hold the vehicle in your name.', 'notice');
+      return;
+    }
+    if (!form.elements.buyerName.value) form.elements.buyerName.value = user.fullName || '';
+    if (!form.elements.buyerEmail.value) form.elements.buyerEmail.value = user.email || '';
+    if (!form.elements.buyerPhone.value && user.phone) form.elements.buyerPhone.value = user.phone;
+  }
+
+  // ── Submit ────────────────────────────────────────────────────────────
+  async function submit() {
+    clearAlert();
+    clearFieldErrors();
+
+    if (!currentUser) {
+      const next = encodeURIComponent(location.pathname + location.search);
+      location.href = 'signin.html?next=' + next;
+      return;
+    }
+
+    if (!form.reportValidity()) return;
+
+    if (!form.elements.terms.checked) {
+      showAlert('Please confirm you understand the 48-hour window before continuing.');
+      return;
+    }
+
+    if (car && (car.status === 'reserved' || car.status === 'sold')) {
+      showAlert('This vehicle is no longer available to reserve.');
+      return;
+    }
+
+    const original = confirmButton.innerHTML;
+    confirmButton.disabled = true;
+    confirmButton.innerHTML = '<span>PLACING HOLD…</span>';
+
+    try {
+      const data = await window.KabuyoApi.reservations.create({
+        carId,
+        buyerName: form.elements.buyerName.value.trim(),
+        buyerEmail: form.elements.buyerEmail.value.trim(),
+        buyerPhone: form.elements.buyerPhone.value.trim(),
+        contactMethod: form.elements.contactMethod.value,
+        notes: form.elements.notes.value.trim(),
+      });
+
+      location.href = 'reservation-confirmation.html?ref=' + encodeURIComponent(data.reservation.ref);
+    } catch (error) {
+      const first = paintFieldErrors(error);
+      const message =
+        error.code === 'CAR_ALREADY_HELD'
+          ? error.message + ' Pick another vehicle from the inventory.'
+          : first || error.message || 'Could not place your reservation.';
+
+      showAlert(message);
+      if (error.code === 'CAR_UNAVAILABLE' || error.code === 'CAR_ALREADY_HELD') {
+        confirmButton.disabled = true;
+      }
+      confirmButton.innerHTML = original;
+      if (error.status !== 401) return;
+      location.href = 'signin.html?next=' + encodeURIComponent(location.pathname + location.search);
+    }
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────────
+  async function init() {
+    confirmButton.addEventListener('click', submit);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submit();
+    });
+
+    try {
+      renderCar(await window.KabuyoApi.cars.get(carId));
+    } catch (error) {
+      showAlert(
+        error.status === 404
+          ? 'We could not find that vehicle. Pick one from the inventory to reserve.'
+          : 'Could not load this vehicle right now. Refresh the page to try again.'
+      );
+      confirmButton.disabled = true;
+    }
+
+    try {
+      const session = await window.KabuyoApi.auth.me();
+      prefillBuyer(session && session.user);
+    } catch {
+      /* offline: leave the form as-is, the submit will explain */
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

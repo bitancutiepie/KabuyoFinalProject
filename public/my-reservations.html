@@ -91,8 +91,8 @@
         </div>
       </section>
 
-      <!-- Storage warning (filled by JS when localStorage is unavailable) -->
-      <p class="reservations-notice" id="storage-notice" role="status" hidden></p>
+      <!-- Status notice (filled by JS: signed out, offline, or API down) -->
+      <p class="reservations-notice" id="ledger-notice" role="status" hidden></p>
 
       <!-- KPI strip -->
       <section class="reservations-kpis" aria-label="Reservation summary">
@@ -145,8 +145,7 @@
         <p class="reservations-summary" id="list-summary" aria-live="polite">No reservations yet.</p>
 
         <div class="reservations-toolbar-actions">
-          <button type="button" class="btn-ghost" id="load-samples-action">Load sample reservations</button>
-          <button type="button" class="btn-ghost btn-ghost-danger" id="clear-all-action" hidden>Clear all</button>
+          <button type="button" class="btn-ghost" id="refresh-action">Refresh</button>
         </div>
       </div>
 
@@ -159,13 +158,12 @@
         <h2 class="reservations-empty-title">No holds on record</h2>
         <p class="reservations-empty-text">
           When you reserve a vehicle, it appears here with a live countdown and a summary of the deposit you placed.
-          This browser stores the ledger locally, so your reservations survive a page reload.
+          Reservations are stored in your KaBuyo account, so they follow you to any device you sign in on.
         </p>
         <div class="reservations-empty-actions">
           <a href="cars.html" class="btn-auth-white reservations-hero-btn">
             <span>BROWSE INVENTORY</span>
           </a>
-          <button type="button" class="btn-ghost" id="load-samples-empty">Load sample reservations</button>
         </div>
       </section>
 
@@ -186,6 +184,7 @@
 
   </div>
 
+  <script src="js/api.js"></script>
   <script src="js/my-reservations.js" defer></script>
 
 </body>

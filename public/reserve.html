@@ -54,7 +54,7 @@
       <div class="breadcrumbs">
         <a href="cars.html">INVENTORY</a>
         <span class="separator">/</span>
-        <a href="car-details.html">2021 ISUZU SPORTIVO X</a>
+        <a href="car-details.html" id="breadcrumb-car">2021 ISUZU SPORTIVO X</a>
         <span class="separator">/</span>
         <span class="current">RESERVE VEHICLE</span>
       </div>
@@ -104,35 +104,38 @@
             </div>
             <p style="font-size: 12px; color: #9ca3af; margin-bottom: 24px;">Please provide primary contact information for verification and scheduling.</p>
 
-            <form action="reservation-confirmation.html" method="get">
+            <form id="reserve-form" novalidate>
               
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
                 <div>
-                  <label class="form-label">FULL NAME *</label>
-                  <input type="text" class="auth-input-dark" value="Eduardo Montinola" required>
+                  <label class="form-label" for="buyer-name">FULL NAME *</label>
+                  <input type="text" id="buyer-name" name="buyerName" class="auth-input-dark" placeholder="e.g. Eduardo Montinola" autocomplete="name" required>
+                  <p class="form-error" data-error="buyerName"></p>
                 </div>
                 <div>
-                  <label class="form-label">EMAIL ADDRESS *</label>
-                  <input type="email" class="auth-input-dark" value="e.montinola@atelier.ph" required>
+                  <label class="form-label" for="buyer-email">EMAIL ADDRESS *</label>
+                  <input type="email" id="buyer-email" name="buyerEmail" class="auth-input-dark" placeholder="you@example.com" autocomplete="email" required>
+                  <p class="form-error" data-error="buyerEmail"></p>
                 </div>
               </div>
 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                 <div>
-                  <label class="form-label">MOBILE NUMBER (PH) *</label>
-                  <input type="tel" class="auth-input-dark" value="+63 917 842 1904" required>
+                  <label class="form-label" for="buyer-phone">MOBILE NUMBER (PH) *</label>
+                  <input type="tel" id="buyer-phone" name="buyerPhone" class="auth-input-dark" placeholder="+63 917 000 0000" autocomplete="tel" required>
+                  <p class="form-error" data-error="buyerPhone"></p>
                 </div>
                 <div>
                   <fieldset class="contact-choice">
                     <legend class="form-label">PREFERRED CONTACT METHOD</legend>
                     <div class="contact-choice-row">
-                      <input type="radio" id="contact-phone" name="contact" value="phone" checked>
+                      <input type="radio" id="contact-phone" name="contactMethod" value="phone" checked>
                       <label for="contact-phone">Phone</label>
 
-                      <input type="radio" id="contact-whatsapp" name="contact" value="whatsapp">
+                      <input type="radio" id="contact-whatsapp" name="contactMethod" value="whatsapp">
                       <label for="contact-whatsapp">WhatsApp</label>
 
-                      <input type="radio" id="contact-email" name="contact" value="email">
+                      <input type="radio" id="contact-email" name="contactMethod" value="email">
                       <label for="contact-email">Email</label>
                     </div>
                   </fieldset>
@@ -144,7 +147,7 @@
                   <label class="form-label">SPECIAL REQUESTS OR NOTES (OPTIONAL)</label>
                   <span style="font-size: 10px; color: #6b7280;">Max 250 chars</span>
                 </div>
-                <textarea class="auth-input-dark" rows="3" placeholder="Specify preferred test drive time, gate access details in Forbes Park, or mechanic inspection requirements..."></textarea>
+                <textarea class="auth-input-dark" id="buyer-notes" name="notes" rows="3" maxlength="250" placeholder="Specify preferred test drive time, gate access details in Forbes Park, or mechanic inspection requirements..."></textarea>
               </div>
 
             </form>
@@ -161,11 +164,11 @@
             <div style="background: #181b20; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
               <div>
                 <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase;">DEPOSIT RATE (2.0% OF VEHICLE VALUATION)</div>
-                <div style="font-size: 11px; color: #9ca3af; margin-top: 2px;">Calculated automatically based on &#8369;720,000 cash list price</div>
+                <div style="font-size: 11px; color: #9ca3af; margin-top: 2px;">Calculated automatically based on <span id="deposit-basis">&#8369;720,000</span> cash list price</div>
               </div>
               <div style="text-align: right;">
                 <span style="font-size: 11px; color: #9ca3af;">Holding Fee:</span>
-                <span style="font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #fff; margin-left: 8px;">&#8369;14,400</span>
+                <span style="font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #fff; margin-left: 8px;" id="deposit-amount">&#8369;14,400</span>
                 <span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">PHP</span>
               </div>
             </div>
@@ -206,22 +209,24 @@
               <span>Test environment active; no card or electronic money will be debited during this simulated transaction.</span>
             </div>
 
-            <div style="margin-bottom: 28px;">
+            <div style="margin-bottom: 20px;">
               <label class="checkbox-label" style="font-size: 12px; color: #9ca3af; align-items: flex-start;">
-                <input type="checkbox" checked style="accent-color: #fff; margin-top: 3px;">
+                <input type="checkbox" id="terms" name="terms" checked style="accent-color: #fff; margin-top: 3px;">
                 <span>I understand this reservation expires in 48 hours. If the remaining balance or dealership purchase contract is not confirmed within the 48-hour window, the vehicle allocation is automatically released back to the verified public showroom.</span>
               </label>
             </div>
+
+            <p id="reserve-alert" class="reserve-alert" role="alert"></p>
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <a href="car-details.html" style="padding: 12px 24px; border-radius: 9999px; background: #181b20; border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: var(--font-label); font-size: 11px; font-weight: 700; text-decoration: none; letter-spacing: 0.08em;">
                 &larr; BACK TO CAR
               </a>
 
-              <a href="reservation-confirmation.html" class="btn-auth-white" style="width: auto; padding: 12px 32px; text-decoration: none;">
+              <button type="button" id="confirm-reservation" class="btn-auth-white" style="width: auto; padding: 12px 32px; cursor: pointer;">
                 <span>Confirm Reservation</span>
                 <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
-              </a>
+              </button>
             </div>
 
           </div>
@@ -234,34 +239,34 @@
           <div style="background: #ffffff; border-radius: 20px; overflow: hidden; color: #111827; box-shadow: 0 30px 80px rgba(0,0,0,0.8); margin-bottom: 20px;">
             <div style="padding: 24px 28px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6;">
               <span style="font-family: var(--font-label); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">ALLOCATION SUMMARY</span>
-              <span style="padding: 3px 8px; background: #111827; color: #fff; border-radius: 4px; font-size: 10px; font-family: var(--font-label); font-weight: 700;">Stock #KB-8921</span>
+              <span style="padding: 3px 8px; background: #111827; color: #fff; border-radius: 4px; font-size: 10px; font-family: var(--font-label); font-weight: 700;">Stock #<span id="summary-stock">KB-8921</span></span>
             </div>
 
             <!-- Car Photo -->
             <div style="position: relative; height: 180px;">
-              <img src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X" style="width: 100%; height: 100%; object-fit: cover;">
+              <img id="summary-image" src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X" style="width: 100%; height: 100%; object-fit: cover;">
               <div style="position: absolute; bottom: 10px; left: 10px;">
-                <span style="padding: 3px 10px; background: #111827; color: #fff; border-radius: 9999px; font-family: var(--font-label); font-size: 9px; font-weight: 700;">160-POINT PASS &middot; CERTIFIED CLEAN TITLE</span>
+                <span id="summary-assurance" style="padding: 3px 10px; background: #111827; color: #fff; border-radius: 9999px; font-family: var(--font-label); font-size: 9px; font-weight: 700;">160-POINT PASS &middot; CERTIFIED CLEAN TITLE</span>
               </div>
             </div>
 
             <div style="padding: 24px 28px;">
-              <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 4px;">SUV / AUV &middot; PEWTER BRONZE</div>
-              <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 16px;">2021 Isuzu Sportivo X 2.5 Ddi</h3>
+              <div id="summary-category" style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 4px;">SUV / AUV &middot; PEWTER BRONZE</div>
+              <h3 id="summary-title" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 16px;">2021 Isuzu Sportivo X 2.5 Ddi</h3>
 
               <!-- 3 Specs Pills -->
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;">
                 <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
                   <div style="font-size: 9px; opacity: 0.7;">YEAR</div>
-                  <div style="font-size: 12px; font-weight: 700;">2021</div>
+                  <div style="font-size: 12px; font-weight: 700;" id="summary-year">2021</div>
                 </div>
                 <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
                   <div style="font-size: 9px; opacity: 0.7;">MILEAGE</div>
-                  <div style="font-size: 12px; font-weight: 700;">34,812 KM</div>
+                  <div style="font-size: 12px; font-weight: 700;" id="summary-mileage">34,812 KM</div>
                 </div>
                 <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
                   <div style="font-size: 9px; opacity: 0.7;">GEARBOX</div>
-                  <div style="font-size: 12px; font-weight: 700;">Automatic</div>
+                  <div style="font-size: 12px; font-weight: 700;" id="summary-gearbox">Automatic</div>
                 </div>
               </div>
 
@@ -269,11 +274,11 @@
               <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #4b5563;">
                 <div style="display: flex; justify-content: space-between;">
                   <span>Agreed Vehicle Price:</span>
-                  <strong style="color: #111827;">&#8369;720,000</strong>
+                  <strong style="color: #111827;" id="summary-price">&#8369;720,000</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                   <span>Reservation Down Payment (2%):</span>
-                  <strong style="color: #111827;">- &#8369;14,400</strong>
+                  <strong style="color: #111827;" id="summary-deposit">- &#8369;14,400</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                   <span>LTO Transfer &amp; Processing Fee:</span>
@@ -282,7 +287,7 @@
                 <div style="height: 1px; background: #e5e7eb; margin: 4px 0;"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
                   <strong style="color: #111827;">REMAINING BALANCE:</strong>
-                  <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #111827;">&#8369;705,600</span>
+                  <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #111827;" id="summary-balance">&#8369;705,600</span>
                 </div>
               </div>
 
@@ -327,6 +332,9 @@
     </footer>
 
   </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/reserve.js"></script>
 
 </body>
 

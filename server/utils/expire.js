@@ -28,6 +28,13 @@ async function sweepExpired() {
       "UPDATE cars SET status = 'available' WHERE id IN (?) AND status = 'reserved'",
       [carIds]
     );
+    // The deposit is released with the hold — an expired reservation must not
+    // keep counting as money held in escrow.
+    await conn.query(
+      `UPDATE transactions SET status = 'void'
+       WHERE reservation_id IN (?) AND kind = 'deposit' AND status = 'simulated_paid'`,
+      [ids]
+    );
     return expiring.length;
   });
 }
