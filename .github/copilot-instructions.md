@@ -18,7 +18,7 @@ These guidelines are mandatory for any AI assistant working on this project. Bef
 ## Tech Stack (must follow)
 - Front-end: HTML, CSS (Bootstrap or Tailwind), JavaScript
 - Back-end: Node.js + Express.js (REST API)
-- Database: MySQL or MongoDB
+- Database: MySQL 8 (hosted MySQL-compatible service; local MySQL 8 fallback)
 - Auth: JWT or sessions, bcrypt for passwords
 - Charts: Chart.js (or similar)
 - Tools: Git/GitHub, Figma, Postman, VS Code

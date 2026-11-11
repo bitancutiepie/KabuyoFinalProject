@@ -89,10 +89,17 @@
 | ----- | ----- |
 | Front-end | HTML, CSS (Bootstrap or Tailwind), JavaScript |
 | Back-end | Node.js \+ Express.js (REST API) |
-| Database | MySQL or MongoDB |
+| Database | MySQL 8 — hosted MySQL-compatible service (TiDB Cloud), with local MySQL 8 as the offline fallback |
 | Auth | JWT or sessions, bcrypt for passwords |
 | Charts | Chart.js |
 | Tools | Git/GitHub, Figma, Postman, VS Code |
+
+> **Note on what is being graded.** The database engine is an implementation
+> detail and may change without affecting the deliverable. What this project is
+> assessed on is the **back end: a Node.js + Express.js REST API** that owns the
+> system's data, business rules, authorization and analytics endpoints. The API
+> is the system of record — every page is a client of it, and no page holds
+> business state of its own.
 
 ## **7\. Main Data Entities**
 

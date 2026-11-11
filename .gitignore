@@ -11,6 +11,9 @@ yarn-error.log
 # Local state of the /git helper (per machine, never shared)
 .opencode/state/
 
+# Uploaded seller photos / documents (server-side, never committed)
+server/uploads/
+
 # Unused duplicate hero asset — the site uses landing_hero_bg.mp4 (0.45 MB) instead
 public/assets/landing_hero_bg.gif
 

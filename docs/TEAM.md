@@ -75,6 +75,14 @@ owner_only:
   - server/server.js
   - server/config/**
   - server/middleware/**
+  - server/routes/**
+  - server/models/**
+  - server/utils/**
+  - server/uploads/**
+  - db/**
+  - scripts/**
+  - public/js/api.js
+  - BACKEND_PROGRESS.md
   - package.json
   - package-lock.json
   - public/css/styles.css
