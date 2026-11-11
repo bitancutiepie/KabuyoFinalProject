@@ -1,0 +1,543 @@
+/**
+ * KaBuyo — Sell Your Car page
+ *
+ * Page-specific behaviour:
+ *  - cascading brand -> model selectors with a manual "Other" fallback
+ *  - live 6.5% commission breakdown
+ *  - required photo-angle checklist with previews
+ *  - live submission dossier for review + submit gate
+ *  - local draft (text fields only) and print-to-PDF
+ *
+ * Shared files (styles.css / main.js) are intentionally untouched.
+ */
+
+const VEHICLE_DATA = {
+  Toyota: ['Vios', 'Innova', 'Fortuner', 'Hilux', 'Wigo', 'Raize', 'Avanza', 'Rush', 'Corolla Altis', 'Camry', 'Hiace', 'Land Cruiser Prado'],
+  Mitsubishi: ['Montero Sport', 'Adventure', 'Xpander', 'Mirage', 'L300', 'Strada', 'Pajero', 'Outlander'],
+  Isuzu: ['Sportivo', 'D-Max', 'mu-X', 'Crosswind', 'Trooper'],
+  Honda: ['City', 'Civic', 'CR-V', 'BR-V', 'Brio', 'HR-V', 'Accord', 'Jazz'],
+  Nissan: ['Navara', 'Terra', 'Almera', 'Urvan', 'Kicks', 'X-Trail'],
+  Ford: ['Ranger', 'Everest', 'Territory', 'EcoSport', 'Fiesta', 'Focus'],
+  Hyundai: ['Starex', 'Tucson', 'Accent', 'Santa Fe', 'Creta', 'Kona'],
+  Kia: ['Seltos', 'Sportage', 'Stonic', 'Soluto', 'Carnival', 'Picanto'],
+  Suzuki: ['Ertiga', 'Vitara', 'Jimny', 'Swift', 'Dzire', 'Celerio', 'APV'],
+  Mazda: ['Mazda2', 'Mazda3', 'CX-3', 'CX-5', 'CX-8', 'BT-50'],
+  Chevrolet: ['Trailblazer', 'Colorado', 'Spark', 'Sail', 'Captiva'],
+  Subaru: ['Forester', 'XV', 'Outback', 'Impreza', 'WRX'],
+  MG: ['ZS', 'HS', '5', 'RX5'],
+  Geely: ['Coolray', 'Azkarra', 'Okavango', 'Emgrand'],
+  BYD: ['Atto 3', 'Dolphin', 'Seal', 'Tang']
+};
+
+// Ordered as a walk-around: front corner -> front -> hood -> cabin -> side -> rear -> wheels.
+// `guide` values are percentages over the top-down car image (front of the car at the top).
+const PHOTO_SHOTS = [
+  { id: 'front-three-quarter', title: 'Front three-quarter', guide: { x: 15, y: 9 }, tip: 'Stand about 3 m off the front corner at eye level and keep the whole front and one side in frame.' },
+  { id: 'front-straight', title: 'Front straight-on', guide: { x: 50, y: 6 }, tip: 'Center the car and fill the frame with its full width, headlights clearly visible.' },
+  { id: 'engine-bay', title: 'Engine bay', guide: { x: 50, y: 18 }, tip: 'Open the hood and frame the whole engine bay from above the grille.' },
+  { id: 'dashboard', title: 'Dashboard + odometer', guide: { x: 50, y: 33 }, tip: 'Turn the ignition on, avoid glare, and make sure the odometer digits are readable.' },
+  { id: 'interior', title: 'Interior / seats', guide: { x: 50, y: 47 }, tip: 'Open a door, use daylight, and show the front and rear seats.' },
+  { id: 'driver-side', title: 'Driver side profile', guide: { x: 8, y: 56 }, tip: 'Step back until both wheels and the whole side are in frame; hold the camera level.' },
+  { id: 'passenger-side', title: 'Passenger side profile', guide: { x: 92, y: 56 }, tip: 'Repeat from the other side, showing both wheels and the full length.' },
+  { id: 'rear-three-quarter', title: 'Rear three-quarter', guide: { x: 85, y: 88 }, tip: 'Shoot from a rear corner so the tail lights, bumper, and one side are visible.' },
+  { id: 'rear-straight', title: 'Rear straight-on', guide: { x: 50, y: 94 }, tip: 'Face the rear squarely, keep the camera level, and show the plate area.' },
+  { id: 'wheels', title: 'Wheels / tires', guide: { x: 22, y: 76 }, tip: 'Take a close-up of the tread and rim; repeat for each wheel if possible.' }
+];
+
+const DRAFT_KEY = 'kabuyo-sell-draft-v1';
+const DRAFT_FIELDS = [
+  'car-brand', 'car-brand-other', 'car-model', 'car-model-other', 'car-year', 'car-mileage',
+  'car-transmission', 'car-transmission-other', 'car-fuel', 'car-fuel-other', 'car-condition',
+  'car-accident', 'car-owners', 'car-records', 'car-issues', 'sell-price',
+  'seller-name', 'seller-contact', 'seller-email'
+];
+
+const photos = {};
+let refId = makeRef();
+const preparedDate = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+
+const $ = (selector) => document.querySelector(selector);
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function makeRef() {
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `KBY-${ymd}-${rand}`;
+}
+
+function fieldValue(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function brandValue() {
+  const b = fieldValue('car-brand');
+  return b === '__other' ? fieldValue('car-brand-other') : b;
+}
+
+function modelValue() {
+  if (fieldValue('car-brand') === '__other') return fieldValue('car-model-other');
+  const m = fieldValue('car-model');
+  return m === '__other' ? fieldValue('car-model-other') : m;
+}
+
+function pickOrOther(selectId, otherId) {
+  const value = fieldValue(selectId);
+  return value === '__other' ? fieldValue(otherId) : value;
+}
+
+function priceValue() {
+  const raw = fieldValue('sell-price').replace(/[^\d]/g, '');
+  return raw ? Number(raw) : 0;
+}
+
+function peso(amount) {
+  return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount || 0);
+}
+
+function updateModels(brand) {
+  const modelSelect = $('#car-model');
+  const modelOther = $('#car-model-other');
+  const brandOther = $('#car-brand-other');
+
+  if (brand === '__other') {
+    brandOther.hidden = false;
+    modelSelect.hidden = true;
+    modelSelect.disabled = true;
+    modelSelect.value = '';
+    modelOther.hidden = false;
+    return;
+  }
+
+  brandOther.hidden = true;
+  brandOther.value = '';
+  modelOther.hidden = true;
+  modelOther.value = '';
+  modelSelect.hidden = false;
+  modelSelect.innerHTML = '';
+
+  if (!brand) {
+    modelSelect.disabled = true;
+    modelSelect.add(new Option('Select brand first', ''));
+    return;
+  }
+
+  modelSelect.disabled = false;
+  modelSelect.add(new Option('Select model', ''));
+  (VEHICLE_DATA[brand] || []).forEach((model) => modelSelect.add(new Option(model, model)));
+  modelSelect.add(new Option('Other (not listed)', '__other'));
+}
+
+function syncModelOther() {
+  const modelSelect = $('#car-model');
+  const modelOther = $('#car-model-other');
+  if (modelSelect.hidden) return;
+  const isOther = modelSelect.value === '__other';
+  modelOther.hidden = !isOther;
+  if (!isOther) modelOther.value = '';
+}
+
+function bindOtherSelect(selectId, otherId) {
+  const select = document.getElementById(selectId);
+  const other = document.getElementById(otherId);
+  select.addEventListener('change', () => {
+    const isOther = select.value === '__other';
+    other.hidden = !isOther;
+    if (!isOther) other.value = '';
+    renderReview();
+  });
+}
+
+function updatePrice() {
+  const gross = priceValue();
+  const commission = gross * 0.065;
+  const net = gross - commission;
+  $('#price-gross').textContent = peso(gross);
+  $('#price-commission').textContent = '− ' + peso(commission);
+  $('#price-net').textContent = peso(net);
+}
+
+function buildAngleGuide() {
+  const host = $('#angle-guide');
+  if (!host) return;
+
+  const markers = PHOTO_SHOTS.map((shot, index) => `
+    <button type="button" class="angle-marker" style="left:${shot.guide.x}%;top:${shot.guide.y}%"
+      data-shot="${shot.id}" title="${esc(shot.title)}"
+      aria-label="Add ${esc(shot.title)} photo">${index + 1}</button>`).join('');
+
+  const rows = PHOTO_SHOTS.map((shot, index) => `
+    <li class="angle-shot" data-shot="${shot.id}" title="${esc(shot.tip)}">
+      <span class="angle-legend-num">${index + 1}</span>
+      <span class="angle-shot-title">${esc(shot.title)}</span>
+      <span class="angle-shot-thumb" hidden></span>
+      <button type="button" class="angle-remove" aria-label="Remove ${esc(shot.title)} photo" hidden>
+        <span class="angle-remove-glyph" aria-hidden="true">&times;</span>
+      </button>
+      <button type="button" class="angle-add" aria-label="Add ${esc(shot.title)} photo">
+        <span class="angle-add-glyph" aria-hidden="true">+</span>
+      </button>
+      <input type="file" accept="image/*" hidden>
+    </li>`).join('');
+
+  host.innerHTML = `
+    <div class="angle-guide-head">
+      <h4>Where to take each photo</h4>
+      <p>Tap the + beside an angle to upload that shot, or tap its number on the car.</p>
+    </div>
+    <div class="angle-guide-body">
+      <div class="angle-guide-stage">
+        <div class="angle-guide-frame">
+          <img src="assets/sell-angle-guide.png" alt="Top-down view of a car showing where to stand for each required photo">
+          ${markers}
+        </div>
+      </div>
+      <ol class="angle-legend">${rows}</ol>
+    </div>`;
+
+  host.querySelectorAll('.angle-shot').forEach((row) => {
+    const shotId = row.dataset.shot;
+    const input = row.querySelector('input[type="file"]');
+    const addButton = row.querySelector('.angle-add');
+    const removeButton = row.querySelector('.angle-remove');
+
+    addButton.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => handlePhoto(shotId, row, input));
+    removeButton.addEventListener('click', () => removePhoto(shotId, row, input));
+  });
+
+  host.querySelectorAll('.angle-marker').forEach((marker) => {
+    marker.addEventListener('click', () => {
+      const row = host.querySelector(`.angle-shot[data-shot="${marker.dataset.shot}"]`);
+      if (!row) return;
+      row.classList.add('is-target');
+      setTimeout(() => row.classList.remove('is-target'), 1200);
+      row.querySelector('.angle-add').click();
+    });
+  });
+}
+
+function handlePhoto(shotId, row, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    setDraftStatus('Please choose an image file.');
+    input.value = '';
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    setDraftStatus('That photo is over 10 MB. Please choose a smaller one.');
+    input.value = '';
+    return;
+  }
+
+  if (photos[shotId]) URL.revokeObjectURL(photos[shotId].url);
+  const url = URL.createObjectURL(file);
+  photos[shotId] = { file, url };
+
+  const thumb = row.querySelector('.angle-shot-thumb');
+  thumb.innerHTML = `<img src="${url}" alt="Uploaded photo">`;
+  thumb.hidden = false;
+  row.classList.add('has-photo');
+  row.querySelector('.angle-remove').hidden = false;
+
+  setDraftStatus('');
+  updatePhotoProgress();
+  renderReview();
+}
+
+function removePhoto(shotId, row, input) {
+  if (photos[shotId]) {
+    URL.revokeObjectURL(photos[shotId].url);
+    delete photos[shotId];
+  }
+  input.value = '';
+  const thumb = row.querySelector('.angle-shot-thumb');
+  thumb.innerHTML = '';
+  thumb.hidden = true;
+  row.classList.remove('has-photo');
+  row.querySelector('.angle-remove').hidden = true;
+
+  updatePhotoProgress();
+  renderReview();
+}
+
+function updatePhotoProgress() {
+  $('#photo-count').textContent = Object.keys(photos).length;
+  $('#photo-total').textContent = PHOTO_SHOTS.length;
+}
+
+function missingItems() {
+  const items = [];
+  if (!brandValue()) items.push('Car brand');
+  if (!modelValue()) items.push('Car model');
+  if (!fieldValue('car-year')) items.push('Model year');
+  if (!fieldValue('car-mileage')) items.push('Mileage');
+  if (!pickOrOther('car-transmission', 'car-transmission-other')) items.push('Transmission');
+  if (!pickOrOther('car-fuel', 'car-fuel-other')) items.push('Fuel type');
+  if (priceValue() <= 0) items.push('Desired selling price');
+  const missingPhotos = PHOTO_SHOTS.filter((shot) => !photos[shot.id]).length;
+  if (missingPhotos) items.push(`${missingPhotos} required photo${missingPhotos > 1 ? 's' : ''}`);
+  if (!fieldValue('seller-name')) items.push('Full name');
+  if (!fieldValue('seller-contact')) items.push('Contact number');
+  if (!$('#sell-consent').checked) items.push('Consent confirmation');
+  return items;
+}
+
+function updateGate() {
+  const missing = missingItems();
+  $('#sell-submit').disabled = missing.length > 0;
+
+  const list = $('#missing-list');
+  if (missing.length) {
+    list.hidden = false;
+    list.innerHTML = `<strong>Still missing:</strong> ${missing.map(esc).join(' · ')}`;
+  } else {
+    list.hidden = true;
+    list.innerHTML = '';
+  }
+}
+
+function dossierRow(label, value) {
+  return `<div class="dossier-row"><dt>${label}</dt><dd>${value || '—'}</dd></div>`;
+}
+
+function editButton(target) {
+  return `<button type="button" class="dossier-edit" data-target="${target}">
+      <svg class="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+      </svg>
+      <span>Edit</span>
+    </button>`;
+}
+
+function renderReview() {
+  const dossier = $('#review-dossier');
+  if (!dossier) return;
+
+  const gross = priceValue();
+  const commission = gross * 0.065;
+  const net = gross - commission;
+  const missing = missingItems();
+
+  const thumbs = PHOTO_SHOTS.map((shot) => {
+    const photo = photos[shot.id];
+    if (photo) {
+      return `<figure class="dossier-thumb"><img src="${photo.url}" alt="${esc(shot.title)}"><figcaption>${esc(shot.title)}</figcaption></figure>`;
+    }
+    return `<figure class="dossier-thumb is-missing"><span class="dossier-missing-glyph" aria-hidden="true">&mdash;</span><figcaption>${esc(shot.title)}</figcaption></figure>`;
+  }).join('');
+
+  dossier.innerHTML = `
+    <div class="dossier-head">
+      <div>
+        <div class="dossier-eyebrow">Seller submission dossier</div>
+        <div class="dossier-ref">Ref: <strong>${refId}</strong> &middot; Prepared ${preparedDate}</div>
+      </div>
+      <div class="dossier-status${missing.length ? '' : ' is-ready'}">${missing.length ? 'Draft' : 'Ready for review'}</div>
+    </div>
+
+    <section class="dossier-section">
+      <div class="dossier-section-head">
+        <h4>Vehicle</h4>
+        ${editButton('section-vehicle')}
+      </div>
+      <dl class="dossier-rows">
+        ${dossierRow('Brand / model', esc(`${brandValue()} ${modelValue()}`.trim()))}
+        ${dossierRow('Model year', esc(fieldValue('car-year')))}
+        ${dossierRow('Mileage', fieldValue('car-mileage') ? esc(`${fieldValue('car-mileage')} km`) : '')}
+        ${dossierRow('Transmission', esc(pickOrOther('car-transmission', 'car-transmission-other')))}
+        ${dossierRow('Fuel type', esc(pickOrOther('car-fuel', 'car-fuel-other')))}
+        ${dossierRow('Overall condition', esc(fieldValue('car-condition')))}
+        ${dossierRow('Accident history', esc(fieldValue('car-accident')))}
+        ${dossierRow('Previous owners', esc(fieldValue('car-owners')))}
+        ${dossierRow('Maintenance records', esc(fieldValue('car-records')))}
+        ${fieldValue('car-issues') ? dossierRow('Known issues', esc(fieldValue('car-issues'))) : ''}
+      </dl>
+    </section>
+
+    <section class="dossier-section">
+      <div class="dossier-section-head">
+        <h4>Pricing</h4>
+        ${editButton('section-pricing')}
+      </div>
+      <dl class="dossier-rows">
+        ${dossierRow('Desired selling price', peso(gross))}
+        ${dossierRow('KaBuyo commission (6.5%)', '− ' + peso(commission))}
+        ${dossierRow('You receive', peso(net))}
+      </dl>
+    </section>
+
+    <section class="dossier-section">
+      <div class="dossier-section-head">
+        <h4>Photos (${Object.keys(photos).length}/${PHOTO_SHOTS.length})</h4>
+        ${editButton('section-photos')}
+      </div>
+      <div class="dossier-thumbs">${thumbs}</div>
+    </section>
+
+    <section class="dossier-section">
+      <div class="dossier-section-head">
+        <h4>Seller</h4>
+        ${editButton('section-seller')}
+      </div>
+      <dl class="dossier-rows">
+        ${dossierRow('Full name', esc(fieldValue('seller-name')))}
+        ${dossierRow('Contact number', esc(fieldValue('seller-contact')))}
+        ${dossierRow('Email address', esc(fieldValue('seller-email')))}
+      </dl>
+    </section>`;
+
+  dossier.querySelectorAll('.dossier-edit').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = document.getElementById(button.dataset.target);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.classList.add('is-highlight');
+      setTimeout(() => target.classList.remove('is-highlight'), 1200);
+    });
+  });
+
+  updateGate();
+}
+
+function setDraftStatus(message) {
+  const el = $('#draft-status');
+  if (el) el.textContent = message || '';
+}
+
+function saveDraft() {
+  const data = {};
+  DRAFT_FIELDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) data[id] = el.value;
+  });
+  data.consent = $('#sell-consent').checked;
+
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    setDraftStatus('Draft saved in this browser. Photos are not stored — re-add them if you reload.');
+  } catch (err) {
+    setDraftStatus('This browser could not save the draft.');
+  }
+}
+
+function loadDraft() {
+  let data = null;
+  try {
+    data = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  } catch (err) {
+    data = null;
+  }
+  if (!data) return;
+
+  const brand = data['car-brand'] || '';
+  $('#car-brand').value = brand;
+  updateModels(brand);
+
+  DRAFT_FIELDS.forEach((id) => {
+    if (id === 'car-brand' || id === 'car-model') return;
+    const el = document.getElementById(id);
+    if (el && data[id] !== undefined) el.value = data[id];
+  });
+
+  if (!$('#car-model').hidden) $('#car-model').value = data['car-model'] || '';
+  syncModelOther();
+
+  ['car-transmission', 'car-fuel'].forEach((selectId) => {
+    const other = document.getElementById(`${selectId}-other`);
+    other.hidden = document.getElementById(selectId).value !== '__other';
+  });
+
+  $('#sell-consent').checked = !!data.consent;
+
+  if (fieldValue('sell-price')) {
+    const raw = fieldValue('sell-price').replace(/[^\d]/g, '');
+    $('#sell-price').value = raw ? Number(raw).toLocaleString('en-PH') : '';
+  }
+
+  setDraftStatus('Draft restored. Photos must be added again.');
+}
+
+function downloadDossier() {
+  const body = $('#sell-form-body');
+  const wasHidden = body.hidden;
+  if (wasHidden) body.hidden = false;
+  window.print();
+  if (wasHidden) body.hidden = true;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const brandSelect = $('#car-brand');
+  Object.keys(VEHICLE_DATA).sort().forEach((brand) => brandSelect.add(new Option(brand, brand)));
+  brandSelect.add(new Option('Other (not listed)', '__other'));
+
+  buildAngleGuide();
+  updatePhotoProgress();
+
+  brandSelect.addEventListener('change', (event) => {
+    updateModels(event.target.value);
+    renderReview();
+  });
+
+  $('#car-model').addEventListener('change', () => {
+    syncModelOther();
+    renderReview();
+  });
+
+  bindOtherSelect('car-transmission', 'car-transmission-other');
+  bindOtherSelect('car-fuel', 'car-fuel-other');
+
+  const priceInput = $('#sell-price');
+  priceInput.addEventListener('input', () => {
+    const raw = priceInput.value.replace(/[^\d]/g, '');
+    priceInput.value = raw ? Number(raw).toLocaleString('en-PH') : '';
+    updatePrice();
+    renderReview();
+  });
+
+  const liveFields = [
+    'car-brand-other', 'car-model-other', 'car-year', 'car-mileage', 'car-transmission-other',
+    'car-fuel-other', 'car-condition', 'car-accident', 'car-owners', 'car-records', 'car-issues',
+    'seller-name', 'seller-contact', 'seller-email'
+  ];
+  liveFields.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', renderReview);
+    el.addEventListener('change', renderReview);
+  });
+
+  $('#sell-consent').addEventListener('change', renderReview);
+  $('#save-draft').addEventListener('click', saveDraft);
+  $('#download-dossier').addEventListener('click', downloadDossier);
+  $('#success-download').addEventListener('click', downloadDossier);
+
+  $('#success-again').addEventListener('click', () => {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
+    window.location.reload();
+  });
+
+  $('#sell-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (missingItems().length) {
+      updateGate();
+      return;
+    }
+    $('#success-ref').textContent = refId;
+    $('#sell-form-body').hidden = true;
+    $('#sell-success').hidden = false;
+    $('#sell-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  loadDraft();
+  updatePrice();
+  renderReview();
+});
