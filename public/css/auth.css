@@ -1,0 +1,50 @@
+/* Auth pages only (signin.html, signup.html). */
+
+.form-error {
+  display: none;
+  margin: 6px 0 0;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f87171;
+}
+
+.form-error:not(:empty) {
+  display: block;
+}
+
+.auth-input-dark.has-error {
+  border-color: rgba(248, 113, 113, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+}
+
+.auth-alert {
+  display: none;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-alert.is-visible {
+  display: block;
+}
+
+.auth-alert.is-error {
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.auth-alert.is-success {
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #bbf7d0;
+}
+
+.btn-auth-white[disabled] {
+  opacity: 0.65;
+  cursor: progress;
+}

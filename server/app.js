@@ -94,9 +94,13 @@ app.get('/api/health', async (req, res) => {
 });
 
 // ── API ──────────────────────────────────────────────────────────────────
-app.use('/api', apiLimiter);
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
+// Rate limiting is skipped under NODE_ENV=test so the smoke suite stays
+// deterministic; it is always on in development and production.
+if (config.env !== 'test') {
+  app.use('/api', apiLimiter);
+  app.use('/api/auth/login', authLimiter);
+  app.use('/api/auth/register', authLimiter);
+}
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/cars', require('./routes/cars.routes'));

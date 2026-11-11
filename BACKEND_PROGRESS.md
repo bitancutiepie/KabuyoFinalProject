@@ -32,12 +32,18 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [ ] `cars.js` renders from the API instead of 6 hardcoded cards
 - [ ] Filter badges fed by `/api/cars/facets`
 
-## Phase 2 — Auth
-- [ ] register / login (stubs return 501 today)
-- [x] `GET /api/auth/me` + `POST /api/auth/logout` live
-- [x] `requireAuth` / `requireRole('admin')` guards working (401 verified)
-- [ ] `signin.html` + `signup.html` wired
-- [ ] nav signed-in state, `account-required` redirect
+## Phase 2 — Auth ✅ DONE
+
+- [x] `POST /api/auth/register` — validation, bcrypt (10 rounds), httpOnly cookie
+- [x] `POST /api/auth/login` — generic failure message, timing-safe compare
+- [x] `GET /api/auth/me` + `POST /api/auth/logout`
+- [x] `requireAuth` / `requireRole('admin')` guards (401 vs 403 verified)
+- [x] `signin.html` + `signup.html` wired to the real API (fake demo values removed)
+- [x] New per-page files: `css/auth.css`, `js/signin.js`, `js/signup.js`
+- [x] Nav shows signed-in state on every page (via `main.js`, no page edits)
+- [x] Sign-out added to the account dropdown
+- [ ] `account-required.html` redirect for guests on protected pages
+- [ ] Admin redirect once `public/admin/index.html` exists (Phase 5)
 
 ## Phase 3 — Reservations
 - [x] 48-hour window + expiry sweeper written
@@ -72,8 +78,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | Schema + seed applied | ✅ 11 tables, 5 views, 6 cars, 3 users |
 | Duplicate active hold on the same car | ✅ rejected by `uq_reservations_active_car` |
 | Analytics views return data | ✅ funnel / sales-by-month / top-brands / price-bands |
-| Smoke test | ✅ 25 passed, 0 failed |
+| Register → cookie → `/me` round trip | ✅ 7-day httpOnly cookie, verified in a real session |
+| Anonymous / buyer / admin on `/api/admin/*` | ✅ 401 / 403 / 501 |
+| Duplicate email, case-insensitive | ✅ 409 with `error.fields.email` |
+| Login failure leaks nothing | ✅ same generic 401 for wrong password and unknown email |
 | Site served from the same origin | ✅ 200 on all pages |
+| Smoke test | ✅ 42 passed, 0 failed |
 
 ## Log
 

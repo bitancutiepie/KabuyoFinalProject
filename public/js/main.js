@@ -134,3 +134,80 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+/* ── Session-aware header ──────────────────────────────────────────────────
+   Every page ships a static "My Account" link. Once we know who is signed in,
+   this turns it into the right destination: guests go to signin.html, buyers
+   see their first name and land on their reservations, admins land on the
+   dashboard. api.js is loaded on demand so no page needs a new script tag.  */
+(function () {
+  'use strict';
+
+  function loadApi(callback) {
+    if (window.KabuyoApi) return callback(window.KabuyoApi);
+    const script = document.createElement('script');
+    script.src = 'js/api.js';
+    script.onload = function () {
+      callback(window.KabuyoApi);
+    };
+    script.onerror = function () {
+      callback(null);
+    };
+    document.head.appendChild(script);
+  }
+
+  function applySession(api, user) {
+    const link = document.querySelector('.header-actions a.btn-sign-in');
+    if (link) {
+      const label = link.querySelector('span');
+      if (!user) {
+        link.href = 'signin.html';
+        link.setAttribute('title', 'Sign in to KaBuyo');
+        if (label) label.textContent = 'Sign In';
+      } else {
+        const firstName = String(user.fullName || '').trim().split(/\s+/)[0] || 'My Account';
+        link.href = user.role === 'admin' ? '/admin/index.html' : 'my-reservations.html';
+        link.setAttribute('title', `Signed in as ${user.email}`);
+        if (label) label.textContent = firstName;
+      }
+    }
+
+    const menuLabel = document.querySelector('#account-menu-trigger .btn-pill-auth-text');
+    if (menuLabel && user) {
+      menuLabel.textContent = String(user.fullName || 'My Account').split(/\s+/)[0];
+    }
+
+    const dropdown = document.getElementById('account-dropdown-menu');
+    if (dropdown && user && !document.getElementById('kabuyo-signout')) {
+      const signOut = document.createElement('a');
+      signOut.href = '#';
+      signOut.id = 'kabuyo-signout';
+      signOut.className = 'account-menu-item';
+      signOut.setAttribute('role', 'menuitem');
+      signOut.textContent = 'Sign Out';
+      signOut.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+          await api.auth.logout();
+        } finally {
+          window.location.href = 'index.html';
+        }
+      });
+      dropdown.appendChild(signOut);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    loadApi(function (api) {
+      if (!api) return;
+      api.auth
+        .me()
+        .then(function (data) {
+          applySession(api, data && data.user);
+        })
+        .catch(function () {
+          /* offline or API down — leave the static header alone */
+        });
+    });
+  });
+})();

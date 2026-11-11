@@ -33,6 +33,31 @@ async function get(base, path) {
   return { status: res.status, body };
 }
 
+/** Fetch with an optional JSON body and cookie, returning the Set-Cookie jar. */
+async function call(base, path, options = {}) {
+  const headers = { 'X-Requested-With': 'fetch' };
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.cookie) headers.Cookie = options.cookie;
+
+  const res = await fetch(`${base}${path}`, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+
+  const raw = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
+  const cookie = raw.map((line) => line.split(';')[0]).join('; ');
+
+  return { status: res.status, body, cookie, rawCookies: raw };
+}
+
 async function main() {
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
@@ -96,22 +121,99 @@ async function main() {
   const reviews = await get(base, '/api/cars/1/reviews');
   check('published reviews readable', reviews.body?.data?.items?.length === 1);
 
-  // ── auth guards ───────────────────────────────────────────────────────
-  const me = await get(base, '/api/auth/me');
-  check('anonymous /api/auth/me returns null user', me.body?.data?.user === null);
+  // ── auth: registration ────────────────────────────────────────────────
+  const email = `smoke+${Date.now()}@kabuyo.test`;
+
+  const weak = await call(base, '/api/auth/register', {
+    method: 'POST',
+    body: { fullName: 'Smoke Tester', email, password: 'short' },
+  });
+  check('register rejects a short password → 400', weak.status === 400);
+  check('short password error is field-scoped', Boolean(weak.body?.error?.fields?.password));
+
+  const reg = await call(base, '/api/auth/register', {
+    method: 'POST',
+    body: { fullName: 'Smoke Tester', email, password: 'SmokeTest123!' },
+  });
+  check('register → 201', reg.status === 201);
+  check('register sets an httpOnly cookie', reg.rawCookies.some((c) => /HttpOnly/i.test(c)));
+  check('register never returns a password hash', !JSON.stringify(reg.body).includes('$2b$'));
+  const buyerCookie = reg.cookie;
+
+  const dupe = await call(base, '/api/auth/register', {
+    method: 'POST',
+    body: { fullName: 'Smoke Tester', email: email.toUpperCase(), password: 'SmokeTest123!' },
+  });
+  check('duplicate email → 409, case-insensitive', dupe.status === 409);
+  check('duplicate error is field-scoped', Boolean(dupe.body?.error?.fields?.email));
+
+  const meAsBuyer = await call(base, '/api/auth/me', { cookie: buyerCookie });
+  check('session cookie identifies the buyer', meAsBuyer.body?.data?.user?.email === email);
+
+  // ── auth: login ───────────────────────────────────────────────────────
+  const wrong = await call(base, '/api/auth/login', {
+    method: 'POST',
+    body: { email, password: 'WrongPass123!' },
+  });
+  check('wrong password → 401', wrong.status === 401);
+  check('failure message is generic', wrong.body?.error?.message === 'Invalid email or password.');
+
+  const unknown = await call(base, '/api/auth/login', {
+    method: 'POST',
+    body: { email: 'nobody@kabuyo.test', password: 'Whatever123!' },
+  });
+  check(
+    'unknown email is indistinguishable from a wrong password',
+    unknown.status === 401 && unknown.body?.error?.message === 'Invalid email or password.'
+  );
+
+  const login = await call(base, '/api/auth/login', {
+    method: 'POST',
+    body: { email, password: 'SmokeTest123!' },
+  });
+  check('valid login → 200', login.status === 200);
+  check('login returns the signed-in user', login.body?.data?.user?.email === email);
+
+  // ── auth: roles ───────────────────────────────────────────────────────
+  const anonAdmin = await call(base, '/api/admin/analytics/summary');
+  check('anonymous hitting admin analytics → 401', anonAdmin.status === 401);
+
+  const buyerOnAdmin = await call(base, '/api/admin/analytics/summary', { cookie: buyerCookie });
+  check('buyer hitting admin analytics → 403', buyerOnAdmin.status === 403);
+
+  const adminLogin = await call(base, '/api/auth/login', {
+    method: 'POST',
+    body: { email: 'admin@kabuyo.ph', password: 'Admin123!' },
+  });
+  check(
+    'seeded admin signs in',
+    adminLogin.status === 200 && adminLogin.body?.data?.user?.role === 'admin'
+  );
+
+  const adminOnAdmin = await call(base, '/api/admin/analytics/summary', { cookie: adminLogin.cookie });
+  check('admin passes the role gate (501 until Phase 5)', adminOnAdmin.status === 501);
+
+  // ── auth: logout ──────────────────────────────────────────────────────
+  const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
+  check('logout → 200', out.status === 200);
+  check('logout clears the cookie', out.rawCookies.some((c) => /kabuyo_token=;/.test(c)));
+
+  // ── guards on the rest of the surface ─────────────────────────────────
+  const anon = await get(base, '/api/auth/me');
+  check('anonymous /api/auth/me returns null user', anon.body?.data?.user === null);
 
   const reservations = await get(base, '/api/reservations/me');
   check('reservations require a session → 401', reservations.status === 401);
 
-  const admin = await get(base, '/api/admin/analytics/summary');
-  check('admin analytics require admin → 401', admin.status === 401);
-
-  // ── stubs are honest ──────────────────────────────────────────────────
-  const login = await fetch(`${base}/api/auth/login`, { method: 'POST' });
-  const loginBody = await login.json().catch(() => null);
-  check('unbuilt login returns 501, not a fake success', login.status === 501 && loginBody?.error?.code === 'NOT_IMPLEMENTED');
-
   server.close();
+
+  // Remove the throwaway account this run created.
+  await db.execute(
+    'DELETE FROM audit_log WHERE user_id IN (SELECT id FROM users WHERE email = ?)',
+    [email]
+  );
+  await db.execute('DELETE FROM users WHERE email = ?', [email]);
+
   await db.close();
 
   console.log(`\n${passed} passed, ${failures.length} failed\n`);

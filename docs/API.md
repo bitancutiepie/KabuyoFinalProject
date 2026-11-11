@@ -107,7 +107,7 @@ means one thing to review and one place to fix.
 | `GET /api/cars/:id/reviews` | ✅ live |
 | `GET /api/auth/me` | ✅ live |
 | `POST /api/auth/logout` | ✅ live |
-| `POST /api/auth/register` · `POST /api/auth/login` | ⏳ Phase 2 |
+| `POST /api/auth/register` · `POST /api/auth/login` | ✅ live |
 | `POST /api/reservations` · `GET /api/reservations/me` · `PATCH /:id/cancel` · `PATCH /:id/complete` | ⏳ Phase 3 |
 | `POST /api/sell-submissions` · `GET /api/sell-submissions/me` | ⏳ Phase 4 |
 | `/api/admin/*` (inventory, review queue, analytics) | ⏳ Phase 5 |
@@ -239,21 +239,25 @@ Max 4 ids. Order is preserved.
 
 Signed out → `{ "user": null }`. Use this for the nav state.
 
-### `POST /api/auth/register` — Phase 2
+### `POST /api/auth/register`
 
 ```json
 { "fullName": "Juan Dela Cruz", "email": "juan@example.com", "phone": "+63 917 123 4567", "password": "secret123" }
 ```
 
-Sets the cookie and returns `{ user }`. Duplicate email → `409`.
+Sets the cookie and returns `201 { user }`. Rules: name 2–120 chars, valid
+email (stored lowercase), password 8–72 chars. Duplicate email → `409` with
+`error.fields.email`.
 
-### `POST /api/auth/login` — Phase 2
+### `POST /api/auth/login`
 
 ```json
 { "email": "buyer@kabuyo.ph", "password": "Buyer123!" }
 ```
 
-Wrong credentials → `401` with a deliberately generic message.
+Wrong credentials → `401` with a deliberately generic message ("Invalid email
+or password."), so the endpoint cannot be used to discover which emails exist.
+Same message whether the email is unknown or the password is wrong.
 
 ### `POST /api/auth/logout` — live
 
