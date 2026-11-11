@@ -200,7 +200,7 @@ async function main() {
   );
 
   const adminOnAdmin = await call(base, '/api/admin/analytics/summary', { cookie: adminLogin.cookie });
-  check('admin passes the role gate (501 until Phase 5)', adminOnAdmin.status === 501);
+  check('admin passes the role gate → 200', adminOnAdmin.status === 200);
 
   // ── reservations: the 48-hour hold ────────────────────────────────────
   const noPhone = await call(base, '/api/reservations', {
@@ -440,6 +440,132 @@ async function main() {
   });
   check('rating outside 1-5 → 400', badRating.status === 400);
 
+  // ── admin: analytics, inventory, moderation ───────────────────────────
+  const anonSummary = await call(base, '/api/admin/analytics/summary');
+  check('anonymous dashboard → 401', anonSummary.status === 401);
+
+  const buyerSummary = await call(base, '/api/admin/analytics/summary', { cookie: buyerCookie });
+  check('buyer dashboard → 403', buyerSummary.status === 403);
+
+  const summary = await call(base, '/api/admin/analytics/summary', { cookie: adminLogin.cookie });
+  check('admin dashboard summary → 200', summary.status === 200);
+  const kpis = summary.body?.data?.kpis;
+  check('summary carries the KPI block', typeof kpis?.listed === 'number' && typeof kpis?.revenue === 'number');
+  check(
+    'summary carries every chart feed',
+    Boolean(
+      summary.body?.data?.charts?.sales &&
+        summary.body?.data?.charts?.topBrands &&
+        summary.body?.data?.charts?.inventory &&
+        summary.body?.data?.charts?.priceBands &&
+        summary.body?.data?.charts?.funnel
+    )
+  );
+  check(
+    'the funnel reports a sell-through rate',
+    typeof summary.body?.data?.charts?.funnel?.sellThrough === 'number'
+  );
+
+  const inventory = await call(base, '/api/admin/cars', { cookie: adminLogin.cookie });
+  check('admin inventory list → 200', inventory.status === 200 && (inventory.body?.data?.items || []).length >= 6);
+
+  const newCar = await call(base, '/api/admin/cars', {
+    method: 'POST',
+    cookie: adminLogin.cookie,
+    body: {
+      stockNo: 'SMOKE-001',
+      brand: 'Toyota',
+      model: 'Wigo',
+      variant: 'G',
+      year: 2022,
+      price: 610000,
+      bodyType: 'hatchback',
+      mileageKm: 12000,
+    },
+  });
+  check('admin can add a vehicle → 201', newCar.status === 201);
+  const createdCar = newCar.body?.data?.car;
+  check('a new vehicle defaults to available', createdCar?.status === 'available');
+
+  const dupeStock = await call(base, '/api/admin/cars', {
+    method: 'POST',
+    cookie: adminLogin.cookie,
+    body: {
+      stockNo: 'SMOKE-001',
+      brand: 'Toyota',
+      model: 'Wigo',
+      year: 2022,
+      price: 610000,
+      bodyType: 'hatchback',
+    },
+  });
+  check('duplicate stock number → 409', dupeStock.status === 409);
+
+  const lockedStock = await call(base, `/api/admin/cars/${createdCar.id}`, {
+    method: 'PATCH',
+    cookie: adminLogin.cookie,
+    body: { stockNo: 'SMOKE-999' },
+  });
+  check('a stock number cannot be rewritten → 400', lockedStock.status === 400);
+
+  const adminSoldCar = await call(base, `/api/admin/cars/${createdCar.id}/status`, {
+    method: 'PATCH',
+    cookie: adminLogin.cookie,
+    body: { status: 'sold' },
+  });
+  check('admin can mark a vehicle sold', adminSoldCar.body?.data?.car?.status === 'sold');
+
+  const adminHiddenCar = await call(base, `/api/admin/cars/${createdCar.id}`, {
+    method: 'DELETE',
+    cookie: adminLogin.cookie,
+  });
+  check('removing a vehicle hides it instead of deleting it', adminHiddenCar.body?.data?.car?.status === 'hidden');
+
+  const publicAfterHide = await call(base, '/api/cars?q=Wigo', {});
+  check(
+    'a hidden vehicle leaves the public inventory',
+    (publicAfterHide.body?.data?.items || []).every((car) => car.stockNo !== 'SMOKE-001')
+  );
+
+  const pendingReviews = await call(base, '/api/admin/reviews?status=pending', { cookie: adminLogin.cookie });
+  const queued = (pendingReviews.body?.data?.items || []).find((row) => row.authorName === 'Smoke Tester');
+  check('the review queue shows the pending review', Boolean(queued));
+
+  const published = await call(base, `/api/admin/reviews/${queued.id}`, {
+    method: 'PATCH',
+    cookie: adminLogin.cookie,
+    body: { status: 'published' },
+  });
+  check('admin can publish a review', published.status === 200);
+
+  const afterPublish = await get(base, '/api/cars/1/reviews');
+  check(
+    'publishing makes the review public',
+    (afterPublish.body?.data?.items || []).length === (before.body?.data?.items || []).length + 1
+  );
+
+  const hiddenReview = await call(base, `/api/admin/reviews/${queued.id}`, {
+    method: 'PATCH',
+    cookie: adminLogin.cookie,
+    body: { status: 'hidden' },
+  });
+  check('admin can hide a review again', hiddenReview.status === 200);
+
+  const afterHide = await get(base, '/api/cars/1/reviews');
+  check(
+    'a hidden review disappears from the site',
+    (afterHide.body?.data?.items || []).length === (before.body?.data?.items || []).length
+  );
+
+  const queueReservations = await call(base, '/api/admin/reservations', { cookie: adminLogin.cookie });
+  check('admin reservation ledger → 200', Array.isArray(queueReservations.body?.data?.items));
+
+  const queueConsignments = await call(base, '/api/admin/sell-submissions', { cookie: adminLogin.cookie });
+  check('admin consignment queue → 200', Array.isArray(queueConsignments.body?.data?.items));
+
+  const queueInbox = await call(base, '/api/admin/inquiries', { cookie: adminLogin.cookie });
+  check('admin inquiry inbox → 200', Array.isArray(queueInbox.body?.data?.items));
+
   // ── auth: logout ──────────────────────────────────────────────────────
   const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
   check('logout → 200', out.status === 200);
@@ -492,6 +618,7 @@ async function main() {
     await db.execute('DELETE FROM inquiries WHERE user_id = ?', [smokeUser.id]);
     await db.execute('DELETE FROM test_drives WHERE user_id = ?', [smokeUser.id]);
     await db.execute('DELETE FROM reviews WHERE user_id = ?', [smokeUser.id]);
+    await db.execute("DELETE FROM cars WHERE stock_no LIKE 'SMOKE-%'");
 
     // Leave the showroom exactly as this run found it.
     if (touchedCars.length) {
@@ -511,7 +638,12 @@ async function main() {
   await db.close();
 
   console.log(`\n${passed} passed, ${failures.length} failed\n`);
-  if (failures.length) process.exit(1);
+  if (failures.length) {
+    failures.forEach((failure) => {
+      console.log(`  FAILED: ${failure.name}${failure.detail ? ` (${failure.detail})` : ''}`);
+    });
+    process.exit(1);
+  }
 }
 
 main().catch((err) => {

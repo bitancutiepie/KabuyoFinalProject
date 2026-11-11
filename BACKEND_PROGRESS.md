@@ -60,18 +60,31 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [!] `car-details.html` / `compare.html` still link to `reserve.html` without
       `?carId=` — they fall back to car 1 until those pages pass the id
 
-## Phase 4 — Sell submissions
+## Phase 4 — Sell submissions ✅ DONE
+
 - [x] Upload middleware (JPG/PNG/WebP/PDF, 5 MB, 11 files)
 - [x] 6.5% commission computed server-side
-- [ ] `POST /api/sell-submissions` handler
-- [ ] `sell.js` real submit
+- [x] `POST /api/sell-submissions` — multipart, works signed in or out
+- [x] `GET /me` + `GET /:ref` (owner or admin only)
+- [x] `sell.js` really submits; the success panel shows the server's reference and payout
+- [x] Rejected uploads are deleted from disk, not orphaned
 
-## Phase 5 — Admin dashboard (owner)
-- [ ] KPI cards + Chart.js charts on the 5 analytics views
+## Phase 5 — Admin dashboard ✅ DONE
 
-## Phase 6 — Inquiries / test drives / reviews
-- [x] `GET /api/cars/:id/reviews` live
-- [ ] `POST /api/inquiries` · `POST /api/test-drives` · `POST /api/reviews`
+- [x] `/api/admin/analytics/summary` — KPIs + all five chart feeds in one call
+- [x] Individual chart endpoints (sales, brands, inventory, price bands, funnel, conversion)
+- [x] Inventory CRUD — add, edit, change status, hide (never hard-delete)
+- [x] Reservation ledger, consignment review, inquiry inbox, test-drive schedule
+- [x] Review moderation — pending → published → hidden, verified end to end
+- [x] `public/admin/index.html` + `css/admin.css` + `js/admin.js` with Chart.js
+- [x] Non-admins are bounced before the page renders, and the API refuses anyway
+
+## Phase 6 — Inquiries / test drives / reviews ✅ DONE
+
+- [x] `POST /api/inquiries` — public, field-scoped errors, 404 on an unknown car
+- [x] `POST /api/test-drives` — public, rejects a date in the past
+- [x] `POST /api/reviews` — published under the session's name, queued as `pending`
+- [x] One review per account per car → `409 ALREADY_REVIEWED`
 
 ## Phase 7 — Hardening
 - [ ] Postman collection, CI workflow, release to `main`
@@ -95,7 +108,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | Second hold on the same car | ✅ 409 `CAR_ALREADY_HELD` |
 | Cancel → car back to `available`, deposit voided | ✅ verified |
 | Complete → car `sold`, hold `completed` | ✅ verified, then reverted |
-| Smoke test | ✅ 66 passed, 0 failed |
+| Consignment submit (multipart + photo) | ✅ 201, commission ₱81,250 on ₱1.25M |
+| Review moderation round trip | ✅ pending → published (public count +1) → hidden (back) |
+| Admin dashboard summary | ✅ 8 KPIs + 5 chart feeds, live data |
+| Smoke test | ✅ 112 passed, 0 failed |
 
 ## Log
 

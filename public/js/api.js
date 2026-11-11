@@ -168,11 +168,75 @@
     },
 
     admin: {
+      /** Everything the dashboard overview needs, in one round trip. */
+      summary: function () {
+        return request('/admin/analytics/summary');
+      },
       analytics: function (chart) {
         return request('/admin/analytics/' + encodeURIComponent(chart));
       },
       cars: function (params) {
         return request('/admin/cars' + qs(params));
+      },
+      createCar: function (payload) {
+        return request('/admin/cars', { method: 'POST', body: payload });
+      },
+      updateCar: function (id, payload) {
+        return request('/admin/cars/' + encodeURIComponent(id), { method: 'PATCH', body: payload });
+      },
+      setCarStatus: function (id, status) {
+        return request('/admin/cars/' + encodeURIComponent(id) + '/status', {
+          method: 'PATCH',
+          body: { status: status },
+        });
+      },
+      hideCar: function (id) {
+        return request('/admin/cars/' + encodeURIComponent(id), { method: 'DELETE' });
+      },
+      reservations: function (params) {
+        return request('/admin/reservations' + qs(params));
+      },
+      setReservationStatus: function (id, status) {
+        return request('/admin/reservations/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: { status: status },
+        });
+      },
+      consignments: function (params) {
+        return request('/admin/sell-submissions' + qs(params));
+      },
+      setConsignmentStatus: function (id, status, adminNotes) {
+        return request('/admin/sell-submissions/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: { status: status, adminNotes: adminNotes },
+        });
+      },
+      inquiries: function (params) {
+        return request('/admin/inquiries' + qs(params));
+      },
+      setInquiryStatus: function (id, status) {
+        return request('/admin/inquiries/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: { status: status },
+        });
+      },
+      testDrives: function (params) {
+        return request('/admin/test-drives' + qs(params));
+      },
+      setTestDriveStatus: function (id, status) {
+        return request('/admin/test-drives/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: { status: status },
+        });
+      },
+      reviews: function (params) {
+        return request('/admin/reviews' + qs(params));
+      },
+      setReviewStatus: function (id, status) {
+        return request('/admin/reviews/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          body: { status: status },
+        });
       },
     },
   };

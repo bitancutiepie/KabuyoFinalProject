@@ -109,13 +109,12 @@ means one thing to review and one place to fix.
 | `POST /api/auth/logout` | ✅ live |
 | `POST /api/auth/register` · `POST /api/auth/login` | ✅ live |
 | `POST /api/reservations` · `GET /api/reservations/me` · `PATCH /:id/cancel` · `PATCH /:id/complete` | ✅ live |
-| `POST /api/sell-submissions` · `GET /api/sell-submissions/me` | ⏳ Phase 4 |
-| `/api/admin/*` (inventory, review queue, analytics) | ⏳ Phase 5 |
-| `POST /api/inquiries` · `POST /api/test-drives` · `POST /api/reviews` | ⏳ Phase 6 |
+| `POST /api/sell-submissions` · `GET /api/sell-submissions/me` | ✅ live |
+| `/api/admin/*` (inventory, review queue, analytics) | ✅ live |
+| `POST /api/inquiries` · `POST /api/test-drives` · `POST /api/reviews` | ✅ live |
 
-A ⏳ endpoint returns `501` with `error.code = "NOT_IMPLEMENTED"`. You can build
-the UI and the happy path now; the call starts working the day the phase lands,
-with the request shape below unchanged.
+Every endpoint listed above is live. `501 NOT_IMPLEMENTED` is still in the
+codebase for future work, but no route returns it today.
 
 ---
 
@@ -364,7 +363,7 @@ it.
 
 ---
 
-## 8. Consignment — Phase 4
+## 8. Consignment — **live**
 
 ### `POST /api/sell-submissions` — **multipart**, works signed in or out
 
@@ -406,7 +405,7 @@ Your submissions with status: `pending` `inspection` `verified` `rejected` `list
 
 ---
 
-## 9. Inquiries, test drives, reviews — Phase 6
+## 9. Inquiries, test drives, reviews — **live**
 
 ```json
 // POST /api/inquiries
@@ -419,24 +418,44 @@ Your submissions with status: `pending` `inspection` `verified` `rejected` `list
 { "carId": 1, "rating": 5, "body": "…" }
 ```
 
-Inquiries and test drives work signed out. Reviews are held for approval and
-appear only once an admin publishes them.
+All three return `201` with a reference (`KB-INQ-…`, `KB-TD-…`).
+
+- Inquiries and test drives work signed out; the account is attached when there
+  is one. `message` is 10–2000 characters. A test drive date in the past → `400`.
+- Reviews publish under the signed-in account's name whatever the client sends,
+  land as `pending`, and stay invisible on `GET /api/cars/:id/reviews` until an
+  admin publishes them. One review per account per car → `409 ALREADY_REVIEWED`.
 
 ---
 
-## 10. Admin — Phase 5
+## 10. Admin — **live**
 
 All of `/api/admin/*` requires `role = admin`; anything else gets `401`/`403`.
-These feed the dashboard:
+The dashboard is `public/admin/index.html`.
 
 | Endpoint | Feeds |
 |---|---|
-| `/api/admin/analytics/summary` | the KPI cards |
-| `/api/admin/analytics/sales-over-time` | revenue line chart |
-| `/api/admin/analytics/top-brands` | brand bar chart |
-| `/api/admin/analytics/funnel` | funnel chart |
-| `/api/admin/analytics/inventory` | inventory doughnut |
-| `/api/admin/analytics/conversion` | conversion rate tile |
+| `GET /api/admin/analytics/summary` | **everything below, in one call** |
+| `GET /api/admin/analytics/sales-over-time` | revenue line chart |
+| `GET /api/admin/analytics/top-brands` | brand bar chart |
+| `GET /api/admin/analytics/funnel` · `/conversion` | funnel + sell-through |
+| `GET /api/admin/analytics/inventory` | inventory doughnut |
+| `GET /api/admin/analytics/price-bands` | price band chart |
+
+Management:
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/admin/cars?status=&brand=&q=` | inventory list |
+| `POST /api/admin/cars` | add a vehicle |
+| `PATCH /api/admin/cars/:id` | edit (stock numbers are permanent) |
+| `PATCH /api/admin/cars/:id/status` | `available` · `reserved` · `sold` · `hidden` |
+| `DELETE /api/admin/cars/:id` | **hides** the listing, keeps its history |
+| `GET /api/admin/reservations?status=` | hold ledger |
+| `PATCH /api/admin/reservations/:id` | `completed` (car sold) · `cancelled` (car freed) |
+| `GET/PATCH /api/admin/sell-submissions` | consignment queue + `adminNotes` |
+| `GET/PATCH /api/admin/inquiries` · `/test-drives` | inbox |
+| `GET/PATCH /api/admin/reviews` | moderation: `pending` · `published` · `hidden` |
 
 ---
 
