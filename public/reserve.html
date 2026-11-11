@@ -16,6 +16,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/reserve.css">
 </head>
 
 <body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
@@ -121,12 +122,19 @@
                   <input type="tel" class="auth-input-dark" value="+63 917 842 1904" required>
                 </div>
                 <div>
-                  <label class="form-label">PREFERRED CONTACT METHOD</label>
-                  <div style="display: flex; gap: 6px;">
-                    <button type="button" class="btn-auth-white" style="padding: 10px; font-size: 11px; flex: 1;">Phone</button>
-                    <button type="button" style="padding: 10px; background: #1c2026; border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; color: #9ca3af; font-family: var(--font-label); font-size: 11px; font-weight: 700; flex: 1; cursor: pointer;">WhatsApp</button>
-                    <button type="button" style="padding: 10px; background: #1c2026; border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; color: #9ca3af; font-family: var(--font-label); font-size: 11px; font-weight: 700; flex: 1; cursor: pointer;">Email</button>
-                  </div>
+                  <fieldset class="contact-choice">
+                    <legend class="form-label">PREFERRED CONTACT METHOD</legend>
+                    <div class="contact-choice-row">
+                      <input type="radio" id="contact-phone" name="contact" value="phone" checked>
+                      <label for="contact-phone">Phone</label>
+
+                      <input type="radio" id="contact-whatsapp" name="contact" value="whatsapp">
+                      <label for="contact-whatsapp">WhatsApp</label>
+
+                      <input type="radio" id="contact-email" name="contact" value="email">
+                      <label for="contact-email">Email</label>
+                    </div>
+                  </fieldset>
                 </div>
               </div>
 
