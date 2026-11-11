@@ -16,6 +16,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/cars.css">
 </head>
 
 <body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
@@ -82,16 +83,7 @@
           </div>
 
           <!-- Active Filter Chips -->
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
-              <span>SUV &amp; MPV</span>
-              <span style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span>
-            </span>
-            <span style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
-              <span>160-Pt Passed</span>
-              <span style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span>
-            </span>
-          </div>
+           <div id="active-chips" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;"></div>
 
           <!-- Assurance Tier -->
           <div class="filter-block">
@@ -101,14 +93,14 @@
             </div>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" checked style="accent-color: #fff;">
+                <input type="checkbox" name="assurance" value="160-Point Certified" style="accent-color: #fff;">
                 <span>160-Point Certified</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">11</span>
             </label>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" checked style="accent-color: #fff;">
+                <input type="checkbox" name="assurance" value="Clean Title Only" style="accent-color: #fff;">
                 <span>Clean Title Only</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">24</span>
@@ -119,39 +111,39 @@
           <div class="filter-block">
             <div class="filter-head">
               <span class="filter-title">MANUFACTURER</span>
-              <span style="font-size: 10px; color: #6b7280;">5 Selected</span>
+              <span style="font-size: 10px; color: #6b7280;">Any</span>
             </div>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" checked style="accent-color: #fff;">
+                <input type="checkbox" name="mfr" value="Toyota" style="accent-color: #fff;">
                 <span>Toyota</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">14</span>
             </label>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" checked style="accent-color: #fff;">
+                <input type="checkbox" name="mfr" value="Isuzu" style="accent-color: #fff;">
                 <span>Isuzu</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">10</span>
             </label>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" checked style="accent-color: #fff;">
+                <input type="checkbox" name="mfr" value="Mitsubishi" style="accent-color: #fff;">
                 <span>Mitsubishi</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">8</span>
             </label>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" style="accent-color: #fff;">
+                <input type="checkbox" name="mfr" value="Honda" style="accent-color: #fff;">
                 <span>Honda</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">6</span>
             </label>
             <label class="filter-option">
               <span style="display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" style="accent-color: #fff;">
+                <input type="checkbox" name="mfr" value="Ford" style="accent-color: #fff;">
                 <span>Ford</span>
               </span>
               <span style="color: #6b7280; font-size: 11px;">5</span>
@@ -164,11 +156,11 @@
               <span class="filter-title">BODY ARCHITECTURE</span>
             </div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <span class="compare-badge-pill lowest-tag" style="padding: 4px 10px; cursor: pointer;">SUV</span>
-              <span class="compare-badge-pill lowest-tag" style="padding: 4px 10px; cursor: pointer;">MPV / AUV</span>
-              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">SEDAN</span>
-              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">PICKUP</span>
-              <span class="compare-badge-pill tier-tag" style="padding: 4px 10px; cursor: pointer;">HATCHBACK</span>
+              <span class="compare-badge-pill body-arch-pill" data-body="SUV" style="padding: 4px 10px; cursor: pointer;">SUV</span>
+              <span class="compare-badge-pill body-arch-pill" data-body="MPV / AUV" style="padding: 4px 10px; cursor: pointer;">MPV / AUV</span>
+              <span class="compare-badge-pill body-arch-pill" data-body="SEDAN" style="padding: 4px 10px; cursor: pointer;">SEDAN</span>
+              <span class="compare-badge-pill body-arch-pill" data-body="PICKUP" style="padding: 4px 10px; cursor: pointer;">PICKUP</span>
+              <span class="compare-badge-pill body-arch-pill" data-body="HATCHBACK" style="padding: 4px 10px; cursor: pointer;">HATCHBACK</span>
             </div>
           </div>
 
@@ -178,11 +170,11 @@
               <span class="filter-title">BUDGET RANGE</span>
               <span style="font-size: 10px; color: #6b7280;">PHP (&#8369;)</span>
             </div>
-            <div style="display: flex; justify-content: space-between; font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px;">
-              <span>&#8369;400,000</span>
-              <span>&#8369;2,500,000</span>
-            </div>
-            <input type="range" min="400000" max="2500000" value="1200000" style="width: 100%; accent-color: #fff; margin-bottom: 8px;">
+            <div style="text-align: center; margin-bottom: 8px;">
+               <span style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff;">&#8369;</span>
+               <input id="budget-value" type="number" min="400000" max="2500000" step="10000" value="2500000" style="width: 130px; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.25); color: #fff; font-family: var(--font-heading); font-size: 16px; font-weight: 700; text-align: center; outline: none;">
+             </div>
+             <input id="budget-range" type="range" min="400000" max="2500000" value="2500000" style="width: 100%; accent-color: #fff; margin-bottom: 8px;">
             <div style="display: flex; justify-content: space-between; font-size: 10px; color: #6b7280;">
               <span>Min: &#8369;400K</span>
               <span>Max: &#8369;2.5M</span>
@@ -197,11 +189,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div>
                 <label style="font-size: 10px; color: #6b7280; display: block; margin-bottom: 4px;">From</label>
-                <input type="text" class="auth-input-dark" value="2014" style="padding: 8px 12px; font-size: 12px;">
+                <input id="year-from" type="text" class="auth-input-dark" value="2014" style="padding: 8px 12px; font-size: 12px;">
               </div>
               <div>
                 <label style="font-size: 10px; color: #6b7280; display: block; margin-bottom: 4px;">To</label>
-                <input type="text" class="auth-input-dark" value="2024" style="padding: 8px 12px; font-size: 12px;">
+                <input id="year-to" type="text" class="auth-input-dark" value="2024" style="padding: 8px 12px; font-size: 12px;">
               </div>
             </div>
           </div>
@@ -214,6 +206,12 @@
                 <label class="filter-option" style="padding: 2px 0;">
                   <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
                     <input type="radio" name="trans" checked style="accent-color: #fff;">
+                    <span>Any</span>
+                  </span>
+                </label>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="trans" style="accent-color: #fff;">
                     <span>Automatic</span>
                   </span>
                 </label>
@@ -230,6 +228,12 @@
                 <label class="filter-option" style="padding: 2px 0;">
                   <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
                     <input type="radio" name="fuel" checked style="accent-color: #fff;">
+                    <span>Any</span>
+                  </span>
+                </label>
+                <label class="filter-option" style="padding: 2px 0;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <input type="radio" name="fuel" style="accent-color: #fff;">
                     <span>Diesel</span>
                   </span>
                 </label>
@@ -242,7 +246,7 @@
               </div>
             </div>
 
-            <button type="button" style="width: 100%; padding: 12px; background: #22262e; color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; font-family: var(--font-label); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;">
+            <button id="refine-btn" type="button" style="width: 100%; padding: 12px; background: #22262e; color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; font-family: var(--font-label); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;">
               REFINE SPEC MATRIX
             </button>
           </div>
@@ -253,11 +257,11 @@
         <div>
           
           <!-- Top Results Bar -->
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <div id="results-bar" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="width: 8px; height: 8px; border-radius: 50%; background: #fff;"></span>
               <div>
-                <span style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">Showing 24 of 48 Certified Vehicles</span>
+                <span id="results-headline" style="font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: #fff;">Showing 6 Certified Vehicles</span>
                 <span style="font-size: 11px; color: #6b7280; margin-left: 10px;">Pre-inspected Philippine fleet units</span>
               </div>
             </div>
@@ -277,10 +281,10 @@
           </div>
 
           <!-- 3x2 Car Grid -->
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div id="car-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
             
             <!-- Card 1: 2021 Isuzu Sportivo X -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="PICKUP" data-price="720000" data-year="2021" data-trans="AT" data-fuel="DIESEL" data-mfr="Isuzu" data-assurance="160-Point Certified" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -325,7 +329,7 @@
             </div>
 
             <!-- Card 2: 2014 Toyota Innova -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="MPV / AUV" data-price="540000" data-year="2014" data-trans="MT" data-fuel="DIESEL" data-mfr="Toyota" data-assurance="Clean Title Only" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png" alt="2014 Toyota Innova" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -370,7 +374,7 @@
             </div>
 
             <!-- Card 3: 2015 Mitsubishi Adventure -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="MPV / AUV" data-price="435000" data-year="2015" data-trans="MT" data-fuel="DIESEL" data-mfr="Mitsubishi" data-assurance="Clean Title Only" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2015_Mitsubishi_Adventure_Supe.png" alt="2015 Mitsubishi Adventure" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -415,7 +419,7 @@
             </div>
 
             <!-- Card 4: 2023 Toyota Fortuner GR-S -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="SUV" data-price="2390000" data-year="2023" data-trans="AT" data-fuel="DIESEL" data-mfr="Toyota" data-assurance="160-Point Certified" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2023_Toyota_Fortuner_2_8_GR_S_.png" alt="2023 Toyota Fortuner" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -460,7 +464,7 @@
             </div>
 
             <!-- Card 5: 2020 Mitsubishi Montero Sport GT -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="SUV" data-price="1420000" data-year="2020" data-trans="AT" data-fuel="DIESEL" data-mfr="Mitsubishi" data-assurance="160-Point Certified" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2020_Mitsubishi_Montero_Sport_.png" alt="2020 Montero Sport" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -505,7 +509,7 @@
             </div>
 
             <!-- Card 6: 2022 Toyota Vios 1.5 G CVT -->
-            <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+            <div data-body="SEDAN" data-price="760000" data-year="2022" data-trans="AT" data-fuel="GASOLINE" data-mfr="Toyota" data-assurance="160-Point Certified" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
               <div style="position: relative; height: 190px;">
                 <img src="assets/car_2022_Toyota_Vios_1_5_G_Philipp.png" alt="2022 Toyota Vios" style="width: 100%; height: 100%; object-fit: cover;">
                 <div style="position: absolute; top: 12px; left: 12px;">
@@ -551,10 +555,16 @@
 
           </div>
 
+           <div id="no-results" style="display: none; text-align: center; padding: 56px 24px; background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; color: #9ca3af; font-family: var(--font-body); font-size: 14px; line-height: 1.7;">
+             <span class="material-symbols-outlined" style="display: block; font-size: 36px; color: #6b7280; margin-bottom: 12px;">search_off</span>
+             <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px;">No Vehicles Found</div>
+             <div>No vehicles match your current preferences. Try adjusting your filters to see more options.</div>
+           </div>
+
           <!-- Bottom Pagination Bar -->
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+          <div id="pagination-bar" style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
             <div style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; letter-spacing: 0.08em; text-transform: uppercase;">
-              DISPLAYING 1-6 OF 24 FILTERED UNITS
+              <span id="results-count">DISPLAYING 1-6 OF 6 FILTERED UNITS</span>
             </div>
 
             <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 12px; font-weight: 700;">
@@ -583,38 +593,20 @@
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-family: var(--font-label); font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.08em;">PARALLEL SPEC MATRIX</span>
-            <span style="padding: 2px 6px; background: #22262e; border-radius: 4px; font-size: 9px; font-weight: 700; color: #fff;">3 / 4 Slots</span>
+            <span id="compare-slot-count" style="padding: 2px 6px; background: #22262e; border-radius: 4px; font-size: 9px; font-weight: 700; color: #fff;">0 / 4 Slots</span>
           </div>
-          <div style="font-size: 10px; color: #6b7280;">3 of 4 Vehicles Selected for Parallel Audit</div>
+          <div id="compare-slot-text" style="font-size: 10px; color: #6b7280;">0 of 4 Vehicles Selected for Parallel Audit</div>
         </div>
       </div>
 
       <!-- Selected Chips with Thumbnails -->
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <div class="docked-compare-chip">
-          <img src="assets/car_Sportivo_X.png" alt="Sportivo X">
-          <span>2021 Sportivo X</span>
-          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
-        </div>
-
-        <div class="docked-compare-chip">
-          <img src="assets/car_Toyota_Innova.png" alt="Innova">
-          <span>2014 Innova 2.5</span>
-          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
-        </div>
-
-        <div class="docked-compare-chip">
-          <img src="assets/car_Mitsubishi_Adventure.png" alt="Adventure">
-          <span>2015 Adventure</span>
-          <span style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span>
-        </div>
-      </div>
+      <div id="compare-drawer-chips" style="display: flex; align-items: center; gap: 8px;"></div>
 
       <!-- Actions -->
       <div style="display: flex; align-items: center; gap: 16px;">
-        <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; text-decoration: none; letter-spacing: 0.06em;">CLEAR ALL</a>
+        <a id="compare-clear-all" href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; text-decoration: none; letter-spacing: 0.06em;">CLEAR ALL</a>
         <a href="compare.html" class="btn-auth-white" style="padding: 10px 20px; font-size: 12px; text-decoration: none; width: auto;">
-          <span>COMPARE (3 VEHICLES)</span>
+          <span id="compare-action-text">COMPARE (0 VEHICLES)</span>
           <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
         </a>
       </div>
@@ -632,6 +624,8 @@
 
   </div>
 
+  <script src="js/main.js"></script>
+  <script src="js/cars.js"></script>
 </body>
 
 </html>

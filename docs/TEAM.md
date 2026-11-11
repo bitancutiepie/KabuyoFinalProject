@@ -87,6 +87,12 @@ owner_only:
   - .gitattributes
   - "**/.env*"
 
+# Per-page files follow the page, not the owner:
+# `public/css/<page>.css` and `public/js/<page>.js` belong to whoever owns
+# `public/<page>.html`. Example: public/cars.html + public/css/cars.css +
+# public/js/cars.js are one task for the same person. The shared styles.css
+# and main.js above stay with the owner.
+
 members:
   - login: bitancutiepie
     name: Joshua

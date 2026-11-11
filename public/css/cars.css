@@ -1,0 +1,16 @@
+/* Cars page (cars.html): body architecture filter pills.
+   Page-specific rules live here so the shared styles.css stays untouched. */
+
+.compare-badge-pill.body-arch-pill {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.compare-badge-pill.body-arch-pill.selected {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 800;
+  border: 1px solid #ffffff;
+}
