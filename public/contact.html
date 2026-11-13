@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact Us | Batangas Flagship Pavilion | KaBuyo</title>
   <meta name="description"
-    content="Connect with our certified appraisal specialists or visit CJM Auto Garage at Calayaan, Sta. Teresita, Batangas.">
+    content="Direct concierge channels, the CJM Auto Garage flagship pavilion, reception hours and answers to common acquisition questions.">
 
   <!-- Google Fonts & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,8 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 
 <body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
@@ -33,14 +35,12 @@
         <nav class="site-nav" aria-label="Main Navigation">
           <a href="index.html">Home</a>
           <a href="cars.html">Buy Cars</a>
-          <a href="my-reservations.html">My Reservations</a>
           <a href="sell.html">Sell Your Car</a>
-          <a href="contact.html">About Us</a>
           <a href="contact.html" class="active">Contact Us</a>
         </nav>
 
         <div class="header-actions">
-          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <span>My Account</span>
             <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
           </a>
@@ -48,348 +48,172 @@
       </div>
     </header>
 
-    <!-- Page Hero Banner (Node 7833:1426) -->
-    <div style="padding: 40px var(--section-padding-x) 24px;">
-      <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px;">
-        <span style="width: 6px; height: 6px; border-radius: 50%; background: #fff;"></span>
-        <span>GET IN TOUCH</span>
-      </div>
+    <main class="page-wrapper main-content-layout contact-page">
 
-      <h1 style="font-family: var(--font-heading); font-size: 44px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; margin-bottom: 12px;">
-        LET'S START A CONVERSATION.
-      </h1>
+      <!-- ===== Concierge channels (8026:436 §1) ===== -->
+      <section class="contact-panel">
+        <p class="contact-eyebrow">LIAISON &amp; COMMUNICATIONS</p>
+        <h1 class="contact-title">Direct concierge channels</h1>
 
-      <p style="font-family: var(--font-body); font-size: 14px; color: #9ca3af; max-width: 660px; line-height: 1.6; margin-bottom: 36px;">
-        Have questions about a vehicle or planning to visit our dealership? We're here to help orchestrate your private viewing, bespoke consignment, or telemetry appraisal.
-      </p>
+        <div class="channel-grid">
+          <article class="channel-panel">
+            <p class="channel-kicker">Physical atelier</p>
+            <h2 class="channel-heading">CJM Auto Garage</h2>
+            <p class="channel-copy">Calayaan, Sta. Teresita, Batangas 4206, Philippines.</p>
+          </article>
 
-      <!-- 4 Top Status Cards -->
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-        <div style="background: #e5e7eb; border-radius: 12px; padding: 18px 20px; color: #111827;">
-          <div style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; text-transform: uppercase;">AVERAGE RESPONSE</div>
-          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; margin: 4px 0 2px;">&lt; 120 Mins</div>
-          <div style="font-size: 11px; color: #4b5563;">Real-time concierge dispatch</div>
-        </div>
-
-        <div style="background: #e5e7eb; border-radius: 12px; padding: 18px 20px; color: #111827;">
-          <div style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; text-transform: uppercase;">SHOWROOM ACCESS</div>
-          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; margin: 4px 0 2px;">Calayaan Bay</div>
-          <div style="font-size: 11px; color: #4b5563;">Private gated facility</div>
-        </div>
-
-        <div style="background: #e5e7eb; border-radius: 12px; padding: 18px 20px; color: #111827;">
-          <div style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; text-transform: uppercase;">ESCROW ASSURANCE</div>
-          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; margin: 4px 0 2px;">100% Insured</div>
-          <div style="font-size: 11px; color: #4b5563;">Regulated sovereign settlement</div>
-        </div>
-
-        <div style="background: #e5e7eb; border-radius: 12px; padding: 18px 20px; color: #111827;">
-          <div style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; text-transform: uppercase;">INSPECTION TIER</div>
-          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; margin: 4px 0 2px;">180-Point</div>
-          <div style="font-size: 11px; color: #4b5563;">Dyno &amp; diagnostic audit</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Content Layout (2 Columns) -->
-    <main class="page-wrapper main-content-layout" style="padding-top: 20px; padding-bottom: 80px;">
-      
-      <div style="display: grid; grid-template-columns: 1fr 1.35fr; gap: 36px; align-items: start; margin-bottom: 80px;">
-
-        <!-- Left Column: Contact Channels & Location Cards -->
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-          
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 6px;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">location_on</span>
-              <span>PHYSICAL ATELIER</span>
-            </div>
-            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px;">CJM Auto Garage</h3>
-            <div style="font-size: 12px; color: #9ca3af; margin-bottom: 12px;">Calayaan, Sta. Teresita, Batangas 4206, Philippines</div>
-            <div style="font-size: 11px; color: #2ecc71; font-weight: 600;">&#10003; Flagship Pavilion &bull; Secured Parking &amp; Lounge</div>
-          </div>
-
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 6px;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">call</span>
-              <span>ATELIER CONCIERGE HOTLINE</span>
-            </div>
-            <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 2px;">+63 (2) 8888-KABUYO</div>
-            <div style="font-size: 13px; color: #9ca3af; margin-bottom: 8px;">+63 (917) 888-2277</div>
-            <div style="font-size: 11px; color: #6b7280; margin-bottom: 16px;">Available Monday &ndash; Saturday, 8:30 AM to 6:00 PM PHT. VIP direct paging operational 24/7.</div>
-
-            <div style="display: flex; gap: 10px;">
-              <a href="tel:+6328888KABUYO" class="btn-auth-white" style="padding: 10px 18px; font-size: 11px; text-decoration: none; width: auto;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">call</span>
-                <span>CALL NOW</span>
+          <article class="channel-panel">
+            <p class="channel-kicker">Concierge hotline</p>
+            <a class="channel-heading" href="tel:+638889282896">+63 (0) 888-KABUYO</a>
+            <p class="channel-copy">Mon &ndash; Sat, 8:30 AM to 8:00 PM PHT. VIP direct paging operational 24/7.</p>
+            <div class="channel-actions">
+              <a class="channel-btn" href="tel:+638889282896">
+                <span class="material-symbols-outlined">call</span>
+                <span>Call now</span>
               </a>
-              <a href="#" style="padding: 10px 18px; background: #1c2026; border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; color: #fff; font-family: var(--font-label); font-size: 11px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">chat</span>
-                <span>WHATSAPP / VIBER</span>
+              <a class="channel-btn" href="https://wa.me/639178882277">
+                <span class="material-symbols-outlined">chat</span>
+                <span>WhatsApp</span>
               </a>
             </div>
-          </div>
+          </article>
 
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 6px;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">mail</span>
-              <span>DIGITAL CORRESPONDENCE</span>
-            </div>
-            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px;">concierge@kabuyo.ph</div>
-            <div style="font-size: 12px; color: #9ca3af; margin-bottom: 8px;">inquiries@kabuyo.ph</div>
-            <div style="font-size: 11px; color: #6b7280;">Encrypted attachments supported for title audits and appraisal dossiers.</div>
-          </div>
-
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px;">
-            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 12px;">GLOBAL MEDIA &amp; CHANNELS</div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <span class="compare-badge-pill tier-tag" style="cursor: pointer;">FACEBOOK</span>
-              <span class="compare-badge-pill tier-tag" style="cursor: pointer;">INSTAGRAM</span>
-              <span class="compare-badge-pill tier-tag" style="cursor: pointer;">YOUTUBE</span>
-              <span class="compare-badge-pill tier-tag" style="cursor: pointer;">LINKEDIN</span>
-            </div>
-          </div>
-
+          <article class="channel-panel">
+            <p class="channel-kicker">Digital correspondence</p>
+            <a class="channel-mail" href="mailto:concierge@kabuyo.ph">concierge@kabuyo.ph</a>
+            <a class="channel-mail" href="mailto:inquiries@kabuyo.ph">inquiries@kabuyo.ph</a>
+            <p class="channel-copy">Encrypted attachments supported for title audits and appraisal dossiers.</p>
+          </article>
         </div>
 
-        <!-- Right Column: Direct Message Form -->
-        <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 36px;">
-          <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;">CONCIERGE DISPATCH FORM</div>
-          <h2 style="font-family: var(--font-heading); font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px;">DIRECT MESSAGE PROTOCOL</h2>
-          <p style="font-size: 13px; color: #9ca3af; margin-bottom: 28px;">Complete the fields below to initiate vehicle queries, private appraisal appointments, or reservation requests.</p>
-
-          <form action="#" method="get">
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-              <div>
-                <label class="form-label">FULL NAME *</label>
-                <input type="text" class="auth-input-dark" placeholder="e.g. Juan Dela Cruz" required>
-              </div>
-              <div>
-                <label class="form-label">EMAIL ADDRESS *</label>
-                <input type="email" class="auth-input-dark" placeholder="clientele@example.ph" required>
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-              <div>
-                <label class="form-label">PHONE NUMBER (OPTIONAL)</label>
-                <input type="tel" class="auth-input-dark" placeholder="+63 917 123 4567">
-                <span style="font-size: 10px; color: #6b7280; margin-top: 4px; display: block;">Philippines mobile or landline</span>
-              </div>
-              <div>
-                <label class="form-label">INQUIRY TOPIC *</label>
-                <select class="auth-input-dark" style="cursor: pointer;">
-                  <option>Select priority subject</option>
-                  <option>Vehicle Allocation / Reservation</option>
-                  <option>Test Drive Booking Inquiry</option>
-                  <option>Consignment / Sell Your Car</option>
-                  <option>Bank Financing / Loan Model</option>
-                </select>
-              </div>
-            </div>
-
-            <div style="margin-bottom: 16px;">
-              <label class="form-label">MESSAGE &amp; VEHICLE PREFERENCES *</label>
-              <textarea class="auth-input-dark" rows="5" placeholder="Detail preferred vehicles, chassis codes, scheduling availability, or trade-in specifics..."></textarea>
-              <div style="text-align: right; font-size: 10px; color: #6b7280; margin-top: 4px;">Encrypted 256-bit protocol</div>
-            </div>
-
-            <div style="margin-bottom: 24px;">
-              <label class="checkbox-label" style="font-size: 12px; color: #9ca3af; align-items: flex-start;">
-                <input type="checkbox" checked style="accent-color: #fff; margin-top: 2px;">
-                <span>I consent to Kabuyo Atelier processing my credentials according to the sovereign privacy charter.</span>
-              </label>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-              <button type="submit" class="btn-auth-white" style="width: auto; padding: 12px 32px;">
-                <span class="material-symbols-outlined" style="font-size: 16px;">send</span>
-                <span>SEND MESSAGE</span>
-              </button>
-
-              <span style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase;">STRICTLY CONFIDENTIAL &bull; NON-DISCLOSURE ASSURED</span>
-            </div>
-
-          </form>
+        <div class="channel-social">
+          <span class="channel-social-label">
+            <span class="material-symbols-outlined">public</span>
+            GLOBAL MEDIA &amp; CHANNELS
+          </span>
+          <div class="channel-social-links">
+            <a href="#"><span class="material-symbols-outlined">group</span>Facebook</a>
+            <a href="#"><span class="material-symbols-outlined">photo_camera</span>Instagram</a>
+          </div>
         </div>
+      </section>
 
-      </div>
-
-      <!-- Section: Batangas Flagship Pavilion -->
-      <div style="margin-bottom: 80px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+      <!-- ===== Location & hours (8026:507) ===== -->
+      <section class="location-section">
+        <div class="location-head">
           <div>
-            <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;">SANCTUARY &amp; VAULT LOCATION</div>
-            <h2 style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: #fff;">BATANGAS FLAGSHIP PAVILION</h2>
+            <p class="contact-eyebrow">ATELIER &amp; FACILITIES</p>
+            <h2 class="location-title">Batangas flagship pavilion</h2>
           </div>
-
-          <a href="https://maps.google.com" target="_blank" class="btn-auth-white" style="width: auto; padding: 10px 22px; font-size: 11px; text-decoration: none;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">navigation</span>
-            <span>GET DIRECTIONS</span>
+          <a class="location-directions" href="https://maps.google.com/?q=CJM+Auto+Garage+Sta+Teresita+Batangas" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">near_me</span>
+            <span>Get directions</span>
           </a>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px;">
-          <!-- Map Visual Card -->
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; position: relative; min-height: 380px;">
-            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" alt="Map View" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;">
-            
-            <div style="position: absolute; top: 16px; left: 16px; padding: 4px 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); border-radius: 6px; font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #fff;">
-              GPS: 13.8642&deg; N, 120.9784&deg; E
-            </div>
-
-            <div style="position: absolute; bottom: 16px; left: 16px; right: 16px; background: rgba(18,20,24,0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="material-symbols-outlined" style="font-size: 24px; color: #fff;">store</span>
-                <div>
-                  <strong style="color: #fff; font-size: 13px; display: block;">CJM AUTO GARAGE &bull; ATELIER</strong>
-                  <span style="font-size: 11px; color: #9ca3af;">Calayaan, Sta. Teresita, Batangas</span>
-                </div>
-              </div>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #fff; cursor: pointer;">open_in_new</span>
-            </div>
-          </div>
-
-          <!-- Pavilion Infrastructure & Reception -->
-          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <span style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase;">HOURS OF RECEPTION</span>
-                <span style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #9ca3af;">PHT (UTC+8)</span>
-              </div>
-
-              <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 24px;">
-                <div style="display: flex; justify-content: space-between; color: #9ca3af;">
-                  <span>Monday &ndash; Friday</span>
-                  <strong style="color: #fff;">8:30 AM &ndash; 6:00 PM</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: #9ca3af;">
-                  <span>Saturday</span>
-                  <strong style="color: #fff;">9:00 AM &ndash; 5:00 PM</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: #9ca3af;">
-                  <span>Sunday</span>
-                  <span style="padding: 2px 8px; background: #1c2026; border-radius: 4px; font-size: 10px; color: #fff; font-weight: 700;">By Confirmed Appointment</span>
-                </div>
-              </div>
-
-              <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 16px;">CAMPUS INFRASTRUCTURE</div>
-              
-              <div style="display: flex; flex-direction: column; gap: 16px;">
-                <div style="display: flex; gap: 12px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #fff;">build</span>
-                  <div>
-                    <strong style="color: #fff; font-size: 12px; display: block; margin-bottom: 2px;">180-Point Diagnostic Inspection Bay</strong>
-                    <span style="font-size: 11px; color: #9ca3af;">Dyno telemetry, chassis alignment, and hydraulic lifts.</span>
-                  </div>
-                </div>
-
-                <div style="display: flex; gap: 12px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #fff;">ac_unit</span>
-                  <div>
-                    <strong style="color: #fff; font-size: 12px; display: block; margin-bottom: 2px;">Climate-Controlled Vehicle Vault</strong>
-                    <span style="font-size: 11px; color: #9ca3af;">Dehumidified nitrogen tire stations and 24/7 security guard.</span>
-                  </div>
-                </div>
-
-                <div style="display: flex; gap: 12px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #fff;">coffee</span>
-                  <div>
-                    <strong style="color: #fff; font-size: 12px; display: block; margin-bottom: 2px;">Dedicated Client Lounge &amp; Espresso Bar</strong>
-                    <span style="font-size: 11px; color: #9ca3af;">Private transaction suites with high-speed fiber uplink.</span>
-                  </div>
-                </div>
+        <div class="location-grid">
+          <div class="map-card">
+            <img src="assets/contact-map.png" alt="Map showing CJM Auto Garage in Calayaan, Sta. Teresita, Batangas">
+            <div class="map-pill">
+              <span class="material-symbols-outlined">storefront</span>
+              <div>
+                <strong>CJM auto garage - atelier</strong>
+                <span>Calayaan, Sta. Teresita, Batangas</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Section: Frequently Asked Inquiries (Accordions) -->
-      <div style="max-width: 900px; margin: 0 auto 80px;">
-        <div style="text-align: center; margin-bottom: 32px;">
-          <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;">INTELLIGENCE &amp; PROTOCOLS</div>
-          <h2 style="font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px;">FREQUENTLY ASKED INQUIRIES</h2>
-          <p style="font-size: 13px; color: #9ca3af;">Everything you need to know regarding acquisitions, reservations, doorstep demonstration flights, and sovereign consignment.</p>
-        </div>
+          <div class="hours-card">
+            <div class="hours-head">
+              <span>Hours of reception</span>
+              <span>PHT (UTC+8)</span>
+            </div>
 
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <details style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 24px; cursor: pointer;">
-            <summary style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-              <span>How do I book an unhurried 60-minute test drive?</span>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af;">expand_more</span>
-            </summary>
-            <p style="font-size: 13px; color: #9ca3af; margin-top: 14px; line-height: 1.6;">You can schedule your private trial directly online via our test drive portal. Choose your preferred vehicle, date, and 60-minute slot. You may select either our Batangas Flagship track or request VIP doorstep delivery in Metro Manila.</p>
+            <div class="hours-row"><span>Monday &ndash; Friday</span><strong>8:30 AM &ndash; 6:00 PM</strong></div>
+            <div class="hours-row"><span>Saturday</span><strong>9:00 AM &ndash; 5:00 PM</strong></div>
+            <div class="hours-row"><span>Sunday</span><em>By Confirmed Appointment</em></div>
+
+            <div class="facility-head">Campus infrastructure</div>
+            <ul class="facility-list">
+              <li>
+                <strong>160-Point Diagnostic Inspection Bay</strong>
+                <span>Dyno systems, chassis alignment, and hydraulic lifts.</span>
+              </li>
+              <li>
+                <strong>Climate-Controlled Vehicle Vault</strong>
+                <span>HEPA-filtered, 24/7 monitored and humidity logged.</span>
+              </li>
+              <li>
+                <strong>Dedicated Client Lounge &amp; Registry</strong>
+                <span>Private transaction suites with high-speed fiber uplink.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== FAQ (8026:582) ===== -->
+      <section class="faq-section">
+        <p class="contact-eyebrow">INTELLIGENCE &amp; PROTOCOLS</p>
+        <h2 class="faq-title">Frequently asked inquiries</h2>
+        <p class="faq-sub">Everything you need to know regarding acquisitions, reservations, dossier verification, and escrow-secured consignment.</p>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How do I book an unhurried 60-minute test drive?<span class="material-symbols-outlined">expand_more</span></summary>
+            <p>Open the vehicle you are interested in and choose <strong>Book VIP Private Test Drive</strong>. Pick a date and time, and a specialist confirms the slot with you within two hours during reception hours.</p>
           </details>
 
-          <details style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 24px; cursor: pointer;">
-            <summary style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-              <span>What is required to reserve a vehicle with escrow protection?</span>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af;">expand_more</span>
-            </summary>
-            <p style="font-size: 13px; color: #9ca3af; margin-top: 14px; line-height: 1.6;">Reservations require a 2.0% holding fee (or &#8369;10,000 baseline) placed under BDO escrow. This immediately locks the vehicle for 48 hours exclusively in your name and removes it from the public marketplace.</p>
+          <details class="faq-item">
+            <summary>What is required to reserve a vehicle with escrow protection?<span class="material-symbols-outlined">expand_more</span></summary>
+            <p>A verified account and a 2% holding deposit. The vehicle is withdrawn from the showroom for 48 hours and the deposit is recorded against the reservation reference on your receipt.</p>
           </details>
 
-          <details style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 24px; cursor: pointer;">
-            <summary style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-              <span>Can I browse certified inventory without registering an account?</span>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af;">expand_more</span>
-            </summary>
-            <p style="font-size: 13px; color: #9ca3af; margin-top: 14px; line-height: 1.6;">Yes, complete public inventory records, 160-point inspection results, and parallel comparison matrices can be freely inspected. Account registration is only required to lock priority reservations, book private runs, or submit formal offers.</p>
+          <details class="faq-item">
+            <summary>Can I browse certified inventory without registering an account?<span class="material-symbols-outlined">expand_more</span></summary>
+            <p>Yes. The full inventory, specifications, inspection summaries and reviews are public. An account is only needed to reserve, book a test drive, or submit a car for consignment.</p>
           </details>
 
-          <details style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 24px; cursor: pointer;">
-            <summary style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-              <span>How does the consignment and "Sell Your Car" process work?</span>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af;">expand_more</span>
-            </summary>
-            <p style="font-size: 13px; color: #9ca3af; margin-top: 14px; line-height: 1.6;">Submit your vehicle's make, mileage, and condition on our Sell portal. Our atelier evaluates market parity within 24 hours, coordinates physical intake at CJM Auto Garage, and manages all marketing, transfer paperwork, and buyer escrow.</p>
+          <details class="faq-item">
+            <summary>How does the consignment and &ldquo;Sell Your Car&rdquo; process work?<span class="material-symbols-outlined">expand_more</span></summary>
+            <p>Submit the vehicle details and the required photo angles. Our team reviews the dossier, schedules an appraisal, and quotes a 6.5% commission that is only charged when the car sells.</p>
           </details>
 
-          <details style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 24px; cursor: pointer;">
-            <summary style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-              <span>What vehicle provenance and telemetry reports are provided?</span>
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af;">expand_more</span>
-            </summary>
-            <p style="font-size: 13px; color: #9ca3af; margin-top: 14px; line-height: 1.6;">Every certified listing features an ASE-master signed inspection dossier, verified original casa service logs, LTO OR/CR clearances, flood-free acoustic testing certification, and comprehensive OBD-II live diagnostic sweeps.</p>
+          <details class="faq-item">
+            <summary>What vehicle provenance and telemetry reports are provided?<span class="material-symbols-outlined">expand_more</span></summary>
+            <p>Each listing carries a 160-point inspection, a clean-title check, and a condition report covering mechanical, structural and electrical findings. Full dossiers are available on request before handover.</p>
           </details>
         </div>
-      </div>
+      </section>
 
-      <!-- Bottom Banner: Your Next Car Could Be Waiting -->
-      <div style="background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%); color: #111827; border-radius: 20px; padding: 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;">
-        <div>
-          <div style="font-family: var(--font-label); font-size: 10px; font-weight: 800; color: #374151; letter-spacing: 0.1em; text-transform: uppercase;">CURATED SELECTION</div>
-          <h2 style="font-family: var(--font-heading); font-size: 36px; font-weight: 800; color: #000; margin-bottom: 6px;">YOUR NEXT CAR COULD BE WAITING.</h2>
-          <p style="font-size: 13px; color: #374151; max-width: 540px;">Explore our available vehicles and find the perfect car for your needs. Every specimen verified, authenticated, and ready for prompt white-glove handover.</p>
+      <!-- ===== CTA banner (8026:619) ===== -->
+      <section class="contact-cta">
+        <div class="contact-cta-copy">
+          <h2>Your next car could be waiting.</h2>
+          <p>Explore our available vehicles and find the perfect car for your needs. Every specimen verified, authenticated, and ready for prompt white-glove handover.</p>
         </div>
-
-        <div style="display: flex; gap: 12px;">
-          <a href="cars.html" class="btn-auth-white" style="width: auto; padding: 14px 28px; text-decoration: none; color: #000; font-size: 12px;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">directions_car</span>
-            <span>BROWSE AVAILABLE CARS</span>
-          </a>
-          <a href="compare.html" style="padding: 14px 28px; background: #111827; color: #fff; border-radius: 9999px; text-decoration: none; font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: 0.06em;">
-            COMPARE SPECS
-          </a>
+        <div class="contact-cta-actions">
+          <a href="cars.html" class="cta-btn cta-btn--light">Browse available cars</a>
+          <a href="compare.html" class="cta-btn cta-btn--dark">Compare specs</a>
         </div>
-      </div>
+      </section>
 
     </main>
 
     <!-- Footer -->
     <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
       <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
-      <div style="display: flex; gap: 24px;">
-        <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
-        <a href="#" style="color: inherit; text-decoration: none;">Terms of Service</a>
-        <a href="#" style="color: inherit; text-decoration: none;">VIP Security Protocol</a>
-      </div>
     </footer>
 
   </div>
 
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 
 </html>

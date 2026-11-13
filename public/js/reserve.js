@@ -27,6 +27,14 @@
   let car = null;
   let currentUser = null;
 
+  /** The field shows the local number; the API stores it with the country code. */
+  const toE164 = (value) => {
+    const raw = String(value || '').trim();
+    if (!raw) return raw;
+    if (raw.charAt(0) === '+') return raw;
+    return '+63 ' + raw.replace(/^0+/, '');
+  };
+
   const peso = (value) => '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
   const depositFor = (price) => Math.round(Number(price || 0) * DEPOSIT_RATE);
   const el = (id) => document.getElementById(id);
@@ -72,7 +80,7 @@
     const deposit = depositFor(price);
 
     document.title = 'Secure Your Reservation | ' + data.title + ' | KaBuyo';
-    setText('breadcrumb-car', data.title.toUpperCase());
+    setText('breadcrumb-car', data.title);
     setText('summary-stock', data.stockNo || '—');
     setText('summary-title', data.title);
     setText('summary-category', [data.bodyLabel, data.color].filter(Boolean).join(' · '));
@@ -82,7 +90,7 @@
     setText('summary-price', data.priceLabel);
     setText('summary-deposit', '− ' + peso(deposit));
     setText('summary-balance', peso(price - deposit));
-    setText('summary-assurance', (data.assuranceLabel || '').toUpperCase() || 'VERIFIED LISTING');
+    setText('summary-assurance', data.assuranceLabel || 'Verified listing');
     setText('deposit-basis', data.priceLabel);
     setText('deposit-amount', peso(deposit));
 
@@ -115,7 +123,10 @@
     }
     if (!form.elements.buyerName.value) form.elements.buyerName.value = user.fullName || '';
     if (!form.elements.buyerEmail.value) form.elements.buyerEmail.value = user.email || '';
-    if (!form.elements.buyerPhone.value && user.phone) form.elements.buyerPhone.value = user.phone;
+    if (!form.elements.buyerPhone.value && user.phone) {
+      // The +63 is drawn as a fixed prefix, so strip it from the stored value.
+      form.elements.buyerPhone.value = String(user.phone).replace(/^\+?63\s*/, '').replace(/^0+/, '');
+    }
   }
 
   // ── Submit ────────────────────────────────────────────────────────────
@@ -150,7 +161,7 @@
         carId,
         buyerName: form.elements.buyerName.value.trim(),
         buyerEmail: form.elements.buyerEmail.value.trim(),
-        buyerPhone: form.elements.buyerPhone.value.trim(),
+        buyerPhone: toE164(form.elements.buyerPhone.value),
         contactMethod: form.elements.contactMethod.value,
         notes: form.elements.notes.value.trim(),
       });

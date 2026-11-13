@@ -373,6 +373,7 @@ async function listTestDrives({ status, limit = 100 } = {}) {
     id: Number(row.id),
     ref: row.ref_no,
     status: row.status,
+    carId: row.car_id ? Number(row.car_id) : null,
     name: row.name,
     email: row.email,
     phone: row.phone,

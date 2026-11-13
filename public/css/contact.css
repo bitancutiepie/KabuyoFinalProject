@@ -1,0 +1,685 @@
+/* ==========================================================================
+   Contact page — frame 8026:436
+   ==========================================================================
+   Five blocks, top to bottom: concierge channels, location & hours, FAQ,
+   CTA banner, footer. There is no message form in the frame.
+   ========================================================================== */
+
+.contact-page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.contact-eyebrow {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ca3af;
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.contact-title {
+  font-family: var(--font-heading);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.12em;
+  margin: 0 0 28px;
+}
+
+/* ---- Channels ---- */
+.contact-panel {
+  background: rgba(22, 22, 25, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  padding: 32px;
+}
+
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.channel-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+}
+
+.channel-kicker {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #d4d4d4;
+  margin: 0 0 10px;
+}
+
+.channel-heading {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  margin: 0 0 8px;
+  display: block;
+}
+
+a.channel-heading:hover {
+  text-decoration: underline;
+}
+
+.channel-copy {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.channel-mail {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #ffffff;
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+.channel-mail:hover {
+  text-decoration: underline;
+}
+
+.channel-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.channel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.channel-btn .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.channel-btn:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.channel-social {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.channel-social-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #9ca3af;
+}
+
+.channel-social-label .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.channel-social-links {
+  display: flex;
+  gap: 22px;
+}
+
+.channel-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #d4d4d4;
+  text-decoration: none;
+}
+
+.channel-social-links .material-symbols-outlined {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+/* ---- Location ---- */
+.location-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.location-head .contact-eyebrow {
+  text-align: left;
+}
+
+.location-title {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.location-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0b0c0e;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.location-directions .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.location-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.map-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0f1112;
+  min-height: 300px;
+}
+
+.map-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.map-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(14, 15, 17, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.map-pill .material-symbols-outlined {
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.map-pill strong {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.map-pill span {
+  font-family: var(--font-label);
+  font-size: 9px;
+  color: #9ca3af;
+}
+
+.hours-card {
+  background: rgba(22, 22, 25, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 22px 24px;
+}
+
+.hours-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #9ca3af;
+  margin-bottom: 14px;
+}
+
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.hours-row strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hours-row em {
+  font-style: normal;
+  color: #d4d4d4;
+}
+
+.facility-head {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #9ca3af;
+  margin: 18px 0 10px;
+}
+
+.facility-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.facility-list strong {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.facility-list span {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #737373;
+}
+
+/* ---- FAQ ---- */
+.faq-section {
+  text-align: center;
+}
+
+.faq-title {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.faq-sub {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #9ca3af;
+  max-width: 620px;
+  margin: 0 auto 26px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.faq-item {
+  background: rgba(22, 22, 25, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 0 20px;
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #e5e7eb;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary .material-symbols-outlined {
+  font-size: 18px;
+  color: #9ca3af;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.faq-item[open] summary .material-symbols-outlined {
+  transform: rotate(180deg);
+}
+
+.faq-item p {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #9ca3af;
+  margin: 0 0 18px;
+  max-width: 78ch;
+}
+
+/* ---- CTA ---- */
+.contact-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f7f7f8 0%, #e9e9ea 100%);
+  color: #0b0c0e;
+}
+
+.contact-cta h2 {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  margin: 0 0 10px;
+  color: #0b0c0e;
+}
+
+.contact-cta p {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #4b5563;
+  max-width: 460px;
+  margin: 0;
+}
+
+.contact-cta-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cta-btn--light {
+  background: #ffffff;
+  border: 1px solid rgba(11, 12, 14, 0.18);
+  color: #0b0c0e;
+}
+
+.cta-btn--dark {
+  background: #14161a;
+  border: 1px solid #14161a;
+  color: #ffffff;
+}
+
+.cta-btn:hover {
+  filter: brightness(0.96);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1000px) {
+  .channel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .location-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-title {
+    font-size: 32px;
+  }
+
+  .location-title,
+  .faq-title {
+    font-size: 24px;
+  }
+
+  .contact-panel {
+    padding: 20px;
+  }
+
+  .contact-cta {
+    padding: 24px;
+  }
+
+  .contact-cta h2 {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item summary .material-symbols-outlined {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Measured corrections — contact frame 8026:436
+   ==========================================================================
+   Every value below was read out of the design context, not chosen:
+
+     hero / section titles   Manrope Regular 40px, tracking -0.8, #f5f5f5
+                             (not bold, not gradient, not uppercase-by-rule —
+                              the copy itself is already uppercase)
+     eyebrow                 Lexend SemiBold 10px, tracking 1px, #bfc8d0
+     card kicker             Lexend Medium 12px, tracking 0.6, #bfc8d0
+     card heading            Manrope Bold 20px, tracking -0.1
+     section micro labels    Lexend Medium 12px, tracking 0.6, #bfc8d0
+     text buttons            Lexend Medium 12px, tracking 1.2
+   ========================================================================== */
+
+.contact-title,
+.location-title,
+.faq-title {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  text-transform: none;
+  color: #f5f5f5;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  padding-bottom: 0;
+  margin: 0 0 24px;
+}
+
+.contact-eyebrow {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #bfc8d0;
+  margin: 0 0 10px;
+}
+
+.channel-kicker {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: #bfc8d0;
+  margin: 0 0 10px;
+}
+
+.channel-heading {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.channel-social-label,
+.channel-social-links a {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: #bfc8d0;
+}
+
+.hours-head,
+.facility-head {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: #bfc8d0;
+}
+
+.cta-btn {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cta-btn--light {
+  color: #2f3131;
+}
+
+/* Section rhythm: the frame breathes more between blocks than within them. */
+.contact-page {
+  gap: 56px;
+}
+
+.location-title {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+  .contact-title,
+  .location-title,
+  .faq-title {
+    font-size: 26px;
+    letter-spacing: -0.4px;
+  }
+}
+
+/* Second measurement pass: the headings I had undersized. */
+
+/* Card headings and the phone number are Manrope SemiBold 20px, not Bold. */
+.channel-heading {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+/* FAQ questions are 20px headlines, not 13px body copy. */
+.faq-item summary {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: #f5f5f5;
+  padding: 20px 0;
+}
+
+.faq-item p {
+  font-size: 13px;
+  color: #a1a4aa;
+}
+
+/* CTA banner headline: Manrope SemiBold 40px, tracking -1. */
+.contact-cta h2 {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin: 0 0 12px;
+}
+
+/* GET DIRECTIONS pill */
+.location-directions {
+  height: 36px;
+  padding: 0 16px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: #2f3131;
+}
+
+.location-directions .material-symbols-outlined {
+  font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+  .faq-item summary,
+  .contact-cta h2 {
+    font-size: 20px;
+    letter-spacing: -0.2px;
+  }
+}

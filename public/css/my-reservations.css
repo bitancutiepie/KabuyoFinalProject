@@ -56,7 +56,6 @@
 .reservations-status-note {
   font-family: var(--font-label);
   font-size: 11px;
-  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
@@ -79,9 +78,7 @@
 .reservations-eyebrow {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 12px;
 }
@@ -89,7 +86,7 @@
 .reservations-title {
   font-family: var(--font-heading);
   font-size: clamp(28px, 4vw, 44px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
   color: var(--text-white);
   letter-spacing: -0.02em;
@@ -161,16 +158,14 @@
 .kpi-label {
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .kpi-value {
   font-family: var(--font-heading);
   font-size: clamp(22px, 2.6vw, 30px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--text-white);
   font-variant-numeric: tabular-nums;
@@ -212,9 +207,7 @@
   color: var(--text-secondary);
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   cursor: pointer;
   transition: var(--transition);
 }
@@ -232,7 +225,7 @@
 
 .tab-count {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 1px 7px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.12);
@@ -260,9 +253,7 @@
 .reservations-summary {
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -280,9 +271,7 @@
   color: var(--text-primary);
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   cursor: pointer;
   transition: var(--transition);
 }
@@ -366,9 +355,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--zone-color, #fff);
   backdrop-filter: blur(8px);
 }
@@ -384,7 +371,7 @@
 .card-heading {
   font-family: var(--font-heading);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-white);
   line-height: 1.3;
 }
@@ -395,16 +382,13 @@
   gap: 4px 10px;
   font-family: var(--font-label);
   font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .card-id {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
@@ -431,7 +415,7 @@
 .countdown-digits {
   font-family: var(--font-heading);
   font-size: clamp(20px, 2.4vw, 26px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   color: var(--text-white);
   font-variant-numeric: tabular-nums;
@@ -440,9 +424,7 @@
 .countdown-label {
   font-family: var(--font-label);
   font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -450,9 +432,7 @@
   grid-column: 1 / -1;
   font-family: var(--font-label);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: #f0a4a4;
   padding: 6px 0;
 }
@@ -465,9 +445,7 @@
   gap: 8px;
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 6px;
 }
@@ -501,9 +479,7 @@
 .money-label {
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   display: block;
   margin-bottom: 2px;
@@ -512,14 +488,14 @@
 .money-value {
   font-family: var(--font-heading);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-white);
   font-variant-numeric: tabular-nums;
 }
 
 .money-value.is-muted {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
@@ -541,9 +517,7 @@
   color: var(--text-primary);
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -602,7 +576,7 @@
 .reservations-empty-title {
   font-family: var(--font-heading);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-white);
 }
 
@@ -691,7 +665,6 @@
 
   .reservations-subheader .breadcrumbs {
     font-size: 9px;
-    letter-spacing: 0.05em;
     gap: 6px;
   }
 

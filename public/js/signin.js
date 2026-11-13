@@ -23,6 +23,7 @@
       node.textContent = '';
     });
     form.querySelectorAll('.has-error').forEach((node) => node.classList.remove('has-error'));
+    form.querySelectorAll('[aria-invalid]').forEach((node) => node.removeAttribute('aria-invalid'));
     if (alertBox) alertBox.className = 'auth-alert';
   }
 
@@ -32,7 +33,7 @@
       const slot = form.querySelector('[data-error="' + field + '"]');
       if (slot) slot.textContent = err.fields[field];
       const input = form.querySelector('[name="' + field + '"]');
-      if (input) input.classList.add('has-error');
+      if (input) { input.classList.add('has-error'); input.setAttribute('aria-invalid', 'true'); }
     });
   }
 
@@ -53,7 +54,7 @@
 
     const original = button.innerHTML;
     button.disabled = true;
-    button.innerHTML = '<span>SIGNING IN…</span>';
+    button.innerHTML = '<span>Signing in…</span>';
 
     try {
       const data = await window.KabuyoApi.auth.login({
@@ -72,4 +73,28 @@
       button.innerHTML = original;
     }
   });
+
+  // Password visibility toggles (the frame draws an eye control in the field).
+  document.querySelectorAll('.auth-toggle').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const input = document.getElementById(button.getAttribute('data-toggle'));
+      if (!input) return;
+      const revealing = input.type === 'password';
+      input.type = revealing ? 'text' : 'password';
+      const icon = button.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = revealing ? 'visibility_off' : 'visibility';
+      button.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+    });
+  });
+
+  // Typing in a field clears its error, so the message never outlives the problem.
+  form.querySelectorAll('input').forEach(function (input) {
+    input.addEventListener('input', function () {
+      input.classList.remove('has-error');
+      input.removeAttribute('aria-invalid');
+      const slot = form.querySelector('[data-error="' + input.name + '"]');
+      if (slot) slot.textContent = '';
+    });
+  });
+
 })();

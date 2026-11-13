@@ -21,72 +21,61 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function cardMarkup(car) {
-    const badge = [car.statusLabel, car.badgeText || car.assuranceLabel]
-      .filter(Boolean)
-      .join(' &middot; ')
-      .toUpperCase();
+    // One status word on the image, tinted so the state reads at a glance.
+    const status = car.status || 'available';
+    const badgeWord = car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+    const badge = '<i class="car-badge-dot" aria-hidden="true"></i>' + escapeHtml(badgeWord);
 
     const specs = [car.year, car.mileageLabel, car.fuelLabel + ' ' + car.transmissionLabel]
       .filter(Boolean)
       .join(' &bull; ');
 
-    const hold = car.hold
-      ? '<span style="position:absolute;bottom:12px;left:12px;padding:3px 9px;border-radius:9999px;' +
-        'background:#111827;color:#fff;font-family:var(--font-label);font-size:9px;font-weight:700;">' +
-        'HOLD EXPIRES IN ' + car.hold.hoursLeft + 'H</span>'
-      : '';
-
     return `
-      <div data-body="${escapeHtml(car.bodyLabel)}"
+      <div class="inventory-card"
+           data-body="${escapeHtml(car.bodyLabel)}"
            data-price="${Number(car.price)}"
            data-year="${Number(car.year)}"
+           data-mileage="${Number(car.mileageKm) || 0}"
            data-trans="${escapeHtml(car.transmissionLabel)}"
-           data-fuel="${escapeHtml(String(car.fuelLabel).toUpperCase())}"
+           data-fuel="${escapeHtml(String(car.fuelLabel))}"
            data-mfr="${escapeHtml(car.brand)}"
            data-assurance="${escapeHtml(car.assuranceLabel)}"
-           data-car-id="${Number(car.id)}"
-           style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
-        <div style="position: relative; height: 190px;">
-          <img src="${escapeHtml(car.primaryImage || 'assets/car-innova.png')}"
-               alt="${escapeHtml(car.title)}"
-               style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
-          <div style="position: absolute; top: 12px; left: 12px;">
-            <span class="compare-badge-pill tier-tag" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); font-size: 9px;">${badge}</span>
-          </div>
-          <div style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">bookmark</span>
-          </div>
-          ${hold}
+           data-car-id="${Number(car.id)}">
+
+        <div class="inv-media">
+          <img src="${escapeHtml(car.primaryImage || 'assets/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
+          <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
+          <span class="inv-save material-symbols-outlined" aria-hidden="true">bookmark</span>
         </div>
 
-        <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+        <div class="inv-body">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; font-family: var(--font-label); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
-              <span>${escapeHtml(String(car.brand).toUpperCase())}</span>
-              <span>${escapeHtml(car.cityHub || car.bodyLabel)}</span>
+            <div class="inv-brand">
+              <span>${escapeHtml(String(car.brand))}</span>
+              <span class="inv-hub">${escapeHtml(car.cityHub || car.bodyLabel)}</span>
             </div>
-            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">${escapeHtml(car.title)}</h3>
-            <div style="font-size: 11px; color: #9ca3af; margin-bottom: 16px;">${specs}</div>
+            <h3 class="inv-title">${escapeHtml(car.title)}</h3>
+            <p class="inv-meta">${specs}</p>
           </div>
 
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;">
+            <div class="inv-fin">
               <div>
-                <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">ALL-IN PRICE</div>
-                <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">${escapeHtml(car.priceLabel)}</div>
+                <div class="inv-label">ALL-IN PRICE</div>
+                <div class="inv-price">${escapeHtml(car.priceLabel)}</div>
               </div>
-              <div style="text-align: right;">
-                <div style="font-family: var(--font-label); font-size: 9px; color: #6b7280; font-weight: 700;">FINANCING</div>
-                <div style="font-size: 12px; color: #9ca3af;">Est. &#8369;${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo</div>
+              <div class="inv-fin-right">
+                <div class="inv-label">FINANCING</div>
+                <div class="inv-finance">Est. &#8369;${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo</div>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: var(--font-label); font-weight: 700; color: #9ca3af; text-transform: uppercase; cursor: pointer;">
-                <input type="checkbox" style="accent-color: #fff;">
+            <div class="inv-actions">
+              <label class="inv-compare">
+                <input type="checkbox">
                 <span>COMPARE</span>
               </label>
-              <a href="car-details.html?carId=${Number(car.id)}" class="btn-auth-white" style="padding: 8px 16px; font-size: 11px; text-decoration: none; width: auto;">VIEW DETAILS</a>
+              <a href="car-details.html?carId=${Number(car.id)}" class="card-details-pill">VIEW DETAILS</a>
             </div>
           </div>
         </div>
@@ -154,31 +143,189 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCompareDrawer();
   }
 
-  // Budget range live value
-  if (budgetRange && budgetValue) {
-    budgetValue.value = budgetRange.value;
-    budgetRange.addEventListener('input', () => {
-      budgetValue.value = budgetRange.value;
+  // Budget range: the slider is the only control now that the frame shows two
+  // figures instead of a typed amount.
+  const budgetMinInput = document.getElementById('budget-range-min');
+  if (budgetRange && budgetMinInput) {
+    const onBudget = (event) => {
+      const input = event && event.currentTarget;
+      const track = input && input.parentElement;
+      if (track) {
+        const car = track.querySelector(input.id === 'budget-range-min' ? '.budget-car--min' : '.budget-car--max');
+        if (car) {
+          car.classList.add('is-moving');
+          window.clearTimeout(car._bobTimer);
+          car._bobTimer = window.setTimeout(() => car.classList.remove('is-moving'), 400);
+        }
+      }
+      syncBudget(budgetMinInput, budgetRange);
       applyFilters();
-    });
-    budgetValue.addEventListener('input', () => {
-      let v = Number(budgetValue.value);
-      if (isNaN(v)) return;
-      v = Math.min(Number(budgetRange.max), Math.max(Number(budgetRange.min), v));
-      budgetRange.value = v;
+    };
+    budgetRange.addEventListener('input', onBudget);
+    budgetMinInput.addEventListener('input', onBudget);
+    syncBudget(budgetMinInput, budgetRange);
+
+    // Typing an amount: clamp into range, push it into the slider, then filter.
+    const minValue = document.getElementById('budget-min-value');
+    const maxValue = document.getElementById('budget-max-value');
+
+    const commitTyped = (field, input, fallback) => {
+      const value = readTypedBudget(field, fallback);
+      const floor = Number(input.min);
+      const ceiling = Number(input.max);
+      const clamped = Math.max(floor, Math.min(ceiling, value));
+      field.classList.toggle('has-error', clamped !== value);
+      input.value = String(clamped);
+      syncBudget(budgetMinInput, budgetRange);
       applyFilters();
-    });
-    budgetValue.addEventListener('blur', () => {
-      budgetValue.value = budgetRange.value;
-    });
+      window.setTimeout(() => field.classList.remove('has-error'), 1200);
+    };
+
+    if (minValue) {
+      minValue.addEventListener('focus', () => minValue.select());
+      minValue.addEventListener('change', () =>
+        commitTyped(minValue, budgetMinInput, Number(budgetMinInput.value))
+      );
+      minValue.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); minValue.blur(); }
+      });
+    }
+
+    if (maxValue) {
+      maxValue.addEventListener('focus', () => maxValue.select());
+      maxValue.addEventListener('change', () =>
+        commitTyped(maxValue, budgetRange, Number(budgetRange.value))
+      );
+      maxValue.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); maxValue.blur(); }
+      });
+    }
   }
 
   // A filter only applies when something is selected.
   // Nothing selected means "no filter", never "match nothing".
+  const PAGE_SIZE = 6;
+  let currentPage = 1;
+  let lastSig = '';
+
+  function sortCards(cards, mode) {
+    const key = {
+      newest: (c) => -Number(c.dataset.carId),
+      'price-asc': (c) => Number(c.dataset.price),
+      'price-desc': (c) => -Number(c.dataset.price),
+      'year-desc': (c) => -Number(c.dataset.year),
+      'mileage-asc': (c) => Number(c.dataset.mileage || 0),
+    }[mode];
+    if (!key) return cards;
+    return [...cards].sort((a, b) => key(a) - key(b));
+  }
+
+  function renderPagination(totalPages) {
+    const host = document.getElementById('pagination-pages');
+    if (!host) return;
+
+    if (totalPages <= 1) {
+      host.innerHTML = '';
+      return;
+    }
+
+    const arrow = (label, page, disabled, chipClass) =>
+      `<button type="button" class="page-arrow${chipClass ? ' is-chip' : ''}" data-page="${page}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+    const numbers = [];
+    for (let p = 1; p <= totalPages; p += 1) {
+      numbers.push(
+        `<button type="button" class="page-num${p === currentPage ? ' is-active' : ''}" data-page="${p}">${p}</button>`
+      );
+    }
+
+    host.innerHTML =
+      arrow('&lt; PREVIOUS', currentPage - 1, currentPage === 1, true) +
+      numbers.join('') +
+      arrow('NEXT &gt;', currentPage + 1, currentPage === totalPages, false);
+
+    host.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const page = Number(btn.dataset.page);
+        if (!page) return;
+        currentPage = page;
+        applyFilters();
+        document.getElementById('car-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+/** Repaints the road fill and the live hints; also keeps min below max. */
+  function syncBudget(minInput, maxInput) {
+    if (!minInput || !maxInput) return;
+
+    const floor = Number(minInput.min);
+    const ceiling = Number(maxInput.max);
+    const step = Number(minInput.step) || 1;
+    let lo = Number(minInput.value);
+    let hi = Number(maxInput.value);
+
+    // Thumbs cannot cross: whichever one the reader is dragging wins.
+    if (lo > hi - step) {
+      if (document.activeElement === minInput) lo = hi - step;
+      else hi = lo + step;
+    }
+    minInput.value = String(Math.max(floor, Math.min(lo, ceiling)));
+    maxInput.value = String(Math.max(floor, Math.min(hi, ceiling)));
+
+    lo = Number(minInput.value);
+    hi = Number(maxInput.value);
+
+    const fill = document.getElementById('budget-fill');
+    if (fill) {
+      const span = ceiling - floor || 1;
+      fill.style.left = ((lo - floor) / span) * 100 + '%';
+      fill.style.width = ((hi - lo) / span) * 100 + '%';
+    }
+
+    // Car markers follow their thumbs.
+    const track = fill ? fill.parentElement : null;
+    if (track) {
+      const span = ceiling - floor || 1;
+      track.style.setProperty('--min-p', String((lo - floor) / span));
+      track.style.setProperty('--max-p', String((hi - floor) / span));
+    }
+
+    const minHint = document.getElementById('budget-min-hint');
+    const maxHint = document.getElementById('budget-max-hint');
+    const short = (v) => '\u20B1' + (v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0', '') + 'M' : v / 1000 + 'K');
+    if (minHint) minHint.textContent = 'Min: ' + short(lo);
+    if (maxHint) maxHint.textContent = 'Max: ' + short(hi);
+  }
+
+  /** Writes the formatted amounts into the editable fields. */
+  function paintBudgetValues(minInput, maxInput) {
+    const pairs = [
+      [document.getElementById('budget-min-value'), minInput],
+      [document.getElementById('budget-max-value'), maxInput],
+    ];
+    pairs.forEach(function (pair) {
+      const field = pair[0];
+      const source = pair[1];
+      if (!field || !source) return;
+      if (document.activeElement === field) return; // don't fight the typist
+      field.value = '\u20B1' + Number(source.value).toLocaleString('en-PH');
+    });
+  }
+
+  /** A typed amount is only a filter once it is a real number. */
+  function readTypedBudget(field, fallback) {
+    const digits = String(field.value).replace(/[^\d]/g, '');
+    if (!digits) return fallback;
+    return Number(digits);
+  }
+
   function applyFilters() {
     if (!carGrid) return;
 
-    const cards = carGrid.querySelectorAll('[data-body]');
+    const cards = [...carGrid.querySelectorAll('[data-body]')];
+    const budgetMinEl = document.getElementById('budget-range-min');
+    const budgetMin = budgetMinEl ? Number(budgetMinEl.value) : 0;
     const budgetMax = budgetRange ? Number(budgetRange.max) : Infinity;
     const budgetPicked = budgetRange ? Number(budgetRange.value) : budgetMax;
     const maxBudget = budgetPicked < budgetMax ? budgetPicked : Infinity;
@@ -191,9 +338,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const fuelSelected = fuelRaw === 'Any' ? '' : fuelRaw;
     const selectedMfrs = new Set([...document.querySelectorAll('input[name="mfr"]:checked')].map(i => i.value));
     const selectedAssurance = new Set([...document.querySelectorAll('input[name="assurance"]:checked')].map(i => i.value));
+    const sortMode = document.getElementById('sort-select')?.value || 'newest';
 
-    let shown = 0;
-    cards.forEach(card => {
+    const matches = cards.filter(card => {
       const body = card.dataset.body;
       const price = Number(card.dataset.price);
       const year = Number(card.dataset.year);
@@ -203,18 +350,46 @@ document.addEventListener('DOMContentLoaded', () => {
       const assurance = card.dataset.assurance;
 
       const bodyOk = selectedBodyTypes.size === 0 || selectedBodyTypes.has(body);
-      const priceOk = price <= maxBudget;
+      const priceOk = price >= budgetMin && price <= maxBudget;
       const yearOk = year >= yearFrom && year <= yearTo;
       const transOk = !transSelected || trans === (transSelected === 'Automatic' ? 'AT' : 'MT');
       const fuelOk = !fuelSelected || fuel === fuelSelected.toUpperCase();
       const mfrOk = selectedMfrs.size === 0 || selectedMfrs.has(mfr);
       const assuranceOk = selectedAssurance.size === 0 || selectedAssurance.has(assurance);
 
-      const visible = bodyOk && priceOk && yearOk && transOk && fuelOk && mfrOk && assuranceOk;
-      card.style.display = visible ? '' : 'none';
-      if (visible) shown++;
+      return bodyOk && priceOk && yearOk && transOk && fuelOk && mfrOk && assuranceOk;
     });
 
+    const ordered = sortCards(matches, sortMode);
+    ordered.forEach(card => carGrid.appendChild(card));
+
+    // Any change to the controls sends the reader back to the first page.
+    const sig = JSON.stringify([
+      [...selectedBodyTypes].sort(),
+      budgetPicked,
+      yearFrom,
+      yearTo,
+      transSelected,
+      fuelSelected,
+      [...selectedMfrs].sort(),
+      [...selectedAssurance].sort(),
+      sortMode,
+    ]);
+    if (sig !== lastSig) {
+      currentPage = 1;
+      lastSig = sig;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageCards = new Set(ordered.slice(start, start + PAGE_SIZE));
+
+    cards.forEach(card => {
+      card.style.display = pageCards.has(card) ? '' : 'none';
+    });
+
+    const shown = ordered.length;
     const noResults = document.getElementById('no-results');
     if (noResults) noResults.style.display = shown === 0 ? 'block' : 'none';
 
@@ -226,14 +401,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const resultsCount = document.getElementById('results-count');
     if (resultsCount) {
-      resultsCount.textContent = `DISPLAYING 1-${shown} OF ${cards.length} FILTERED UNITS`;
+      const first = shown === 0 ? 0 : start + 1;
+      const last = Math.min(start + PAGE_SIZE, shown);
+      resultsCount.textContent = `DISPLAYING ${first}-${last} OF ${shown} FILTERED UNITS`;
     }
 
     const resultsHeadline = document.getElementById('results-headline');
     if (resultsHeadline) {
-      resultsHeadline.textContent = `Showing ${shown} Certified Vehicle${shown === 1 ? '' : 's'}`;
+      resultsHeadline.innerHTML = `Showing <strong>${shown}</strong> of ${cards.length} Certified Vehicles`;
     }
 
+    paintBudgetValues(budgetMinEl, budgetRange);
+
+    renderPagination(totalPages);
     renderActiveChips();
   }
 
@@ -246,13 +426,14 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (type === 'assurance') {
       document.querySelectorAll(`input[name="assurance"][value="${value}"]`).forEach(i => i.checked = false);
     } else if (type === 'trans') {
-      document.querySelectorAll('input[name="trans"]').forEach(i => { i.checked = i.nextElementSibling?.textContent?.trim() === 'Any'; });
+      document.querySelectorAll('input[name="trans"]').forEach(i => { i.checked = false; });
     } else if (type === 'fuel') {
-      document.querySelectorAll('input[name="fuel"]').forEach(i => { i.checked = i.nextElementSibling?.textContent?.trim() === 'Any'; });
+      document.querySelectorAll('input[name="fuel"]').forEach(i => { i.checked = false; });
     } else if (type === 'budget') {
       // Clearing the budget chip means "no price cap", not the strictest cap.
       const max = budgetRange ? budgetRange.max : '';
       if (budgetRange) budgetRange.value = max;
+    syncBudget(document.getElementById('budget-range-min'), budgetRange);
       if (budgetValue) budgetValue.value = max;
     }
     applyFilters();
@@ -317,6 +498,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const refineBtn = document.getElementById('refine-btn');
   if (refineBtn) {
     refineBtn.addEventListener('click', applyFilters);
+  }
+
+  const sortSelect = document.getElementById('sort-select');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', applyFilters);
   }
 
   // Compare drawer

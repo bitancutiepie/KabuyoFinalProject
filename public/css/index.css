@@ -1,0 +1,741 @@
+/* ==========================================================================
+   Landing page (index.html) — corrections against Figma node 7948:26
+   ==========================================================================
+   Page-scoped on purpose. styles.css is shared by every page, so tuning it
+   from here would move pages that were already signed off. Everything below
+   only applies while index.html is the current document.
+   ========================================================================== */
+
+/* --- Page background layer ------------------------------------------------
+   The frame has a full-width image layer called "BACKGROUND IMG CENTER"
+   (node 7948:55) sitting behind everything from the Featured Cars section down,
+   at 60% opacity over #121315. Without it the middle of the page reads as flat
+   black and the glass cards lose their depth.
+
+   It is a pseudo-element rather than an <img> so it can never push content
+   around, and it is pinned to the bottom of the stacking context with
+   z-index: -1 inside an isolated wrapper. */
+.page-bg-center {
+  position: relative;
+  isolation: isolate;
+  background-color: #121315;
+}
+
+.page-bg-center::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../assets/bg-center.png');
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* --- Section headings ------------------------------------------------------
+   The frame draws "Featured Cars" and "Stories from Our Customers" as a
+   gradient from mid-grey into white, not as flat white text.
+
+   `background-clip: text` paints only inside the element's own box, so a tight
+   line-height cuts the glyphs where they overflow it — the bottom of the
+   letters goes transparent. The padding gives the gradient somewhere to cover;
+   it is in em so it scales with each heading size. */
+.section-title,
+.hero-title,
+.headline-hollow,
+.headline-solid,
+.sell-cta-title {
+  padding-top: 0.06em;
+  padding-bottom: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Hero Title - 1:1 Figma 7948:511 */
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: 47px;
+  font-weight: 500;
+  line-height: 49px;
+  letter-spacing: -1.4px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff6f6 0%, #979696 50%, #939292 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  margin: 0 0 16px;
+  max-width: 560px;
+}
+
+.hero-title .bold-line {
+  font-weight: 600;
+  display: block;
+  background: linear-gradient(90deg, #fff6f6 0%, #979696 50%, #939292 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+}
+
+.hero-description {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 26px;
+  color: #c4c7c8;
+  max-width: 405px;
+  margin: 0 0 24px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.btn-browse {
+  padding: 15px 29px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 50%, #d4d4d8 100%);
+  color: #121315;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.15);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.btn-browse:hover {
+  filter: brightness(1.05);
+}
+
+.btn-dashboard {
+  padding: 15px 29px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f5f5f7;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-dashboard:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.section-title {
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  letter-spacing: -0.14px;
+  line-height: 1.18;
+}
+
+.testimonials-header {
+  text-align: center;
+}
+
+.testimonials-header .section-title {
+  font-size: 56px;
+  line-height: 64px;
+  letter-spacing: -1px;
+  font-weight: 600;
+  text-shadow: 0 0 0 rgba(255, 255, 255, 0.2), 0 0 12px rgba(255, 255, 255, 0.4),
+    0 0 32px rgba(255, 255, 255, 0.1);
+}
+
+.testimonials-header .section-desc {
+  margin: 0 auto;
+}
+
+/* --- Featured Cars Header (1:1 Figma 7948:56) --------------------------- */
+.featured-section .section-subtitle-tag {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #c4c7c8;
+}
+
+.featured-section .section-title {
+  font-family: var(--font-heading);
+  font-size: 55px;
+  font-weight: 700;
+  letter-spacing: -0.14px;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.featured-section .section-desc {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: #ffffff;
+}
+
+.featured-section .section-link {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  color: #f5f5f7;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+/* --- Brand strip ----------------------------------------------------------
+   Design: pills are links to the filtered inventory, 21px × 11px padding,
+   Lexend 12px, tracking 1.2, radius 12. */
+.brand-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 21px;
+  text-decoration: none;
+  line-height: 16px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #c4c7c8;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: var(--transition);
+}
+
+.brand-tag:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
+}
+
+/* Floating Brand Logo Popover on Hover */
+.brand-logo-popover {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px) scale(0.92);
+  background: #14161d;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 16px rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100;
+  white-space: nowrap;
+}
+
+.brand-logo-popover::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: #14161d transparent transparent transparent;
+}
+
+.brand-tag:hover .brand-logo-popover {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.brand-logo-img {
+  width: 56px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+
+.brand-logo-name {
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Frame: 186px tall band, pills centred in it, container at 85% opacity with a
+   faint white glow. */
+.brand-strip-section {
+  min-height: 186px;
+  display: flex;
+  align-items: center;
+}
+
+.brand-strip-container {
+  width: 100%;
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 5px rgba(255, 255, 255, 0.25));
+}
+
+/* --- How CarBuyo Works ----------------------------------------------------
+   Two headlines stacked: line one in Manrope Light, line two in Manrope
+   SemiBold, both 56px uppercase with a gradient fill. The frame leaves the
+   badge slot empty above the heading, so the gap is kept, not the text. */
+.process-copy {
+  padding-top: 54px;
+}
+
+.process-copy .headline-hollow,
+.process-copy .headline-solid,
+.headline-hollow,
+.headline-solid {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  line-height: 56px;
+  letter-spacing: -1.4px;
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  margin: 0;
+}
+
+.headline-hollow {
+  font-weight: 300;
+  /* Cancels the padding the gradient needs, so the two headline lines stay
+     tight against each other as drawn. */
+  margin-bottom: -0.12em;
+}
+
+.headline-solid {
+  font-weight: 600;
+  margin-top: -0.06em;
+  margin-bottom: 21px;
+}
+
+.process-copy p {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 26px;
+  color: #ffffff;
+  max-width: 564px;
+  margin: 0;
+}
+
+/* The step number sits at the top-right of the card; the frame has no icon. */
+.process-card {
+  align-items: stretch;
+}
+
+.process-card .process-num {
+  align-self: flex-end;
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: -1px;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.process-card .process-card-title {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.process-card .process-card-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 19.5px;
+  color: #c4c7c8;
+  margin: 0;
+}
+
+/* --- Ready to Sell Your Car? ----------------------------------------------
+   The frame has no glass card here: the copy sits directly on the page, the
+   heading is 70px uppercase on two lines, and the phone mockup is the right
+   column. The old "card" version is replaced. */
+.sell-cta {
+  padding: 64px var(--section-padding-x) 80px;
+  position: relative;
+}
+
+.sell-cta-inner {
+  margin: 0 auto;
+  /* Same 1152 content box as the frame; without it the copy and the phone
+     drift apart on wide screens and leave a dead band between them. */
+  max-width: 1152px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 469px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 48px;
+}
+
+.sell-cta-title {
+  font-family: var(--font-heading);
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 63px;
+  letter-spacing: -1.4px;
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  margin: 0 0 16px;
+}
+
+.sell-cta-desc {
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 26px;
+  color: #c4c7c8;
+  max-width: 564px;
+  margin: 0 0 32px;
+}
+
+.sell-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 33px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: linear-gradient(163deg, #ffffff 0%, #dcdcdf 30%, #cacad0 53%, #a7a5a5 77%, #767677 100%);
+  color: #121315;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.15);
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.sell-cta-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Frame (node 8029:683): a 469 × 532 window with the artwork inside it. The
+   asset is a wide 2000 × 1125 render, and Figma crops it — the phone sits in
+   the right-hand portion. These percentages are the frame's own numbers, so
+   the crop stays correct if the slot is resized. */
+.sell-cta-phone {
+  position: relative;
+  justify-self: end;
+  width: 469px;
+  height: 532px;
+  overflow: hidden;
+}
+
+.sell-cta-phone img {
+  position: absolute;
+  width: 272.28%;
+  height: 135.02%;
+  left: -156.72%;
+  top: -17.51%;
+  max-width: none;
+}
+
+/* --- Footer ---------------------------------------------------------------
+   The frame shows the copyright line only; the three placeholder links were
+   not part of it. */
+.figma-footer-container {
+  justify-content: flex-start;
+}
+
+/* --- Featured grid --------------------------------------------------------
+   Cards are hand-built exactly as the frame draws them. One card (the Crosswind)
+   flips the badge and the heart to the opposite corners; the frame does that on
+   that card only, so it stays a modifier rather than a rule. */
+#featured-grid {
+  min-height: 514px;
+}
+
+.car-card--flip .car-badge {
+  left: auto;
+  right: 12px;
+}
+
+.car-card--flip .btn-favorite {
+  right: auto;
+  left: 12px;
+}
+
+/* --- Fill the screen ------------------------------------------------------
+   The frame is 1280 wide, so the shared stylesheet caps every container at
+   `--page-max-width: 1280px` and centres it — that cap is the empty space either
+   side. Uncap the four containers on this page and the layout spans the viewport.
+
+   This replaces an earlier `zoom: calc(...)` attempt: zoom with a calc() value is
+   not reliably supported and was being ignored, which is why the page still
+   looked like a 1280 column. */
+.page-wrapper,
+.header-container,
+.brand-strip-container,
+.figma-footer-container {
+  max-width: none;
+}
+
+/* The search dock is a control cluster, not a full-width band — it keeps its
+   designed width but may grow a little on very wide screens. */
+.hero-filter-bar {
+  max-width: min(1120px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 1180px) {
+  .sell-cta-inner {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 32px;
+  }
+
+  /* Same crop, smaller window — the inner percentages do the rest. */
+  .sell-cta-phone {
+    width: 360px;
+    height: 408px;
+  }
+
+  .sell-cta-title {
+    font-size: 56px;
+    line-height: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sell-cta-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .sell-cta-phone {
+    display: none;
+  }
+
+  .sell-cta-title {
+    font-size: 42px;
+    line-height: 40px;
+  }
+
+  .sell-cta-desc {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .process-copy .headline-hollow,
+  .process-copy .headline-solid,
+  .headline-hollow,
+  .headline-solid {
+    font-size: 38px;
+    line-height: 40px;
+  }
+
+  .testimonials-header .section-title {
+    font-size: 38px;
+    line-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sell-cta-btn {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Hero search dock — layout and dropdown clipping
+   ==========================================================================
+   Two real bugs, both here rather than in the shared stylesheet:
+
+   1. `.hero-filter-bar` is a grid with no desktop column rule, so the three
+      dropdowns and the button stacked into one column. The dock grew to four
+      rows and `.hero-section { overflow: hidden }` cut it off — that was the
+      cropping.
+   2. The open menu is absolutely positioned, so the same `overflow: hidden`
+      clipped it the moment it opened. The hero no longer clips; the background
+      image keeps its own clipping layer, which is what that rule was for.
+
+   Field metrics come from the frame: 233.5 × 57 cells, 16 gap, label 10px
+   #b2b4b8 at the top, value 13px white under it, chevron 20px on the right.
+   ========================================================================== */
+
+.hero-section {
+  overflow: visible;
+}
+
+.hero-filter-bar {
+  position: relative;
+  z-index: 40;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: center;
+}
+
+/* Keep the background image inside its own layer now that the section itself
+   no longer clips. */
+.hero-video-container {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.custom-filter-dropdown {
+  position: relative;
+  z-index: 1;
+}
+
+.custom-filter-dropdown.is-open {
+  z-index: 20;
+}
+
+.filter-dropdown-trigger {
+  min-height: 57px;
+  padding: 6px 12px 6px 11px;
+  background: #292b2e;
+  border: 1px solid #505257;
+  border-radius: 8px;
+  align-items: center;
+}
+
+.filter-trigger-text {
+  gap: 5px;
+  min-width: 0;
+}
+
+.filter-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b2b4b8;
+}
+
+.filter-value {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #ffffff;
+}
+
+.filter-chevron {
+  font-size: 20px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Nine budget rows need room; the menu scrolls instead of running off screen. */
+.filter-dropdown-menu {
+  max-height: 340px;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
+}
+
+.filter-dropdown-menu::-webkit-scrollbar {
+  width: 8px;
+}
+
+.filter-dropdown-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+
+.btn-search-inventory {
+  height: 57px;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(255, 255, 255, 0.1),
+    0 4px 6px -4px rgba(255, 255, 255, 0.1);
+}
+
+/* Same breakpoints the shared stylesheet already uses, restated here because
+   the base rule above would otherwise win at every width. */
+@media (max-width: 992px) {
+  .hero-filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero-filter-bar .btn-search-inventory {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-filter-bar .btn-search-inventory {
+    grid-column: span 1;
+  }
+}
+
+/* ==========================================================================
+   Testimonial photography after the picture update
+   ==========================================================================
+   The new exports are 384 x 512 (portrait), so the card needs cover or the
+   photo sits at its intrinsic size inside a wider box.
+   Only the photo lives on ::before — styles.css already paints the obsidian
+   fade on ::after, and painting it here too made the card read as near-black.
+   ========================================================================== */
+
+.testimonial-card.card-1::before {
+  background-image: url("../assets/testimonial-1.png");
+}
+
+.testimonial-card.card-2::before {
+  background-image: url("../assets/testimonial-2.png");
+}
+
+.testimonial-card.card-3::before {
+  background-image: url("../assets/testimonial-3.png");
+}
+
+.testimonial-card.card-1::before,
+.testimonial-card.card-2::before,
+.testimonial-card.card-3::before {
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}

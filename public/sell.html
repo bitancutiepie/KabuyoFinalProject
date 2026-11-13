@@ -34,14 +34,12 @@
         <nav class="site-nav" aria-label="Main Navigation">
           <a href="index.html">Home</a>
           <a href="cars.html">Buy Cars</a>
-          <a href="my-reservations.html">My Reservations</a>
           <a href="sell.html" class="active">Sell Your Car</a>
-          <a href="contact.html">About Us</a>
           <a href="contact.html">Contact Us</a>
         </nav>
 
         <div class="header-actions">
-          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <span>My Account</span>
             <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
           </a>
@@ -49,34 +47,51 @@
       </div>
     </header>
 
-    <!-- Sub-header Breadcrumb Bar -->
-    <div class="sub-header-bar" style="background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-      <div class="breadcrumbs">
-        <span class="current">SELL / CONSIGN YOUR VEHICLE</span>
-      </div>
-    </div>
-
     <!-- Page Hero Banner (Node 7769:49) -->
-    <div style="padding: 40px var(--section-padding-x) 24px;">
-      <h1 class="sell-hero-title" style="font-family: var(--font-heading); font-weight: 800; color: #ffffff; letter-spacing: -0.02em; margin-bottom: 8px;">
-        SELL YOUR CAR<br>WITH CONFIDENCE
+    <div class="sell-hero">
+      <h1 class="sell-hero-title">
+        Sell your car<br>With confidence
       </h1>
-      <p style="font-family: var(--font-body); font-size: 14px; color: #9ca3af; max-width: 660px; line-height: 1.6; margin-bottom: 32px;">
+      <p class="sell-hero-sub">
         Submit your vehicle details to CJM Auto Garage. We will review your request and guide you through the next steps.
       </p>
 
+      <!-- Frame: three numbered steps directly under the hero. -->
+      <div class="sell-steps">
+        <div class="sell-step-card">
+          <span class="sell-step-num">01</span>
+          <div>
+            <strong>Share Your Car</strong>
+            <p>Enter vehicle details and upload photos.</p>
+          </div>
+        </div>
+        <div class="sell-step-card">
+          <span class="sell-step-num">02</span>
+          <div>
+            <strong>Dealership Review</strong>
+            <p>Our team checks your submission.</p>
+          </div>
+        </div>
+        <div class="sell-step-card">
+          <span class="sell-step-num">03</span>
+          <div>
+            <strong>Discuss Next Steps</strong>
+            <p>Receive guidance about next consignment.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Seller Submission — single widget -->
     <main class="page-wrapper main-content-layout sell-page" style="padding-top: 10px; padding-bottom: 80px;">
 
       <div class="sell-intro">
-        <div class="sell-eyebrow">SELLER SUBMISSION</div>
+        <div class="sell-eyebrow">Seller submission</div>
         <h2 class="sell-title">Tell us about your vehicle</h2>
-        <p class="sell-subtitle">Complete the following details so our team can review your inquiry.</p>
+        <p class="sell-subtitle">Provide the following details so our team can assess and approve your listing.</p>
       </div>
 
-      <div class="sell-layout">
+      <div class="sell-layout sell-layout--single">
         <form id="sell-form" class="sell-widget" novalidate>
 
           <!-- Success panel (hidden until submitted) -->
@@ -99,7 +114,7 @@
             <!-- VEHICLE INFORMATION -->
             <section class="sell-section" id="section-vehicle">
               <header class="sell-section-head">
-                <h3>Vehicle information</h3>
+                <span class="sell-step">Step 01</span><h3>Vehicle information</h3>
                 <p>Start with the basic details of the car you want to sell.</p>
               </header>
 
@@ -152,7 +167,7 @@
                     <option>Hybrid</option>
                     <option>Plug-in Hybrid</option>
                     <option>Electric (EV)</option>
-                    <option>LPG</option>
+                    <option>Lpg</option>
                     <option value="__other">Other (not listed)</option>
                   </select>
                   <input id="car-fuel-other" name="fuelOther" type="text" class="auth-input-dark field-other" placeholder="Type the fuel type" hidden>
@@ -207,55 +222,42 @@
                 <label class="form-label" for="car-issues">Known issues (optional)</label>
                 <textarea id="car-issues" name="issues" rows="3" class="auth-input-dark" placeholder="Mention any dents, scratches, warning lights, or repairs needed."></textarea>
               </div>
-            </section>
 
-            <!-- PRICING -->
-            <section class="sell-section" id="section-pricing">
-              <header class="sell-section-head">
-                <h3>Pricing</h3>
-                <p>Set your desired price. We charge a 6.5% commission only when your car is sold.</p>
-              </header>
-
+              <!-- Frame puts the price inside Vehicle information, full width. -->
               <div class="field">
-                <label class="form-label" for="sell-price">Desired selling price (&#8369;)</label>
-                <input id="sell-price" name="price" type="text" inputmode="numeric" class="auth-input-dark" placeholder="e.g. 650,000" required>
+                <label class="form-label" for="sell-price">Desired selling price (P)</label>
+                <input id="sell-price" name="price" type="text" inputmode="numeric" class="auth-input-dark" placeholder="e.g. 850,000" required>
               </div>
 
-              <div class="price-breakdown" id="price-breakdown" aria-live="polite">
-                <div class="price-row">
-                  <span>Desired selling price</span>
-                  <strong id="price-gross">&#8369;0.00</strong>
-                </div>
-                <div class="price-row price-row-muted">
-                  <span>KaBuyo commission (6.5%)</span>
-                  <strong id="price-commission">&minus; &#8369;0.00</strong>
-                </div>
-                <div class="price-row price-row-total">
-                  <span>You receive</span>
-                  <strong id="price-net">&#8369;0.00</strong>
-                </div>
-              </div>
+              <p class="sell-note">You can discuss the final selling price with the dealership after review.</p>
             </section>
 
             <!-- PHOTOS & CONDITION -->
             <section class="sell-section" id="section-photos">
               <header class="sell-section-head">
-                <h3>Photos &amp; condition</h3>
-                <p>Add each required shot. Tap the + beside an angle to upload it.</p>
+                <span class="sell-step">Step 02</span><h3>Photos &amp; condition</h3>
+                <p>Good photos help us understand your car before inspection.</p>
               </header>
 
-              <div class="photo-progress">
-                <span class="photo-progress-label">Required photos</span>
-                <span class="photo-progress-count"><strong id="photo-count">0</strong> / <span id="photo-total">10</span> added</span>
+              <div class="photo-card">
+                <h4>Upload vehicle photos</h4>
+                <p>Add clear photos of the front, rear, sides, interior, and dashboard.</p>
+
+                <div class="photo-progress">
+                  <span class="photo-progress-label">Required photos</span>
+                  <span class="photo-progress-count"><strong id="photo-count">0</strong> / <span id="photo-total">10</span> added</span>
+                </div>
+
+                <div id="angle-guide" class="angle-guide"></div>
               </div>
 
-              <div id="angle-guide" class="angle-guide"></div>
+              <p class="photo-note">Suggested: 4&ndash;8 clear photos. Each angle is required before submitting.</p>
             </section>
 
             <!-- SELLER INFORMATION -->
             <section class="sell-section" id="section-seller">
               <header class="sell-section-head">
-                <h3>Seller information</h3>
+                <span class="sell-step">Step 03</span><h3>Seller information</h3>
                 <p>Tell us how the dealership can contact you.</p>
               </header>
 
@@ -279,84 +281,47 @@
             <!-- REVIEW & SUBMIT -->
             <section class="sell-section" id="section-review">
               <header class="sell-section-head">
-                <h3>Review &amp; submit</h3>
-                <p>Check your dossier below. Edit anything that looks wrong, then approve to submit.</p>
+                <span class="sell-step">Step 04</span><h3>Review &amp; consent</h3>
+                <p>Confirm your information before submitting the request.</p>
               </header>
 
               <div id="review-dossier" class="dossier"></div>
 
               <label class="checkbox-label sell-consent">
                 <input type="checkbox" id="sell-consent" name="consent">
-                <span>I confirm that the vehicle information and photos are accurate, and I agree to be contacted by CJM Auto Garage about this submission.</span>
+                <span>I confirm that the submitted vehicle information is accurate, and I agree to the terms and conditions for selling my car.</span>
               </label>
 
               <div id="missing-list" class="missing-list" hidden></div>
 
               <div class="sell-actions">
                 <button type="submit" id="sell-submit" class="btn-auth-white" disabled>
-                  <span>Approve &amp; submit</span>
+                  <span>Submit for Review</span>
                   <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
                 </button>
-                <button type="button" id="save-draft" class="btn-ghost">Save draft</button>
-                <button type="button" id="download-dossier" class="btn-ghost">Print / save as PDF</button>
+                <button type="button" id="save-draft" class="btn-ghost">Save Draft</button>
               </div>
               <p id="draft-status" class="draft-status" role="status" aria-live="polite"></p>
             </section>
 
           </div>
       </form>
-
-        <aside class="sell-aside">
-          <div class="how-card">
-            <div class="how-eyebrow">HOW IT WORKS</div>
-            <h3 class="how-title">From submission to sale</h3>
-            <ol class="how-steps">
-              <li>
-                <span class="how-num">01</span>
-                <div>
-                  <strong>Share your car</strong>
-                  <p>Enter the vehicle details and upload the required photos.</p>
-                </div>
-              </li>
-              <li>
-                <span class="how-num">02</span>
-                <div>
-                  <strong>Dealership review</strong>
-                  <p>Our team checks your submission and the prepared dossier.</p>
-                </div>
-              </li>
-              <li>
-                <span class="how-num">03</span>
-                <div>
-                  <strong>Discuss next steps</strong>
-                  <p>We contact you about pricing, inspection, and consignment.</p>
-                </div>
-              </li>
-            </ol>
-            <div class="how-note">
-              <span class="material-symbols-outlined">info</span>
-              <span>Commission is 6.5% and is only charged once your car is sold.</span>
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
 
     <!-- Footer -->
     <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
       <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
-      <div style="display: flex; gap: 24px;">
-        <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
-        <a href="#" style="color: inherit; text-decoration: none;">Terms of Service</a>
-        <a href="#" style="color: inherit; text-decoration: none;">VIP Security Protocol</a>
-      </div>
+
     </footer>
 
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
   <script src="js/sell.js"></script>
-
+  <script src="js/transitions.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 
 </html>

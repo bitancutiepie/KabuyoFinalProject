@@ -8,8 +8,12 @@ yarn-error.log
 .env.*
 !.env.example
 
-# Local state of the /git helper (per machine, never shared)
-.opencode/state/
+# Local state of the /git helper & AI skill caches (never committed)
+.opencode/
+.codex/
+.github/skills/
+.github/agents/
+.github/hooks/
 
 # Uploaded seller photos / documents (server-side, never committed)
 server/uploads/

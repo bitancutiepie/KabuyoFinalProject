@@ -11,6 +11,976 @@
 .compare-badge-pill.body-arch-pill.selected {
   background: #ffffff;
   color: #000000;
-  font-weight: 800;
+  font-weight: 600;
   border: 1px solid #ffffff;
+}
+
+/* -- Sidebar dropdowns + pagination ---------------------------------------
+   The frame draws assurance and manufacturer as closed dropdowns, not open
+   lists. <details> does that with no JavaScript. */
+
+.side-filter {
+  margin-bottom: 12px;
+}
+
+.side-filter summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  padding: 0 11px;
+  background: #292b2e;
+  border: 1px solid #505257;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.side-filter summary::-webkit-details-marker {
+  display: none;
+}
+
+.side-filter summary:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.side-filter-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-filter-chev {
+  font-size: 18px;
+  color: #9ca3af;
+  transition: transform 0.2s ease;
+}
+
+.side-filter[open] .side-filter-chev {
+  transform: rotate(180deg);
+}
+
+.side-filter-menu {
+  padding: 6px 2px 2px;
+}
+
+.side-filter .filter-option {
+  padding: 6px 8px;
+}
+
+.page-btn {
+  background: #1c2026;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  color: #cbd5e1;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #262b33;
+  color: #fff;
+}
+
+.page-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* -- Frame measurements (CAR LISTINGS, 7835:2554) --------------------------
+   Top to bottom, from the frame's own values:
+     page gutters 48px, top 24, bottom 40
+     container gap 24, sidebar 320
+     surfaces: rgba(27,28,30,0.75), 0.08 border, blur 10, radius 8
+     cards: radius 10, 24 gap
+   The earlier "cohesion" guess (16px radius, brighter glass) was wrong for this
+   frame and is replaced here. */
+
+.main-content-layout {
+  padding: 24px 48px 40px;
+}
+
+.inventory-grid-layout {
+  gap: 24px;
+}
+
+.filters-sidebar,
+#results-bar,
+#pagination-bar {
+  background: rgba(27, 28, 30, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.filters-sidebar {
+  padding: 17px;
+}
+
+#car-grid {
+  gap: 24px;
+}
+
+.inventory-card {
+  background: rgba(27, 28, 30, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+}
+
+.inventory-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Sort control sits in its own chip in the frame. */
+#results-bar label:has(#sort-select) {
+  background: #1f2022;
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+
+/* Docked bar: same surface family, slightly stronger. */
+.docked-compare-drawer {
+  background: rgba(27, 28, 30, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+}
+
+/* -- Frame pass 2: controls and card internals (7835:2554) -----------------
+   Measured from the rendered frame: dropdowns 40 tall, body pills 26 tall with
+   6px radius, year inputs 34 tall, refine button 34, card image 170, price 26px. */
+
+.side-filter summary {
+  height: 40px;
+  font-size: 13px;
+}
+
+/* Section labels: FILTERS / BODY ARCHITECTURE / BUDGET RANGE ... */
+.filter-title {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #c4c7c8;
+}
+
+.filter-block {
+  border-bottom: none;
+  padding: 0;
+  margin-bottom: 24px;
+}
+
+/* Body architecture pills */
+.body-arch-pill {
+  height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #c4c7c8;
+}
+
+.body-arch-pill.selected {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+/* Dual budget slider: two stacked ranges sharing one track. */
+.budget-dual {
+  position: relative;
+  height: 18px;
+}
+
+.budget-dual input[type="range"] {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.budget-dual input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #3a3d42;
+}
+
+.budget-dual input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.budget-dual input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #3a3d42;
+}
+
+.budget-dual input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Model year inputs */
+#year-from,
+#year-to {
+  height: 34px;
+  border-radius: 6px;
+  background: #1f2022;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+/* Radio rows */
+.filter-option input[type="radio"] {
+  width: 12px;
+  height: 12px;
+}
+
+.filter-option span {
+  font-size: 11px;
+}
+
+/* Refine button */
+#refine-btn {
+  height: 34px;
+  border-radius: 8px;
+  background: #26282b;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 11px;
+}
+
+/* Card CTA pill */
+.card-details-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0b0c0e;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #ffffff;
+}
+
+.card-details-pill:hover {
+  filter: brightness(0.94);
+}
+
+/* Pagination: plain numbers, white active pill, PREVIOUS in a chip. */
+#pagination-pages {
+  gap: 4px;
+}
+
+.page-num,
+.page-arrow {
+  background: transparent;
+  border: none;
+  color: #c4c7c8;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 8px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+}
+
+.page-num.is-active {
+  background: #ffffff;
+  color: #0b0c0e;
+  min-width: 28px;
+  justify-content: center;
+}
+
+.page-arrow.is-chip {
+  background: #1f2022;
+  border-radius: 9999px;
+  padding: 0 14px;
+}
+
+.page-num:hover:not(.is-active),
+.page-arrow:hover:not(:disabled) {
+  color: #ffffff;
+}
+
+.page-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Card internals — measured from node 7835:2831 (264 x 441)
+   ==========================================================================
+     brand / hub   Lexend SemiBold 10px, tracking 1.2, #bfc8d0, uppercase
+     title         Manrope SemiBold 20px, tracking -0.1, one line + ellipsis
+     meta line     Liberation Mono 13px, tracking 0.325, #c4c7c8
+     micro labels  Lexend SemiBold 10px, tracking 0.5, #c4c7c8
+     price         Manrope Medium 28px, tracking -0.7
+     compare       Lexend SemiBold 10px, tracking 0.5, #c4c7c8
+     CTA pill      Lexend Medium 10px, tracking 0.5, #2f3131
+   ========================================================================== */
+
+.inventory-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inv-media {
+  position: relative;
+  height: 170px;
+  flex-shrink: 0;
+}
+
+.inv-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inv-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inv-badge .car-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.inv-badge.is-available {
+  color: #0b0c0e;
+  background: linear-gradient(180deg, #ffffff 0%, #ececed 28%, #d2d2d6 62%, #adacb0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+}
+
+.inv-badge.is-available .car-badge-dot {
+  background: #0b0c0e;
+}
+
+.inv-badge.is-reserved {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2e2f33 0%, #17181b 45%, #08090a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.8);
+}
+
+.inv-badge.is-reserved .car-badge-dot {
+  background: #ffffff;
+}
+
+.inv-badge.is-sold {
+  color: #9ca3af;
+  background: linear-gradient(180deg, rgba(32, 33, 36, 0.92) 0%, rgba(10, 11, 13, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.inv-save {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.inv-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.inv-brand {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #bfc8d0;
+  margin-bottom: 6px;
+}
+
+.inv-hub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.inv-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.1px;
+  color: #ffffff;
+  margin: 0 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inv-meta {
+  font-family: "Liberation Mono", ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  font-size: 13px;
+  letter-spacing: 0.325px;
+  color: #c4c7c8;
+  margin: 0;
+}
+
+.inv-fin {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.inv-fin-right {
+  text-align: right;
+}
+
+.inv-label {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #c4c7c8;
+}
+
+.inv-price {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.7px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.inv-finance {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+.inv-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.inv-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #c4c7c8;
+  cursor: pointer;
+}
+
+.inv-compare input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #0d0e10;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.inv-compare input[type="checkbox"]:checked {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.inv-compare input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 3px;
+  height: 7px;
+  border: solid #0b0c0e;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* CTA pill: Lexend Medium 11px, dark text on white. */
+.card-details-pill {
+  height: 30px;
+  padding: 0 16px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  color: #2f3131;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.card-details-pill:hover {
+  filter: brightness(0.94);
+}
+
+/* ==========================================================================
+   Results toolbar — measured from 7835:2554
+   ==========================================================================
+     container   rgba(27,28,30,.75), 0.5 border, blur 10, r8, px 17 / py 9
+     dot         10px white circle
+     headline    Lexend Medium 14px, tracking 0.35 (count in SemiBold)
+     sub         Lexend SemiBold 10px, tracking 1.2, #c4c7c8
+     SORT:       Lexend SemiBold 10px, tracking 0.5, #c4c7c8
+     sort value  Lexend Medium 12px, tracking 0.96
+   ========================================================================== */
+
+#results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 17px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  background: rgba(27, 28, 30, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.results-headline-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.results-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.results-headline-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+#results-headline {
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.35px;
+  color: #ffffff;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#results-headline strong {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.results-sub {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #c4c7c8;
+  margin: 0;
+}
+
+.results-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.results-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #1f2022;
+}
+
+.results-sort-label {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #c4c7c8;
+}
+
+#sort-select {
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  padding-right: 4px;
+}
+
+#sort-select option {
+  background: #1f2022;
+  color: #ffffff;
+}
+
+.results-view {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.results-view .material-symbols-outlined {
+  font-size: 18px;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.results-view .material-symbols-outlined.is-active {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Budget range: road-effect dual slider
+   ==========================================================================
+   QoL over the previous stacked inputs:
+     · the selected span is drawn as a solid strip between the two thumbs
+     · the unselected part reads as a dashed road, so the range is obvious
+     · the two hints update live instead of printing fixed ₱400K / ₱2.5M
+     · the thumbs cannot cross (clamped in JS)
+   ========================================================================== */
+
+.budget-dual {
+  position: relative;
+  height: 20px;
+  margin: 4px 0 8px;
+}
+
+/* Dashed road for the part outside the selection. */
+.budget-dual-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0 7px,
+    transparent 7px 14px
+  );
+}
+
+/* Solid asphalt for the selected span. */
+.budget-dual-fill {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  transition: left 0.12s ease, width 0.12s ease;
+}
+
+.budget-dual input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+/* the native track must not paint over the custom layers */
+.budget-dual input[type="range"]::-webkit-slider-runnable-track {
+  height: 20px;
+  background: transparent;
+}
+
+.budget-dual input[type="range"]::-moz-range-track {
+  height: 20px;
+  background: transparent;
+}
+
+/* The thumb is the car: no visible circle. The input keeps a transparent hit
+   area so the track stays draggable and keyboard-focusable. */
+.budget-dual input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.budget-dual input[type="range"]:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.budget-dual input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.budget-dual input[type="range"]:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+
+.budget-dual input[type="range"]:focus-visible {
+  outline: none;
+}
+
+/* Keyboard focus brightens the glow on the car, since there is no thumb. */
+.budget-dual:has(#budget-range-min:focus-visible) .budget-car--min,
+.budget-dual:has(#budget-range:focus-visible) .budget-car--max {
+  filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 9px rgba(255, 255, 255, 0.8));
+}
+
+.budget-hints {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #9ca3af;
+}
+
+.budget-hints span:first-child {
+  color: #cbd5e1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-dual-fill {
+    transition: none;
+  }
+}
+
+/* Typed budget: the two figures above the slider are editable inputs, styled to
+   look like the labels they replaced until you focus them. */
+.budget-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.budget-value-input {
+  width: 50%;
+  min-width: 0;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.budget-value-input--end {
+  text-align: right;
+}
+
+.budget-value-input:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.budget-value-input:focus {
+  border-bottom-color: #ffffff;
+}
+
+.budget-value-input.has-error {
+  border-bottom-color: rgba(248, 113, 113, 0.8);
+  color: #fca5a5;
+}
+
+/* ==========================================================================
+   Budget range: the thumbs are cars on a road
+   ==========================================================================
+   Each thumb gets a car marker parked above the track. The markers are driven by
+   --min-p / --max-p (0..1), set in JS from the slider values, so they sit exactly
+   over their thumb — including the half-thumb inset at each end.
+   ========================================================================== */
+
+.budget-dual {
+  --min-p: 0;
+  --max-p: 1;
+  height: 34px;
+}
+
+.budget-dual-track,
+.budget-dual-fill {
+  top: 24px;
+}
+
+/* Inline SVG car (viewBox 0 0 48 24), parked just above the road.
+   Black body, white outline, glow so it stays legible on the dark panel. */
+.budget-car {
+  position: absolute;
+  top: 9px;
+  left: calc(10px + (100% - 20px) * var(--min-p));
+  width: 24px;
+  height: 12px;
+  transform: translateX(-50%);
+  fill: #000000;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.85))
+          drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+  opacity: 1;
+  pointer-events: none;
+  overflow: visible;
+  transition: left 0.05s linear;
+}
+
+.budget-car--max {
+  left: calc(10px + (100% - 20px) * var(--max-p));
+  transform: translateX(-50%) scaleX(-1);
+}
+
+/* A small bob while the reader is dragging, so the car reads as moving. */
+.budget-car.is-moving {
+  animation: budget-bob 0.26s ease-in-out infinite;
+}
+
+@keyframes budget-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-car {
+    transition: none;
+  }
+
+  .budget-car.is-moving {
+    animation: none;
+  }
 }

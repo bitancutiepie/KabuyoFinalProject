@@ -157,24 +157,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applySession(api, user) {
-    const link = document.querySelector('.header-actions a.btn-sign-in');
-    if (link) {
-      const label = link.querySelector('span');
+    const accountLinks = document.querySelectorAll(
+      '.header-actions a.btn-sign-in, .compare-account-btn, .loan-account-btn, .td-account-btn, .res-confirm-account-btn, .bc-account-btn, .bd-account-btn, .btn-pill-auth'
+    );
+
+    accountLinks.forEach((link) => {
+      const label = link.querySelector(
+        'span, .compare-account-text, .loan-account-text, .td-account-text, .res-confirm-account-text, .bc-account-text, .bd-account-text, .btn-pill-auth-text'
+      );
       if (!user) {
         link.href = 'signin.html';
         link.setAttribute('title', 'Sign in to KaBuyo');
         if (label) label.textContent = 'Sign In';
       } else {
-        const firstName = String(user.fullName || '').trim().split(/\s+/)[0] || 'My Account';
-        link.href = user.role === 'admin' ? '/admin/index.html' : 'my-reservations.html';
+        const firstName = String(user.name || user.fullName || '').trim().split(/\s+/)[0] || 'My Account';
+        link.href = user.role === 'admin' ? '/admin/index.html' : 'buyer-dashboard.html';
         link.setAttribute('title', `Signed in as ${user.email}`);
         if (label) label.textContent = firstName;
       }
-    }
+    });
 
     const menuLabel = document.querySelector('#account-menu-trigger .btn-pill-auth-text');
     if (menuLabel && user) {
-      menuLabel.textContent = String(user.fullName || 'My Account').split(/\s+/)[0];
+      menuLabel.textContent = String(user.name || user.fullName || 'My Account').split(/\s+/)[0];
     }
 
     const dropdown = document.getElementById('account-dropdown-menu');

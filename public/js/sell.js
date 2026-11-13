@@ -158,9 +158,13 @@ function updatePrice() {
   const gross = priceValue();
   const commission = gross * 0.065;
   const net = gross - commission;
-  $('#price-gross').textContent = peso(gross);
-  $('#price-commission').textContent = '− ' + peso(commission);
-  $('#price-net').textContent = peso(net);
+  // The frame has no commission breakdown; these nodes may be absent.
+  const grossEl = $('#price-gross');
+  const commissionEl = $('#price-commission');
+  const netEl = $('#price-net');
+  if (grossEl) grossEl.textContent = peso(gross);
+  if (commissionEl) commissionEl.textContent = '− ' + peso(commission);
+  if (netEl) netEl.textContent = peso(net);
 }
 
 function buildAngleGuide() {
@@ -628,7 +632,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#sell-consent').addEventListener('change', renderReview);
   $('#save-draft').addEventListener('click', saveDraft);
-  $('#download-dossier').addEventListener('click', downloadDossier);
+  const printBtn = $('#download-dossier');
+  if (printBtn) printBtn.addEventListener('click', downloadDossier);
   $('#success-download').addEventListener('click', downloadDossier);
 
   $('#success-again').addEventListener('click', () => {

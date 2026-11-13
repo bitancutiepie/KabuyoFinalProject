@@ -32,17 +32,15 @@
         </a>
 
         <nav class="site-nav" aria-label="Main Navigation">
-          <a href="index.html">Home</a>
+          <a href="index.html" class="active">Home</a>
           <a href="cars.html">Buy Cars</a>
-          <a href="my-reservations.html" class="active">My Reservations</a>
           <a href="sell.html">Sell Your Car</a>
-          <a href="contact.html">About Us</a>
           <a href="contact.html">Contact Us</a>
         </nav>
 
         <div class="header-actions">
           <a href="index-signed-in.html" class="btn-sign-in"
-            style="background: #ffffff; color: #0b0c0e; font-weight: 700; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <span>My Account</span>
             <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
           </a>
@@ -53,11 +51,11 @@
     <!-- Sub-header Breadcrumb Bar -->
     <div class="sub-header-bar reservations-subheader">
       <div class="breadcrumbs">
-        <a href="index.html">ATELIER HOME</a>
+        <a href="index.html">Atelier home</a>
         <span class="separator">/</span>
-        <a href="index-signed-in.html">MY ACCOUNT</a>
+        <a href="index-signed-in.html">My account</a>
         <span class="separator">/</span>
-        <span class="current">RESERVATION ESCROW</span>
+        <span class="current">Reservation escrow</span>
       </div>
 
       <div class="operational-status-wrap">
@@ -75,7 +73,7 @@
       <section class="reservations-hero" aria-labelledby="reservations-title">
         <div>
           <p class="reservations-eyebrow">CLIENT LEDGER &middot; SIMULATED ESCROW</p>
-          <h1 class="reservations-title" id="reservations-title">MY RESERVATIONS</h1>
+          <h1 class="reservations-title" id="reservations-title">My reservations</h1>
           <p class="reservations-lede">
             Every hold you place takes a vehicle off the public showroom for exactly 48 hours. The timer below is
             calculated from the moment the hold was created, so it stays accurate even if this page is left open or
@@ -85,7 +83,7 @@
 
         <div class="reservations-hero-actions">
           <a href="cars.html" class="btn-auth-white reservations-hero-btn">
-            <span>BROWSE INVENTORY</span>
+            <span>Browse inventory</span>
             <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
@@ -97,7 +95,7 @@
       <!-- KPI strip -->
       <section class="reservations-kpis" aria-label="Reservation summary">
         <article class="kpi-card">
-          <span class="kpi-label">ACTIVE HOLDS</span>
+          <span class="kpi-label">Active holds</span>
           <span class="kpi-value" id="kpi-active">0</span>
           <span class="kpi-hint">Vehicles withdrawn from the showroom</span>
         </article>
@@ -109,13 +107,13 @@
         </article>
 
         <article class="kpi-card">
-          <span class="kpi-label">RESERVED VALUE</span>
+          <span class="kpi-label">Reserved value</span>
           <span class="kpi-value" id="kpi-value">&#8369;0</span>
           <span class="kpi-hint">Cash list price still on hold</span>
         </article>
 
         <article class="kpi-card">
-          <span class="kpi-label">DEPOSITS HELD</span>
+          <span class="kpi-label">Deposits held</span>
           <span class="kpi-value" id="kpi-deposits">&#8369;0</span>
           <span class="kpi-hint">2.0% simulated holding deposit</span>
         </article>
@@ -162,7 +160,7 @@
         </p>
         <div class="reservations-empty-actions">
           <a href="cars.html" class="btn-auth-white reservations-hero-btn">
-            <span>BROWSE INVENTORY</span>
+            <span>Browse inventory</span>
           </a>
         </div>
       </section>
@@ -185,8 +183,10 @@
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
   <script src="js/my-reservations.js" defer></script>
 
+  <script src="js/transitions.js"></script>
 </body>
 
 </html>

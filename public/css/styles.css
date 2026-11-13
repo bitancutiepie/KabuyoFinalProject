@@ -17,9 +17,9 @@
   --border-accent: rgba(212, 175, 55, 0.4);
 
   --text-white: #ffffff;
-  --text-primary: #f2f2f5;
-  --text-secondary: #9ea0a8;
-  --text-muted: #6b6d76;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #9ca3af;
   --text-accent: #e5b958;
 
   --accent-gold: #d4af37;
@@ -35,11 +35,19 @@
   --page-max-width: 1280px;
   --section-padding-x: 64px;
 
-  /* Effects */
+  /* Effects & Motion Tokens */
   --blur-glass: blur(18px);
   --shadow-card: 0 16px 36px rgba(0, 0, 0, 0.65);
   --shadow-glow: 0 0 40px rgba(255, 255, 255, 0.06);
+  --shadow-elevation-1: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-elevation-2: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-elevation-3: 0 24px 56px rgba(0, 0, 0, 0.75);
+  --shadow-glow-gold: 0 0 30px rgba(212, 175, 55, 0.2);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-smooth: cubic-bezier(0.65, 0, 0.35, 1);
   --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-spring: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-out-expo);
 }
 
 /* Base Reset */
@@ -148,10 +156,27 @@ button {
   transition: var(--transition);
 }
 
+/* ui-ux-pro-max · Accessibility / Focus Visible — a keyboard ring must always
+   exist; inputs keep their border-style focus instead. */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 img {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+/* Figma exports carry preserveAspectRatio="none", so an <img> whose box ratio
+   differs from its viewBox gets stretched. contain keeps every icon true. */
+img[src$=".svg"] {
+  object-fit: contain;
 }
 
 .material-symbols-outlined {
@@ -217,7 +242,7 @@ img {
 
 .brand-name {
   font-family: var(--font-heading);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: -0.02em;
   color: var(--text-white);
@@ -324,8 +349,9 @@ img {
   width: auto;
   height: auto;
   object-fit: cover;
-  object-position: 70% center;
-  opacity: 0.85;
+  object-position: center;
+  opacity: 1;
+  z-index: 1;
 }
 
 /* Figma node 7873:520 — landing page bg 1, object-cover, opacity 70% */
@@ -364,7 +390,6 @@ img {
   letter-spacing: -1.4px;
   color: var(--text-white);
   margin-bottom: 24px;
-  text-transform: uppercase;
   background: linear-gradient(90deg, #fff6f6 0%, #979696 50%, #939292 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -372,7 +397,7 @@ img {
 }
 
 .hero-title .bold-line {
-  font-weight: 700;
+  font-weight: 600;
   display: block;
   background: linear-gradient(90deg, #fff6f6 0%, #979696 50%, #939292 100%);
   -webkit-background-clip: text;
@@ -385,8 +410,8 @@ img {
   font-size: 15px;
   line-height: 26px;
   color: var(--text-secondary);
-  margin-bottom: 36px;
-  max-width: 405px;
+  margin-bottom: 32px;
+  max-width: 560px;
 }
 
 .hero-buttons {
@@ -473,9 +498,9 @@ img {
 .hero-filter-bar {
   position: relative;
   z-index: 10;
-  max-width: 1024px;
+  max-width: 1152px;
   width: 100%;
-  margin: 24px auto 0;
+  margin: 40px auto 0 auto;
   background: linear-gradient(180deg, rgba(41, 42, 44, 0.90) 0%, rgba(41, 42, 44, 0.70) 50%, rgba(13, 14, 16, 0.90) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -526,10 +551,8 @@ img {
 .filter-label {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: #9ca3af;
-  text-transform: uppercase;
 }
 
 .filter-value {
@@ -682,7 +705,6 @@ img {
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
-  letter-spacing: 1.2px;
   color: #c4c7c8;
   padding: 10px 20px;
   height: 38px;
@@ -754,16 +776,14 @@ img {
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
   color: var(--text-muted);
-  text-transform: uppercase;
   margin-bottom: 8px;
 }
 
 .section-title {
   font-family: var(--font-heading);
   font-size: 55px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-white);
   line-height: 1.1;
@@ -846,14 +866,14 @@ img {
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 4px 12px;
+  padding: 4px 12px 4px 10px;
   height: 34px;
   border-radius: 12px;
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 24px;
-  letter-spacing: 0.5px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(13, 16, 13, 0.9) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -861,9 +881,53 @@ img {
   color: #ffffff;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  text-transform: uppercase;
+  gap: 7px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+
+/* The dot carries the status; the tint keeps it readable over any photo. */
+.car-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.car-badge.is-available {
+  color: #0b0c0e;
+  border-color: rgba(255, 255, 255, 0.65);
+  background: linear-gradient(180deg, #ffffff 0%, #ececed 28%, #d2d2d6 62%, #adacb0 100%);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.car-badge.is-available .car-badge-dot {
+  background: #0b0c0e;
+  box-shadow: 0 0 0 3px rgba(11, 12, 14, 0.12);
+}
+
+.car-badge.is-reserved {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, #2e2f33 0%, #17181b 45%, #08090a 100%);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.car-badge.is-reserved .car-badge-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.car-badge.is-sold {
+  color: #9ca3af;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(32, 33, 36, 0.92) 0%, rgba(10, 11, 13, 0.92) 100%);
+}
+
+.car-badge.is-sold .car-badge-dot {
+  background: #9ca3af;
+  box-shadow: 0 0 0 3px rgba(156, 163, 175, 0.16);
 }
 
 .car-badge.badge-reserved {
@@ -899,9 +963,7 @@ img {
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
-  letter-spacing: 0.96px;
   color: #c4c7c8;
-  text-transform: uppercase;
   margin-bottom: 4px;
 }
 
@@ -973,13 +1035,12 @@ img {
   font-weight: 400;
   line-height: 24px;
   color: #c4c7c8;
-  text-transform: uppercase;
   text-align: center;
 }
 
 .spec-val {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 16px;
   color: #f5f5f7;
@@ -1036,17 +1097,15 @@ img {
   letter-spacing: -0.03em;
   color: rgba(255, 255, 255, 0.35);
   line-height: 1.1;
-  text-transform: uppercase;
 }
 
 .process-copy .headline-solid {
   font-family: var(--font-heading);
   font-size: 56px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-white);
   line-height: 1.1;
-  text-transform: uppercase;
   margin-bottom: 24px;
 }
 
@@ -1268,7 +1327,7 @@ img {
 .stat-number {
   font-family: var(--font-heading);
   font-size: 44px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-white);
   line-height: 1.1;
@@ -1279,9 +1338,7 @@ img {
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 /* ==========================================================================
@@ -1303,7 +1360,6 @@ img {
 .testimonials-header .section-subtitle-tag {
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: 1.6px;
   color: #c4c7c8;
   margin-bottom: 0;
 }
@@ -1326,6 +1382,11 @@ img {
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   text-align: left;
+  /* The frame is drawn at 1280 with 1152 of content, giving 368px cards.
+     Without the cap the cards stretch on wider screens and the portrait
+     photos get upscaled past their 384px source. */
+  max-width: 1152px;
+  margin: 0 auto;
 }
 
 .testimonial-card {
@@ -1397,23 +1458,21 @@ img {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 24px;
-  letter-spacing: 0.5px;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 0;
   z-index: 2;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .handover-icon {
-  width: 12.833px;
-  height: 12.25px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
@@ -1428,13 +1487,13 @@ img {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 12.667px;
+  height: auto;
   margin-bottom: 12px;
 }
 
 .star-icon {
-  width: 13.333px;
-  height: 12.667px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
@@ -1468,7 +1527,7 @@ img {
   justify-content: center;
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
 }
 
@@ -1487,7 +1546,7 @@ img {
 
 .client-purchase {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 24px;
   color: #c4c7c8;
@@ -1538,14 +1597,12 @@ img {
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.6px;
   color: #ffffff;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 5px 13px;
   border-radius: 12px;
   margin-bottom: 12px;
-  text-transform: uppercase;
 }
 
 .cta-title {
@@ -1630,7 +1687,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
 }
 
@@ -1645,9 +1701,7 @@ img {
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
   color: var(--text-white);
-  text-transform: uppercase;
   margin-bottom: 20px;
 }
 
@@ -1795,9 +1849,7 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 .breadcrumbs a {
@@ -1836,7 +1888,6 @@ img {
   font-family: var(--font-label);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: #2ecc71;
 }
 
@@ -1862,8 +1913,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-accent);
   margin-bottom: 12px;
 }
@@ -1871,7 +1920,7 @@ img {
 .page-title {
   font-family: var(--font-heading);
   font-size: 38px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-white);
   line-height: 1.2;
@@ -2099,8 +2148,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -2189,8 +2236,6 @@ img {
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-white);
 }
 
@@ -2261,8 +2306,6 @@ img {
   color: var(--text-muted);
   font-family: var(--font-label);
   font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   width: 40%;
 }
 
@@ -2286,7 +2329,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--text-muted);
   padding: 16px 0;
   border-bottom: 1px solid var(--border-subtle);
@@ -2320,7 +2362,7 @@ img {
 .calc-big-rate {
   font-family: var(--font-heading);
   font-size: 44px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-accent);
 }
 
@@ -2394,7 +2436,7 @@ img {
 .countdown-val {
   font-family: var(--font-heading);
   font-size: 32px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-white);
 }
 
@@ -2402,7 +2444,6 @@ img {
   font-family: var(--font-label);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 
@@ -2444,8 +2485,7 @@ img {
 .auth-nav-brand {
   font-family: var(--font-heading);
   font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  font-weight: 600;
   color: #ffffff;
   text-decoration: none;
   display: flex;
@@ -2470,7 +2510,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: #ffffff;
   text-decoration: none;
   transition: all 0.2s ease;
@@ -2538,7 +2577,7 @@ img {
 .auth-vignette-title {
   font-family: var(--font-heading);
   font-size: 38px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   line-height: 1.15;
   margin-bottom: 16px;
@@ -2570,8 +2609,6 @@ img {
   font-family: var(--font-label);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #9ca3af;
   margin-bottom: 6px;
 }
@@ -2579,7 +2616,7 @@ img {
 .auth-pane-title {
   font-family: var(--font-heading);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin-bottom: 6px;
   letter-spacing: -0.01em;
@@ -2618,9 +2655,7 @@ img {
   border-radius: 9999px;
   font-family: var(--font-label);
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2671,7 +2706,6 @@ img {
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
   color: #6b7280;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -2693,10 +2727,8 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.12);
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: #ffffff;
-  text-transform: uppercase;
 }
 
 .compare-switch-thumb {
@@ -2784,9 +2816,7 @@ img {
   border-radius: 9999px;
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .compare-badge-pill.verified-green {
   background: rgba(46, 204, 113, 0.15);
@@ -2801,7 +2831,7 @@ img {
 .compare-badge-pill.lowest-tag {
   background: #ffffff;
   color: #000000;
-  font-weight: 800;
+  font-weight: 600;
 }
 .compare-badge-pill.tier-tag {
   background: rgba(255, 255, 255, 0.1);
@@ -2816,9 +2846,7 @@ img {
   padding: 12px 24px;
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -2843,8 +2871,6 @@ img {
   font-size: 11px;
   font-weight: 600;
   color: #9ca3af;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .compare-data-table td.col-val {
   color: #ffffff;
@@ -3044,10 +3070,13 @@ img {
   align-items: center;
   justify-content: center;
   color: #ffffff;
+  padding: 6px;
+  box-sizing: border-box;
 }
 
 .btn-pill-auth-icon .material-symbols-outlined {
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* Figma Logged-In Account Dropdown (Node 7925:64) */
@@ -3080,9 +3109,7 @@ img {
 .account-menu-heading {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: #949ca3;
   padding: 4px 8px;
 }
@@ -3171,3 +3198,133 @@ img {
 }
 
 
+
+/* ==========================================================================
+   Cross-page transitions
+   ==========================================================================
+   View Transitions only work cross-document in very recent Chrome, so the fade
+   is done directly: body fades in on load via animation, and js/transitions.js
+   adds .is-leaving to fade out before navigating. Without that script the pages
+   simply load as they always did. */
+
+@keyframes kabuyo-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+body {
+  animation: kabuyo-page-in 260ms ease;
+  transition: opacity 180ms ease;
+}
+
+body.is-leaving {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Motion System & Micro-Interactions (Phase 4)
+   ========================================================================== */
+
+/* Hardware accelerated scroll reveal primitives */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  will-change: opacity, transform;
+  transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Stagger utilities for smooth coordinated sequences */
+.stagger-1 { transition-delay: 60ms; }
+.stagger-2 { transition-delay: 120ms; }
+.stagger-3 { transition-delay: 180ms; }
+.stagger-4 { transition-delay: 240ms; }
+.stagger-5 { transition-delay: 300ms; }
+
+/* Interactive button micro-interactions */
+.btn-primary,
+.btn-gold,
+.btn-auth-white,
+.btn-auth-gold,
+.btn-pill,
+.btn-ghost {
+  transition: transform 0.25s var(--ease-out-expo), 
+              background-color 0.25s ease, 
+              border-color 0.25s ease, 
+              box-shadow 0.25s var(--ease-out-expo) !important;
+}
+
+.btn-primary:hover,
+.btn-gold:hover,
+.btn-auth-white:hover,
+.btn-auth-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.btn-primary:active,
+.btn-gold:active,
+.btn-auth-white:active,
+.btn-auth-gold:active {
+  transform: translateY(0.5px) scale(0.985);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Card Spring Dynamics */
+.car-card,
+.feature-box,
+.step-card,
+.testimonial-card,
+.detail-review-card {
+  transition: transform 0.35s var(--ease-out-expo), 
+              box-shadow 0.35s var(--ease-out-expo), 
+              border-color 0.25s ease !important;
+}
+
+.car-card:hover,
+.feature-box:hover,
+.step-card:hover,
+.detail-review-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-elevation-2);
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Focus Visible accessible outline */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+    transition: none;
+  }
+  .reveal-on-scroll,
+  .reveal-on-scroll.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .car-card,
+  .feature-box,
+  .step-card,
+  .testimonial-card,
+  .detail-review-card,
+  .btn-primary,
+  .btn-gold,
+  .btn-auth-white,
+  .btn-auth-gold {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,38 +1,45 @@
 # Project Guidelines (KaBuyo)
 
-These guidelines are mandatory for any AI assistant (or human) working on this project. They must be followed on every task. **Before making any change, summarize the intended change and ask the user for explicit confirmation. Do not proceed without approval.**
-
-## Project Requirements
-
-### 1. Group Formation
-- Each group must consist of exactly 3 members.
-- Clearly define roles and responsibilities within the group (e.g., developer, designer).
-
-### 2. Website Functionality
-- The website must be fully functional, incorporating front-end AND back-end components.
-- Use HTML, CSS, JavaScript/TypeScript, and appropriate web technologies.
-- Develop a backend using **Node.js and Express.js** to handle the system's data and API.
-- Ensure the website is **responsive and optimized for multiple devices** (mobile, tablet, desktop).
-- Include modern web features relevant to the track (Business Analytics), such as **dashboards, visualizations, reporting, or analytics**.
-
-## Tech Stack (must follow)
-- Front-end: HTML, CSS (Bootstrap or Tailwind), JavaScript
-- Back-end: Node.js + Express.js (REST API)
-- Database: MySQL 8 (hosted MySQL-compatible service; local MySQL 8 fallback)
-- Auth: JWT or sessions, bcrypt for passwords
-- Charts: Chart.js (or similar)
-- Tools: Git/GitHub, Figma, Postman, VS Code
+These guidelines are mandatory for any AI assistant (or human) working on this project. **Before making any change, summarize the intended change and ask the user for explicit confirmation. Do not proceed without approval.**
 
 ## Project Context
-- Title: KaBuyo — automotive marketplace (browse, compare, inquire, reserve cars; admin manages inventory/requests/sales with analytics dashboards).
+
+- KaBuyo — automotive marketplace (browse, compare, inquire, reserve cars; admin manages inventory/requests/sales with analytics dashboards).
 - Track: Business Analytics (BA), with System Management elements (inventory and reservations).
-- See `CARabao_ WebDev Final Proj.md` for the full PRD.
+- Full PRD: `docs/CARabao_ WebDev Final Proj.md`.
+- `docs/TEAM.md` records a 4-person group (confirmed allowed). Never reduce the group below 3 or skip the defined roles.
+
+## Run, Verify, Database
+
+- Requires Node >= 20 and npm (`package-lock.json` is committed). `npm install` once.
+- `npm run dev` starts the API **and** the site from one origin. Entrypoint is `server/server.js`.
+- Port comes from `.env` (`PORT`); code default is `5000`, `.env.example` uses `4000`. Check the boot log rather than assuming.
+- Open the site through Express (`http://localhost:<PORT>/index.html`), not VS Code Live Server. `public/js/api.js` calls relative `/api`, and sessions are same-origin cookies.
+- Verification order: `npm run check` → `npm run smoke` (or just `npm test`, which runs both).
+- There is no linter, formatter, typecheck, or unit-test framework. `check` runs `node --check` on every shipped JS file and needs no database.
+- `npm run smoke` needs a reachable database and the standard seed (6 cars; `admin@kabuyo.ph / Admin123!`, `buyer@kabuyo.ph / Buyer123!`). It boots its own app on an ephemeral port (do not start `npm run dev` first), writes and cleans up its own rows, and will fail against arbitrary data. Use a scratch database, not the shared one.
+- `npm run db:seed` is safe: it only inserts when `cars` is empty. `npm run db:reset` is **owner only** and drops the shared database. `npm run db:seed -- --force` (owner only) wipes rows. `npm run db:views` replaces the analytics views only.
+- `.env` lives at the repo root and is required. Boot fails fast listing missing values. Required: `DB_HOST`, `DB_USER`, `DB_NAME`, `JWT_SECRET` (>= 32 chars). `.env.example` documents TiDB Cloud TLS and the local MySQL 8 fallback.
+- CI always runs `npm ci` + `npm run check`; the smoke job is skipped when DB secrets are absent. A local `npm run check` pass is the minimum bar.
+
+## Architecture
+
+- CommonJS, no build/bundler/transpile step. `server/app.js` exports the Express app (the smoke suite imports it); `server/server.js` pings the DB, listens, then starts the expiry sweeper. Express also serves `public/` and uploaded files at `/uploads`.
+- Request path: `server/routes/` → `server/models/` → `server/config/db.js`. Use `ok()` / `fail()` or throw `AppError` inside `asyncHandler`; do not hand-roll `res.json` envelopes.
+- API envelope is `{ ok: true, data }` or `{ ok: false, error: { code, message, fields? } }`. Validation errors put per-field messages in `fields`.
+- Auth is a JWT in the httpOnly `kabuyo_token` cookie, not a Bearer header. `attachUser` runs on every request; use `requireAuth` / `requireRole('admin')`. The cookie is `secure` only when `NODE_ENV=production`.
+- Business numbers live in `server/config/env.js` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in routes or pages. `server/utils/expire.js` is the only authority on hold expiry.
+- Database is MySQL 8 / TiDB. `db/schema.sql` has 11 tables + 5 analytics views; `db/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
+- Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/styles.css`, then its own `css/<page>.css`. Page scripts load `js/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
+- Page context comes from query strings (`?carId=`, `?ref=`). Reservations are server-owned, not kept in `localStorage` (only the sell form caches a draft there).
+- `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `BACKEND_PROGRESS.md` tracks progress/gaps but can lag the working tree; `README.md` predates the backend.
 
 ## Working Rules
+
 - Always ask for confirmation before editing, deleting, or creating files, or running commands that change state.
-- Do not reduce group size below 3 or skip defined roles.
-- Do not ship a front-end-only solution; the backend (Node/Express) is required.
+- Do not ship a front-end-only solution; the Node/Express backend is required.
 - Do not ship non-responsive layouts.
+- Pages are 1:1 with the Figma design. Preserve the visual result when touching them; do not redesign. The `figma-parity` / `pixel-perfect-figma` skills apply.
 - Prefer incremental, non-breaking changes; preserve existing working functionality.
 
 ## Git & Branch Workflow (mandatory)

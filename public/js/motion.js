@@ -1,0 +1,180 @@
+/**
+ * KaBuyo Editorial Motion & Interaction Engine
+ *
+ * Implements:
+ * - Momentum-based smooth scrolling via Lenis
+ * - Subtle GPU-composited entrance transitions
+ * - Dynamic mutation observer for async vehicle cards
+ * - Strict prefers-reduced-motion compliance
+ *
+ * Free of artificial 3D tilts, neon glows, and ungrounded tech gimmicks.
+ */
+(function () {
+  'use strict';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  // --- 1. Lenis Smooth Momentum Scrolling ---
+  let lenisInstance = null;
+  function initLenis() {
+    if (prefersReducedMotion || typeof window.Lenis === 'undefined') return;
+
+    try {
+      lenisInstance = new window.Lenis({
+        duration: 1.1,
+        easing: function (t) {
+          return Math.min(1, 1.001 - Math.pow(2, -10 * t));
+        },
+        direction: 'vertical',
+        gestureDirection: 'vertical',
+        smooth: true,
+        smoothTouch: false,
+        wheelMultiplier: 0.95
+      });
+
+      if (window.gsap && window.ScrollTrigger) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        lenisInstance.on('scroll', window.ScrollTrigger.update);
+        window.gsap.ticker.add(function (time) {
+          lenisInstance.raf(time * 1000);
+        });
+        window.gsap.ticker.lagSmoothing(0);
+      } else {
+        function raf(time) {
+          lenisInstance.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+      }
+    } catch (err) {
+      console.warn('Lenis initialization deferred:', err);
+    }
+  }
+
+  // --- 2. Scroll-bound Reveals & Dynamic Grid Staggering ---
+  function initScrollReveals() {
+    const targets = document.querySelectorAll(
+      '.hero-title, .hero-description, .hero-buttons, .hero-filter-bar, ' +
+      '.section-title-wrap, .section-title, .section-desc, ' +
+      '.car-card, .process-card, .feature-box, .testimonial-card, ' +
+      '.detail-headline, .detail-stage, .detail-action-card, .compare-vehicle-col'
+    );
+
+    if (!targets.length) return;
+
+    const observer = new IntersectionObserver(
+      function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { root: null, rootMargin: '0px 0px -40px 0px', threshold: 0.08 }
+    );
+
+    targets.forEach(function (el) {
+      if (!el.classList.contains('reveal-on-scroll')) {
+        el.classList.add('reveal-on-scroll');
+      }
+      observer.observe(el);
+    });
+  }
+
+  function initStaggerGrids() {
+    const grids = document.querySelectorAll('#featured-grid, #inventory-grid, #cd-reviews-list');
+    grids.forEach(function (grid) {
+      const mutObserver = new MutationObserver(function () {
+        const children = grid.children;
+        Array.from(children).forEach(function (child, i) {
+          if (!child.classList.contains('reveal-on-scroll')) {
+            child.classList.add('reveal-on-scroll');
+          }
+          setTimeout(function () {
+            child.classList.add('is-revealed');
+          }, 50 * i);
+        });
+      });
+      mutObserver.observe(grid, { childList: true });
+    });
+  }
+
+  // --- 3. Hero Entrance Choreography ---
+  function initHeroEntrance() {
+    if (prefersReducedMotion || !window.gsap) return;
+
+    const heroTitle = document.querySelector('.hero-title');
+    const heroDesc = document.querySelector('.hero-description');
+    const heroButtons = document.querySelector('.hero-buttons');
+    const heroFilter = document.querySelector('.hero-filter-bar');
+
+    if (!heroTitle) return;
+
+    const tl = window.gsap.timeline({ delay: 0.1 });
+
+    tl.fromTo(
+      heroTitle,
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
+    );
+
+    if (heroDesc) {
+      tl.fromTo(
+        heroDesc,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        '-=0.5'
+      );
+    }
+
+    if (heroButtons) {
+      tl.fromTo(
+        heroButtons.children,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' },
+        '-=0.4'
+      );
+    }
+
+    if (heroFilter) {
+      tl.fromTo(
+        heroFilter,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        '-=0.3'
+      );
+    }
+  }
+
+  // --- 4. Launch Engine ---
+  function start() {
+    initLenis();
+    initScrollReveals();
+    initStaggerGrids();
+
+    const loadingScreen = document.getElementById('loading-screen');
+    const mainSite = document.getElementById('main-site');
+
+    if (loadingScreen && mainSite && !mainSite.classList.contains('site-revealed')) {
+      const observer = new MutationObserver(function () {
+        if (mainSite.classList.contains('site-revealed')) {
+          observer.disconnect();
+          initHeroEntrance();
+        }
+      });
+      observer.observe(mainSite, { attributes: true, attributeFilter: ['class'] });
+    } else {
+      initHeroEntrance();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();

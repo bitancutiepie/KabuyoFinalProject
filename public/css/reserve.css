@@ -53,7 +53,7 @@
   color: #9ca3af;
   font-family: var(--font-label);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
@@ -146,4 +146,1068 @@
 #confirm-reservation[disabled] {
   opacity: 0.65;
   cursor: progress;
+}
+
+/* ==========================================================================
+   Reserve page, matched to frame 7823:49
+   ==========================================================================
+   The frame's defining detail is that every field is a WHITE box on the dark
+   card, with dark text — the rest of the site uses dark fields. Labels are
+   Lexend 12px #d4d4d4 uppercase, section headings Manrope Medium 18px. */
+
+/* Hero: Manrope Light 36px, not 38px bold. */
+.reserve-hero {
+  padding: 36px var(--section-padding-x) 20px;
+}
+
+.reserve-hero-title {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #f5f5f5;
+  margin: 0 0 10px;
+}
+
+.reserve-hero-sub {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 20px;
+  color: #9ca3af;
+  max-width: 620px;
+  margin: 0 0 24px;
+}
+
+/* Stepper: one bar, active step with a white disc. */
+.reserve-stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  padding: 14px 22px;
+  max-width: 640px;
+}
+
+.reserve-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.reserve-step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  background: #22262e;
+  color: #2ecc71;
+}
+
+.reserve-step.is-active .reserve-step-dot {
+  background: #ffffff;
+  color: #0b0c0e;
+}
+
+.reserve-step.is-pending {
+  opacity: 0.55;
+}
+
+.reserve-step.is-pending .reserve-step-dot {
+  color: #9ca3af;
+}
+
+.reserve-step-text {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.reserve-step-text strong {
+  font-weight: 600;
+}
+
+.reserve-step-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Fields --------------------------------------------------------------- */
+.reserve-page .form-label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #d4d4d4;
+}
+
+.reserve-field {
+  margin-bottom: 18px;
+}
+
+.reserve-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.reserve-charhint {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* White fields, exactly as the frame draws them. */
+.reserve-page .auth-input-dark {
+  width: 100%;
+  background: #ffffff;
+  color: #0b0c0e;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  height: 42px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.reserve-page textarea.auth-input-dark {
+  height: auto;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.reserve-page .auth-input-dark::placeholder {
+  color: #9ca3af;
+}
+
+.reserve-page .auth-input-dark:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+/* Contact-method pills on white-field rules. */
+.reserve-page .contact-choice {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.reserve-page .contact-choice legend {
+  margin-bottom: 8px;
+}
+
+.reserve-page .contact-choice-row {
+  display: flex;
+  gap: 8px;
+}
+
+.reserve-page .contact-choice label {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: transparent;
+  color: #d4d4d4;
+  height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.reserve-page .contact-choice input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reserve-page .contact-choice input[type="radio"]:checked + label {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+  font-weight: 600;
+}
+
+/* Card headings */
+.reserve-page h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+/* Summary card: dark label colours on white */
+#allocation-summary .summary-kicker,
+.summary-kicker {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 400;
+  color: #444748;
+}
+
+@media (max-width: 900px) {
+  .reserve-row {
+    grid-template-columns: 1fr;
+  }
+
+  .reserve-hero-title {
+    font-size: 26px;
+  }
+
+  .reserve-stepper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reserve-step-line {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Pass 2: exact type from the frame (7823:49)
+   ==========================================================================
+   Measured values, element by element:
+
+     card heading      Manrope Medium 18px, tracking 0.45px, uppercase
+     card subtitle     Inter 12px #a3a3a3
+     dossier tag       Lexend 11px #737373, tracking 0.55px
+     field label       Lexend 12px #d4d4d4, tracking 0.04em
+     micro label       Lexend 12px #a3a3a3, tracking 0.6px
+     channel title     Inter SemiBold 14px #d4d4d4
+     footnote          Lexend 11px #737373
+     summary kicker    Lexend 12px #444748, tracking 0.6px
+     summary row       Lexend 12px #444748
+     balance label     Manrope SemiBold 12px, tracking 0.6px
+     hold title        Manrope SemiBold 12px, tracking 0.6px
+     escrow title      Inter Medium 12px
+     confirm button    Inter SemiBold 14px, tracking 0.35px
+     back button       Lexend 12px #d4d4d4, tracking 0.6px
+     stock tag         Lexend 11px
+     step label        Lexend 11px #737373, tracking 0.55px
+   ========================================================================== */
+
+.reserve-page h2 {
+}
+
+.reserve-page .reserve-sub {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.reserve-page .reserve-tag {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 400;
+  color: #737373;
+}
+
+/* Micro labels inside the deposit card. */
+.reserve-page .reserve-micro {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 400;
+  color: #a3a3a3;
+}
+
+.reserve-page .reserve-micro-strong {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 400;
+  color: #d4d4d4;
+}
+
+.reserve-page .reserve-footnote {
+  font-family: var(--font-label);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #737373;
+}
+
+/* Channel cards */
+.reserve-page .channel-title {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4d4d4;
+}
+
+.reserve-page .channel-sub {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #737373;
+}
+
+/* Summary card rows */
+.reserve-page .summary-row {
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: #444748;
+}
+
+.reserve-page .summary-balance-label {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.reserve-page .summary-hold-title {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.reserve-page .summary-escrow-title {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.reserve-page .stock-tag {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Buttons */
+.reserve-page #confirm-reservation,
+.reserve-page .btn-auth-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.35px;
+}
+
+.reserve-page .reserve-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: #d4d4d4;
+  text-decoration: none;
+}
+
+/* Stepper labels */
+.reserve-step-text {
+  font-size: 11px;
+  font-weight: 400;
+  color: #737373;
+}
+
+.reserve-step.is-done .reserve-step-text,
+.reserve-step.is-active .reserve-step-text {
+  color: #d4d4d4;
+}
+
+.reserve-step.is-active .reserve-step-text strong {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Matched to the exported frame (RESERVE A CAR.png)
+   ==========================================================================
+   Corrections against the export:
+     · stepper labels are two lines (STEP n / description), bar spans the column
+     · contact pills carry icons; the phone field shows a +63 prefix
+     · the notes box is DARK, only the single-line inputs are white
+     · both footer buttons are full pills (9999), not 10px rounded
+     · summary rows are separated by dashed rules
+   ========================================================================== */
+
+.reserve-stepper {
+  max-width: none;
+  padding: 16px 26px;
+  gap: 18px;
+}
+
+.reserve-step {
+  gap: 12px;
+}
+
+.reserve-step-dot {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+.reserve-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+}
+
+.reserve-step-text strong {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #737373;
+}
+
+.reserve-step-text span {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.reserve-step.is-active .reserve-step-text strong {
+  color: #d4d4d4;
+}
+
+.reserve-step.is-pending .reserve-step-text span {
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+/* Phone field with the country prefix inside the white box. */
+.reserve-phone {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 9999px;
+  height: 42px;
+  padding: 0 14px;
+  gap: 10px;
+}
+
+.reserve-phone .reserve-phone-prefix {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #0b0c0e;
+  flex-shrink: 0;
+}
+
+.reserve-phone .auth-input-dark {
+  background: transparent;
+  border: none;
+  height: auto;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  color: #0b0c0e;
+}
+
+.reserve-phone .auth-input-dark:focus {
+  box-shadow: none;
+}
+
+/* White single-line fields are pills in the export. */
+.reserve-page input.auth-input-dark:not([type="radio"]):not([type="checkbox"]) {
+  border-radius: 9999px;
+  padding: 0 18px;
+}
+
+/* Notes stay dark. */
+.reserve-textarea {
+  display: block;
+  width: 100%;
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 12px 16px;
+  resize: vertical;
+}
+
+.reserve-textarea::placeholder {
+  color: #737373;
+}
+
+.reserve-textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Contact pills: icon + label, pill radius. */
+.reserve-page .contact-choice label {
+  border-radius: 9999px;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.reserve-page .contact-choice label .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Buttons are full pills. */
+.reserve-page #confirm-reservation,
+.reserve-page .btn-auth-white {
+  border-radius: 9999px;
+  height: 46px;
+}
+
+.reserve-page .reserve-back {
+  border-radius: 9999px;
+  height: 46px;
+  padding: 0 26px;
+}
+
+/* Summary: dashed separators between money rows. */
+.reserve-page .summary-row > div {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(17, 24, 39, 0.14);
+}
+
+.reserve-page .summary-row > div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.reserve-page .summary-row > div:first-child {
+  padding-top: 0;
+}
+
+.reserve-page #summary-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+  color: #111827;
+  margin-bottom: 18px;
+}
+
+.reserve-page #summary-category {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+/* Deposit block: holding fee label sits above the figure. */
+.reserve-page .reserve-deposit-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Refinements on top of the frame
+   ==========================================================================
+   Small, deliberate improvements that the export implies but does not spell
+   out. Nothing here changes structure. */
+
+/* The export measures roughly 1.44 : 1 for the two columns. */
+.reserve-grid {
+  display: grid;
+  grid-template-columns: 1.44fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* The frame calls the right column a sticky summary; keep it in view while the
+   buyer works down the form. */
+.reserve-summary-col {
+  position: sticky;
+  top: 104px;
+}
+
+/* Deposit figure: label above the amount, so the number reads as the headline. */
+.reserve-deposit-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.reserve-deposit-value {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+/* Payment channels: real interactive states instead of a static highlight. */
+.channel-card {
+  background: #181b20;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.channel-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: #1d2025;
+}
+
+.channel-card.is-selected {
+  background: #20242b;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.channel-card:active {
+  transform: translateY(1px);
+}
+
+/* Consent checkbox as drawn: a crisp square rather than a browser default. */
+.reserve-consent input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #111317;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.reserve-consent input[type="checkbox"]:checked {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.reserve-consent input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #0b0c0e;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.reserve-consent input[type="checkbox"]:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+.reserve-consent span {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+/* Card hover lift, kept subtle so the page does not feel busy. */
+.reserve-page .reserve-card {
+  transition: border-color 0.2s ease;
+}
+
+@media (max-width: 1100px) {
+  .reserve-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reserve-summary-col {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel-card,
+  .reserve-consent input[type="checkbox"] {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Glass surfaces, copied from the frame (7823:49)
+   ==========================================================================
+   The design uses one blurred card for the form sections and a lighter, more
+   transparent one for the assurance strip:
+
+     form card    blur 14 . rgba(22,22,25,.75) . border .5 white . r16
+     assurance    blur  8 . rgba(255,255,255,.04) . border .5 white . r16
+     deposit box   no blur . #141416 . border .10 . r12
+     channel      no blur . selected rgba(255,255,255,.05) / idle rgba(23,23,23,.6)
+     photo badge  blur  6 . rgba(0,0,0,.8) . border .7 white . r6
+     stock pill   no blur . rgba(38,38,38,.8) . border #404040 . r9999
+   ========================================================================== */
+
+.reserve-card {
+  background: rgba(22, 22, 25, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.reserve-stepper {
+  background: rgba(22, 22, 25, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+}
+
+.reserve-escrow {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reserve-deposit-box {
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.channel-card {
+  background: rgba(23, 23, 23, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.channel-card.is-selected {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.channel-card:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.summary-photo-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.stock-tag {
+  background: rgba(38, 38, 38, 0.8);
+  border: 1px solid #404040;
+  border-radius: 9999px;
+  color: #ffffff;
+}
+
+/* The white summary card keeps the frame's soft drop shadow. */
+.reserve-summary-col > div:first-child {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================================================
+   Parity corrections (1:1 section renders of 7823:49)
+   ==========================================================================
+   Four things I had improved away from the frame, now restored to it:
+     · "Holding Fee:" sits BESIDE the figure, not above it; the figure is 26px
+     · the summary stock tag is a LIGHT pill with a dark edge, not a dark one
+     · summary separators are solid hairlines, not dashed
+     · the confirm button takes the rest of the row
+   ========================================================================== */
+
+.reserve-deposit-figure {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.reserve-deposit-figure .reserve-micro:first-child {
+  max-width: 56px;
+  line-height: 1.2;
+}
+
+.reserve-deposit-value {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+/* Summary stock tag: light pill, dark text and edge. */
+.stock-tag {
+  background: #ffffff;
+  border: 1px solid #111827;
+  border-radius: 9999px;
+  color: #111827;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 4px 12px;
+}
+
+/* Solid hairlines between money rows. */
+.reserve-page .summary-row > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.reserve-page .summary-row > div:first-child {
+  border-bottom: none;
+}
+
+.reserve-page .summary-row > div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Balance figure reads as the payoff line. */
+.reserve-page #summary-balance {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+/* Spec pills: label 9px, value 13px bold. */
+.reserve-page #summary-year,
+.reserve-page #summary-mileage,
+.reserve-page #summary-gearbox {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Confirm button fills the row. */
+.reserve-page #confirm-reservation {
+  flex: 1;
+  margin-left: 16px;
+}
+
+/* ==========================================================================
+   Stepper geometry from the 1:1 render of 7823:75
+   ==========================================================================
+   It is not a page-wide band. The stepper is the first block of the LEFT
+   column, the same width as the buyer and deposit cards beneath it, which is
+   why it read wrong inside the hero.
+
+     bar       radius 16, padding 16/26, dark fill, 0.5 white border
+     dot       32px circle; active is white with a soft halo
+     label     STEP n — 11px uppercase grey
+     value     13px white semibold
+   ========================================================================== */
+
+.reserve-stepper {
+  max-width: none;
+  width: 100%;
+  padding: 16px 26px;
+  gap: 16px;
+}
+
+.reserve-step {
+  gap: 12px;
+}
+
+.reserve-step-dot {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.reserve-step.is-active .reserve-step-dot {
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
+}
+
+.reserve-step-text strong {
+  font-size: 11px;
+}
+
+.reserve-step-text span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.reserve-step-line {
+  min-width: 24px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  align-self: center;
+}
+
+/* ==========================================================================
+   Summary card body gradient
+   ==========================================================================
+   In the export the white card is not uniform: the header strip is white and
+   the body under the photo settles into a light grey. That falloff is what
+   separates the header, the specs and the money rows into bands.
+   ========================================================================== */
+
+.summary-body {
+  padding: 24px 28px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 55%, #f2f2f3 100%);
+}
+
+/* The spec pills sit on the gradient, so lift them just enough to stay legible. */
+.summary-body .summary-row {
+  color: #4b5563;
+}
+
+/* ==========================================================================
+   Overflow guards
+   ==========================================================================
+   Several blocks were sized with plain `1fr` and `flex-shrink: 0`, which lets a
+   long label push past its column. `minmax(0, 1fr)` and shrinkable flex items
+   keep everything inside its box.
+   ========================================================================== */
+
+.reserve-grid {
+  grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
+}
+
+.reserve-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.reserve-summary-col {
+  min-width: 0;
+}
+
+/* Stepper: the three labels plus connectors must never exceed the column. */
+.reserve-stepper {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.reserve-step {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.reserve-step-text {
+  min-width: 0;
+}
+
+.reserve-step-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reserve-step-line {
+  flex: 1 1 12px;
+  min-width: 8px;
+}
+
+/* Contact pills: three of them plus icons do not fit a half-column at 13px. */
+.reserve-page .contact-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reserve-page .contact-choice label {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.reserve-page .contact-choice label .material-symbols-outlined {
+  font-size: 14px;
+}
+
+/* Deposit row: if the copy is long, the figure drops under it instead of
+   running off the card. */
+.reserve-deposit-box {
+  flex-wrap: wrap;
+}
+
+.reserve-deposit-figure {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.reserve-deposit-box > div:first-child {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+/* Phone pill */
+.reserve-phone {
+  min-width: 0;
+}
+
+/* Any inline-styled summary element stays inside the card. */
+.summary-body {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#summary-title {
+  overflow-wrap: anywhere;
+}
+
+/* The frame breaks the subtitle after "exclusively for"; a max-width let it
+   break wherever it liked. */
+.reserve-hero-sub {
+  max-width: none;
 }

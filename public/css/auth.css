@@ -1,10 +1,293 @@
-/* Auth pages only (signin.html, signup.html). */
+/* ==========================================================================
+   Auth shell — frames 7761:789 (sign in) and 7761:900 (sign up)
+   ==========================================================================
+   One card, 1152 wide, min-height 660, split 7/5: editorial image left, form
+   right. Measured values:
 
+     card        #0d0e10, border rgba(255,255,255,.1), radius 16, overflow hidden
+     hero line   Manrope SemiBold 48px, tracking -1.2
+     form title  Manrope SemiBold 28px (-0.7) · sign-up variant Manrope 40px (-1)
+     field label Lexend Medium 10px, tracking .5, #bfc8d0, uppercase
+     primary CTA Lexend SemiBold 16px (sign-in) / 12px (sign-up), #0d0e10
+     input       46px tall, radius 8, #141518, border rgba(255,255,255,.1)
+   ========================================================================== */
+
+.auth-body {
+  background-color: #08090b;
+  color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Top bar ---- */
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.auth-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f5f5f5;
+  text-decoration: none;
+}
+
+.auth-wordmark img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+
+.auth-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #d4d4d4;
+  text-decoration: none;
+}
+
+.auth-return:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.auth-return .material-symbols-outlined {
+  font-size: 15px;
+}
+
+/* ---- Card ---- */
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px 56px 40px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 1152px;
+  min-height: 660px;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  background: #0d0e10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Left editorial panel */
+.auth-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 44px;
+  overflow: hidden;
+}
+
+.auth-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 11, 0.25) 0%, rgba(8, 9, 11, 0.55) 55%, rgba(8, 9, 11, 0.95) 100%);
+}
+
+.auth-visual-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+}
+
+.auth-visual-title {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -1.2px;
+  color: #ffffff;
+  margin: 0 0 18px;
+}
+
+.auth-visual-copy p {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #c4c7c8;
+  margin: 0;
+}
+
+/* Right form panel */
+.auth-panel {
+  display: flex;
+  align-items: center;
+  padding: 48px 56px;
+}
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.auth-eyebrow {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #bfc8d0;
+  margin: 0 0 10px;
+}
+
+.auth-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.auth-card--signup .auth-title {
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -1px;
+}
+
+.auth-lede {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a1a4aa;
+  margin: 0 0 26px;
+}
+
+/* Fields */
+.auth-field {
+  margin-bottom: 16px;
+}
+
+.auth-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.auth-field label,
+.auth-label-row label {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 500;
+  color: #bfc8d0;
+}
+
+.auth-hint {
+  font-family: var(--font-label);
+  font-size: 9px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.auth-input-wrap {
+  position: relative;
+}
+
+.auth-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 42px 0 14px;
+  border-radius: 8px;
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.auth-input::placeholder {
+  color: #6b7280;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+.auth-input.has-error {
+  border-color: rgba(248, 113, 113, 0.7);
+}
+
+.auth-input-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.auth-input-icon.is-action {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.auth-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+}
+
+.auth-toggle .material-symbols-outlined {
+  font-size: 17px;
+}
+
+/* Error text */
 .form-error {
   display: none;
   margin: 6px 0 0;
   font-family: var(--font-label);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #f87171;
@@ -14,17 +297,160 @@
   display: block;
 }
 
-.auth-input-dark.has-error {
-  border-color: rgba(248, 113, 113, 0.75) !important;
-  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+/* Row: remember + forgot */
+.auth-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 4px 0 18px;
 }
 
+.auth-link-strong {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #d4d4d4;
+  text-decoration: none;
+}
+
+.auth-link-strong:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Primary CTA */
+.auth-submit {
+  width: 100%;
+  height: 46px;
+  border-radius: 8px;
+  border: none;
+  background: #ffffff;
+  color: #0d0e10;
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.auth-submit:hover {
+  filter: brightness(0.94);
+}
+
+.auth-submit[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.auth-card--signup .auth-submit {
+  font-size: 12px;
+}
+
+.auth-submit .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.auth-alt {
+  margin-top: 22px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.auth-alt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  margin-top: 6px;
+}
+
+.auth-alt a:hover {
+  text-decoration: underline;
+}
+/* Terms */
+.auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 20px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+.auth-terms input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  accent-color: #ffffff;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.auth-terms a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* ---- Page footer ---- */
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 56px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-label);
+  font-size: 9px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.auth-footer .auth-footer-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth-footer .material-symbols-outlined {
+  font-size: 13px;
+}
+
+.auth-footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.auth-footer-links a {
+  color: #9ca3af;
+  text-decoration: none;
+}
+
+.auth-footer-links a:hover {
+  color: #ffffff;
+}
+
+/* Alert (API errors) */
 .auth-alert {
   display: none;
-  margin: 0 0 20px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 13px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -44,7 +470,103 @@
   color: #bbf7d0;
 }
 
-.btn-auth-white[disabled] {
-  opacity: 0.65;
-  cursor: progress;
+/* ---- Responsive ---- */
+@media (max-width: 1000px) {
+  .auth-topbar,
+  .auth-main,
+  .auth-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .auth-card {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .auth-visual {
+    min-height: 260px;
+    padding: 28px;
+  }
+
+  .auth-visual-title {
+    font-size: 34px;
+  }
+
+  .auth-panel {
+    padding: 32px 24px;
+  }
+
+  .auth-card--signup .auth-title {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-submit {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Panel image: the design's CURRENT asset, with its crop
+   ==========================================================================
+   Node 7761:794 is a 1024 x 572 landscape photograph placed inside a 678 x 700
+   portrait window with:
+
+     width: 183.65%   height: 100%   left: -58.56%   top: 0
+
+   Scaling the file to the slot (what the old portrait export did) shows a
+   different part of the car. These percentages reproduce the frame's crop.
+
+   Two overlays sit above it in the design — a bottom-up fade to #0d0e10 and a
+   left-to-right fade — which is what keeps the editorial copy readable.
+   ========================================================================== */
+
+.auth-visual img {
+  position: absolute;
+  top: 0;
+  left: -58.56%;
+  width: 183.65%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.auth-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(13, 14, 16, 0) 0%, rgba(13, 14, 16, 0.6) 50%, #0d0e10 100%);
+}
+
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(13, 14, 16, 0) 0%, rgba(13, 14, 16, 0.4) 50%, #0d0e10 100%);
+}
+
+.auth-visual-copy {
+  z-index: 2;
+}
+
+@media (max-width: 1000px) {
+  .auth-visual img {
+    left: -30%;
+    width: 160%;
+  }
+}
+
+
+/* Keyboard focus ring (ui-ux-pro-max · Accessibility / Focus Visible). */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 6px;
 }

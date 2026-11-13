@@ -1,19 +1,14 @@
 /**
- * KaBuyo operations console.
+ * KaBuyo admin console.
  *
- * Owned by: bitancutiepie
- * Page:     public/admin/index.html
- * Styles:   public/css/admin.css
+ * Pages: public/admin/index.html · public/css/admin.css
+ * Frames: inventory 8095:3152 · reservations 8097:3888 · test drives 8098:4398
  *
- * Three rules this page follows:
- *
- * 1. The server is the only source of truth. Nothing is summarised twice here —
- *    every figure comes from `/api/admin/analytics/summary`, which reads the
- *    SQL views directly.
- * 2. An admin action reloads the queue it changed. Optimistic UI on a money
- *    screen would let a manager believe a car was marked sold when it was not.
- * 3. The page refuses to render for anyone who is not an admin, and the API
- *    refuses to answer them anyway.
+ * Rules:
+ * 1. The server is the only source of truth. Every number comes from
+ *    /api/admin/*, which reads the SQL views.
+ * 2. An action reloads the screen it changed. No optimistic UI on a money page.
+ * 3. Nothing renders for a non-admin, and the API refuses them anyway.
  */
 (function () {
   'use strict';
@@ -21,12 +16,28 @@
   const $ = (id) => document.getElementById(id);
   const api = () => window.KabuyoApi;
 
-  const CHART_COLORS = ['#ffffff', '#9ca3af', '#6b7280', '#4b5563', '#374151', '#22c55e'];
+  const state = {
+    view: 'overview',
+    kpis: null,
+    charts: null,
+    images: {},
+    cars: [],
+    carPage: 1,
+    carPerPage: 8,
+    reservations: [],
+    resPage: 1,
+    resPerPage: 6,
+    resSelected: null,
+    testDrives: [],
+    tdMonth: new Date(),
+    tdFilter: '',
+    tdDay: null,
+    tdSelected: null,
+    chartInstances: {},
+    editId: null,
+  };
 
-  let charts = {};
-  let activeTab = 'inventory';
-
-  /* ── helpers ─────────────────────────────────────────────────────────── */
+  /* ── small helpers ───────────────────────────────────────────────────── */
 
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -44,64 +55,76 @@
     if (!iso) return '—';
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '—';
-    return new Intl.DateTimeFormat('en-PH', {
-      day: '2-digit',
-      month: 'short',
-      year: '2-digit',
-    }).format(date);
+    return new Intl.DateTimeFormat('en-PH', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
   }
 
-  function monthLabel(month) {
+  function shortDate(iso) {
+    if (!iso) return '—';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
+    return new Intl.DateTimeFormat('en-PH', { day: '2-digit', month: 'short', year: '2-digit' }).format(date);
+  }
+
+  function monthName(month) {
     const [year, mon] = String(month).split('-');
     if (!year || !mon) return month;
-    const date = new Date(Number(year), Number(mon) - 1, 1);
-    return new Intl.DateTimeFormat('en-PH', { month: 'short', year: '2-digit' }).format(date);
+    return new Intl.DateTimeFormat('en-PH', { month: 'short', year: '2-digit' })
+      .format(new Date(Number(year), Number(mon) - 1, 1));
   }
 
-  function alertBox(message, kind) {
-    const box = $('admin-alert');
+  let toastTimer = null;
+  function toast(message, kind) {
+    const box = $('toast');
     if (!box) return;
-    box.textContent = message || '';
-    box.className = message
-      ? 'admin-alert is-visible ' + (kind === 'ok' ? 'is-ok' : 'is-error')
-      : 'admin-alert';
-    if (message && kind !== 'ok') window.scrollTo({ top: 0, behavior: 'smooth' });
+    box.textContent = message;
+    box.className = 'toast is-visible' + (kind === 'error' ? ' is-error' : '');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => { box.className = 'toast'; }, 3000);
   }
 
-  const PILL = {
-    available: 'is-good',
-    reserved: 'is-warn',
-    sold: 'is-info',
-    hidden: 'is-neutral',
-    active: 'is-good',
-    completed: 'is-info',
-    cancelled: 'is-bad',
-    expired: 'is-neutral',
-    pending: 'is-warn',
-    inspection: 'is-warn',
-    verified: 'is-good',
-    rejected: 'is-bad',
-    listed: 'is-info',
-    new: 'is-warn',
-    replied: 'is-good',
-    closed: 'is-neutral',
-    requested: 'is-warn',
-    confirmed: 'is-good',
-    published: 'is-good',
+  const STATUS_TONE = {
+    available: 'is-good', active: 'is-good', confirmed: 'is-good', verified: 'is-good', published: 'is-good',
+    replied: 'is-good', requested: 'is-warn', pending: 'is-warn', reserved: 'is-warn', inspection: 'is-warn',
+    sold: 'is-info', completed: 'is-info', listed: 'is-info', cancelled: 'is-bad', rejected: 'is-bad',
+    expired: 'is-neutral', hidden: 'is-neutral', new: 'is-warn', closed: 'is-neutral',
+  };
+
+  const STATUS_WORD = {
+    available: 'Available', reserved: 'Reserved', sold: 'Sold', hidden: 'Hidden',
+    active: 'Holding', completed: 'Finished', cancelled: 'Cancelled', expired: 'Expired',
+    requested: 'Waiting', confirmed: 'Confirmed', pending: 'Waiting', inspection: 'Checking',
+    verified: 'Approved', rejected: 'Rejected', listed: 'Listed', new: 'New', replied: 'Replied',
+    closed: 'Closed', published: 'Live',
   };
 
   function pill(status) {
-    const tone = PILL[status] || 'is-neutral';
-    return '<span class="pill ' + tone + '">' + esc(status) + '</span>';
+    return '<span class="pill ' + (STATUS_TONE[status] || 'is-neutral') + '">' +
+      esc(STATUS_WORD[status] || status) + '</span>';
   }
 
-  function actionButton(label, action, id, extra) {
-    const cls = 'row-btn' + (extra && extra.danger ? ' is-danger' : '') + (extra && extra.primary ? ' is-primary' : '');
-    return (
-      '<button type="button" class="' + cls + '" data-action="' + action + '" data-id="' + esc(id) + '">' +
-      esc(label) +
-      '</button>'
-    );
+  function iconButton(icon, action, id, label) {
+    return '<button type="button" class="row-btn" data-action="' + action + '" data-id="' + esc(id) +
+      '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+      '<span class="material-symbols-outlined">' + icon + '</span></button>';
+  }
+
+  function textButton(label, action, id, primary) {
+    return '<button type="button" class="row-btn row-btn--text' + (primary ? ' is-primary' : '') +
+      '" data-action="' + action + '" data-id="' + esc(id) + '">' + esc(label) + '</button>';
+  }
+
+  function kpiCard(card) {
+    return '<article class="kpi">' +
+      '<span class="label">' + esc(card.label) + '</span>' +
+      '<span class="value">' + esc(card.value) +
+      (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
+      '<span class="hint">' + esc(card.hint) + '</span>' +
+      '</article>';
+  }
+
+  function renderKpis(target, cards) {
+    const node = $(target);
+    if (node) node.innerHTML = cards.map(kpiCard).join('');
   }
 
   /* ── charts ──────────────────────────────────────────────────────────── */
@@ -122,425 +145,597 @@
 
   function drawChart(key, canvasId, config) {
     if (typeof Chart === 'undefined') return;
-    if (charts[key]) charts[key].destroy();
     const canvas = $(canvasId);
     if (!canvas) return;
-    charts[key] = new Chart(canvas, config);
+    if (state.chartInstances[key]) state.chartInstances[key].destroy();
+    state.chartInstances[key] = new Chart(canvas, config);
   }
 
-  function renderCharts(chartsData) {
-    const sales = chartsData.sales || [];
-    drawChart('sales', 'chart-sales', {
+  function renderOverviewCharts(charts) {
+    const sales = charts.sales || [];
+    drawChart('sales', 'ov-sales', {
       type: 'line',
       data: {
-        labels: sales.length ? sales.map((row) => monthLabel(row.month)) : ['No sales yet'],
-        datasets: [
-          {
-            label: 'Revenue',
-            data: sales.map((row) => row.revenue),
-            borderColor: '#ffffff',
-            backgroundColor: 'rgba(255,255,255,0.10)',
-            fill: true,
-            tension: 0.35,
-            pointBackgroundColor: '#ffffff',
-            pointRadius: 3,
-            borderWidth: 2,
-          },
-        ],
+        labels: sales.length ? sales.map((row) => monthName(row.month)) : ['No sales yet'],
+        datasets: [{
+          label: 'Sales',
+          data: sales.map((row) => row.revenue),
+          borderColor: '#ffffff',
+          backgroundColor: 'rgba(255,255,255,0.10)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 2,
+        }],
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (item) => peso(item.raw),
-            },
-          },
-        },
-        scales: {
-          x: AXIS.x,
-          y: {
-            ...AXIS.y,
-            ticks: { color: '#6b7280', font: { size: 10 }, callback: (v) => peso(v) },
-          },
-        },
-      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: AXIS },
     });
 
-    const inventory = chartsData.inventory || [];
-    drawChart('inventory', 'chart-inventory', {
-      type: 'doughnut',
-      data: {
-        labels: inventory.map((row) => row.label),
-        datasets: [
-          {
-            data: inventory.map((row) => row.listings),
-            backgroundColor: CHART_COLORS,
-            borderColor: '#111317',
-            borderWidth: 2,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '62%',
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { color: '#9ca3af', font: { size: 11 }, boxWidth: 10, padding: 12 },
-          },
-        },
-      },
-    });
-
-    const brands = chartsData.topBrands || [];
-    drawChart('brands', 'chart-brands', {
+    const steps = (charts.funnel && charts.funnel.steps) || [];
+    drawChart('funnel', 'ov-funnel', {
       type: 'bar',
       data: {
-        labels: brands.map((row) => row.brand),
-        datasets: [
-          {
-            label: 'Listings',
-            data: brands.map((row) => row.listings),
-            backgroundColor: 'rgba(255,255,255,0.72)',
-            borderRadius: 6,
-            maxBarThickness: 42,
-          },
-        ],
+        labels: steps.length ? steps.map((step) => step.label) : ['No data yet'],
+        datasets: [{ data: steps.map((step) => step.value), backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 4 }],
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: AXIS.x, y: AXIS.y },
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } }, scales: AXIS,
       },
     });
-
-    const funnel = (chartsData.funnel && chartsData.funnel.steps) || [];
-    drawChart('funnel', 'chart-funnel', {
-      type: 'bar',
-      data: {
-        labels: funnel.map((step) => step.label),
-        datasets: [
-          {
-            data: funnel.map((step) => step.value),
-            backgroundColor: ['#4b5563', '#6b7280', '#9ca3af', '#d1d5db', '#ffffff'],
-            borderRadius: 6,
-            maxBarThickness: 26,
-          },
-        ],
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              afterLabel: (item) => {
-                const step = funnel[item.dataIndex];
-                return step && step.rateFromPrevious != null
-                  ? step.rateFromPrevious + '% of the previous step'
-                  : '';
-              },
-            },
-          },
-        },
-        scales: {
-          x: { ...AXIS.y, beginAtZero: true, ticks: { color: '#6b7280', precision: 0 } },
-          y: { ...AXIS.x, grid: { display: false } },
-        },
-      },
-    });
-
-    const sellThrough = (chartsData.funnel && chartsData.funnel.sellThrough) || 0;
-    const subtitle = $('funnel-sellthrough');
-    if (subtitle) subtitle.textContent = sellThrough + '% sell-through';
   }
 
-  /* ── KPI strip ───────────────────────────────────────────────────────── */
+  /* ── data ────────────────────────────────────────────────────────────── */
 
-  function renderKpis(kpis) {
-    const cards = [
-      { label: 'Listed vehicles', value: kpis.listed, hint: kpis.available + ' available now', accent: true },
-      { label: 'Active holds', value: kpis.activeHolds, hint: peso(kpis.depositsHeld) + ' in deposits' },
-      { label: 'Available value', value: peso(kpis.availableValue), hint: 'Cash list price on the floor' },
-      { label: 'Revenue', value: peso(kpis.revenue), hint: kpis.completedSales + ' completed sale(s)' },
-      { label: 'New inquiries', value: kpis.newInquiries, hint: 'Waiting for a reply' },
-      { label: 'Test drives', value: kpis.newTestDrives, hint: 'Requested, not confirmed' },
-      { label: 'Consignments', value: kpis.pendingConsignments, hint: 'Pending review' },
-      { label: 'Reviews', value: kpis.pendingReviews, hint: 'Awaiting moderation' },
+  async function loadSummary() {
+    const data = await api().admin.summary();
+    state.kpis = data.kpis;
+    state.charts = data.charts;
+
+    renderKpis('ov-kpis', [
+      { label: 'Cars listed', value: data.kpis.listed, hint: data.kpis.available + ' ready to sell' },
+      { label: 'Cars on hold', value: data.kpis.activeHolds, hint: peso(data.kpis.depositsHeld) + ' in deposits' },
+      { label: 'Sales', value: data.kpis.completedSales, hint: peso(data.kpis.revenue) + ' collected' },
+      { label: 'Waiting on you', value: data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews, hint: 'Bookings, sellers, messages and reviews' },
+    ]);
+
+    renderKpis('inv-kpis', [
+      { label: 'All cars', value: data.kpis.listed, hint: 'In the system right now' },
+      { label: 'Ready to sell', value: data.kpis.available, hint: 'On the website' },
+      { label: 'On hold', value: data.kpis.reserved, hint: 'Deposit paid, 48 hours' },
+      { label: 'Sold', value: data.kpis.sold, hint: 'Handed over' },
+    ]);
+
+    renderKpis('res-kpis', [
+      { label: 'All reservations', value: data.kpis.activeHolds + data.kpis.completedSales, hint: 'Holding or finished' },
+      { label: 'Holding now', value: data.kpis.activeHolds, hint: '48-hour clock running' },
+      { label: 'Deposits held', value: peso(data.kpis.depositsHeld), hint: 'Money we are sitting on' },
+    ]);
+
+    renderTodo(data.kpis);
+    setCounts(data.kpis);
+
+    if (state.view === 'overview' && state.charts) renderOverviewCharts(state.charts);
+  }
+
+  function setCounts(kpis) {
+    const set = (id, value) => {
+      const node = $(id);
+      if (!node) return;
+      node.textContent = String(value || '');
+      node.classList.toggle('is-zero', !value);
+    };
+    set('count-reservations', kpis.activeHolds);
+    set('count-testdrives', kpis.newTestDrives);
+    set('count-sellers', kpis.pendingConsignments);
+    set('count-messages', kpis.newInquiries);
+    set('count-reviews', kpis.pendingReviews);
+  }
+
+  function renderTodo(kpis) {
+    const rows = [
+      { count: kpis.newTestDrives, label: 'test drive requests waiting for a yes', view: 'testdrives' },
+      { count: kpis.pendingConsignments, label: 'cars offered to us, not looked at yet', view: 'sellers' },
+      { count: kpis.newInquiries, label: 'messages with no reply', view: 'messages' },
+      { count: kpis.pendingReviews, label: 'reviews to check', view: 'reviews' },
     ];
 
-    $('admin-kpis').innerHTML = cards
-      .map(
-        (card) =>
-          '<article class="admin-kpi' + (card.accent ? ' is-accent' : '') + '">' +
-          '<span class="label">' + esc(card.label) + '</span>' +
-          '<span class="value">' + esc(card.value) + '</span>' +
-          '<span class="hint">' + esc(card.hint) + '</span>' +
-          '</article>'
-      )
-      .join('');
-  }
+    const open = rows.filter((row) => row.count > 0);
+    const node = $('ov-todo');
 
-  /* ── overview ────────────────────────────────────────────────────────── */
-
-  async function loadOverview() {
-    const data = await api().admin.summary();
-    renderKpis(data.kpis);
-    renderCharts(data.charts);
-    $('admin-loading').hidden = true;
-    $('admin-content').hidden = false;
-
-    const counts = {
-      inventory: data.kpis.listed,
-      reservations: data.kpis.activeHolds,
-      consignments: data.kpis.pendingConsignments,
-      inbox: data.kpis.newInquiries + data.kpis.newTestDrives,
-      reviews: data.kpis.pendingReviews,
-    };
-    Object.entries(counts).forEach(([key, value]) => {
-      const node = document.querySelector('[data-count-for="' + key + '"]');
-      if (node) node.textContent = String(value);
-    });
-  }
-
-  /* ── queues ──────────────────────────────────────────────────────────── */
-
-  const QUEUES = {
-    inventory: {
-      title: 'Inventory',
-      note: 'Hide a car to take it off the showroom floor without losing its history.',
-      columns: ['Vehicle', 'Stock no.', 'Price', 'Status', 'Actions'],
-      load: () => api().admin.cars({}),
-      rows: (items) =>
-        items.map((car) => ({
-          cells: [
-            '<span class="strong">' + esc(car.title) + '</span><br><span class="muted">' +
-              esc(car.brand) + ' &middot; ' + esc(car.bodyLabel) + ' &middot; ' + esc(car.mileageLabel) + '</span>',
-            '<span class="num">' + esc(car.stockNo) + '</span>',
-            '<span class="num">' + esc(car.priceLabel) + '</span>',
-            pill(car.status),
-            '<div class="row-actions">' +
-              (car.status === 'hidden'
-                ? actionButton('Relist', 'car-status', car.id, { primary: true })
-                : actionButton('Sold', 'car-sold', car.id, { primary: true }) +
-                  actionButton('Hide', 'car-hide', car.id, { danger: true })) +
-              '</div>',
-          ],
-        })),
-    },
-
-    reservations: {
-      title: 'Reservations',
-      note: 'The hold ledger. Completing a reservation marks the car sold; cancelling returns it to the floor.',
-      columns: ['Reference', 'Vehicle', 'Buyer', 'Deposit', 'Time left', 'Status', 'Actions'],
-      load: () => api().admin.reservations({}),
-      rows: (items) =>
-        items.map((row) => ({
-          cells: [
-            '<span class="num strong">' + esc(row.ref) + '</span><br><span class="muted">' +
-              esc(dateLabel(row.createdAt)) + '</span>',
-            '<span class="strong">' + esc(row.carTitle) + '</span><br><span class="muted">' +
-              esc(row.priceLabel) + '</span>',
-            esc(row.buyerName) + '<br><span class="muted">' + esc(row.buyerPhone) + '</span>',
-            '<span class="num">' + esc(row.depositLabel) + '</span>',
-            row.status === 'active'
-              ? '<span class="num">' + row.hoursLeft + 'h</span>'
-              : '<span class="muted">&mdash;</span>',
-            pill(row.status),
-            row.status === 'active'
-              ? '<div class="row-actions">' +
-                actionButton('Complete', 'res-complete', row.id, { primary: true }) +
-                actionButton('Cancel', 'res-cancel', row.id, { danger: true }) +
-                '</div>'
-              : '<span class="muted">&mdash;</span>',
-          ],
-        })),
-    },
-
-    consignments: {
-      title: 'Consignment review',
-      note: 'Sellers waiting to hear back. The commission shown is what the API stored, not what the page claimed.',
-      columns: ['Reference', 'Vehicle', 'Asking', 'Commission', 'Seller', 'Status', 'Actions'],
-      load: () => api().admin.consignments({}),
-      rows: (items) =>
-        items.map((row) => ({
-          cells: [
-            '<span class="num strong">' + esc(row.ref) + '</span><br><span class="muted">' +
-              esc(dateLabel(row.createdAt)) + '</span>',
-            '<span class="strong">' + esc(row.vehicle) + '</span>',
-            '<span class="num">' + esc(row.askingPriceLabel) + '</span>',
-            '<span class="num">' + esc(row.commissionAmountLabel) + '</span><br><span class="muted">net ' +
-              esc(row.netPayoutLabel) + '</span>',
-            esc(row.sellerName) + '<br><span class="muted">' + esc(row.sellerContact) + '</span>',
-            pill(row.status),
-            '<div class="row-actions">' +
-              (row.status === 'pending'
-                ? actionButton('Inspect', 'sell-inspection', row.id) +
-                  actionButton('Verify', 'sell-verified', row.id, { primary: true }) +
-                  actionButton('Reject', 'sell-rejected', row.id, { danger: true })
-                : '<span class="muted">&mdash;</span>') +
-              '</div>',
-          ],
-        })),
-    },
-
-    inbox: {
-      title: 'Inbox',
-      note: 'Contact-form messages and test-drive requests, newest first.',
-      columns: ['Kind', 'Who', 'Vehicle / subject', 'Message', 'When', 'Actions'],
-      load: async () => {
-        const [inquiries, drives] = await Promise.all([
-          api().admin.inquiries({}),
-          api().admin.testDrives({}),
-        ]);
-        return { inquiries: inquiries.items || [], drives: drives.items || [] };
-      },
-      rows: (data) => {
-        const items = [];
-
-        (data.inquiries || []).forEach((row) => {
-          items.push({
-            cells: [
-              '<span class="pill is-info">' + esc(row.type.replace(/_/g, ' ')) + '</span>',
-              esc(row.name) + '<br><span class="muted">' + esc(row.email) + '</span>',
-              row.carTitle ? esc(row.carTitle) : '<span class="muted">General</span>',
-              '<span class="muted">' + esc(String(row.message).slice(0, 120)) + '</span>',
-              '<span class="num">' + esc(dateLabel(row.createdAt)) + '</span>',
-              '<div class="row-actions">' +
-                (row.status === 'new'
-                  ? actionButton('Replied', 'inq-replied', row.id, { primary: true }) +
-                    actionButton('Close', 'inq-closed', row.id)
-                  : pill(row.status)) +
-                '</div>',
-            ],
-          });
-        });
-
-        (data.drives || []).forEach((row) => {
-          items.push({
-            cells: [
-              '<span class="pill is-warn">test drive</span>',
-              esc(row.name) + '<br><span class="muted">' + esc(row.phone) + '</span>',
-              row.carTitle ? esc(row.carTitle) : '<span class="muted">Any vehicle</span>',
-              '<span class="muted">' +
-                (row.preferredDate ? esc(row.preferredDate) : 'No date given') +
-                (row.preferredTime ? ' &middot; ' + esc(row.preferredTime) : '') +
-                '</span>',
-              '<span class="num">' + esc(dateLabel(row.createdAt)) + '</span>',
-              '<div class="row-actions">' +
-                (row.status === 'requested'
-                  ? actionButton('Confirm', 'td-confirmed', row.id, { primary: true }) +
-                    actionButton('Done', 'td-completed', row.id) +
-                    actionButton('Cancel', 'td-cancelled', row.id, { danger: true })
-                  : pill(row.status)) +
-                '</div>',
-            ],
-          });
-        });
-
-        return items;
-      },
-    },
-
-    reviews: {
-      title: 'Review moderation',
-      note: 'New reviews stay invisible on the site until you publish them here.',
-      columns: ['Vehicle', 'Author', 'Rating', 'Review', 'When', 'Status', 'Actions'],
-      load: () => api().admin.reviews({}),
-      rows: (items) =>
-        items.map((row) => ({
-          cells: [
-            '<span class="strong">' + esc(row.carTitle) + '</span>',
-            esc(row.authorName),
-            '<span class="num">' + '★'.repeat(row.rating) + '</span>',
-            '<span class="muted">' + esc(String(row.body || '').slice(0, 140) || '—') + '</span>',
-            '<span class="num">' + esc(dateLabel(row.createdAt)) + '</span>',
-            pill(row.status),
-            '<div class="row-actions">' +
-              (row.status !== 'published' ? actionButton('Publish', 'rev-published', row.id, { primary: true }) : '') +
-              (row.status !== 'hidden' ? actionButton('Hide', 'rev-hidden', row.id, { danger: true }) : '') +
-              '</div>',
-          ],
-        })),
-    },
-  };
-
-  function renderTable(queue, items) {
-    $('panel-title').textContent = queue.title;
-    $('panel-note').textContent = queue.note;
-
-    $('panel-head').innerHTML =
-      '<tr>' + queue.columns.map((column) => '<th>' + esc(column) + '</th>').join('') + '</tr>';
-
-    const rows = queue.rows(items) || [];
-    const body = $('panel-body');
-    const empty = $('panel-empty');
-
-    if (!rows.length) {
-      body.innerHTML = '';
-      empty.hidden = false;
+    if (!open.length) {
+      node.innerHTML = '<div class="todo-row is-clear">Nothing is waiting. Everything is up to date.</div>';
       return;
     }
 
-    empty.hidden = true;
-    body.innerHTML = rows
-      .map(
-        (row) =>
-          '<tr>' + row.cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>'
-      )
-      .join('');
+    node.innerHTML = open.map((row) =>
+      '<a class="todo-row" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
+      '<strong>' + esc(row.count) + '</strong>' + esc(row.label) +
+      '<span class="hint">Open</span></a>').join('');
   }
 
-  async function loadQueue(tab) {
-    const queue = QUEUES[tab];
-    if (!queue) return;
-
-    activeTab = tab;
-    $('panel-body').innerHTML =
-      '<tr><td colspan="' + queue.columns.length + '"><div class="admin-loading">Loading&hellip;</div></td></tr>';
-
+  async function loadImages() {
     try {
-      renderTable(queue, await queue.load());
+      const rows = await api().cars.list({ limit: 60 });
+      const items = rows.items || rows || [];
+      items.forEach((car) => {
+        if (car && car.primaryImage) state.images[car.id] = car.primaryImage;
+      });
     } catch (error) {
-      $('panel-body').innerHTML = '';
-      $('panel-empty').hidden = false;
-      alertBox(error.message || 'Could not load that queue.');
+      /* pictures are decoration; the page works without them */
     }
   }
 
-  /* ── admin actions ───────────────────────────────────────────────────── */
+  const thumbFor = (carId) => state.images[carId] || '../assets/car-innova.png';
+
+  /* ── inventory ───────────────────────────────────────────────────────── */
+
+  function carMatches(car) {
+    const term = ($('inv-search').value || '').trim().toLowerCase();
+    if (!term) return true;
+    return [car.title, car.brand, car.model, car.stockNo, car.variant]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(term));
+  }
+
+  function renderInventory() {
+    const rows = state.cars.filter(carMatches);
+    const per = state.carPerPage;
+    const pages = Math.max(1, Math.ceil(rows.length / per));
+    if (state.carPage > pages) state.carPage = pages;
+    const start = (state.carPage - 1) * per;
+    const slice = rows.slice(start, start + per);
+
+    const statusText = $('inv-status').value
+      ? $('inv-status').selectedOptions[0].textContent.toLowerCase()
+      : 'all cars';
+    const searchTerm = $('inv-search').value.trim();
+
+    $('inv-query').textContent = 'Showing ' + statusText + (searchTerm ? ' matching "' + searchTerm + '"' : '');
+    $('inv-count').textContent = rows.length ? start + 1 + '–' + (start + slice.length) + ' of ' + rows.length : '0 cars';
+
+    const body = $('inv-body');
+    if (!slice.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="9">No cars match that. Try another word or reset.</td></tr>';
+    } else {
+      body.innerHTML = slice.map((car) =>
+        '<tr>' +
+        '<td><div class="unit-cell">' +
+        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy">' +
+        '<div><span class="unit-name">' + esc(car.title) + '</span>' +
+        '<span class="unit-meta">' + esc(car.brand) + ' · ' + esc(car.bodyLabel) + '</span></div></div></td>' +
+        '<td class="num">' + esc(car.stockNo) + '</td>' +
+        '<td class="num">' + esc(car.year) + '</td>' +
+        '<td class="num">' + esc(car.priceLabel) + '</td>' +
+        '<td>' + esc(car.transmissionLabel) + '<span class="cell-muted">' + esc(car.fuelLabel) + '</span></td>' +
+        '<td class="num">' + esc(car.mileageLabel) + '</td>' +
+        '<td>' + pill(car.status) + '</td>' +
+        '<td class="num">' + esc(shortDate(car.createdAt)) + '</td>' +
+        '<td class="ta-right"><div class="row-actions">' +
+        '<a class="row-btn" href="../car-details.html?carId=' + encodeURIComponent(car.id) +
+        '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
+        '<span class="material-symbols-outlined">visibility</span></a>' +
+        iconButton('edit', 'car-edit', car.id, 'Edit this car') +
+        '</div></td></tr>').join('');
+    }
+
+    renderPager('inv-pager', state.carPage, pages, (page) => {
+      state.carPage = page;
+      renderInventory();
+    });
+  }
+
+  async function loadInventory() {
+    const params = {};
+    if ($('inv-status').value) params.status = $('inv-status').value;
+    state.cars = await api().admin.cars(params);
+    state.carPage = 1;
+    renderInventory();
+  }
+
+  async function exportCars() {
+    if (!state.cars.length) await loadInventory();
+    const rows = state.cars.filter(carMatches);
+    const header = ['Stock', 'Car', 'Brand', 'Model', 'Year', 'Price', 'Gearbox', 'Fuel', 'Mileage', 'Status'];
+    const lines = [header.join(',')].concat(rows.map((car) => [
+      car.stockNo, car.title, car.brand, car.model, car.year, car.price,
+      car.transmissionLabel, car.fuelLabel, car.mileageKm, STATUS_WORD[car.status] || car.status,
+    ].map((cell) => '"' + String(cell === null || cell === undefined ? '' : cell).replace(/"/g, '""') + '"').join(',')));
+
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'kabuyo-cars-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+    toast('List downloaded');
+  }
+
+  /* ── reservations ────────────────────────────────────────────────────── */
+
+  function reservationMatches(row) {
+    const term = ($('res-search').value || '').trim().toLowerCase();
+    if (!term) return true;
+    return [row.ref, row.buyerName, row.buyerEmail, row.carTitle]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(term));
+  }
+
+  function renderReservations() {
+    const rows = state.reservations.filter(reservationMatches);
+    const per = state.resPerPage;
+    const pages = Math.max(1, Math.ceil(rows.length / per));
+    if (state.resPage > pages) state.resPage = pages;
+    const start = (state.resPage - 1) * per;
+    const slice = rows.slice(start, start + per);
+
+    $('res-range').textContent = rows.length
+      ? start + 1 + '–' + (start + slice.length) + ' of ' + rows.length + ' reservations'
+      : 'No reservations';
+
+    const body = $('res-body');
+    if (!slice.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">Nothing here. Try clearing the search.</td></tr>';
+    } else {
+      body.innerHTML = slice.map((row) => {
+        const selected = state.resSelected === row.id ? ' class="is-selected"' : '';
+        return '<tr data-res="' + row.id + '" tabindex="0"' + selected + ' style="cursor:pointer">' +
+          '<td class="num">' + esc(row.ref) + '</td>' +
+          '<td><span class="cell-strong">' + esc(row.buyerName) + '</span>' +
+          '<span class="cell-muted">' + esc(row.buyerPhone) + '</span></td>' +
+          '<td><span class="cell-strong">' + esc(row.carTitle) + '</span>' +
+          '<span class="cell-muted">' + esc(row.priceLabel) + '</span></td>' +
+          '<td class="num">' + esc(dateLabel(row.createdAt)) + '</td>' +
+          '<td>' + pill(row.status) + '</td>' +
+          '<td class="ta-right"><div class="row-actions">' +
+          textButton('Open', 'res-view', row.id) +
+          (row.status === 'active'
+            ? textButton('Finish', 'res-complete', row.id, true) + textButton('Release', 'res-cancel', row.id)
+            : '') +
+          '</div></td></tr>';
+      }).join('');
+    }
+
+    renderPager('res-pager', state.resPage, pages, (page) => {
+      state.resPage = page;
+      renderReservations();
+    });
+
+    renderResDossier();
+  }
+
+  function renderResDossier() {
+    const panel = $('res-dossier');
+    const row = state.reservations.find((r) => r.id === state.resSelected);
+    if (!row) {
+      panel.hidden = true;
+      return;
+    }
+
+    panel.hidden = false;
+    const statusPill = $('res-dossier-status');
+    statusPill.className = 'pill ' + (STATUS_TONE[row.status] || 'is-neutral');
+    statusPill.textContent = STATUS_WORD[row.status] || row.status;
+
+    $('res-dossier-body').innerHTML =
+      '<div class="dossier-vehicle">' +
+      '<img src="' + esc(thumbFor(row.carId)) + '" alt="">' +
+      '<div><strong>' + esc(row.carTitle) + '</strong>' +
+      '<span>' + esc(row.priceLabel) + '</span></div></div>' +
+      '<h3>Customer</h3><dl>' +
+      '<dt>Name</dt><dd>' + esc(row.buyerName) + '</dd>' +
+      '<dt>Email</dt><dd>' + esc(row.buyerEmail) + '</dd>' +
+      '<dt>Phone</dt><dd>' + esc(row.buyerPhone) + '</dd></dl>' +
+      '<h3>Hold</h3><dl>' +
+      '<dt>Reference</dt><dd>' + esc(row.ref) + '</dd>' +
+      '<dt>Booked</dt><dd>' + esc(dateLabel(row.createdAt)) + '</dd>' +
+      '<dt>Ends</dt><dd>' + esc(dateLabel(row.expiresAt)) + '</dd>' +
+      '<dt>Time left</dt><dd>' + (row.status === 'active' ? esc(row.hoursLeft) + ' hours' : '—') + '</dd>' +
+      '<dt>Deposit</dt><dd>' + esc(row.depositLabel) + '</dd></dl>';
+
+    $('res-approve').disabled = row.status !== 'active';
+    $('res-cancel').disabled = row.status !== 'active';
+  }
+
+  async function loadReservations() {
+    const params = {};
+    if ($('res-status').value) params.status = $('res-status').value;
+    state.reservations = await api().admin.reservations(params);
+    state.resPage = 1;
+    if (state.resSelected && !state.reservations.some((r) => r.id === state.resSelected)) {
+      state.resSelected = null;
+    }
+    renderReservations();
+  }
+
+  /* ── test drives ─────────────────────────────────────────────────────── */
+
+  function renderTestDriveKpis() {
+    const rows = state.testDrives;
+    const confirmed = rows.filter((row) => row.status === 'confirmed').length;
+    renderKpis('td-kpis', [
+      { label: 'Confirmed', value: confirmed, hint: 'Locked in, customer knows when to come' },
+      { label: 'Waiting', value: state.kpis ? state.kpis.newTestDrives : 0, hint: 'Needs a yes from you' },
+      { label: 'All requests', value: rows.length, hint: 'Every booking on record' },
+    ]);
+  }
+
+  const tdMatches = (row) => !state.tdFilter || row.status === state.tdFilter;
+
+  function renderCalendar() {
+    const month = state.tdMonth;
+    const year = month.getFullYear();
+    const mon = month.getMonth();
+
+    $('td-month').textContent = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' })
+      .format(new Date(year, mon, 1));
+
+    const offset = (new Date(year, mon, 1).getDay() + 6) % 7;
+    const days = new Date(year, mon + 1, 0).getDate();
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const byDate = {};
+    state.testDrives.filter(tdMatches).forEach((row) => {
+      if (!row.preferredDate) return;
+      (byDate[row.preferredDate] = byDate[row.preferredDate] || []).push(row);
+    });
+
+    let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      .map((day) => '<div class="cal-col-label">' + day + '</div>').join('');
+
+    for (let i = 0; i < offset; i++) html += '<div class="cal-day is-empty"></div>';
+
+    for (let day = 1; day <= days; day++) {
+      const iso = year + '-' + String(mon + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      const events = byDate[iso] || [];
+      const classes = ['cal-day'];
+      if (events.length) classes.push('has-appt');
+      if (iso === todayIso) classes.push('is-today');
+
+      html += '<button type="button" class="' + classes.join(' ') + '" data-day="' + iso + '">' +
+        '<span class="cal-day-num">' + day + '</span>' +
+        events.slice(0, 2).map((event) =>
+          '<span class="cal-event is-' + esc(event.status) + '">' + esc(event.name) + '</span>').join('') +
+        (events.length > 2 ? '<span class="cal-event">+' + (events.length - 2) + ' more</span>' : '') +
+        '</button>';
+    }
+
+    $('td-grid').innerHTML = html;
+  }
+
+  function renderTestDriveList() {
+    const rows = state.testDrives
+      .filter(tdMatches)
+      .filter((row) => !state.tdDay || row.preferredDate === state.tdDay)
+      .sort((a, b) => String(a.preferredDate || '').localeCompare(String(b.preferredDate || '')));
+
+    $('td-appt-title').textContent = state.tdDay ? 'Appointments on ' + dateLabel(state.tdDay) : 'Appointments';
+
+    const list = $('td-list');
+    if (!rows.length) {
+      list.innerHTML = '<div class="appt"><div class="appt-main"><strong>Nothing booked</strong>' +
+        '<span>No test drives match this filter.</span></div></div>';
+      return;
+    }
+
+    list.innerHTML = rows.map((row) =>
+      '<div class="appt' + (state.tdSelected === row.id ? ' is-selected' : '') +
+      '" data-td="' + row.id + '" tabindex="0">' +
+      '<div class="appt-time">' + esc(shortDate(row.preferredDate)) +
+      '<strong>' + esc(row.preferredTime || '—') + '</strong></div>' +
+      '<div class="appt-main"><strong>' + esc(row.name) + '</strong>' +
+      '<span>' + esc(row.carTitle || 'No car chosen') + ' · ' + esc(row.ref) + '</span></div>' +
+      '<div class="appt-actions">' + pill(row.status) + '</div></div>').join('');
+  }
+
+  function renderTdDossier() {
+    const panel = $('td-dossier');
+    const row = state.testDrives.find((r) => r.id === state.tdSelected);
+    if (!row) {
+      panel.hidden = true;
+      return;
+    }
+
+    panel.hidden = false;
+    const statusPill = $('td-dossier-status');
+    statusPill.className = 'pill ' + (STATUS_TONE[row.status] || 'is-neutral');
+    statusPill.textContent = STATUS_WORD[row.status] || row.status;
+
+    $('td-dossier-body').innerHTML =
+      '<div class="dossier-vehicle">' +
+      (row.carId ? '<img src="' + esc(thumbFor(row.carId)) + '" alt="">' : '') +
+      '<div><strong>' + esc(row.carTitle || 'No car chosen') + '</strong>' +
+      '<span>' + esc(row.ref) + '</span></div></div>' +
+      '<h3>Customer</h3><dl>' +
+      '<dt>Name</dt><dd>' + esc(row.name) + '</dd>' +
+      '<dt>Email</dt><dd>' + esc(row.email) + '</dd>' +
+      '<dt>Phone</dt><dd>' + esc(row.phone) + '</dd></dl>' +
+      '<h3>Appointment</h3><dl>' +
+      '<dt>Date</dt><dd>' + esc(dateLabel(row.preferredDate)) + '</dd>' +
+      '<dt>Time</dt><dd>' + esc(row.preferredTime || '—') + '</dd>' +
+      '<dt>Where</dt><dd>' + esc(row.location || '—') + '</dd>' +
+      '<dt>Asked on</dt><dd>' + esc(dateLabel(row.createdAt)) + '</dd></dl>' +
+      (row.notes ? '<h3>Notes from the customer</h3><p class="cell-muted">' + esc(row.notes) + '</p>' : '');
+
+    $('td-confirm').disabled = row.status === 'confirmed' || row.status === 'completed';
+    $('td-complete').disabled = row.status !== 'confirmed';
+    $('td-cancel').disabled = row.status === 'cancelled' || row.status === 'completed';
+  }
+
+  async function loadTestDrives() {
+    state.testDrives = await api().admin.testDrives({});
+    if (state.tdSelected && !state.testDrives.some((r) => r.id === state.tdSelected)) {
+      state.tdSelected = null;
+    }
+    renderTestDriveKpis();
+    renderCalendar();
+    renderTestDriveList();
+    renderTdDossier();
+  }
+
+  /* ── mailbox queues ──────────────────────────────────────────────────── */
+
+  const QUEUES = {
+    sellers: {
+      body: 'sell-body',
+      columns: 7,
+      load: () => api().admin.consignments({}),
+      row: (row) => [
+        '<span class="cell-strong num">' + esc(row.ref) + '</span><span class="cell-muted">' + esc(dateLabel(row.createdAt)) + '</span>',
+        '<span class="cell-strong">' + esc(row.vehicle) + '</span>',
+        '<span class="num">' + esc(row.askingPriceLabel) + '</span>',
+        '<span class="num">' + esc(row.commissionAmountLabel) + '</span><span class="cell-muted">they get ' + esc(row.netPayoutLabel) + '</span>',
+        esc(row.sellerName) + '<span class="cell-muted">' + esc(row.sellerContact) + '</span>',
+        pill(row.status),
+        '<div class="row-actions">' +
+        textButton('Approve', 'sell-verified', row.id, true) +
+        textButton('Reject', 'sell-rejected', row.id) +
+        '</div>',
+      ],
+    },
+    messages: {
+      body: 'inq-body',
+      columns: 7,
+      load: () => api().admin.inquiries({}),
+      row: (row) => [
+        '<span class="cell-strong num">' + esc(row.ref) + '</span>',
+        esc(row.name) + '<span class="cell-muted">' + esc(row.email) + '</span>',
+        esc(row.carTitle || 'General question'),
+        esc(row.subject || row.type || '—'),
+        esc(dateLabel(row.createdAt)),
+        pill(row.status),
+        '<div class="row-actions">' +
+        textButton('Replied', 'inq-replied', row.id, true) +
+        textButton('Close', 'inq-closed', row.id) +
+        '</div>',
+      ],
+    },
+    reviews: {
+      body: 'rev-body',
+      columns: 6,
+      load: () => api().admin.reviews({}),
+      row: (row) => [
+        esc(row.authorName),
+        esc(row.carTitle || '—'),
+        '<span class="num">' + esc(row.rating) + ' / 5</span>',
+        esc(dateLabel(row.createdAt)),
+        pill(row.status),
+        '<div class="row-actions">' +
+        textButton('Publish', 'rev-published', row.id, true) +
+        textButton('Hide', 'rev-hidden', row.id) +
+        '</div>',
+      ],
+    },
+  };
+
+  async function loadQueue(name) {
+    const queue = QUEUES[name];
+    if (!queue) return;
+
+    $(queue.body).innerHTML = '<tr class="empty-row"><td colspan="' + queue.columns + '">Loading&hellip;</td></tr>';
+
+    try {
+      const items = await queue.load();
+      $(queue.body).innerHTML = items.length
+        ? items.map((item) =>
+          '<tr>' + queue.row(item).map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('')
+        : '<tr class="empty-row"><td colspan="' + queue.columns + '">Nothing here right now.</td></tr>';
+    } catch (error) {
+      $(queue.body).innerHTML = '<tr class="empty-row"><td colspan="' + queue.columns + '">' +
+        esc(error.message || 'Could not load this page.') + '</td></tr>';
+    }
+  }
+
+  /* ── pager ───────────────────────────────────────────────────────────── */
+
+  function renderPager(target, current, pages, onGo) {
+    const node = $(target);
+    if (!node) return;
+
+    const parts = ['<button type="button" data-page="' + (current - 1) + '"' +
+      (current === 1 ? ' disabled' : '') + ' aria-label="Previous page">&larr;</button>'];
+
+    for (let page = 1; page <= pages; page++) {
+      parts.push('<button type="button" data-page="' + page + '"' +
+        (page === current ? ' class="is-active"' : '') + '>' + page + '</button>');
+    }
+
+    parts.push('<button type="button" data-page="' + (current + 1) + '"' +
+      (current === pages ? ' disabled' : '') + ' aria-label="Next page">&rarr;</button>');
+
+    node.innerHTML = parts.join('');
+    node.onclick = (event) => {
+      const button = event.target.closest('button[data-page]');
+      if (!button || button.disabled) return;
+      const page = Number(button.getAttribute('data-page'));
+      if (page >= 1 && page <= pages) onGo(page);
+    };
+  }
+
+  /* ── view switching (hash based) ─────────────────────────────────────── */
+
+  const VIEWS = ['overview', 'inventory', 'reservations', 'testdrives', 'sellers', 'messages', 'reviews'];
+
+  const LOADERS = {
+    inventory: loadInventory,
+    reservations: loadReservations,
+    testdrives: loadTestDrives,
+    sellers: () => loadQueue('sellers'),
+    messages: () => loadQueue('messages'),
+    reviews: () => loadQueue('reviews'),
+  };
+
+  let switching = false;
+
+  async function showView(name, pushHash) {
+    if (!VIEWS.includes(name)) name = 'overview';
+    state.view = name;
+
+    document.querySelectorAll('[data-view-panel]').forEach((panel) => {
+      panel.hidden = panel.getAttribute('data-view-panel') !== name;
+    });
+    document.querySelectorAll('.adm-nav-item[data-view]').forEach((item) => {
+      item.classList.toggle('is-active', item.getAttribute('data-view') === name);
+    });
+    document.title = (name.charAt(0).toUpperCase() + name.slice(1)) + ' | KaBuyo Admin';
+
+    if (pushHash !== false && window.location.hash.slice(1) !== name) {
+      window.location.hash = name;
+    }
+
+    if (name === 'overview' && state.charts) renderOverviewCharts(state.charts);
+
+    const loader = LOADERS[name];
+    if (!loader) return;
+
+    switching = true;
+    try {
+      await loader();
+    } catch (error) {
+      toast(error.message || 'Could not load that page.', 'error');
+    } finally {
+      switching = false;
+    }
+  }
+
+  /* ── actions ─────────────────────────────────────────────────────────── */
 
   const ACTIONS = {
-    'car-status': (id) => api().admin.setCarStatus(id, 'available'),
-    'car-sold': (id) => api().admin.setCarStatus(id, 'sold'),
-    'car-hide': (id) => api().admin.hideCar(id),
+    'res-view': (id) => { state.resSelected = Number(id); renderReservations(); },
     'res-complete': (id) => api().admin.setReservationStatus(id, 'completed'),
     'res-cancel': (id) => api().admin.setReservationStatus(id, 'cancelled'),
-    'sell-inspection': (id) => api().admin.setConsignmentStatus(id, 'inspection'),
+    'car-edit': (id) => { openCarDialog(Number(id)); },
     'sell-verified': (id) => api().admin.setConsignmentStatus(id, 'verified'),
-    'sell-rejected': (id) => api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the console.'),
+    'sell-rejected': (id) => api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the admin page.'),
     'inq-replied': (id) => api().admin.setInquiryStatus(id, 'replied'),
     'inq-closed': (id) => api().admin.setInquiryStatus(id, 'closed'),
-    'td-confirmed': (id) => api().admin.setTestDriveStatus(id, 'confirmed'),
-    'td-completed': (id) => api().admin.setTestDriveStatus(id, 'completed'),
-    'td-cancelled': (id) => api().admin.setTestDriveStatus(id, 'cancelled'),
     'rev-published': (id) => api().admin.setReviewStatus(id, 'published'),
     'rev-hidden': (id) => api().admin.setReviewStatus(id, 'hidden'),
   };
 
   const CONFIRM = {
-    'car-hide': 'Hide this listing? It leaves the showroom but keeps its history.',
-    'car-sold': 'Mark this car as sold? It disappears from the public showroom.',
-    'res-complete': 'Finalise this sale? The hold closes and the car is marked sold.',
-    'res-cancel': 'Cancel this hold? The deposit is voided and the car returns to the floor.',
-    'sell-rejected': 'Reject this consignment?',
+    'res-complete': 'Finish this sale? The car is marked sold.',
+    'res-cancel': 'Release this car? The deposit is cancelled and the car goes back on the lot.',
+    'sell-rejected': 'Reject this seller request?',
   };
 
   async function runAction(button) {
@@ -551,51 +746,280 @@
 
     if (CONFIRM[action] && !window.confirm(CONFIRM[action])) return;
 
-    const original = button.textContent;
     button.disabled = true;
-    button.textContent = 'Working…';
-
     try {
       await handler(id);
-      alertBox('Saved.', 'ok');
-      await Promise.all([loadOverview(), loadQueue(activeTab)]);
+      if (CONFIRM[action]) toast('Saved');
+      await loadSummary();
+      if (LOADERS[state.view]) await LOADERS[state.view]();
     } catch (error) {
-      alertBox(error.message || 'That change could not be saved.');
+      toast(error.message || 'That did not save.', 'error');
+    } finally {
       button.disabled = false;
-      button.textContent = original;
     }
   }
 
-  /* ── boot ────────────────────────────────────────────────────────────── */
+  async function setReservation(status) {
+    if (!state.resSelected) return;
+    if (!window.confirm(CONFIRM[status === 'completed' ? 'res-complete' : 'res-cancel'])) return;
+    try {
+      await api().admin.setReservationStatus(state.resSelected, status);
+      toast('Saved');
+      await loadSummary();
+      await loadReservations();
+    } catch (error) {
+      toast(error.message || 'That did not save.', 'error');
+    }
+  }
+
+  async function setTestDrive(status) {
+    if (!state.tdSelected) return;
+    try {
+      await api().admin.setTestDriveStatus(state.tdSelected, status);
+      toast('Saved');
+      await loadSummary();
+      await loadTestDrives();
+    } catch (error) {
+      toast(error.message || 'That did not save.', 'error');
+    }
+  }
+
+  /* ── add / edit car ──────────────────────────────────────────────────── */
+
+  function openCarDialog(id) {
+    const dialog = $('car-dialog');
+    const form = $('car-form');
+    const car = id ? state.cars.find((row) => row.id === id) : null;
+
+    state.editId = car ? car.id : null;
+    form.reset();
+    $('car-error').textContent = '';
+    $('car-dialog-title').textContent = car ? 'Edit ' + car.title : 'Add a car';
+    $('car-submit').textContent = car ? 'Save changes' : 'Save car';
+
+    if (car) {
+      form.elements.stockNo.value = car.stockNo || '';
+      form.elements.brand.value = car.brand || '';
+      form.elements.model.value = car.model || '';
+      form.elements.variant.value = car.variant || '';
+      form.elements.year.value = car.year || '';
+      form.elements.price.value = car.price || '';
+      form.elements.mileageKm.value = car.mileageKm || 0;
+      form.elements.bodyType.value = car.bodyType || 'Sedan';
+      form.elements.transmission.value = car.transmission || 'automatic';
+      form.elements.fuel.value = car.fuel || 'gasoline';
+      form.elements.status.value = car.status || 'available';
+    }
+
+    dialog.showModal();
+  }
+
+  function bindCarDialog() {
+    const dialog = $('car-dialog');
+    const form = $('car-form');
+
+    for (const id of ['car-dialog-close', 'car-cancel']) {
+      $(id).addEventListener('click', () => dialog.close());
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = $('car-submit');
+      const data = new FormData(form);
+      const payload = {
+        stockNo: String(data.get('stockNo') || '').trim(),
+        brand: String(data.get('brand') || '').trim(),
+        model: String(data.get('model') || '').trim(),
+        variant: String(data.get('variant') || '').trim() || null,
+        year: Number(data.get('year')),
+        price: Number(data.get('price')),
+        mileageKm: Number(data.get('mileageKm') || 0),
+        bodyType: data.get('bodyType'),
+        transmission: data.get('transmission'),
+        fuel: data.get('fuel'),
+        status: data.get('status'),
+      };
+
+      submit.disabled = true;
+      $('car-error').textContent = '';
+
+      try {
+        if (state.editId) {
+          await api().admin.updateCar(state.editId, payload);
+          toast('Car updated');
+        } else {
+          await api().admin.createCar(payload);
+          toast('Car added');
+        }
+        dialog.close();
+        await loadSummary();
+        await loadInventory();
+      } catch (error) {
+        $('car-error').textContent = error.message || 'Could not save that car.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
+  /* ── wiring ──────────────────────────────────────────────────────────── */
 
   function bindEvents() {
-    $('admin-tabs').addEventListener('click', (event) => {
-      const tab = event.target.closest('.admin-tab');
-      if (!tab) return;
-
-      Array.prototype.forEach.call(document.querySelectorAll('.admin-tab'), (node) => {
-        node.classList.toggle('is-active', node === tab);
-      });
-
-      loadQueue(tab.getAttribute('data-tab'));
+    document.addEventListener('click', (event) => {
+      const nav = event.target.closest('[data-view]');
+      if (nav && !nav.closest('.todo-row')) {
+        event.preventDefault();
+        showView(nav.getAttribute('data-view'));
+        return;
+      }
     });
 
-    $('panel-body').addEventListener('click', (event) => {
+    $('ov-todo').addEventListener('click', (event) => {
+      const row = event.target.closest('[data-view]');
+      if (!row) return;
+      event.preventDefault();
+      showView(row.getAttribute('data-view'));
+    });
+
+    $('overview-export').addEventListener('click', exportCars);
+    $('inv-export').addEventListener('click', exportCars);
+
+    // inventory
+    $('inv-search').addEventListener('input', () => { state.carPage = 1; renderInventory(); });
+    $('inv-status').addEventListener('change', () => loadInventory().catch((e) => toast(e.message, 'error')));
+    $('inv-reset').addEventListener('click', () => {
+      $('inv-search').value = '';
+      $('inv-status').value = '';
+      loadInventory().catch((e) => toast(e.message, 'error'));
+    });
+    $('inv-perpage').addEventListener('change', (event) => {
+      state.carPerPage = Number(event.target.value) || 8;
+      state.carPage = 1;
+      renderInventory();
+    });
+    $('inv-add').addEventListener('click', () => openCarDialog(null));
+    $('inv-body').addEventListener('click', (event) => {
       const button = event.target.closest('[data-action]');
       if (button) runAction(button);
     });
 
-    $('panel-refresh').addEventListener('click', () => {
-      loadOverview().catch(() => {});
-      loadQueue(activeTab);
+    // reservations
+    $('res-search').addEventListener('input', () => { state.resPage = 1; renderReservations(); });
+    $('res-status').addEventListener('change', () => loadReservations().catch((e) => toast(e.message, 'error')));
+    $('res-reset').addEventListener('click', () => {
+      $('res-search').value = '';
+      $('res-status').value = '';
+      state.resSelected = null;
+      loadReservations().catch((e) => toast(e.message, 'error'));
+    });
+    $('res-body').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-action]');
+      if (button) { runAction(button); return; }
+      const row = event.target.closest('[data-res]');
+      if (row) {
+        state.resSelected = Number(row.getAttribute('data-res'));
+        renderReservations();
+      }
+    });
+    $('res-body').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const row = event.target.closest('[data-res]');
+      if (!row) return;
+      event.preventDefault();
+      state.resSelected = Number(row.getAttribute('data-res'));
+      renderReservations();
+    });
+    $('res-approve').addEventListener('click', () => setReservation('completed'));
+    $('res-cancel').addEventListener('click', () => setReservation('cancelled'));
+
+    // test drives
+    $('td-tabs').addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-td-view]');
+      if (!tab) return;
+      event.preventDefault();
+      document.querySelectorAll('#td-tabs [data-td-view]').forEach((node) =>
+        node.classList.toggle('is-active', node === tab));
+      const mode = tab.getAttribute('data-td-view');
+      $('td-calendar').hidden = mode !== 'calendar';
+    });
+    $('td-chips').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-td-filter]');
+      if (!chip) return;
+      document.querySelectorAll('#td-chips .chip').forEach((node) =>
+        node.classList.toggle('is-active', node === chip));
+      state.tdFilter = chip.getAttribute('data-td-filter');
+      renderCalendar();
+      renderTestDriveList();
+    });
+    $('td-prev').addEventListener('click', () => {
+      state.tdMonth = new Date(state.tdMonth.getFullYear(), state.tdMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    $('td-next').addEventListener('click', () => {
+      state.tdMonth = new Date(state.tdMonth.getFullYear(), state.tdMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    $('td-today').addEventListener('click', () => {
+      state.tdMonth = new Date();
+      state.tdDay = null;
+      renderCalendar();
+      renderTestDriveList();
+    });
+    $('td-grid').addEventListener('click', (event) => {
+      const day = event.target.closest('[data-day]');
+      if (!day) return;
+      state.tdDay = day.getAttribute('data-day');
+      renderTestDriveList();
+    });
+    $('td-list').addEventListener('click', (event) => {
+      const row = event.target.closest('[data-td]');
+      if (!row) return;
+      state.tdSelected = Number(row.getAttribute('data-td'));
+      renderTestDriveList();
+      renderTdDossier();
+      const chosen = state.testDrives.find((r) => r.id === state.tdSelected);
+      if (chosen && chosen.preferredDate) {
+        const parts = chosen.preferredDate.split('-');
+        state.tdMonth = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+        renderCalendar();
+      }
+    });
+    $('td-list').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const row = event.target.closest('[data-td]');
+      if (!row) return;
+      event.preventDefault();
+      state.tdSelected = Number(row.getAttribute('data-td'));
+      renderTestDriveList();
+      renderTdDossier();
+    });
+    $('td-confirm').addEventListener('click', () => setTestDrive('confirmed'));
+    $('td-complete').addEventListener('click', () => setTestDrive('completed'));
+    $('td-cancel').addEventListener('click', () => setTestDrive('cancelled'));
+
+    // queue tables
+    ['sell-body', 'inq-body', 'rev-body'].forEach((id) => {
+      $(id).addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action]');
+        if (button) runAction(button);
+      });
     });
 
+    // dialog
+    bindCarDialog();
+
+    // sign out
     $('admin-signout').addEventListener('click', async () => {
       try {
         await api().auth.logout();
       } finally {
         window.location.href = '../signin.html';
       }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const name = window.location.hash.slice(1) || 'overview';
+      if (!switching && name !== state.view) showView(name, false);
     });
   }
 
@@ -608,37 +1032,33 @@
     try {
       const session = await api().auth.me();
       const user = session && session.user;
-
       if (!user) {
-        const next = encodeURIComponent(window.location.pathname);
-        window.location.href = '../signin.html?next=' + next;
+        window.location.href = '../signin.html?next=' + encodeURIComponent(window.location.pathname);
         return;
       }
-
       if (user.role !== 'admin') {
-        $('admin-loading').textContent = 'This console is for administrators.';
-        window.setTimeout(() => {
-          window.location.href = '../my-reservations.html';
-        }, 1200);
+        $('admin-loading').textContent = 'This page is for administrators.';
+        window.setTimeout(() => { window.location.href = '../my-reservations.html'; }, 1200);
         return;
       }
-
-      $('admin-who').textContent = user.fullName + ' · ' + user.email;
+      $('admin-who').textContent = user.fullName;
     } catch (error) {
-      $('admin-loading').textContent = 'Could not verify your session. Refresh to try again.';
+      $('admin-loading').textContent = 'Could not check your session. Refresh to try again.';
       return;
     }
 
     bindEvents();
 
     try {
-      await loadOverview();
+      await Promise.all([loadSummary(), loadImages()]);
     } catch (error) {
-      alertBox(error.message || 'Could not load the dashboard figures.');
-      $('admin-loading').hidden = true;
+      toast(error.message || 'Could not load the numbers.', 'error');
     }
 
-    loadQueue(activeTab);
+    $('admin-loading').hidden = true;
+    $('admin-content').hidden = false;
+
+    await showView(window.location.hash.slice(1) || 'overview');
   }
 
   document.addEventListener('DOMContentLoaded', init);

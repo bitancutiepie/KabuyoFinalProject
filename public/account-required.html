@@ -18,7 +18,13 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body style="min-height: 100vh; margin: 0; background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; padding: 24px;">
+<body style="min-height: 100vh; margin: 0; background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative;">
+
+  <a href="index.html" class="brand-logo" id="header-logo"
+    style="position: absolute; top: 28px; left: 32px; text-decoration: none;">
+    <img src="assets/logo.png" alt="KaBuyo Logo">
+    <span class="brand-name">KaBuyo</span>
+  </a>
 
   <!-- Centered Modal Gate Card (Node 7962:2091) -->
   <div style="width: 100%; max-width: 480px; background: #131519; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 48px 40px; text-align: center; position: relative; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);">
@@ -33,11 +39,11 @@
       <span class="material-symbols-outlined" style="font-size: 24px;">lock</span>
     </div>
 
-    <div style="font-family: var(--font-label); font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px;">
-      ACCOUNT REQUIRED
+    <div style="font-family: var(--font-label); font-size: 10px; font-weight: 600; color: #6b7280;margin-bottom: 8px;">
+      Account required
     </div>
 
-    <h1 style="font-family: var(--font-heading); font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 12px; letter-spacing: -0.01em;">
+    <h1 style="font-family: var(--font-heading); font-size: 28px; font-weight: 600; color: #ffffff; margin-bottom: 12px; letter-spacing: -0.01em;">
       Sign in to continue
     </h1>
 
@@ -52,35 +58,36 @@
         <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
       </a>
 
-      <a href="signin.html" style="padding: 14px; background: #1c2026; border: 1px solid rgba(255,255,255,0.08); border-radius: 9999px; color: #ffffff; font-family: var(--font-label); font-size: 13px; font-weight: 700; text-decoration: none; text-align: center; display: block; letter-spacing: 0.06em;">
+      <a href="signin.html" style="padding: 14px; background: #1c2026; border: 1px solid rgba(255,255,255,0.08); border-radius: 9999px; color: #ffffff; font-family: var(--font-label); font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; display: block;">
         Sign In
       </a>
     </div>
 
-    <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 700; color: #6b7280; text-decoration: none; letter-spacing: 0.1em; display: inline-block; margin-bottom: 36px;">
-      CONTINUE BROWSING
+    <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #6b7280; text-decoration: none;display: inline-block; margin-bottom: 36px;">
+      Continue browsing
     </a>
 
     <!-- Bottom Feature Triad -->
     <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
       <div>
         <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">timer</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; letter-spacing: 0.06em; text-transform: uppercase;">RESERVE FOR 48 HOURS</span>
+        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Reserve for 48 hours</span>
       </div>
 
       <div>
         <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">directions_car</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; letter-spacing: 0.06em; text-transform: uppercase;">BOOK TEST DRIVES</span>
+        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Book test drives</span>
       </div>
 
       <div>
         <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">chat</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 700; color: #6b7280; letter-spacing: 0.06em; text-transform: uppercase;">TRACK INQUIRIES</span>
+        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Track inquiries</span>
       </div>
     </div>
 
   </div>
 
+  <script src="js/transitions.js"></script>
 </body>
 
 </html>

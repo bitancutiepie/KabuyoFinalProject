@@ -1,0 +1,245 @@
+/* ==========================================================================
+   KaBuyo Editorial Motion & Micro-Interactions System
+   Architected according to Uizze Anti-Slop & Editorial Automotive Standards
+   ========================================================================== */
+
+/* 1. Refined Editorial Image & Card Mechanics */
+.car-card,
+.process-card,
+.testimonial-card,
+.detail-review-card,
+.compare-vehicle-col {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.car-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
+}
+
+.car-card .car-image-container {
+  overflow: hidden;
+  position: relative;
+  border-radius: 10px;
+}
+
+.car-card .car-image-container img {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.car-card:hover .car-image-container img {
+  transform: scale(1.03);
+}
+
+/* 2. Tactile Button Dynamics (Under 150ms press feedback) */
+.btn-browse,
+.btn-dashboard,
+.btn-pill-auth,
+.btn-search-inventory,
+.btn-auth-white,
+.btn-card-details,
+.btn-sign-in {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              opacity 0.2s ease !important;
+  user-select: none;
+}
+
+.btn-browse:active,
+.btn-dashboard:active,
+.btn-pill-auth:active,
+.btn-search-inventory:active,
+.btn-auth-white:active,
+.btn-card-details:active,
+.btn-sign-in:active {
+  transform: scale(0.98);
+}
+
+/* 3. High-Contrast Vehicle Studio Gallery (car-details.html) */
+.editorial-gallery-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  background: #0d0f14;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+  margin-bottom: 16px;
+}
+
+.editorial-stage-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.editorial-stage-viewport img {
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.editorial-angle-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: #12141a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.angle-selector-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.angle-selector-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.angle-selector-chip.is-active {
+  background: #ffffff;
+  color: #0b0c0e;
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+/* 4. Authentic 160-Point Mechanical Inspection Dossier */
+.inspection-dossier-card {
+  background: #12141a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 28px;
+  margin-top: 36px;
+}
+
+.inspection-dossier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.inspection-dossier-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inspection-verified-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+.inspection-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.inspection-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: #0d0f14;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+.inspection-item-icon {
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.inspection-item-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.inspection-item-desc {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8b949e;
+}
+
+/* 5. Clean Navigation Progress Bar */
+.cinematic-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: #ffffff;
+  z-index: 9999999;
+  pointer-events: none;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* 6. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .car-card,
+  .process-card,
+  .testimonial-card,
+  .detail-review-card,
+  .compare-vehicle-col,
+  .btn-browse,
+  .btn-dashboard,
+  .btn-auth-white {
+    transition: none !important;
+    transform: none !important;
+  }
+  .car-card:hover .car-image-container img {
+    transform: none !important;
+  }
+}

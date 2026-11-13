@@ -20,17 +20,15 @@
 .sell-eyebrow {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: #9ca3af;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .sell-title {
   font-family: var(--font-heading);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   margin: 0 0 4px;
 }
@@ -76,9 +74,7 @@
 .how-eyebrow {
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: #6b7280;
   margin-bottom: 6px;
 }
@@ -86,7 +82,7 @@
 .how-title {
   font-family: var(--font-heading);
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
   margin: 0 0 18px;
 }
@@ -113,7 +109,7 @@
   color: #fff;
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,7 +120,7 @@
   display: block;
   font-family: var(--font-heading);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   margin-bottom: 2px;
 }
@@ -149,7 +145,7 @@
 
 .how-note .material-symbols-outlined {
   font-size: 16px;
-  color: #facc15;
+  color: #bfc8d0;
   flex-shrink: 0;
 }
 
@@ -183,7 +179,7 @@
 .sell-section-head h3 {
   font-family: var(--font-heading);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   margin: 0 0 4px;
 }
@@ -264,7 +260,7 @@
 .price-row-total {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
 }
 
@@ -285,9 +281,7 @@
 
 .photo-progress-label {
   font-family: var(--font-label);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: #6b7280;
 }
 
@@ -312,7 +306,7 @@
 .angle-guide-head h4 {
   font-family: var(--font-heading);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   margin: 0 0 2px;
 }
@@ -359,12 +353,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #facc15;
-  color: #111827;
+  background: #ffffff;
+  color: #0b0c0e;
   border: 2px solid #0b0c0e;
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -376,7 +370,7 @@
 
 .angle-marker:hover,
 .angle-marker:focus-visible {
-  background: #fde047;
+  background: #f5f5f5;
   transform: translate(-50%, -50%) scale(1.18);
   outline: none;
   z-index: 2;
@@ -399,11 +393,11 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #2a2f38;
-  color: #facc15;
+  background: #1f2022;
+  color: #bfc8d0;
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -431,8 +425,8 @@
 }
 
 .angle-shot.is-target {
-  border-color: #facc15;
-  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .angle-shot-title {
@@ -490,14 +484,14 @@
 
 .angle-add:hover,
 .angle-add:focus-visible {
-  border-color: #facc15;
-  color: #facc15;
+  border-color: #ffffff;
+  color: #ffffff;
   outline: none;
 }
 
 .angle-add-glyph {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   margin-top: -1px;
 }
@@ -563,9 +557,7 @@
 .dossier-eyebrow {
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--dossier-muted);
 }
 
@@ -582,9 +574,7 @@
 .dossier-status {
   font-family: var(--font-label);
   font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: 9999px;
   background: var(--dossier-chip-bg);
@@ -617,9 +607,7 @@
 .dossier-section-head h4 {
   font-family: var(--font-heading);
   font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
   color: var(--dossier-heading);
   margin: 0;
 }
@@ -633,7 +621,7 @@
   color: #ffffff;
   font-family: var(--font-label);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
   padding: 0;
@@ -781,7 +769,7 @@
   color: #fff;
   font-family: var(--font-label);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 12px 24px;
   border-radius: 9999px;
   cursor: pointer;
@@ -828,7 +816,7 @@
 .sell-success h3 {
   font-family: var(--font-heading);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
   margin: 0 0 8px;
 }
@@ -1005,4 +993,509 @@
 
 #sell-submit[disabled] {
   cursor: not-allowed;
+}
+
+/* -- Frame pass: hero, step strip, single column (7769:49) ----------------- */
+
+.sell-hero {
+  padding: 40px var(--section-padding-x) 24px;
+}
+
+.sell-hero-title {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0 0 12px;
+}
+
+.sell-hero-sub {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #9ca3af;
+  max-width: 660px;
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+
+/* Three numbered steps, one bordered band under the hero. */
+.sell-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1184px;
+  padding: 22px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  background: rgba(27, 28, 30, 0.55);
+}
+
+.sell-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sell-step-num {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b0c0e;
+  background: #ffffff;
+  border-radius: 6px;
+  width: 28px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sell-step-card strong {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.sell-step-card p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9ca3af;
+  margin: 0;
+}
+
+/* STEP 01..04 eyebrow above each section heading. */
+.sell-step {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.sell-note {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 10px 0 0;
+}
+
+/* The frame is one column; the aside is gone. */
+.sell-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .sell-steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .sell-hero-title {
+    font-size: 38px;
+  }
+}
+
+/* -- Polish pass against 7769:49 ------------------------------------------
+   Section headings are uppercase ~26px, labels 11px letterspaced, fields 40 tall
+   on #141518 with a 0.10 border, and the uploader sits in its own card. The photo
+   angle guide is kept inside that card. */
+
+.sell-page .sell-section {
+  border-top: none;
+  padding: 32px 0;
+}
+
+.sell-page .sell-section-head h3 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  margin: 0 0 6px;
+}
+
+.sell-page .sell-section-head p {
+  font-size: 13px;
+}
+
+.sell-page .sell-step {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.sell-page .sell-grid {
+  gap: 18px 30px;
+  margin-bottom: 18px;
+}
+
+.sell-page .form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #c4c7c8;
+}
+
+.sell-page .auth-input-dark,
+.sell-page select.auth-input-dark {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.sell-page textarea.auth-input-dark {
+  height: auto;
+  padding: 12px 14px;
+}
+
+.sell-page .auth-input-dark::placeholder {
+  color: #9ca3af;
+}
+
+.sell-page .auth-input-dark:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+.sell-page .sell-widget {
+  border-radius: 16px;
+}
+
+/* Uploader card */
+.photo-card {
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+
+.photo-card h4 {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.photo-card > p {
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0 0 16px;
+}
+
+.photo-note {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 12px 0 0;
+}
+
+/* -- Centering + frame surfaces (7769:49) ----------------------------------
+   The frame centres one 1152 card and aligns the hero copy to its edges. On a
+   wide screen the hero was flush to the viewport gutter while the card sat in
+   the middle, so nothing lined up. Everything below is measured from the frame:
+     card    max-w 1152, radius 24, bg #141414, pad 32/32/70
+     title   40px Manrope Medium
+     steps   marker 44x44 radius 15, title 19px Manrope Medium, copy 14px
+   -------------------------------------------------------------------------- */
+
+.sell-page {
+  max-width: 1152px;
+}
+
+.sell-hero {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 40px 0 24px;
+}
+
+.sell-steps {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Step cell: marker above the title, as the frame stacks them. */
+.sell-step-card {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sell-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: #242424;
+  border: 1px solid #3a3a3a;
+  color: #f5f5f5;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.sell-step-card strong {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 28px;
+  color: #f5f5f5;
+}
+
+.sell-step-card p {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: #b0b0b0;
+}
+
+.sell-title {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 41px;
+  color: #f5f5f5;
+  margin: 0 0 8px;
+}
+
+.sell-subtitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 22px;
+  color: #b0b0b0;
+  margin: 0;
+}
+
+.sell-page .sell-widget {
+  max-width: 1152px;
+  margin: 0 auto;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  padding: 32px 32px 70px;
+}
+
+@media (max-width: 1180px) {
+  .sell-hero,
+  .sell-page .sell-widget {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* The shared main layout adds 64px side padding; the frame's card already sits
+   inside a 16px wrapper, so drop it here or the card narrows to 1024. */
+.sell-page.main-content-layout {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (max-width: 720px) {
+  .sell-page .sell-widget {
+    padding: 22px 18px 40px;
+    border-radius: 16px;
+  }
+
+  .sell-title {
+    font-size: 28px;
+    line-height: 30px;
+  }
+}
+
+/* ==========================================================================
+   Sell page: corrected type scale (frame 7769:49)
+   ==========================================================================
+   The probes are unambiguous on three of these and the render settles the rest:
+
+     "Tell us about your vehicle"   Manrope Medium 40px, #f5f5f5
+     section heading                Lexend SemiBold ~20px, #f5f5f5, uppercase
+     "STEP 01" eyebrow              Lexend SemiBold 12px, #9a9a9a
+     step-strip title               Lexend Medium 19px, #f5f5f5
+     "UPLOAD VEHICLE PHOTOS"        Inter SemiBold 17px, #f5f5f5
+     "Choose Photos"                Inter Regular 14px, #b0b0b0
+   ========================================================================== */
+
+.sell-page .sell-section-head h3 {
+  font-family: var(--font-label);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #f5f5f5;
+  margin: 0 0 6px;
+}
+
+.sell-page .sell-step {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a9a9a;
+  margin-bottom: 8px;
+}
+
+.sell-step-card strong {
+  font-family: var(--font-label);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 28px;
+  color: #f5f5f5;
+}
+
+.sell-step-card p {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: #b0b0b0;
+}
+
+.photo-card h4 {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #f5f5f5;
+  margin: 0 0 8px;
+}
+
+.photo-card > p {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #b0b0b0;
+  margin: 0 0 16px;
+}
+
+/* ==========================================================================
+   Photo-angle guide: recoloured to the site's monochrome system
+   ==========================================================================
+   The guide shipped with #facc15 markers and legend numbers — the only yellow
+   on the site. Everything else uses white, #bfc8d0 and #9a9a9a on #141518 /
+   #16171a. This block overrides colour and surface only; the layout, the ten
+   angles, the markers and the upload flow are untouched.
+   ========================================================================== */
+
+.angle-guide {
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.angle-guide-head h4 {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5f5f5;
+}
+
+.angle-guide-head p {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #9a9a9a;
+}
+
+.angle-guide-stage {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 68%),
+    #0d0f12;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+/* Marker: white on dark, the same treatment as a primary button. */
+.angle-marker {
+  background: #ffffff;
+  color: #0b0c0e;
+  border: 2px solid #0b0c0e;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.angle-marker:hover,
+.angle-marker:focus-visible {
+  background: #f5f5f5;
+  color: #0b0c0e;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+/* Legend number: quiet chip rather than a yellow dot. */
+.angle-legend-num {
+  background: #1f2022;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #bfc8d0;
+  font-weight: 600;
+}
+
+.angle-shot {
+  border-radius: 8px;
+}
+
+.angle-shot:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.angle-shot.has-photo {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.angle-shot.has-photo .angle-shot-title {
+  color: #ffffff;
+}
+
+.angle-shot.is-target {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.angle-shot-title {
+  font-size: 12px;
+  color: #c4c7c8;
+}
+
+.angle-shot-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Add control */
+.angle-add {
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  color: #d4d4d4;
+}
+
+.angle-add:hover,
+.angle-add:focus-visible {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Remove stays destructive, but in the site's red rather than pure crimson. */
+.angle-remove {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #9a9a9a;
+}
+
+.angle-remove:hover {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+/* Progress line */
+.photo-progress-label {
+  color: #9a9a9a;
+}
+
+.photo-progress-count {
+  color: #9a9a9a;
+}
+
+.photo-progress-count strong {
+  color: #ffffff;
 }

@@ -1,0 +1,639 @@
+/* ==========================================================================
+   Car details — frame 88:63
+   Only the headline banner so far: the frame gives it its own band
+   (#0c0d0f, 24/16 padding, 64px gutters) with a 56px gradient title.
+   ========================================================================== */
+
+.detail-headline {
+  background: #0c0d0f;
+  padding: 24px var(--section-padding-x) 16px;
+}
+
+.detail-headline-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.detail-title {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 60px;
+  letter-spacing: -0.56px;
+  background: linear-gradient(90deg, #6e7374 5%, #ffffff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  /* background-clip: text paints only inside the box — give the glyphs room. */
+  padding-bottom: 0.12em;
+  margin: 0 0 4px;
+}
+
+.detail-subtitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: #a1a4aa;
+  margin: 0;
+}
+
+.detail-price {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.detail-price-label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+.detail-price-value {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.detail-price-note {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.detail-price-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.detail-price-actions button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #16191f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .detail-title {
+    font-size: 34px;
+    line-height: 38px;
+  }
+
+  .detail-price {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* -- Action card (88:385) --------------------------------------------------
+   Frame: radius 16, 24px padding, 50px-tall primary buttons with a 12px radius,
+   two compact icon rows, and the specialist row inside the same card. */
+
+.detail-action-card {
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.detail-action-card .btn-auth-white {
+  border-radius: 12px;
+  height: 50px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.detail-action-card a[href="test-drive.html"] {
+  border-radius: 12px !important;
+  height: 50px;
+  font-family: var(--font-body) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  background: #1c1e21 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.detail-action-card .detail-pair a {
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  background: #1c1e21;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.detail-showroom-card {
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/* -- Specifications section (88:163) ---------------------------------------
+   No outer card in the frame: heading, then eight cards on the page. */
+
+.detail-specs {
+  margin-top: 40px;
+}
+
+.detail-specs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.detail-specs-head h2 {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  margin: 0;
+}
+
+.detail-specs-head span {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.detail-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-spec {
+  background: #141618;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-spec span {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ca3af;
+}
+
+.detail-spec strong {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.detail-spec em {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+@media (max-width: 900px) {
+  .detail-specs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* -- Lower sections (88:475 / 88:570 / 88:621) ----------------------------
+   The frame wraps the inclusions grid in its own card; the condition report is
+   already a card; the similar-inventory strip sits straight on the page. */
+
+.detail-inclusions {
+  margin-top: 44px;
+  background: #0f1012;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 32px;
+}
+
+.detail-section-head {
+  margin-bottom: 24px;
+}
+
+.detail-eyebrow {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.detail-section-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  margin: 0 0 20px;
+}
+
+.detail-inclusions .detail-section-title {
+  margin-bottom: 0;
+}
+
+/* Condition report card + similar inventory spacing */
+.detail-specs + div,
+.detail-inclusions + div {
+  margin-top: 44px;
+}
+
+@media (max-width: 1100px) {
+  .detail-inclusions {
+    padding: 22px;
+  }
+
+  .detail-section-title {
+    font-size: 20px;
+  }
+}
+
+/* ==========================================================================
+   Glassmorphism, copied from the frame (88:63)
+   ==========================================================================
+   One material in four weights, all measured from the design:
+
+     hero card     blur 20 . rgba(22,23,26,.95) . border .50 . r16 . 0 25px 50px -12px
+     panel         blur 12 . #16171a            . border .50 . r16 . 0 10px 15px -3px
+     data card     blur  6 . #16171a            . no border  . r8  . 0 1px 1px
+     inset strip    -      . #1b1c1f            . border .05 . r8
+
+   The bright .5 border is deliberate: that is what reads as glass over dark
+   photography. */
+
+.detail-action-card {
+  background: rgba(22, 23, 26, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.detail-showroom-card {
+  background: #16171a;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 17px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
+}
+
+.detail-action-card .detail-pair a,
+.detail-action-card a[href="test-drive.html"] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Data cards carry no border at all in the frame. */
+.detail-spec {
+  background: #16171a;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: none;
+  border-radius: 8px;
+  padding: 16px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
+}
+
+/* Panels */
+.detail-calc,
+.detail-inclusions,
+.detail-condition {
+  background: #16171a;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.detail-calc {
+  margin-top: 44px;
+}
+
+/* Insets */
+.detail-calc-results,
+.detail-condition-item {
+  background: #1b1c1f;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 17px;
+}
+
+/* Gallery stage, arrows and counter */
+.detail-stage {
+  position: relative;
+  height: 460px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  margin-bottom: 16px;
+}
+
+.detail-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.detail-arrow--prev { left: 24px; }
+.detail-arrow--next { right: 24px; }
+
+.detail-counter {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(8, 9, 10, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Similar inventory cards */
+.detail-similar-card {
+  background: #16171a;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 16px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
+}
+
+.detail-similar-card img {
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Typography, cross-referenced against the frame (88:63)
+   ==========================================================================
+   Every value below was read out of the design context, not estimated:
+
+     section title   Manrope Bold 26px, tracking -0.26
+     eyebrow         Lexend SemiBold 12px, tracking 0.96, #a1a4aa, uppercase
+     spec label      Lexend SemiBold 12px, tracking 0.96, #a1a4aa
+     spec note       Inter Regular 12px, #a1a1aa
+     action label    Lexend SemiBold 12px, tracking 0.6
+     offer pill      Lexend Regular 10px, tracking 0.55
+     reserve button  Inter Bold 16px, tracking -0.4, #0c0d0f
+     calc title      Manrope SemiBold 22px
+     specialist      Inter 14px / role 12px #a1a4aa
+   ========================================================================== */
+
+.detail-section-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.26px;
+  color: #ffffff;
+  margin: 0 0 20px;
+}
+
+.detail-eyebrow {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+  margin-bottom: 6px;
+}
+
+.detail-specs-head span {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+.detail-spec span {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+.detail-spec strong {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.detail-spec em {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+/* Action card */
+.detail-price-label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+.detail-offer-pill {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.detail-action-card .btn-auth-white {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: #0c0d0f;
+}
+
+.detail-showroom-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.detail-specialist-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.detail-specialist-role {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #a1a4aa;
+}
+
+/* Bank term planner */
+.detail-calc-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.detail-calc-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  color: #a1a1aa;
+}
+
+.detail-calc-label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+.detail-calc-kicker {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a4aa;
+}
+
+/* Verified Reviews & Ratings Grid */
+.detail-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.detail-review-card {
+  background: #111317;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.detail-review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.detail-review-author {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.detail-review-date {
+  font-family: var(--font-label);
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.detail-review-stars {
+  display: flex;
+  gap: 2px;
+  color: #f59e0b;
+}
+
+.detail-review-stars .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.detail-review-body {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d1d5db;
+  margin: 0;
+}
+
+.detail-review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  padding: 3px 8px;
+  border-radius: 9999px;
+  width: fit-content;
+}

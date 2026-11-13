@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KaBuyo - Drive Your Dream Car Home Today | Automotive Marketplace</title>
+  <title>KaBuyo - Drive Your Dream Car Home Today | Client Portal</title>
   <meta name="description"
     content="Find your perfect ride or get the best cash offer for your car today right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.">
 
@@ -16,11 +16,21 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 
 <body>
 
-  <div class="main-site-content site-revealed" id="main-site">
+  <!-- Fullscreen Video Intro -->
+  <div id="loading-screen" class="video-loader">
+    <video id="intro-video" class="video-loader__video" autoplay muted playsinline>
+      <source src="assets/FinalBackground.mp4" type="video/mp4">
+    </video>
+    <div class="video-loader__fade"></div>
+  </div>
+
+  <div class="main-site-content" id="main-site">
 
     <!-- Site Header (Figma Node 7873:29 - Navigation / Redesigned Signed-In) -->
     <header class="site-header">
@@ -36,9 +46,8 @@
             <span>Buy Cars</span>
             <span class="material-symbols-outlined nav-chevron-icon">expand_more</span>
           </a>
-          <a href="my-reservations.html" id="nav-reservations">My Reservations</a>
           <a href="sell.html" id="nav-sell">Sell Your Car</a>
-          <a href="contact.html#about" id="nav-about">About Us</a>
+          <a href="contact.html" id="nav-about">About Us</a>
           <a href="contact.html" id="nav-contact">Contact Us</a>
         </nav>
 
@@ -54,11 +63,11 @@
 
             <!-- Figma Account Dropdown Menu (Node 7925:64) -->
             <div class="account-dropdown-menu" id="account-dropdown-menu" role="menu">
-              <div class="account-menu-heading">ACCOUNT MENU</div>
-              <a href="cars.html" class="account-menu-item" role="menuitem">Account Overview</a>
-              <a href="index-signed-in.html" class="account-menu-item" role="menuitem">My Profile</a>
-              <a href="reservation-confirmation.html" class="account-menu-item" role="menuitem">My Reservations</a>
-              <a href="booking-confirmation.html" class="account-menu-item" role="menuitem">My Test Drives</a>
+              <div class="account-menu-heading">Account menu</div>
+              <a href="buyer-dashboard.html" class="account-menu-item" role="menuitem">Account Overview</a>
+              <a href="buyer-dashboard.html" class="account-menu-item" role="menuitem">My Profile</a>
+              <a href="my-reservations.html" class="account-menu-item" role="menuitem">My Reservations</a>
+              <a href="buyer-dashboard.html" class="account-menu-item" role="menuitem">My Test Drives</a>
               <a href="contact.html" class="account-menu-item" role="menuitem">My Inquiries</a>
               <a href="sell.html" class="account-menu-item" role="menuitem">My Submissions</a>
               <div class="account-menu-divider"></div>
@@ -71,10 +80,10 @@
 
     <div class="page-wrapper">
 
-      <!-- Section 1: Hero Section (Figma Node 7873:515) -->
+      <!-- Section 1: Hero Section (Figma Node 7948:502) -->
       <section class="hero-section" id="hero">
         <div class="hero-video-container">
-          <video class="hero-bg-video" autoplay loop muted playsinline poster="assets/landing_hero_bg.png">
+          <video class="hero-bg-video" id="hero-bg-video" src="assets/landing_hero_bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true">
             <source src="assets/landing_hero_bg.mp4" type="video/mp4">
           </video>
           <div class="hero-vignette"></div>
@@ -82,32 +91,33 @@
 
         <div class="hero-content">
           <h1 class="hero-title">
-            Drive Your Dream
-            <span class="bold-line">Car Home Today</span>
+            DRIVE YOUR DREAM
+            <span class="bold-line">CAR HOME TODAY</span>
           </h1>
+
           <p class="hero-description">
-            Find your perfect ride or get the best cash offer for your car today -right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.
+            Find your perfect ride or get the best cash offer for your car today &mdash;right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.
           </p>
 
           <div class="hero-buttons">
             <a href="cars.html" class="btn-browse" id="btn-browse-cars" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 18px;">search</span>
+              <img src="assets/icon-browse.svg" class="btn-icon" alt="" aria-hidden="true">
               <span>Browse Cars</span>
             </a>
             <a href="compare.html" class="btn-dashboard" id="btn-compare-cars" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+              <img src="assets/icon-compare.svg" class="btn-icon" alt="" aria-hidden="true">
               <span>Compare Cars</span>
             </a>
           </div>
         </div>
 
-        <!-- Hero Filter Bar (Figma Node 7873:541 & Components 7864:37, 7864:78, 7864:115) -->
+        <!-- Hero Filter Bar (Figma Node 7948:528 & Components 7864:37, 7864:78, 7864:115) -->
         <div class="hero-filter-bar" id="hero-filter">
           <!-- Dropdown 1: Budget Cap -->
           <div class="custom-filter-dropdown" id="dropdown-budget-container">
             <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-budget" aria-haspopup="listbox" aria-expanded="false">
               <div class="filter-trigger-text">
-                <span class="filter-label">BUDGET CAP</span>
+                <span class="filter-label">Budget cap</span>
                 <span class="filter-value" id="selected-budget-val">Any Budget</span>
               </div>
               <span class="material-symbols-outlined filter-chevron">expand_more</span>
@@ -156,7 +166,7 @@
           <div class="custom-filter-dropdown" id="dropdown-make-container">
             <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-make" aria-haspopup="listbox" aria-expanded="false">
               <div class="filter-trigger-text">
-                <span class="filter-label">MAKE / BRAND</span>
+                <span class="filter-label">Make / brand</span>
                 <span class="filter-value" id="selected-make-val">All Makes</span>
               </div>
               <span class="material-symbols-outlined filter-chevron">expand_more</span>
@@ -205,7 +215,7 @@
           <div class="custom-filter-dropdown" id="dropdown-body-container">
             <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-body" aria-haspopup="listbox" aria-expanded="false">
               <div class="filter-trigger-text">
-                <span class="filter-label">BODY TYPE</span>
+                <span class="filter-label">Body type</span>
                 <span class="filter-value" id="selected-body-val">All Types</span>
               </div>
               <span class="material-symbols-outlined filter-chevron">expand_more</span>
@@ -243,206 +253,104 @@
           </div>
 
           <button type="button" class="btn-search-inventory" id="btn-search-inventory">
-            <span class="material-symbols-outlined">search</span>
+            <img src="assets/icon-search.svg" class="btn-icon" alt="" aria-hidden="true">
             <span>Search Inventory</span>
           </button>
         </div>
       </section>
 
-      <!-- Section 2: Brand Logo Strip (Figma Node 7873:495) -->
+      <!-- Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) -->
       <section class="brand-strip-section" id="brands">
-        <div class="brand-strip-container">
-          <span class="brand-tag">ISUZU</span>
-          <span class="brand-tag">NISSAN</span>
-          <span class="brand-tag">MITSUBISHI</span>
-          <span class="brand-tag">SUZUKI</span>
-          <span class="brand-tag">TOYOTA</span>
-          <span class="brand-tag">KIA</span>
-          <span class="brand-tag">FORD</span>
-          <span class="brand-tag">HONDA</span>
+        <div class="brand-strip-container" id="brand-strip">
+          <a class="brand-tag" href="cars.html?make=Isuzu">
+            <span>ISUZU</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/isuzu.png" alt="Isuzu logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Isuzu</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Nissan">
+            <span>NISSAN</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/nissan.png" alt="Nissan logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Nissan</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Mitsubishi">
+            <span>MITSUBISHI</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/mitsubishi.png" alt="Mitsubishi logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Mitsubishi</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Suzuki">
+            <span>SUZUKI</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/suzuki.png" alt="Suzuki logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Suzuki</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Toyota">
+            <span>TOYOTA</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/toyota.png" alt="Toyota logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Toyota</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Kia">
+            <span>KIA</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/kia.png" alt="Kia logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Kia</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Ford">
+            <span>FORD</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/ford.png" alt="Ford logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Ford</span>
+            </div>
+          </a>
+          <a class="brand-tag" href="cars.html?make=Honda">
+            <span>HONDA</span>
+            <div class="brand-logo-popover" aria-hidden="true">
+              <img src="assets/logos/honda.png" alt="Honda logo" class="brand-logo-img" width="56" height="36" loading="lazy">
+              <span class="brand-logo-name">Honda</span>
+            </div>
+          </a>
         </div>
       </section>
 
-      <!-- Section 3: Featured Cars (Figma Node 7873:55) -->
+      <!-- The frame's "BACKGROUND IMG CENTER" layer starts exactly at the
+           Featured Cars section and runs to the bottom of the page. -->
+      <div class="page-bg-center">
+
+      <!-- Section 3: Featured Cars (Node 48:812) -->
       <section class="featured-section" id="cars">
         <div class="section-header">
           <div class="section-title-wrap">
-            <div class="section-subtitle-tag">Curated Collection</div>
+            <div class="section-subtitle-tag">CURATED COLLECTION</div>
             <h2 class="section-title">Featured Cars</h2>
             <p class="section-desc">Hand-inspected, immaculate condition, available for immediate delivery.</p>
           </div>
           <a href="cars.html" class="section-link" id="link-view-all-cars">
             <span>View All Cars</span>
-            <span class="material-symbols-outlined">arrow_forward</span>
+            <img src="assets/icon-arrow-right.svg" class="section-link-icon" alt="" aria-hidden="true">
           </a>
         </div>
 
-        <div class="cars-grid">
-          <!-- Car Card 1: Toyota Innova -->
-          <article class="car-card" id="car-card-innova">
-            <div class="car-image-container">
-              <img src="assets/car-innova.png" alt="Toyota Innova (1st Gen, AN40)" loading="lazy">
-              <span class="car-badge">
-                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
-                <span>AVAILABLE</span>
-              </span>
-              <button class="btn-favorite" aria-label="Add to favorites">
-                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
-              </button>
-            </div>
 
-            <span class="car-make">TOYOTA</span>
-            <h3 class="car-title">Toyota Innova</h3>
-            <div class="car-variant">(1st Gen, AN40)</div>
-            <div class="car-price">₱380,000</div>
-
-            <div class="car-specs-grid">
-              <div class="spec-item">
-                <span class="spec-label">Year</span>
-                <span class="spec-val">2014</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Mileage</span>
-                <span class="spec-val">58,000 km</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Trans</span>
-                <span class="spec-val">Manual</span>
-              </div>
-            </div>
-
-            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
-              <span>View Details</span>
-            </a>
-          </article>
-
-          <!-- Car Card 2: Mitsubishi Adventure -->
-          <article class="car-card" id="car-card-adventure">
-            <div class="car-image-container">
-              <img src="assets/car-adventure.png" alt="2015 Mitsubishi Adventure Super Sport" loading="lazy">
-              <span class="car-badge badge-reserved">
-                <span class="material-symbols-outlined" style="font-size: 14px;">lock_clock</span>
-                <span>RESERVED · 38H LEFT</span>
-              </span>
-              <button class="btn-favorite" aria-label="Add to favorites">
-                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
-              </button>
-            </div>
-
-            <span class="car-make">MITSUBISHI</span>
-            <h3 class="car-title">2015 Mitsubishi Adventure</h3>
-            <div class="car-variant">Super Sport</div>
-            <div class="car-price">₱520,000</div>
-
-            <div class="car-specs-grid">
-              <div class="spec-item">
-                <span class="spec-label">Year</span>
-                <span class="spec-val">2015</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Mileage</span>
-                <span class="spec-val">64,200 km</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Trans</span>
-                <span class="spec-val">Manual</span>
-              </div>
-            </div>
-
-            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
-              <span>View Details</span>
-            </a>
-          </article>
-
-          <!-- Car Card 3: Isuzu Crosswind -->
-          <article class="car-card" id="car-card-crosswind">
-            <div class="car-image-container">
-              <img src="assets/car-crosswind.png" alt="2016 Isuzu Crosswind XT 2.5L" loading="lazy">
-              <span class="car-badge">
-                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
-                <span>AVAILABLE</span>
-              </span>
-              <button class="btn-favorite" aria-label="Add to favorites">
-                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
-              </button>
-            </div>
-
-            <span class="car-make">ISUZU</span>
-            <h3 class="car-title">2016 Isuzu Crosswind</h3>
-            <div class="car-variant">XT 2.5L</div>
-            <div class="car-price">₱560,000</div>
-
-            <div class="car-specs-grid">
-              <div class="spec-item">
-                <span class="spec-label">Year</span>
-                <span class="spec-val">2016</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Mileage</span>
-                <span class="spec-val">48,500 km</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Trans</span>
-                <span class="spec-val">Manual</span>
-              </div>
-            </div>
-
-            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
-              <span>View Details</span>
-            </a>
-          </article>
-
-          <!-- Car Card 4: Isuzu Sportivo -->
-          <article class="car-card" id="car-card-sportivo">
-            <div class="car-image-container">
-              <img src="assets/car-sportivo.png" alt="2021 Isuzu Sportivo X 2.5 Ddi" loading="lazy">
-              <span class="car-badge">
-                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
-                <span>AVAILABLE</span>
-              </span>
-              <button class="btn-favorite" aria-label="Add to favorites">
-                <span class="material-symbols-outlined" style="font-size: 16px;">favorite</span>
-              </button>
-            </div>
-
-            <span class="car-make">ISUZU</span>
-            <h3 class="car-title">2021 Isuzu Sportivo</h3>
-            <div class="car-variant">X 2.5 Ddi</div>
-            <div class="car-price">₱520,000</div>
-
-            <div class="car-specs-grid">
-              <div class="spec-item">
-                <span class="spec-label">Year</span>
-                <span class="spec-val">2021</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Mileage</span>
-                <span class="spec-val">42,100 km</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Trans</span>
-                <span class="spec-val">Automatic</span>
-              </div>
-            </div>
-
-            <a href="car-details.html" class="btn-card-details" style="text-decoration: none;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
-              <span>View Details</span>
-            </a>
-          </article>
+        <div class="cars-grid" id="featured-grid">
+          <!-- Filled from GET /api/cars by js/featured.js -->
         </div>
       </section>
 
-      <!-- Section 5: How It Works / Proven Process (Figma Node 7873:231) -->
+      <!-- Section 5: How It Works / Proven Process (Figma Node 7948:220) -->
       <section class="process-section" id="process">
         <div class="process-layout">
           <div class="process-copy">
-            <div class="section-subtitle-tag">Your Buying Journey</div>
-            <div class="headline-hollow">How CarBuyo Works</div>
-            <div class="headline-solid">From Search to Drive</div>
+            <div class="headline-hollow">HOW CARBUYO WORKS</div>
+            <div class="headline-solid">FROM SEARCH TO DRIVE</div>
             <p>
               Browse vehicles, compare options, reserve a car or book a test drive. CARbuyo helps you connect with CJM Auto Garage.
             </p>
@@ -451,48 +359,28 @@
           <div class="process-cards-grid">
             <!-- Step 01 -->
             <div class="process-card">
-              <div class="process-card-top">
-                <div class="process-icon-box">
-                  <span class="material-symbols-outlined">analytics</span>
-                </div>
-                <span class="process-num">01</span>
-              </div>
+              <span class="process-num">01</span>
               <h3 class="process-card-title">Explore Available Cars</h3>
               <p class="process-card-desc">Browse cars and compare details to find the right option for you.</p>
             </div>
 
             <!-- Step 02 -->
             <div class="process-card">
-              <div class="process-card-top">
-                <div class="process-icon-box">
-                  <span class="material-symbols-outlined">lock</span>
-                </div>
-                <span class="process-num">02</span>
-              </div>
+              <span class="process-num">02</span>
               <h3 class="process-card-title">Reserve a Vehicle</h3>
               <p class="process-card-desc">Request a reservation for a car and check its confirmation status.</p>
             </div>
 
             <!-- Step 03 -->
             <div class="process-card">
-              <div class="process-card-top">
-                <div class="process-icon-box">
-                  <span class="material-symbols-outlined">speed</span>
-                </div>
-                <span class="process-num">03</span>
-              </div>
+              <span class="process-num">03</span>
               <h3 class="process-card-title">Book a Test Drive</h3>
               <p class="process-card-desc">Choose a time to view and test drive the vehicle in person.</p>
             </div>
 
             <!-- Step 04 -->
             <div class="process-card">
-              <div class="process-card-top">
-                <div class="process-icon-box">
-                  <span class="material-symbols-outlined">local_shipping</span>
-                </div>
-                <span class="process-num">04</span>
-              </div>
+              <span class="process-num">04</span>
               <h3 class="process-card-title">Send an Inquiry</h3>
               <p class="process-card-desc">Ask questions about pricing, terms and next steps with the seller.</p>
             </div>
@@ -500,53 +388,9 @@
         </div>
       </section>
 
-      <!-- Section 6: Services Grid + Mobile App Showcase (Figma Node 7873:312) -->
-      <section class="services-showcase-section" id="services">
-        <div class="services-showcase-layout">
-          <div class="services-2x2-grid">
-            <div class="service-feature-card">
-              <div class="service-icon-box">
-                <span class="material-symbols-outlined">location_on</span>
-              </div>
-              <h3 class="service-card-title">Doorstep Test Drive</h3>
-              <p class="service-card-desc">Scheduled concierge test runs delivered safely to your gate in Metro Manila.</p>
-            </div>
-
-            <div class="service-feature-card">
-              <div class="service-icon-box">
-                <span class="material-symbols-outlined">settings</span>
-              </div>
-              <h3 class="service-card-title">180-Point Inspection</h3>
-              <p class="service-card-desc">Full mechanical, structural, and electrical diagnostics on every listing.</p>
-            </div>
-
-            <div class="service-feature-card">
-              <div class="service-icon-box">
-                <span class="material-symbols-outlined">account_balance</span>
-              </div>
-              <h3 class="service-card-title">Low-Interest Loans</h3>
-              <p class="service-card-desc">Fast 24-hour approval terms through BDO, BPI, Security Bank, & EastWest.</p>
-            </div>
-
-            <div class="service-feature-card">
-              <div class="service-icon-box">
-                <span class="material-symbols-outlined">payments</span>
-              </div>
-              <h3 class="service-card-title">Instant Consignment</h3>
-              <p class="service-card-desc">Guaranteed highest market valuation payouts with zero owner paperwork hassle.</p>
-            </div>
-          </div>
-
-          <div class="phone-mockup-wrapper">
-            <img src="assets/phone-mockup.png" alt="KaBuyo Mobile Application Showcase" loading="lazy">
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 9: Testimonials / Stories (Figma Node 7873:376) -->
+      <!-- Section 9: Testimonials / Stories (Figma Node 7948:365) -->
       <section class="testimonials-section" id="testimonials">
         <div class="testimonials-header">
-          <div class="section-subtitle-tag">Verified Experience</div>
           <h2 class="section-title">Stories from Our Customers</h2>
           <p class="section-desc">Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.</p>
         </div>
@@ -557,10 +401,16 @@
             <div class="testimonial-content">
               <div>
                 <div class="handover-badge">
-                  <span class="dot"></span>
-                  <span>PROOF OF HANDOVER</span>
+                  <img src="assets/icon-handover.svg" class="handover-icon" alt="" aria-hidden="true">
+                  <span>Proof of handover</span>
                 </div>
-                <div class="star-rating">★★★★★</div>
+                <div class="star-rating">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                </div>
                 <p class="testimonial-quote">
                   &ldquo;Dineliver nila ang unit diretso dito sa taal ng maayos. Tugmang-tugma ang 180-point inspection
                   report nila sa naging findings ng sarili kong mekaniko.&rdquo;
@@ -582,10 +432,16 @@
             <div class="testimonial-content">
               <div>
                 <div class="handover-badge">
-                  <span class="dot"></span>
-                  <span>PROOF OF HANDOVER</span>
+                  <img src="assets/icon-handover.svg" class="handover-icon" alt="" aria-hidden="true">
+                  <span>Proof of handover</span>
                 </div>
-                <div class="star-rating">★★★★★</div>
+                <div class="star-rating">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                </div>
                 <p class="testimonial-quote">
                   &ldquo;Na-hold ng 48-hour online reservation yung dalawang interesadong buyer habang inaayos ng bangko
                   ko ang credit line ko. Walang under-the-table na patong o bidding. Napaka-smooth at
@@ -608,10 +464,16 @@
             <div class="testimonial-content">
               <div>
                 <div class="handover-badge">
-                  <span class="dot"></span>
-                  <span>PROOF OF HANDOVER</span>
+                  <img src="assets/icon-handover.svg" class="handover-icon" alt="" aria-hidden="true">
+                  <span>Proof of handover</span>
                 </div>
-                <div class="star-rating">★★★★★</div>
+                <div class="star-rating">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                  <img src="assets/icon-star.svg" class="star-icon" alt="" aria-hidden="true">
+                </div>
                 <p class="testimonial-quote">
                   &ldquo;4 na araw lang, nabenta agad ang Wigo ko sa 98% ng target price ko. Pagka-sign-off, pasok agad
                   ang bayad sa loob ng 2 oras.&rdquo;
@@ -630,42 +492,92 @@
         </div>
       </section>
 
-      <!-- Section 10: Sell Your Car CTA Band (Figma Node 7873:480) -->
-      <section class="cta-band-section" id="sell">
-        <div class="cta-band-card">
-          <div class="cta-copy">
-            <div class="cta-badge">
-              <span class="material-symbols-outlined" style="font-size: 14px;">verified</span>
-              <span>SELL YOUR CAR WITH CARBUYO</span>
-            </div>
-            <h2 class="cta-title">Ready to Sell Your Car?</h2>
-            <p class="cta-desc">
+      <!-- Section 10: Sell Your Car (Figma Node 8029:766) -->
+      <section class="sell-cta" id="sell">
+        <div class="sell-cta-inner">
+          <div class="sell-cta-copy">
+            <h2 class="sell-cta-title">READY TO SELL<br>YOUR CAR?</h2>
+            <p class="sell-cta-desc">
               Submit your car details for review and appraisal. Our team will contact you to discuss requirements and the next steps.
             </p>
+            <a href="sell.html" class="sell-cta-btn" id="btn-submit-appraisal">Submit Your Car Details</a>
           </div>
 
-          <a href="sell.html" class="btn-cta-appraisal" id="btn-submit-appraisal" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
-            Submit Your Car Details
-          </a>
+          <div class="sell-cta-phone">
+            <img src="assets/phone-mockup-figma.png" alt="KaBuyo consignment application" loading="lazy">
+          </div>
         </div>
       </section>
 
+    </div><!-- /.page-bg-center -->
+
     </div><!-- /.page-wrapper -->
 
-    <!-- Site Footer (Figma Node 7873:553) -->
+    <!-- Site Footer (Figma Node 7948:540) -->
     <footer class="figma-footer">
       <div class="figma-footer-container">
         <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
-        <div class="figma-footer-links">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-          <a href="#">VIP Security Protocol</a>
-        </div>
       </div>
     </footer>
 
   </div><!-- /.main-site-content -->
 
+  <script>
+    (function () {
+      const loader = document.getElementById('loading-screen');
+      const video = document.getElementById('intro-video');
+      const site = document.getElementById('main-site');
+      let dismissed = false;
+
+      function playHeroVideo() {
+        const heroVid = document.querySelector('.hero-bg-video');
+        if (heroVid) {
+          heroVid.muted = true;
+          const promise = heroVid.play();
+          if (promise !== undefined) {
+            promise.catch(function () {});
+          }
+        }
+      }
+
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        if (loader) loader.classList.add('video-loader--out');
+        if (site) site.classList.add('site-revealed');
+        playHeroVideo();
+        setTimeout(() => {
+          if (loader) loader.remove();
+        }, 1900);
+      }
+
+      // Smooth slow fade out when the video finishes
+      if (video) {
+        video.addEventListener('ended', dismiss);
+      }
+
+      // Allow tap/click to dismiss if user wants to proceed immediately
+      if (loader) {
+        loader.addEventListener('click', dismiss);
+      }
+
+      // Fallback: auto-dismiss after 8 seconds in case autoplay is paused/blocked
+      setTimeout(dismiss, 8000);
+
+      // In case loader is already skipped or on user interaction
+      document.addEventListener('click', playHeroVideo, { once: true });
+      document.addEventListener('touchstart', playHeroVideo, { once: true });
+    })();
+  </script>
+
   <script src="js/main.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/featured.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/motion.js"></script>
 </body>
+
 </html>
