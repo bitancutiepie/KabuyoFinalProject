@@ -195,8 +195,8 @@
       const isReserved = car.status === 'reserved' || car.status === 'sold';
 
       const reserveCta = isReserved
-        ? `<button type="button" class="compare-btn-waitlist" disabled>Join waitlist</button>`
-        : `<a href="reserve.html?carId=${encodeURIComponent(car.id)}" class="compare-btn-reserve">Reserve · ₱10,000</a>`;
+        ? `<span class="compare-btn-waitlist">${car.status === 'sold' ? 'Sold' : 'Currently reserved'}</span>`
+        : `<a href="reserve.html?carId=${encodeURIComponent(car.id)}" class="compare-btn-reserve">Reserve this car</a>`;
 
       colEl.innerHTML = `
         <div class="compare-vehicle-photo-wrap">

@@ -490,3 +490,20 @@ Management:
 - If a response shape here is wrong for your page, say so. The contract changes
   before your code, never after.
 - Branch off `dev`, one feature per branch, PR into `dev`.
+
+---
+
+## 13. Not implemented (by design)
+
+These appear in the PRD as future work and are **out of scope** for this build.
+There is no endpoint, no table, and no UI affordance for them, so do not add a
+button or a nav link that implies they exist.
+
+| Feature | Status | What to do instead |
+|---|---|---|
+| 360° interior/exterior viewer | not built | Use the gallery photos from `cars.image` / `car_images`. |
+| Facebook / Instagram inventory sync | not built | Inventory is edited in the admin dashboard only. The contact page links to Facebook; that is a link, not a sync. |
+| Online bidding / auctions | not built | Buyers reserve at a fixed listed price via `POST /api/reservations`. No bid flow exists. |
+
+If a stakeholder asks for one of these, treat it as a new feature request and
+open an issue — do not stub it behind `NOT_IMPLEMENTED`.
