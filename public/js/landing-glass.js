@@ -20,135 +20,7 @@
   // Gate hidden states on JS being alive.
   root.classList.add('lg-js');
 
-  /* ------------------------------------------------------------------------
-     1. Header condense
-     ------------------------------------------------------------------------ */
-  function initHeader() {
-    var header = document.getElementById('site-header');
-    if (!header) return;
-
-    var ticking = false;
-
-    function update() {
-      header.classList.toggle('is-scrolled', window.scrollY > 24);
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
-
-    update();
-  }
-
-  /* ------------------------------------------------------------------------
-     2. Mobile navigation
-     ------------------------------------------------------------------------ */
-  function initMobileNav() {
-    var toggle = document.getElementById('lg-nav-toggle');
-    var nav = document.getElementById('primary-nav');
-    if (!toggle || !nav) return;
-
-    function setOpen(open) {
-      toggle.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      nav.classList.toggle('nav-open', open);
-    }
-
-    toggle.addEventListener('click', function () {
-      setOpen(!nav.classList.contains('nav-open'));
-    });
-
-    nav.addEventListener('click', function (event) {
-      if (event.target.closest('a')) setOpen(false);
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') setOpen(false);
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!nav.classList.contains('nav-open')) return;
-      if (nav.contains(event.target) || toggle.contains(event.target)) return;
-      setOpen(false);
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 900) setOpen(false);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     3. Pointer-tracked glass refraction
-     ------------------------------------------------------------------------ */
-  function initSpotlight() {
-    if (reduceMotion) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    var cards = document.querySelectorAll(
-      '.car-card, .process-card, .lg-hero-card, .lg-sell-panel'
-    );
-
-    Array.prototype.forEach.call(cards, function (card) {
-      card.classList.add('lg-spotlight');
-
-      var frame = 0;
-      card.addEventListener('pointermove', function (event) {
-        if (frame) return;
-        frame = window.requestAnimationFrame(function () {
-          var rect = card.getBoundingClientRect();
-          var x = ((event.clientX - rect.left) / rect.width) * 100;
-          var y = ((event.clientY - rect.top) / rect.height) * 100;
-          card.style.setProperty('--lg-mx', x + '%');
-          card.style.setProperty('--lg-my', y + '%');
-          frame = 0;
-        });
-      }, { passive: true });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     4. Scroll reveals for the landing blocks
-     ------------------------------------------------------------------------ */
-  function initReveals() {
-    var extras = document.querySelectorAll(
-      '.process-copy, .lg-sell-panel, .lg-brand-label, .testimonials-header'
-    );
-
-    Array.prototype.forEach.call(extras, function (el, index) {
-      if (!el.classList.contains('lg-reveal')) el.classList.add('lg-reveal');
-      el.style.setProperty('--lg-i', String(index % 3));
-    });
-
-    var targets = document.querySelectorAll('.lg-rise, .lg-reveal');
-    if (!targets.length) return;
-
-    if (!('IntersectionObserver' in window)) {
-      Array.prototype.forEach.call(targets, function (el) {
-        el.classList.add('is-in');
-      });
-      return;
-    }
-
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-
-    Array.prototype.forEach.call(targets, function (el) {
-      observer.observe(el);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     5. Parallax — ambient, hero stack, sell mockup
-     ------------------------------------------------------------------------ */
+  /* 1. Parallax — ambient, hero stack (landing-specific) */
   function initParallax() {
     if (reduceMotion) return;
     if (!window.gsap || !window.ScrollTrigger) return;
@@ -156,8 +28,6 @@
     var gsap = window.gsap;
     gsap.registerPlugin(window.ScrollTrigger);
 
-    // Ambient container reacts to the pointer, not the scroll, so it feels
-    // like light sitting behind the page rather than a moving background.
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       var ambient = document.querySelector('.lg-ambient');
       if (ambient) {
@@ -205,14 +75,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Launch
-     ------------------------------------------------------------------------ */
   function start() {
-    initHeader();
-    initMobileNav();
-    initSpotlight();
-    initReveals();
     initParallax();
   }
 

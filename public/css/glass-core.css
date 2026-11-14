@@ -1,0 +1,669 @@
+/* ==========================================================================
+   KaBuyo — Glass core (shared chrome)
+   ==========================================================================
+   Loaded on EVERY page (landing first, then others) so the whole site shares
+   one glass language: ambient light field, layered glass surfaces, floating
+   header, glass buttons/cards/footer, reveal primitives, responsive nav.
+
+   Page-specific glass lives in <page>-glass.css and is loaded AFTER this file.
+   Nothing here adds or removes features — it is pure presentation.
+
+   `lg-*` class names are the shared glass primitives (kept for compatibility
+   with the landing page that was built first).
+   ========================================================================== */
+
+:root {
+  --lg-ink: #f6f7f8;
+  --lg-muted: #a8afb7;
+  --lg-dim: #7b828a;
+
+  --lg-glass-tint: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 38%,
+      rgba(255, 255, 255, 0.015) 62%,
+      rgba(255, 255, 255, 0.06) 100%);
+  --lg-glass-edge: rgba(255, 255, 255, 0.16);
+  --lg-glass-edge-strong: rgba(255, 255, 255, 0.28);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --lg-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    0 12px 28px -18px rgba(0, 0, 0, 0.8);
+  --lg-radius-lg: 28px;
+  --lg-radius-md: 20px;
+  --lg-blur: blur(22px) saturate(135%);
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-cyan: #8fd8ff;
+  --lg-violet: #b7a8ff;
+  --lg-amber: #ffcf9a;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient light field
+   -------------------------------------------------------------------------- */
+.lg-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s var(--lg-ease);
+}
+
+.site-revealed .lg-ambient {
+  opacity: 1;
+}
+
+.lg-orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.lg-orb--a {
+  width: 62vw;
+  height: 62vw;
+  max-width: 900px;
+  max-height: 900px;
+  top: -18vw;
+  right: -14vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(143, 216, 255, 0.16) 0%,
+      rgba(143, 216, 255, 0.06) 34%,
+      rgba(143, 216, 255, 0) 68%);
+  animation: lg-drift-a 24s ease-in-out infinite alternate;
+}
+
+.lg-orb--b {
+  width: 54vw;
+  height: 54vw;
+  max-width: 780px;
+  max-height: 780px;
+  top: 34%;
+  left: -20vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(183, 168, 255, 0.13) 0%,
+      rgba(183, 168, 255, 0.05) 36%,
+      rgba(183, 168, 255, 0) 70%);
+  animation: lg-drift-b 30s ease-in-out infinite alternate;
+}
+
+.lg-orb--c {
+  width: 46vw;
+  height: 46vw;
+  max-width: 660px;
+  max-height: 660px;
+  bottom: -16vw;
+  right: 4vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 207, 154, 0.10) 0%,
+      rgba(255, 207, 154, 0.04) 38%,
+      rgba(255, 207, 154, 0) 70%);
+  animation: lg-drift-c 34s ease-in-out infinite alternate;
+}
+
+@keyframes lg-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-4%, 6%, 0) scale(1.08); }
+}
+
+@keyframes lg-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(5%, -5%, 0) scale(0.96); }
+}
+
+@keyframes lg-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-6%, -4%, 0) scale(1.1); }
+}
+
+.lg-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
+}
+
+.lg-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+
+/* --------------------------------------------------------------------------
+   Glass primitives
+   -------------------------------------------------------------------------- */
+.lg-glass {
+  position: relative;
+  background: var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0) 26%,
+      rgba(255, 255, 255, 0) 72%,
+      rgba(255, 255, 255, 0.06) 100%);
+  opacity: 0.7;
+}
+
+.lg-spotlight {
+  position: relative;
+}
+
+.lg-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(340px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 38%,
+      transparent 70%);
+}
+
+.lg-spotlight:hover::after {
+  opacity: 1;
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .lg-glass,
+  .site-header,
+  .header-container,
+  .car-card,
+  .process-card,
+  .testimonial-card,
+  .hero-filter-bar {
+    background: #14161a;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Floating glass header
+   -------------------------------------------------------------------------- */
+.site-header {
+  height: auto;
+  padding: 16px 24px 0;
+  background: transparent;
+  border-bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: padding 0.4s var(--lg-ease);
+}
+
+.site-header.is-scrolled {
+  padding-top: 10px;
+}
+
+.header-container {
+  position: relative;
+  max-width: 1280px;
+  width: 100%;
+  height: 68px;
+  padding: 0 10px 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: height 0.4s var(--lg-ease), background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.site-header.is-scrolled .header-container {
+  height: 58px;
+  background: linear-gradient(145deg,
+      rgba(18, 20, 24, 0.82) 0%,
+      rgba(18, 20, 24, 0.66) 100%);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 1), var(--lg-highlight);
+}
+
+.header-container::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 42%);
+  opacity: 0.8;
+}
+
+.brand-logo {
+  position: relative;
+  z-index: 1;
+  gap: 10px;
+}
+
+.brand-logo img {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+
+.brand-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.site-nav {
+  position: relative;
+  z-index: 1;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.site-nav a {
+  position: relative;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: #b9c0c7;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.site-nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.site-nav a.active {
+  color: #0c0d0f;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+  box-shadow: 0 6px 18px -8px rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.header-actions {
+  position: relative;
+  z-index: 1;
+  gap: 10px;
+}
+
+.btn-pill-auth {
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.btn-pill-auth:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px -14px rgba(255, 255, 255, 0.35);
+}
+
+/* Mobile menu trigger */
+.glass-nav-toggle {
+  display: none;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.glass-nav-toggle-bar {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 0.3s var(--lg-ease), opacity 0.3s ease;
+}
+
+.glass-nav-toggle.is-open .glass-nav-toggle-bar:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.glass-nav-toggle.is-open .glass-nav-toggle-bar:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   Glass buttons (shared)
+   -------------------------------------------------------------------------- */
+.btn-browse,
+.btn-dashboard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  transition: transform 0.3s var(--lg-ease), box-shadow 0.3s var(--lg-ease);
+}
+
+.btn-browse {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%);
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+
+.btn-dashboard {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 34px -22px #000;
+  font-weight: 500;
+}
+
+.btn-browse::after,
+.btn-dashboard::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: left 0.7s var(--lg-ease);
+  pointer-events: none;
+}
+
+.btn-browse::after {
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+}
+
+.btn-browse:hover,
+.btn-dashboard:hover {
+  transform: translateY(-2px);
+}
+
+.btn-browse:hover::after,
+.btn-dashboard:hover::after {
+  left: 130%;
+}
+
+/* --------------------------------------------------------------------------
+   Vehicle cards (shared, used on cars + landing)
+   -------------------------------------------------------------------------- */
+.car-card {
+  min-height: 518px;
+  border-radius: 24px;
+  padding: 16px;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.025) 42%,
+      rgba(12, 13, 16, 0.5) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.45s var(--lg-ease), border-color 0.35s ease, box-shadow 0.45s var(--lg-ease);
+}
+
+.car-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 48px 80px -36px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 60px -20px rgba(143, 216, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.car-image-container {
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.car-image-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%, rgba(0, 0, 0, 0.3) 100%);
+  pointer-events: none;
+}
+
+.car-specs-grid {
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.btn-card-details {
+  height: 42px;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.25s ease, border-color 0.25s ease, letter-spacing 0.25s ease;
+}
+
+.btn-card-details:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+/* --------------------------------------------------------------------------
+   Section primitives (shared)
+   -------------------------------------------------------------------------- */
+.lg-section {
+  position: relative;
+}
+
+.lg-section::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(1000px, 84%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  pointer-events: none;
+}
+
+.section-subtitle-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #c3cad1;
+  letter-spacing: 0.22em;
+}
+
+.section-link {
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease, background 0.3s ease;
+}
+
+.section-link:hover {
+  transform: translateX(4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Glass footer
+   -------------------------------------------------------------------------- */
+.lg-footer {
+  position: relative;
+  padding: 30px var(--section-padding-x) 34px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.7) 0%, rgba(8, 9, 11, 0.95) 100%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.lg-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(760px, 80%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+}
+
+.figma-footer-container {
+  justify-content: center;
+  text-align: center;
+  letter-spacing: 0.08em;
+  color: #7c848c;
+}
+
+/* --------------------------------------------------------------------------
+   Reveal primitives
+   -------------------------------------------------------------------------- */
+.lg-js .lg-rise {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 1s var(--lg-ease), transform 1s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 90ms);
+  will-change: opacity, transform;
+}
+
+.lg-js .lg-rise.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lg-js .lg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition: opacity 0.9s var(--lg-ease), transform 0.9s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 80ms);
+}
+
+.lg-js .lg-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-js .lg-rise,
+  .lg-js .lg-reveal,
+  .lg-js .lg-rise.is-in,
+  .lg-js .lg-reveal.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lg-orb,
+  .lg-hero-card,
+  .lg-scroll-cue-line::after {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive chrome
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .glass-nav-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 8px;
+    right: 8px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(22, 24, 29, 0.985) 0%, rgba(11, 12, 16, 0.985) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 1);
+  }
+
+  .site-nav.nav-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    padding: 13px 16px;
+    border-radius: 14px;
+  }
+
+  .site-nav a.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    padding: 12px 14px 0;
+  }
+
+  .header-container {
+    height: 60px;
+    padding: 0 8px 0 16px;
+  }
+
+  .brand-name {
+    font-size: 18px;
+  }
+
+  .btn-pill-auth {
+    height: 38px;
+    padding-left: 14px;
+  }
+
+  .btn-pill-auth-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .btn-pill-auth-text {
+    font-size: 13px;
+  }
+}
