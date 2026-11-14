@@ -18,9 +18,20 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/compare.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/glass-core.css">
+  <link rel="stylesheet" href="css/compare-glass.css">
 </head>
 
 <body class="compare-page-body">
+
+  <!-- Ambient light field (decorative) -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+    <span class="lg-grid-lines"></span>
+    <span class="lg-noise"></span>
+  </div>
 
   <!-- Master Top Navigation (Figma 8029:785) -->
   <header class="compare-header-nav">
@@ -305,8 +316,8 @@
   </section>
 
   <!-- Master Footer (Figma 8032:400) -->
-  <footer class="compare-footer">
-    <div class="compare-footer-inner">
+  <footer class="lg-footer">
+    <div class="figma-footer-container">
       <p>© 2026 KaBuyO Automotive Inc. All rights reserved.</p>
     </div>
   </footer>
@@ -317,6 +328,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/glass-interactions.js"></script>
   <script src="js/compare.js"></script>
   <script src="js/transitions.js"></script>
   <script src="js/motion.js"></script>
