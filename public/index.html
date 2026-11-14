@@ -18,9 +18,10 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/landing-glass.css">
 </head>
 
-<body>
+<body class="landing-page">
 
   <!-- Fullscreen Video Intro -->
   <div id="loading-screen" class="video-loader">
@@ -32,15 +33,24 @@
 
   <div class="main-site-content" id="main-site">
 
-    <!-- Site Header (Figma Node 7948:587) -->
-    <header class="site-header">
+    <!-- Ambient light field (decorative) -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+      <span class="lg-grid-lines"></span>
+      <span class="lg-noise"></span>
+    </div>
+
+    <!-- Site Header -->
+    <header class="site-header" id="site-header">
       <div class="header-container">
         <a href="index.html" class="brand-logo" id="header-logo">
           <img src="assets/logo.png" alt="KaBuyo Logo">
           <span class="brand-name">KaBuyo</span>
         </a>
 
-        <nav class="site-nav" aria-label="Main Navigation">
+        <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
           <a href="index.html" class="active" id="nav-home">Home</a>
           <a href="cars.html" id="nav-cars">Buy Cars</a>
           <a href="sell.html" id="nav-sell">Sell Your Car</a>
@@ -54,6 +64,10 @@
               <span class="material-symbols-outlined">person</span>
             </div>
           </a>
+          <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="lg-nav-toggle-bar"></span>
+            <span class="lg-nav-toggle-bar"></span>
+          </button>
         </div>
       </div>
     </header>
@@ -69,17 +83,23 @@
           <div class="hero-vignette"></div>
         </div>
 
+        <div class="lg-hero-stage">
         <div class="hero-content">
-          <h1 class="hero-title">
+          <div class="lg-hero-eyebrow lg-rise" style="--lg-i:0">
+            <span class="lg-live-dot" aria-hidden="true"></span>
+            Batangas &middot; CJM Auto Garage &middot; Curated Inventory
+          </div>
+
+          <h1 class="hero-title lg-rise" style="--lg-i:1">
             DRIVE YOUR DREAM
             <span class="bold-line">CAR HOME TODAY</span>
           </h1>
 
-          <p class="hero-description">
+          <p class="hero-description lg-rise" style="--lg-i:2">
             Find your perfect ride or get the best cash offer for your car today &mdash;right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.
           </p>
 
-          <div class="hero-buttons">
+          <div class="hero-buttons lg-rise" style="--lg-i:3">
             <a href="cars.html" class="btn-browse" id="btn-browse-cars" style="text-decoration: none;">
               <img src="assets/icon-browse.svg" class="btn-icon" alt="" aria-hidden="true">
               <span>Browse Cars</span>
@@ -91,8 +111,43 @@
           </div>
         </div>
 
+        <!-- Floating glass fact stack (decorative) -->
+        <aside class="lg-hero-stack" aria-hidden="true">
+          <div class="lg-hero-card lg-hero-card--main lg-glass">
+            <span class="lg-card-kicker">THE KABUYO PROMISE</span>
+            <span class="lg-card-metric">48<span class="lg-card-unit">HR</span></span>
+            <span class="lg-card-label">Exclusive online hold</span>
+            <span class="lg-card-rule"></span>
+            <span class="lg-card-note">Reserve a vehicle and the listing is locked to you while paperwork clears.</span>
+          </div>
+
+          <div class="lg-hero-card lg-hero-card--float-a lg-glass">
+            <span class="material-symbols-outlined lg-card-icon">verified</span>
+            <div>
+              <span class="lg-card-kicker">INSPECTION</span>
+              <span class="lg-card-value">180-point dossier</span>
+            </div>
+          </div>
+
+          <div class="lg-hero-card lg-hero-card--float-b lg-glass">
+            <span class="material-symbols-outlined lg-card-icon">location_on</span>
+            <div>
+              <span class="lg-card-kicker">FLAGSHIP</span>
+              <span class="lg-card-value">Sta. Teresita, Batangas</span>
+            </div>
+          </div>
+        </aside>
+
+        <span class="lg-hero-halo" aria-hidden="true"></span>
+
+        <a href="#brands" class="lg-scroll-cue" aria-label="Scroll to explore">
+          <span class="lg-scroll-cue-line" aria-hidden="true"></span>
+          <span>Explore</span>
+        </a>
+      </div>
+
         <!-- Hero Filter Bar (Figma Node 7948:528 & Components 7864:37, 7864:78, 7864:115) -->
-        <div class="hero-filter-bar" id="hero-filter">
+        <div class="hero-filter-bar lg-glass lg-rise" id="hero-filter" style="--lg-i:4">
           <!-- Dropdown 1: Budget Cap -->
           <div class="custom-filter-dropdown" id="dropdown-budget-container">
             <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-budget" aria-haspopup="listbox" aria-expanded="false">
@@ -241,6 +296,7 @@
 
       <!-- Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) -->
       <section class="brand-strip-section" id="brands">
+        <div class="lg-brand-label" aria-hidden="true"><span></span>TRUSTED MARQUES<span></span></div>
         <div class="brand-strip-container" id="brand-strip">
           <a class="brand-tag" href="cars.html?make=Isuzu">
             <span>ISUZU</span>
@@ -306,7 +362,7 @@
       <div class="page-bg-center">
 
       <!-- Section 3: Featured Cars (Node 48:812) -->
-      <section class="featured-section" id="cars">
+      <section class="featured-section lg-section" id="cars">
         <div class="section-header">
           <div class="section-title-wrap">
             <div class="section-subtitle-tag">CURATED COLLECTION</div>
@@ -326,7 +382,7 @@
       </section>
 
       <!-- Section 5: How It Works / Proven Process (Figma Node 7948:220) -->
-      <section class="process-section" id="process">
+      <section class="process-section lg-section" id="process">
         <div class="process-layout">
           <div class="process-copy">
             <div class="headline-hollow">HOW CARBUYO WORKS</div>
@@ -369,7 +425,7 @@
       </section>
 
       <!-- Section 9: Testimonials / Stories (Figma Node 7948:365) -->
-      <section class="testimonials-section" id="testimonials">
+      <section class="testimonials-section lg-section" id="testimonials">
         <div class="testimonials-header">
           <h2 class="section-title">Stories from Our Customers</h2>
           <p class="section-desc">Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.</p>
@@ -474,7 +530,8 @@
 
       <!-- Section 10: Sell Your Car (Figma Node 8029:766) -->
       <section class="sell-cta" id="sell">
-        <div class="sell-cta-inner">
+        <div class="sell-cta-inner lg-sell-panel lg-glass">
+          <span class="lg-sell-badge" aria-hidden="true"><span class="material-symbols-outlined">sell</span>Consignment</span>
           <div class="sell-cta-copy">
             <h2 class="sell-cta-title">READY TO SELL<br>YOUR CAR?</h2>
             <p class="sell-cta-desc">
@@ -494,7 +551,7 @@
     </div><!-- /.page-wrapper -->
 
     <!-- Site Footer (Figma Node 7948:540) -->
-    <footer class="figma-footer">
+    <footer class="figma-footer lg-footer">
       <div class="figma-footer-container">
         <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
       </div>
@@ -558,6 +615,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/transitions.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/landing-glass.js"></script>
 </body>
 
 </html>
