@@ -1190,8 +1190,10 @@
 }
 
 .landing-page .sell-cta-phone {
-  border-radius: 26px;
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 1);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
 }
 
 /* --------------------------------------------------------------------------
