@@ -407,40 +407,6 @@
   z-index: 3;
 }
 
-.lg-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 22px;
-  padding: 8px 15px 8px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.055);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #d7dce1;
-}
-
-.lg-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #9be7b8;
-  box-shadow: 0 0 0 4px rgba(155, 231, 184, 0.14), 0 0 14px rgba(155, 231, 184, 0.8);
-  animation: lg-pulse 3.4s ease-in-out infinite;
-}
-
-@keyframes lg-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.86); }
-}
-
 .landing-page .hero-title {
   font-size: clamp(44px, 4.9vw, 72px);
   line-height: 0.98;
@@ -1298,7 +1264,6 @@
 
   .lg-orb,
   .lg-hero-card,
-  .lg-live-dot,
   .lg-scroll-cue-line::after {
     animation: none !important;
   }
