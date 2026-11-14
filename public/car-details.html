@@ -18,21 +18,32 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/car-details.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/glass-core.css">
+  <link rel="stylesheet" href="css/car-details-glass.css">
 </head>
 
 <body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
 
   <div class="main-site-content site-revealed">
 
+    <!-- Ambient light field (decorative) -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+      <span class="lg-grid-lines"></span>
+      <span class="lg-noise"></span>
+    </div>
+
     <!-- Header Navigation -->
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="header-container">
         <a href="index.html" class="brand-logo" id="header-logo">
           <img src="assets/logo.png" alt="KaBuyo Logo">
           <span class="brand-name">KaBuyo</span>
         </a>
 
-        <nav class="site-nav" aria-label="Main Navigation">
+        <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
           <a href="index.html">Home</a>
           <a href="cars.html" class="active">Buy Cars</a>
           <a href="sell.html">Sell Your Car</a>
@@ -40,6 +51,10 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
           <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <span>My Account</span>
             <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
@@ -408,8 +423,10 @@
     </main>
 
     <!-- Footer -->
-    <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9ca3af; font-family: var(--font-label);">
-      <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+    <footer class="lg-footer">
+      <div class="figma-footer-container">
+        <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+      </div>
     </footer>
 
     <!-- Review Submission Modal -->
@@ -465,6 +482,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/glass-interactions.js"></script>
   <script src="js/car-details.js"></script>
   <script src="js/transitions.js"></script>
   <script src="js/motion.js"></script>

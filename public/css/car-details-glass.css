@@ -1,0 +1,342 @@
+/* ==========================================================================
+   KaBuyo — Car details page · Glassmorphism 2.0
+   ========================================================================== */
+
+/* Headline banner */
+.detail-headline {
+  padding: 32px var(--section-padding-x) 24px;
+}
+
+.detail-headline-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+}
+
+.detail-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  background: linear-gradient(105deg, #ffffff 0%, #dfe3e8 60%, #9aa1a9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.detail-price {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Gallery stage */
+.editorial-gallery-stage {
+  border-radius: 22px;
+  border: 1px solid var(--lg-glass-edge);
+  background: rgba(12, 13, 16, 0.5);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  overflow: hidden;
+}
+
+.editorial-stage-viewport {
+  background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+}
+
+.editorial-stage-viewport img {
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.6));
+}
+
+.editorial-angle-bar {
+  background: rgba(12, 14, 18, 0.7);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.angle-selector-chip {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease;
+}
+
+.angle-selector-chip:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.angle-selector-chip.is-active {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+  color: #0b0c0e;
+  border-color: #ffffff;
+}
+
+#cd-thumbs img,
+#cd-thumbs > div {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.25s ease, transform 0.25s var(--lg-ease);
+}
+
+#cd-thumbs img:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Action card */
+.detail-action-card {
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  padding: 24px 22px;
+}
+
+.detail-showroom-card {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Specs */
+.detail-specs {
+  margin-top: 36px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background: var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+}
+
+.detail-specs-head h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.detail-specs-head span {
+  color: #9aa1a9;
+  font-size: 12px;
+}
+
+/* Inspection dossier */
+.inspection-dossier-card {
+  margin-top: 36px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(183, 168, 255, 0.12) 0%, rgba(183, 168, 255, 0) 55%),
+    var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  padding: 28px;
+}
+
+.inspection-item {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease;
+}
+
+.inspection-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.inspection-verified-tag {
+  border-radius: 999px;
+  background: rgba(46, 204, 113, 0.12);
+  border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+/* Financing calc */
+.detail-calc {
+  margin-top: 36px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background: var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+}
+
+.detail-calc-results {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Inclusions cards */
+.detail-inclusions > div:last-child > div {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease;
+  overflow: hidden;
+}
+
+.detail-inclusions > div:last-child > div:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.detail-inclusions > div:last-child > div > div:first-child {
+  overflow: hidden;
+}
+
+/* Condition report */
+.detail-condition {
+  margin-top: 36px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background: var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+}
+
+#cd-facts > div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Reviews */
+.detail-reviews-section {
+  margin-top: 48px;
+}
+
+#cd-reviews-list > div {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Similar inventory */
+#cd-similar > div,
+#cd-similar .car-card {
+  border-radius: 18px;
+}
+
+/* Review modal */
+.review-modal-card {
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(16, 18, 22, 0.92);
+  border: 1px solid var(--lg-glass-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 1), var(--lg-highlight);
+}
+
+#review-modal-backdrop {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .detail-headline-inner {
+    padding: 22px 24px;
+  }
+
+  main.main-content-layout > div[style*="grid-template-columns: 1.35fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .detail-inclusions > div:last-child > div[style*="grid-template-columns"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-headline {
+    padding: 20px 16px 16px;
+  }
+
+  .detail-headline-inner {
+    padding: 18px 18px;
+  }
+
+  .detail-specs,
+  .inspection-dossier-card,
+  .detail-calc,
+  .detail-condition {
+    padding: 20px 18px;
+    margin-top: 24px;
+  }
+
+  .detail-inclusions > div:last-child > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  #cd-similar {
+    grid-template-columns: 1fr !important;
+  }
+
+  #cd-thumbs {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  #cd-facts {
+    grid-template-columns: 1fr !important;
+  }
+
+  .detail-calc > div[style*="grid-template-columns: repeat(3"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inventory-card,
+  .inspection-item,
+  .detail-inclusions > div:last-child > div {
+    transition: none !important;
+    transform: none !important;
+  }
+}
