@@ -28,13 +28,20 @@ Source of truth: `public/css/landing-glassv2.css` + `public/css/glass-core.css`.
 | Token | Value |
 |---|---|
 | `--lg-ink` | `#f6f7f8` |
-| `--lg-muted` | `#a8afb7` |
-| `--lg-dim` | `#7b828a` |
+| `--lg-muted` | `#a8afb7` (`.landing-page`: `#c9cfd6`) |
+| `--lg-dim` | `#7b828a` (`.landing-page`: `#a3aab1`) |
 | `--lg-cyan` | `#8fd8ff` |
 | `--lg-violet` | `#b7a8ff` |
 | `--lg-amber` | `#ffcf9a` |
 | `--lg-rose` | `#ff9ec7` |
 | `--lg-mint` | `#9cf0d1` |
+
+> [!IMPORTANT]
+> The shipped interface is **monochrome**. The cyan / violet / amber / rose / mint tokens remain defined for the landing experiment, but the current pages use white and grey only: no rainbow accents, no coloured status pills, no gradient text. Treat the accent tokens as reserved, not as a palette to reach for.
+>
+> The base muted/dim values above are also below what glass can carry. Inside `.landing-page` they are raised to `#c9cfd6` / `#a3aab1`, and per-page overlays set their own tiers — use §5.1, not this table, when choosing text colour.
+
+
 
 ### Surface
 | Token | Value |
@@ -154,6 +161,24 @@ Revealed via IntersectionObserver (`.is-in`).
 }
 ```
 
+### 5.1 Contrast tiers (shipped)
+
+Glass lowers contrast, so text colour is chosen against the surface it actually sits on, not against pure black. The site uses four tiers:
+
+| Tier | Colour | Used for |
+|---|---|---|
+| Value | `#ffffff` | Numbers, prices, active labels, headings |
+| Label | `#b6bdc4` | Field labels, small tracked uppercase labels |
+| Body | `#b3bac1` | Paragraphs, descriptions, hints |
+| Note | `#a2aab2` | Footnotes, timestamps, metadata, footer |
+
+Rules that came out of the audit:
+
+- Body copy must clear roughly **4.5:1** against the tint it sits on. `#9aa2aa` and below failed at these tint levels — do not reintroduce them.
+- Small tracked labels are **10.5px minimum**. 9.5px uppercase with letter-spacing is unreadable on glass regardless of colour.
+- Placeholders sit one tier below body copy so they still read as empty, but never below `#9aa2aa`.
+- Hierarchy is carried by weight and size, not by dropping contrast further. No tier goes below note level.
+
 ## 6. JS Contract
 
 - Add `html.lg-js` class as early as possible (gates hidden states).
@@ -162,20 +187,28 @@ Revealed via IntersectionObserver (`.is-in`).
 
 ## 7. Iconography
 
-Library: **Phosphor** (`@phosphor-icons/web`). Use light/thin weights for etched-glass look:
+Library: **Phosphor** (`@phosphor-icons/web`, loaded from unpkg in each page `<head>`). The shipped site uses the default regular weight, written as a `<span>` so it inherits text styles:
+
 ```html
-<i class="ph ph-<name> ph-light lg-icon"></i>
+<span class="ph ph-<name>" aria-hidden="true"></span>
 ```
-Color contrast: dark icons on light/white buttons, light icons on dark/glass buttons.
+
+- Icons are **decorative**: always `aria-hidden="true"`, never the only label.
+- Inside a button, the icon is the **first child**, before the label text, and the button is `display: inline-flex; align-items: center; gap: 8px`.
+- Colour contrast: dark icon on white/light buttons, white icon on glass/dark buttons. An icon that inherits a text colour will disappear on a mismatched surface — set it explicitly.
+- Material Symbols is legacy. Do not add a new one; convert the control to Phosphor while you are in it.
+- Verify a name exists in `@phosphor-icons/web@2.1.1` before using it (`.ph.ph-<name>:before` must be in the regular `style.css`). Phosphor 2 renamed many 1.x names.
 
 ## 8. Reimplementation Checklist
 
 - [ ] Include `glass-core.css` (shared tokens + primitives) on every page.
-- [ ] Add ambient field markup (`.lg-ambient`).
+- [ ] Add ambient field markup (`.lg-ambient` + three `.lg-orb`).
 - [ ] Use `.lg-glass` / `.lg-spotlight` / `.lg-rise` primitives.
 - [ ] Load `glass-interactions.js` for interactions.
-- [ ] Add Phosphor script + `.lg-icon` styling.
+- [ ] Add the Phosphor script, convert icons, set explicit icon colours.
+- [ ] Add `page-transitions.css` and the `kb-vt` head flag.
 - [ ] Audit `::before` usage before applying edge ring.
+- [ ] Check text against the contrast tiers in §5.1.
 - [ ] Test reduced-motion / reduced-transparency / no-backdrop-filter fallbacks.
 - [ ] Verify responsive breakpoints (1180/1024/900/768/600).
 
@@ -183,9 +216,65 @@ Color contrast: dark icons on light/white buttons, light icons on dark/glass but
 
 | File | Role |
 |---|---|
-| `public/css/glass-core.css` | Shared 2.0 tokens + primitives (all pages) |
-| `public/css/landing-glassv2.css` | Landing-specific layout + overrides |
-| `public/css/*-glass.css` | Per-page glass overrides |
-| `public/js/glass-interactions.js` | Shared interactions |
+| `public/css/styles.css` | Base tokens, layout primitives, shared components |
+| `public/css/glass-core.css` | Shared 2.0 tokens + primitives (every page) |
+| `public/css/motion.css` | Reveal/entrance motion shared across pages |
+| `public/css/landing-glassv2.css` | Landing layout, hero, ambient twist |
+| `public/css/cars-glass.css` | Catalog: filter sidebar, card grid |
+| `public/css/car-details-glass.css` | Detail showroom layout |
+| `public/css/compare-glass.css` | Comparison board |
+| `public/css/sell-glass.css` | Consignment dossier: hero, rail, step cards, fields |
+| `public/css/contact-glass.css` | Concierge: channels, map card, FAQ, CTA |
+| `public/css/admin-glass.css` | Dashboard surfaces and charts |
+| `public/css/page-transitions.css` | Cross-document View Transitions + fallback fade |
+| `public/js/glass-interactions.js` | Header condense, mobile nav, spotlight, reveals |
 | `public/js/landing-glass.js` | Landing parallax |
+| `public/js/sell-flow.js` | Sell progress rail (`is-active` / `is-done`) |
+| `public/js/transitions.js` | Transition orchestration, prefetch, nav guard |
+| `public/js/motion.js` | Scroll reveals gated on transition arrival |
 | `DESIGN.md` | This document |
+
+## 10. Per-page overlays and required load order
+
+A page's base stylesheet owns structure; the glass overlay owns appearance. Never merge the two.
+
+```html
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/<page>.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/glass-core.css">
+<link rel="stylesheet" href="css/<page>-glass.css">
+<link rel="stylesheet" href="css/page-transitions.css">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+```
+
+Rules:
+
+- Overlays **add**, they do not delete. A `<page>.css` rule is superseded by a later overlay rule, never removed.
+- An overlay may re-group layout *inside* a section (splitting a mega-card into sub-cards, moving a list into a rail). It must not change the page's data contract, IDs other scripts query, or form field names.
+- Transition rules load last so specificity conflicts resolve in their favour.
+- Page-specific JS is a separate file (`<page>.js`), and anything that only decorates scroll position is its own small file (`sell-flow.js`) so a failure there cannot break the form.
+
+## 11. Page transitions
+
+Native cross-document View Transitions, with a CSS fallback for browsers without them.
+
+```css
+@view-transition { navigation: auto; }
+```
+
+- The `kb-vt` class is added by an inline head script when `'onpageswap' in window`, so CSS can feature-detect without JS running first.
+- `transitions.js` intercepts same-origin link clicks, prefetches the destination, guards against double navigation, and lets the browser perform the actual navigation — URLs and history are never replaced by JS.
+- `motion.js` holds scroll reveals until the arrival transition ends, so new content does not animate underneath a running transition.
+- Motion is one continuous upward move: the old page stays opaque and drifts up (`~380ms`), the new page fades (`~60%` of the duration) and rises. Backdrop is `#0b0c0e`; `mix-blend-mode: normal`.
+- **No `view-transition-name` on the navbar or logo.** Shared nav elements were tried and removed: the nav pill rescaled between pages, blew up on HiDPI, and bled across the header. The nav crossfades with the root and reads as static because it occupies the same slot every time.
+- Only `opacity` and `transform` are animated. Everything respects `prefers-reduced-motion`.
+
+## 12. Third-party embeds
+
+- **Google Maps (contact page).** Use the no-key embed endpoints — `maps.google.com/maps?q=<lat>,<lng>&z=17&output=embed`. The `/maps/@lat,lng,.../data=...` viewer URL responds with `X-Frame-Options: SAMEORIGIN` and cannot be iframed; link to it with `target="_blank"` instead.
+- Keep a solid `background` on the embed's frame so the card does not flash white while the iframe paints.
+- Use `loading="lazy"` and a descriptive `title`. Give the frame a `filter: grayscale()` treatment if the palette must stay monochrome — the map stays fully interactive.
+- **Never overlay the map's logo or attribution.** Google's policy requires it visible. Put your own labels and controls in a bar beneath the embed, not floating on top of it.
+

@@ -1,7 +1,7 @@
 # KaBuyo Backend — Build Progress
 
 **Live checklist.** This file is updated as work lands, so you can watch it tick.
-Branch: `feat/api-reservations` · Target: `dev`
+Status: all phases merged into `dev`. Last shipped: `b757198` (frontend design system).
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
@@ -33,8 +33,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] `cars.html` grid renders from `GET /api/cars` (`js/cars.js`); the six
       hand-written cards are gone, so a car added in the console appears here
 - [x] URL filters (`?make=&bodyType=&budget=`) reach the sidebar on load
-- [!] `car-details.html` still shows one fixed car — the grid now links with
-      `?carId=`, so that page only needs to read the parameter
+- [x] `car-details.html` reads `?carId=` and renders `GET /api/cars/:id` — headline,
+      price, specs and reviews (`js/car-details.js`)
 
 ## Phase 2 — Auth ✅ DONE
 
@@ -61,8 +61,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] `reservation-confirmation.html` renders from `?ref=` with a real countdown · new `js/reservation-confirmation.js`
 - [x] `my-reservations.js` reads the API (815 → ~600 lines, no localStorage)
 - [x] Revenue view now counts completed reservations instead of receipt rows
-- [!] `car-details.html` / `compare.html` still link to `reserve.html` without
-      `?carId=` — they fall back to car 1 until those pages pass the id
+- [x] `car-details.html` / `compare.html` now pass `?carId=` into `reserve.html`
+      (closed in Phase 8 — the detail page was still static when Phase 3 landed)
 
 ## Phase 4 — Sell submissions ✅ DONE
 
@@ -92,24 +92,83 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Phase 7 — Hardening ✅ DONE
 
-- [x] `scripts/check.js` — parses every shipped JS file (46 today)
+- [x] `scripts/check.js` — parses every shipped JS file (77 today)
 - [x] `npm test` = `check` + `smoke`
 - [x] GitHub Actions CI — parse check always; smoke when DB secrets exist
 - [x] Postman collection — 28 requests, cookie jar handles the session
 - [x] Released to `main`
 
+## Phase 8 — Frontend design system ✅ DONE
+
+Glassmorphism 2.0 rolled out across the whole site, plus the page-level work
+that had been deferred since Phase 3. Documentation: `DESIGN.md`.
+
+**Shared foundation**
+
+- [x] `public/css/glass-core.css` — `--lg-*` tokens, registered properties,
+      `.lg-glass` / `.lg-spotlight` / `.lg-ambient` / `.lg-orb` primitives,
+      header and nav chrome
+- [x] Convention: a page never forks a token. Its own look lives in
+      `public/css/<page>-glass.css` as an overlay on `<page>.css`
+- [x] Required `<head>` order documented and applied — `styles.css` →
+      `<page>.css` → `motion.css` → `glass-core.css` → `<page>-glass.css` →
+      `page-transitions.css`
+- [x] `public/js/glass-interactions.js` — header condense, mobile nav,
+      pointer-tracked spotlight, reveal observer
+
+**Page transitions**
+
+- [x] `public/css/page-transitions.css` — native cross-document View Transitions
+      (`@view-transition { navigation: auto }`) with a CSS fade fallback
+- [x] Inline head script adds `html.kb-vt` so CSS can feature-detect
+- [x] `public/js/transitions.js` — prefetch, double-navigation guard, leaves the
+      real navigation and history to the browser
+- [x] `public/js/motion.js` — scroll reveals wait for the arrival transition
+- [x] Nav shared elements deliberately **not** used: the pill rescaled between
+      pages and bled across the header, so the navbar has no
+      `view-transition-name` and simply crossfades
+
+**Per-page work**
+
+- [x] Landing (`landing-glassv2.css`), catalog (`cars-glass.css`), detail
+      (`car-details-glass.css`), compare (`compare-glass.css`)
+- [x] Sell page rebuilt as a consignment dossier — `sell-glass.css`,
+      `sell-flow.js`, sticky progress rail, four step cards
+- [x] Contact page rebuilt as a concierge panel — `contact-glass.css`, three
+      channel cards, sticky FAQ + contact card, glass CTA
+- [x] Admin surfaces and charts — `admin-glass.css`
+- [x] Phosphor icons replace Material Symbols on every page; every control gets
+      an icon left of its label with a contrasting colour
+
+**Fixes that came out of the rollout**
+
+- [x] Contrast pass: muted text raised to the four documented tiers
+      (`#ffffff` → `#b6bdc4` → `#b3bac1` → `#a2aab2`), small tracked labels
+      lifted to a 10.5px minimum
+- [x] `car-details.html` now reads `?carId=` and renders `GET /api/cars/:id`
+- [x] `compare.html` passes `?carId=` into the reserve links
+- [x] Contact map: static screenshot replaced with a live Google Maps embed on
+      the no-key `output=embed` endpoint (the `/maps/@…/data=…` viewer URL sends
+      `X-Frame-Options: SAMEORIGIN` and cannot be framed)
+
 ---
 
-## What is left (front end only — every endpoint is live)
+## What is left
 
-The only known gaps. All three are page-local: no server or shared file needs to
-change, and the API already returns everything each page needs.
+Every endpoint is live and wired. One page-level gap remains, and it is a
+product decision rather than missing code.
 
 | Task | Files | What to do |
 |---|---|---|
-| Make the detail page follow the link | `public/car-details.html`, `public/js/car-details.js` (new) | Cards now link to `car-details.html?carId=N`. Read the parameter and render `GET /api/cars/:id` — title, price, specs, gallery, and the reviews list from `GET /api/cars/:id/reviews`. |
-| Reserve links should pass the car | `public/compare.html` | `reserve.html?carId=N`. The reserve page already renders whatever car the id points at; without it, it falls back to car 1. |
-| Wire the remaining forms | `public/contact.html`, `public/test-drive.html` | `POST /api/inquiries` and `POST /api/test-drives` are live and accept the field names already in the markup. Show `error.fields` inline. |
+| Contact inquiries form | `public/contact.html` (+ `public/js/contact.js`) | The redesigned contact page is concierge-only by design — it has no `<form>`. `POST /api/inquiries` and `KabuyoApi.inquiries.create` are live and nothing calls them. Add a form when a written-message channel is wanted, and show `error.fields` inline. |
+
+Not gaps, by design:
+
+- The contact page links out to Google Maps for Street View instead of embedding
+  it; the interactive `output=embed` iframe is the only frameable form.
+- Admin "delete" hides a car (`status = 'hidden'`). There is no hard delete.
+- `docs/API.md` still documents `/api/inquiries`; the endpoint is correct, it
+  just has no caller.
 
 Rule of thumb: if a page needs a new field in a response, ask first — the
 contract in `docs/API.md` changes before the code does.
@@ -148,3 +207,13 @@ contract in `docs/API.md` changes before the code does.
 | +75m | Server boots, 25/25 smoke assertions pass, `docs/API.md` published |
 | Phase 2 | Auth live; 42/42 smoke assertions pass |
 | Phase 3 | Reservations live; 66/66 smoke assertions pass |
+| Phase 4 | Consignment live; multipart upload + server-side commission verified |
+| Phase 5 | Admin dashboard live; 8 KPIs + 5 chart feeds, review moderation proven |
+| Phase 6 | Inquiries / test drives / reviews live; 112/112 smoke assertions pass |
+| Phase 7 | CI green; Postman collection (28 requests) published |
+| Phase 8 | `glass-core.css` tokens + per-page overlays across all pages |
+| Phase 8 | Native View Transitions wired (`kb-vt`); nav shared elements removed |
+| Phase 8 | Sell dossier + contact concierge rebuilt; Phosphor replaces Material Symbols |
+| Phase 8 | Contrast pass to the four documented tiers; 10.5px label floor |
+| Phase 8 | `car-details.html` renders `?carId=`; compare passes the id to reserve |
+| Phase 8 | Contact map swapped to a live Google Maps embed + Street View link-out |

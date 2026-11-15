@@ -30,16 +30,42 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 - Auth is a JWT in the httpOnly `kabuyo_token` cookie, not a Bearer header. `attachUser` runs on every request; use `requireAuth` / `requireRole('admin')`. The cookie is `secure` only when `NODE_ENV=production`.
 - Business numbers live in `server/config/env.js` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in routes or pages. `server/utils/expire.js` is the only authority on hold expiry.
 - Database is MySQL 8 / TiDB. `db/schema.sql` has 11 tables + 5 analytics views; `db/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
-- Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/styles.css`, then its own `css/<page>.css`. Page scripts load `js/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
+- Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/styles.css`, then its own `css/<page>.css` — see the full stylesheet order under Frontend Design System. Page scripts load `js/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
 - Page context comes from query strings (`?carId=`, `?ref=`). Reservations are server-owned, not kept in `localStorage` (only the sell form caches a draft there).
-- `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `BACKEND_PROGRESS.md` tracks progress/gaps but can lag the working tree; `README.md` predates the backend.
+- `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `DESIGN.md` is the visual contract (glass tokens, recipes, fallbacks). `BACKEND_PROGRESS.md` tracks progress/gaps but can lag the working tree. `README.md` covers install, run, scripts and structure.
+
+## Frontend Design System (Glassmorphism 2.0)
+
+The whole site shares one glass language. It is not a free-for-all; these rules keep pages from drifting apart the way they did before the redesign.
+
+- `public/css/glass-core.css` holds the tokens and primitives (`--lg-*` variables, `.lg-glass`, `.lg-spotlight`, `.lg-ambient`, `.lg-orb`, header/nav chrome). **Never fork a token into a page file.** Change it here and every page follows.
+- A page's own look belongs in `public/css/<page>-glass.css`. It is an overlay: it may re-group layout inside sections and restyle surfaces, but it must not delete or rewrite base rules from `<page>.css`. Existing files: `landing-glassv2`, `cars-glass`, `car-details-glass`, `compare-glass`, `sell-glass`, `contact-glass`, `admin-glass`.
+- Required `<head>` load order: `styles.css` → `<page>.css` → `motion.css` → `glass-core.css` → `<page>-glass.css` → `page-transitions.css`. Transition rules go last so they win.
+- Surfaces need light to refract. A page with glass but no `.lg-ambient` layer reads as flat grey — that was the sell page's original bug. Add the ambient block, not more blur.
+- Monochrome palette only: white and grey. No rainbow accents, no coloured status pills, no gradient text, no oversized glow. Light bleeds through rims, never over text.
+- Every clickable control gets a Phosphor icon **left of** its label, and the icon must contrast with that button's background (dark icon on white buttons, white icon on glass). Material Symbols is legacy — do not add new ones.
+- Body copy must clear ~4.5:1 against the glass it actually sits on. Contrast tiers used site-wide: value `#ffffff` → label `#b6bdc4` → body `#b3bac1` → note `#a2aab2`. Small tracked labels are 10.5px minimum; 9.5px is too small at these tint levels.
+
+### Page transitions
+
+- Driven by native cross-document View Transitions (`@view-transition { navigation: auto }`) in `page-transitions.css`, with a CSS fade fallback. An inline head script adds `html.kb-vt` so CSS can feature-detect; `document.documentElement.classList.contains('kb-vt')` must be `true` in Chrome for the native path.
+- `public/js/transitions.js` orchestrates, prefetches, and guards against double navigation. `public/js/motion.js` gates scroll reveals on arrival.
+- **The navbar has no `view-transition-name`.** Shared nav elements were removed on purpose: rescaling the pill between pages blew it up and bled it across the header. The nav crossfades with the root instead and looks static because it occupies the same slot.
+- Animate only GPU-friendly properties (opacity, transform). Respect `prefers-reduced-motion`. Preserve URLs and history: never replace navigation with JS.
+- The transition is one continuous upward motion — old page drifts up opaque, new page fades and rises — over a `#0b0c0e` view-transition backdrop.
+
+### Third-party embeds
+
+- The contact page embeds Google Maps through the no-key endpoints (`maps.google.com/maps?...&output=embed`). Google's `/maps/@…/data=…` viewer URLs send `X-Frame-Options: SAMEORIGIN` and **cannot** be iframed — link to them instead.
+- Never cover the embed's logo or attribution with overlay chrome. Labels and controls sit in a bar below the map.
+- Embeds are `loading="lazy"` and carry a `title` for screen readers.
 
 ## Working Rules
 
 - Always ask for confirmation before editing, deleting, or creating files, or running commands that change state.
 - Do not ship a front-end-only solution; the Node/Express backend is required.
 - Do not ship non-responsive layouts.
-- Pages are 1:1 with the Figma design. Preserve the visual result when touching them; do not redesign. The `figma-parity` / `pixel-perfect-figma` skills apply.
+- The design system is the contract, not Figma. Figma stays a useful reference, but the glass language in `DESIGN.md` and `glass-core.css` wins where they disagree. Preserve the visual result of an existing page when you touch it; do not redesign it as a side effect of a functional change.
 - Prefer incremental, non-breaking changes; preserve existing working functionality.
 
 ## Git & Branch Workflow (mandatory)
