@@ -1,7 +1,7 @@
 <!-- prettier-ignore -->
 <div align="center">
 
-<img src="./public/assets/logo.png" alt="" height="72" />
+<img src="./public/assets/logo.png" alt="KaBuyo Logo" height="72" />
 
 # KaBuyo
 
@@ -13,7 +13,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8%20%2F%20TiDB-4479a1?style=flat-square&logo=mysql&logoColor=white)
 ![No build step](https://img.shields.io/badge/build-none-lightgrey?style=flat-square)
 
-[Overview](#overview) • [Features](#features) • [Getting started](#getting-started) • [Configuration](#configuration) • [Scripts](#scripts) • [Project structure](#project-structure) • [Design system](#design-system) • [Documentation](#documentation) • [Troubleshooting](#troubleshooting)
+[Overview](#overview) • [Screenshots](#screenshots) • [Features](#features) • [Getting started](#getting-started) • [Configuration](#configuration) • [Scripts](#scripts) • [Project structure](#project-structure) • [Design system](#design-system) • [Team](#team) • [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -43,6 +43,23 @@ A request travels `server/routes/` → `server/models/` → `server/config/db.js
 ```
 
 Auth is a JWT stored in an httpOnly `kabuyo_token` cookie — not a Bearer header — so every page is same-origin by design and `public/js/api.js` never has to attach a token.
+
+## Screenshots
+
+| Landing Page | Vehicle Catalog |
+|:---:|:---:|
+| [![Landing Page](docs/screenshots/landing.png)](docs/screenshots/landing.png) | [![Vehicle Catalog](docs/screenshots/catalog.png)](docs/screenshots/catalog.png) |
+| *Hero showcase with quick filters, 48-hour hold badge & regional dealership spotlight* | *Certified vehicle listings with faceted filters, budget range slider & comparison drawer* |
+
+| Side-by-Side Comparison | Vehicle Details |
+|:---:|:---:|
+| [![Comparison Matrix](docs/screenshots/compare.png)](docs/screenshots/compare.png) | [![Vehicle Details](docs/screenshots/details.png)](docs/screenshots/details.png) |
+| *Parallel audit matrix comparing valuations, specifications & reservation status* | *Multi-angle inspection gallery, cash guarantee & 48-hour deposit reservation* |
+
+| Seller Consignment Dossier | Admin Analytics Dashboard |
+|:---:|:---:|
+| [![Consignment Flow](docs/screenshots/sell.png)](docs/screenshots/sell.png) | [![Admin Analytics](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png) |
+| *Step-by-step vehicle consignment workflow with photo angle guidance & audit log* | *Live showroom telemetry: KPI counters, pending action queues & SQL-fed Chart.js trends* |
 
 ## Features
 
@@ -174,7 +191,12 @@ KabuyoFinalProject/
 │   ├── css/                # styles.css, glass-core.css, per-page and per-page glass files
 │   ├── js/                 # api.js wrapper, per-page scripts, transitions, motion
 │   └── assets/             # vehicle photography, logos, backgrounds
-├── docs/                   # API contract, team sheet, setup, demo script, PRD
+├── docs/
+│   ├── screenshots/        # UI screenshots of the live application
+│   ├── API.md              # REST contract
+│   ├── TEAM.md             # ownership and Git workflow
+│   ├── SETUP.md            # Git helper setup
+│   └── DEMO.md             # presentation runbook
 ├── DESIGN.md               # glassmorphism 2.0 reference
 └── AGENTS.md               # project rules for humans and AI assistants
 ```
@@ -212,6 +234,19 @@ The interface uses a glass language built on layered surfaces: a shared ambient 
 | [`BACKEND_PROGRESS.md`](BACKEND_PROGRESS.md) | Build log and known gaps |
 | [`AGENTS.md`](AGENTS.md) | Working rules, architecture notes, run and verify steps |
 
+## Team
+
+Built by the **KaBuyo team** for the WebDev Final Project (Business Analytics track).
+
+| Member | GitHub | Role | Responsibilities |
+|---|---|---|---|
+| **Joshua** | [@bitancutiepie](https://github.com/bitancutiepie) | **Owner / Integrator** | System architecture, server core, session-cookie auth, admin dashboard, code reviews & release management |
+| **Adrian** | [@adrianbalbuena26](https://github.com/adrianbalbuena26) | **Designer** | Glassmorphism 2.0 design system, visual specifications, motion styling, UI/UX audit |
+| **Cejei** | [@Cejp16](https://github.com/Cejp16) | **Developer** | Feature development, catalog faceted filters, client integration |
+| **Leann** | [@leannkirstenn](https://github.com/leannkirstenn) | **Developer** | Feature development, 48-hour reservation hold flows, test drive booking |
+
+See [`docs/TEAM.md`](docs/TEAM.md) for file ownership and branching rules.
+
 ## Troubleshooting
 
 <details>
@@ -243,7 +278,3 @@ Smoke expects the standard seed and an empty-ish scratch database. Run `npm run 
 
 Pages load Phosphor from a CDN. If the icon font is blocked, each icon falls back to its bare class name. Icons are decorative everywhere — nothing depends on them to function.
 </details>
-
----
-
-Built by the KaBuyo team: Joshua (owner/integrator), Adrian (design), Cejei and Leann (development). See [`docs/TEAM.md`](docs/TEAM.md).
