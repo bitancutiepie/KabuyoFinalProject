@@ -486,8 +486,10 @@ export const CarsPage: React.FC = () => {
 
             {/* 3x2 Car Grid */}
             {isLoading ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af' }}>
-                Loading certified inventory...
+              <div id="car-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="kb-skeleton-card" style={{ height: '390px', minHeight: '390px' }}></div>
+                ))}
               </div>
             ) : filteredCars.length === 0 ? (
               <div

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
+import { CaretDown, Check } from '@phosphor-icons/react';
 
 export const LandingPage: React.FC = () => {
   useBodyClass('landing-page');
@@ -53,7 +54,7 @@ export const LandingPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [introDismissed]);
 
-  // Close dropdowns when clicking outside
+  // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -63,12 +64,23 @@ export const LandingPage: React.FC = () => {
         setBodyOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setBudgetOpen(false);
+        setMakeOpen(false);
+        setBodyOpen(false);
+      }
+    };
     document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   // Fetch featured cars from backend
-  const { data: carsData } = useQuery({
+  const { data: carsData, isLoading } = useQuery({
     queryKey: ['featured-cars'],
     queryFn: () => api.cars.list({ limit: 4, sort: 'newest' }),
   });
@@ -227,7 +239,7 @@ export const LandingPage: React.FC = () => {
                     {selectedBudgetLabel}
                   </span>
                 </div>
-                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+                <CaretDown size={14} className="filter-chevron" aria-hidden="true" />
               </button>
               {budgetOpen && (
                 <div className="filter-dropdown-menu show" id="menu-dropdown-budget" role="listbox" style={{ display: 'block' }}>
@@ -254,7 +266,7 @@ export const LandingPage: React.FC = () => {
                     >
                       <span>{opt.label}</span>
                       {selectedBudget === opt.val && (
-                        <span className="material-symbols-outlined check-icon">check</span>
+                        <Check size={14} className="check-icon" aria-hidden="true" />
                       )}
                     </div>
                   ))}
@@ -282,7 +294,7 @@ export const LandingPage: React.FC = () => {
                     {selectedMakeLabel}
                   </span>
                 </div>
-                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+                <CaretDown size={14} className="filter-chevron" aria-hidden="true" />
               </button>
               {makeOpen && (
                 <div className="filter-dropdown-menu show" id="menu-dropdown-make" role="listbox" style={{ display: 'block' }}>
@@ -309,7 +321,7 @@ export const LandingPage: React.FC = () => {
                     >
                       <span>{opt.label}</span>
                       {selectedMake === opt.val && (
-                        <span className="material-symbols-outlined check-icon">check</span>
+                        <Check size={14} className="check-icon" aria-hidden="true" />
                       )}
                     </div>
                   ))}
@@ -337,7 +349,7 @@ export const LandingPage: React.FC = () => {
                     {selectedBodyLabel}
                   </span>
                 </div>
-                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+                <CaretDown size={14} className="filter-chevron" aria-hidden="true" />
               </button>
               {bodyOpen && (
                 <div className="filter-dropdown-menu show" id="menu-dropdown-body" role="listbox" style={{ display: 'block' }}>
@@ -362,7 +374,7 @@ export const LandingPage: React.FC = () => {
                     >
                       <span>{opt.label}</span>
                       {selectedBody === opt.val && (
-                        <span className="material-symbols-outlined check-icon">check</span>
+                        <Check size={14} className="check-icon" aria-hidden="true" />
                       )}
                     </div>
                   ))}
@@ -428,14 +440,19 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="cars-grid" id="featured-grid">
-              {featuredCars.map((car) => {
-                const title = [car.brand, car.model].filter(Boolean).join(' ');
-                const status = car.status || 'available';
-                const statusWord =
-                  car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+              {isLoading ? (
+                Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="kb-skeleton-card" style={{ height: '360px', minHeight: '360px' }}></div>
+                ))
+              ) : (
+                featuredCars.map((car) => {
+                  const title = [car.brand, car.model].filter(Boolean).join(' ');
+                  const status = car.status || 'available';
+                  const statusWord =
+                    car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
 
-                return (
-                  <article key={car.id} className="car-card">
+                  return (
+                    <article key={car.id} className="car-card">
                     <div className="car-image-container">
                       <img
                         src={car.primaryImage || '/assets/car-innova.png'}
@@ -481,7 +498,7 @@ export const LandingPage: React.FC = () => {
                     </Link>
                   </article>
                 );
-              })}
+              }))}
             </div>
           </section>
 

@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useBodyClass } from '../hooks/useBodyClass';
 import { Car, Review } from '../types';
+import { BookmarkSimple, ShareNetwork, CaretLeft, CaretRight } from '@phosphor-icons/react';
 
 export const CarDetailsPage: React.FC = () => {
   useBodyClass('', {
@@ -111,11 +112,29 @@ export const CarDetailsPage: React.FC = () => {
     reviewMutation.mutate();
   };
 
+  // Keyboard navigation for photo gallery
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'ArrowLeft') {
+        setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
+      } else if (e.key === 'ArrowRight') {
+        setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [images.length]);
+
   if (isLoading) {
     return (
-      <div style={{ padding: '80px 20px', textAlign: 'center', color: '#9ca3af', minHeight: '60vh' }}>
-        Loading vehicle dossier...
-      </div>
+      <main className="page-wrapper main-content-layout" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+        <div className="kb-skeleton-card" style={{ height: '140px', marginBottom: '24px' }}></div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '36px' }}>
+          <div className="kb-skeleton-card" style={{ height: '480px' }}></div>
+          <div className="kb-skeleton-card" style={{ height: '480px' }}></div>
+        </div>
+      </main>
     );
   }
 
@@ -170,9 +189,7 @@ export const CarDetailsPage: React.FC = () => {
             </div>
             <div className="detail-price-actions">
               <button type="button" aria-label="Save this vehicle" style={{ cursor: 'pointer' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                  bookmark
-                </span>
+                <BookmarkSimple size={18} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -187,9 +204,7 @@ export const CarDetailsPage: React.FC = () => {
                   }
                 }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                  share
-                </span>
+                <ShareNetwork size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -215,9 +230,7 @@ export const CarDetailsPage: React.FC = () => {
                     setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
                   }
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                    arrow_back
-                  </span>
+                  <CaretLeft size={18} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -227,9 +240,7 @@ export const CarDetailsPage: React.FC = () => {
                     setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
                   }
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                    arrow_forward
-                  </span>
+                  <CaretRight size={18} aria-hidden="true" />
                 </button>
 
                 {/* Counter Badge */}
@@ -277,13 +288,22 @@ export const CarDetailsPage: React.FC = () => {
                   key={idx}
                   data-shot={idx}
                   onClick={() => setActiveImageIndex(idx)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`View photo angle ${idx + 1}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setActiveImageIndex(idx);
+                  }}
                   style={{
                     height: '68px',
                     borderRadius: '10px',
                     overflow: 'hidden',
                     cursor: 'pointer',
-                    border: idx === activeImageIndex ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)',
+                    border: idx === activeImageIndex ? '2px solid #ffffff' : '1px solid rgba(255,255,255,0.12)',
                     opacity: idx === activeImageIndex ? 1 : 0.6,
+                    transform: idx === activeImageIndex ? 'scale(1.04)' : 'none',
+                    boxShadow: idx === activeImageIndex ? '0 0 14px rgba(255,255,255,0.35)' : 'none',
+                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
                 >
                   <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
