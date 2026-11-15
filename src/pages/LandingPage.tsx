@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
 
 export const LandingPage: React.FC = () => {
+  useBodyClass('landing-page');
   const navigate = useNavigate();
 
   // Fullscreen video intro state

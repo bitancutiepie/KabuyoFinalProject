@@ -1,6 +1,4 @@
-@import "tailwindcss";
-@import "./tokens.css";
-@import "./glass-core.css";
+@import "tailwindcss" utilities;
 
 /* Base Typography & Color Rules */
 html, body {

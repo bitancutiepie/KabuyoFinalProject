@@ -4,9 +4,11 @@ import { AmbientLight } from './AmbientLight';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { useCompare } from '../../context/CompareContext';
+import { useGlassInteractions } from '../../hooks/useGlassInteractions';
 import { ArrowsLeftRight, X } from '@phosphor-icons/react';
 
 export const AppLayout: React.FC = () => {
+  useGlassInteractions();
   const { selectedIds, clearCompare } = useCompare();
   const location = useLocation();
 
@@ -19,7 +21,7 @@ export const AppLayout: React.FC = () => {
       <AmbientLight />
 
       {/* Primary Floating Navbar */}
-      <Navbar />
+      {!isComparePage && <Navbar />}
 
       {/* Main Routed View */}
       <main style={{ flex: 1, position: 'relative', zIndex: 1 }}>

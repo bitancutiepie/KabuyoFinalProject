@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
 
 export const LoanCalculatorPage: React.FC = () => {
+  useBodyClass('loan-page-body');
   const [price, setPrice] = useState(720000);
   const [dpPct, setDpPct] = useState(30);
   const [termMonths, setTermMonths] = useState(36);

@@ -3,9 +3,11 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
 
 export const TestDrivePage: React.FC = () => {
+  useBodyClass('td-page-body');
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();

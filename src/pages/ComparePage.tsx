@@ -3,9 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useCompare } from '../context/CompareContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
 
 export const ComparePage: React.FC = () => {
+  useBodyClass('compare-page-body');
   const { selectedIds, addCar, removeCar, clearCompare } = useCompare();
   const [searchParams] = useSearchParams();
 

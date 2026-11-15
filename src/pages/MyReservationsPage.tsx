@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Reservation } from '../types';
 
 export const MyReservationsPage: React.FC = () => {
+  useBodyClass('reservations-body');
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<'all' | 'active' | 'completed' | 'cancelled'>('all');

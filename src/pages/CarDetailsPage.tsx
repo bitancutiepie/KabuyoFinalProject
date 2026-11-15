@@ -2,9 +2,18 @@ import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car, Review } from '../types';
 
 export const CarDetailsPage: React.FC = () => {
+  useBodyClass('', {
+    backgroundColor: '#0b0c0e',
+    backgroundImage: "url('/assets/figma-radial-bg.png')",
+    backgroundSize: 'cover',
+    backgroundAttachment: 'fixed',
+    backgroundPosition: 'center top',
+  });
+
   const { id } = useParams<{ id: string }>();
   const carId = Number(id);
   const queryClient = useQueryClient();

@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Reservation, TestDrive } from '../types';
 
 export const BuyerDashboardPage: React.FC = () => {
+  useBodyClass('buyer-dash-body');
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 

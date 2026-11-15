@@ -37,8 +37,6 @@ export const router = createBrowserRouter([
       { path: 'cars', element: <CarsPage /> },
       { path: 'cars/:id', element: <CarDetailsPage /> },
       { path: 'compare', element: <ComparePage /> },
-      { path: 'signin', element: <SignInPage /> },
-      { path: 'signup', element: <SignUpPage /> },
       { path: 'reserve', element: <ReservePage /> },
       { path: 'reservation-confirmation', element: <ReservationConfirmationPage /> },
       { path: 'sell', element: <SellPage /> },
@@ -51,6 +49,14 @@ export const router = createBrowserRouter([
       { path: '404', element: <NotFoundPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
+  },
+  {
+    path: '/signin',
+    element: <SignInPage />,
+  },
+  {
+    path: '/signup',
+    element: <SignUpPage />,
   },
   {
     path: '/admin',

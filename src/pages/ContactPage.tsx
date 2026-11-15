@@ -3,8 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 
 export const ContactPage: React.FC = () => {
+  useBodyClass('', {
+    backgroundColor: '#0b0c0e',
+    backgroundImage: "url('/assets/figma-radial-bg.png')",
+    backgroundSize: 'cover',
+    backgroundAttachment: 'fixed',
+    backgroundPosition: 'center top',
+  });
+
   const [searchParams] = useSearchParams();
   const initialSubject = searchParams.get('subject') || '';
   const { user } = useAuth();

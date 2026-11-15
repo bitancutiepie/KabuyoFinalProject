@@ -16,7 +16,7 @@ export default defineConfig({
   webServer: {
     command: 'node server/server.js',
     url: 'http://localhost:5000/api/health',
-    reuseExistingServer: false,
+    reuseExistingServer: true,
     timeout: 120000,
   },
   projects: [

@@ -3,9 +3,18 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useCompare } from '../context/CompareContext';
+import { useBodyClass } from '../hooks/useBodyClass';
 import { Car } from '../types';
 
 export const CarsPage: React.FC = () => {
+  useBodyClass('', {
+    backgroundColor: '#0b0c0e',
+    backgroundImage: "url('/assets/figma-radial-bg.png')",
+    backgroundSize: 'cover',
+    backgroundAttachment: 'fixed',
+    backgroundPosition: 'center top',
+  });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const { selectedIds, toggleCar, clearCompare } = useCompare();
 
@@ -22,6 +31,9 @@ export const CarsPage: React.FC = () => {
   const [maxBudget, setMaxBudget] = useState(2500000);
   const [yearFrom, setYearFrom] = useState('2014');
   const [yearTo, setYearTo] = useState('2024');
+
+  const minP = Math.max(0, Math.min(1, (minBudget - 400000) / (2500000 - 400000)));
+  const maxP = Math.max(0, Math.min(1, (maxBudget - 400000) / (2500000 - 400000)));
 
   // Query vehicles from API
   const { data: carsData, isLoading } = useQuery({
@@ -282,25 +294,39 @@ export const CarsPage: React.FC = () => {
                   readOnly
                 />
               </div>
-              <div className="budget-dual">
+              <div className="budget-dual" style={{ '--min-p': minP, '--max-p': maxP } as React.CSSProperties}>
+                <svg className="budget-car budget-car--min" viewBox="0 0 48 24" aria-hidden="true" focusable="false">
+                  <path d="M2 19 L2 15.5 L9 14.5 L13 7.5 Q14 5.5 16.5 5.5 L31.5 5.5 Q34 5.5 35 7.5 L39 14.5 L46 15.5 L46 19 L40 19 A3.6 3.6 0 0 1 32.8 19 L16.4 19 A3.6 3.6 0 0 1 9.2 19 Z"/>
+                </svg>
+                <svg className="budget-car budget-car--max" viewBox="0 0 48 24" aria-hidden="true" focusable="false">
+                  <path d="M2 19 L2 15.5 L9 14.5 L13 7.5 Q14 5.5 16.5 5.5 L31.5 5.5 Q34 5.5 35 7.5 L39 14.5 L46 15.5 L46 19 L40 19 A3.6 3.6 0 0 1 32.8 19 L16.4 19 A3.6 3.6 0 0 1 9.2 19 Z"/>
+                </svg>
+                <div className="budget-dual-track" aria-hidden="true"></div>
+                <div className="budget-dual-fill" id="budget-fill" aria-hidden="true"></div>
                 <input
                   id="budget-range-min"
                   type="range"
-                  min="300000"
+                  min="400000"
                   max="2500000"
-                  step="50000"
+                  step="10000"
                   value={minBudget}
-                  onChange={(e) => setMinBudget(Number(e.target.value))}
+                  onChange={(e) => {
+                    const v = Math.min(Number(e.target.value), maxBudget - 50000);
+                    setMinBudget(v);
+                  }}
                   aria-label="Minimum budget"
                 />
                 <input
                   id="budget-range"
                   type="range"
-                  min="300000"
+                  min="400000"
                   max="2500000"
-                  step="50000"
+                  step="10000"
                   value={maxBudget}
-                  onChange={(e) => setMaxBudget(Number(e.target.value))}
+                  onChange={(e) => {
+                    const v = Math.max(Number(e.target.value), minBudget + 50000);
+                    setMaxBudget(v);
+                  }}
                   aria-label="Maximum budget"
                 />
               </div>
@@ -408,6 +434,26 @@ export const CarsPage: React.FC = () => {
                   ))}
                 </div>
               </div>
+
+              <button
+                id="refine-btn"
+                type="button"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  background: '#22262e',
+                  color: '#fff',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: '10px',
+                  fontFamily: 'var(--font-label)',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  marginTop: '12px',
+                }}
+              >
+                Refine spec matrix
+              </button>
             </div>
           </aside>
 
@@ -489,7 +535,7 @@ export const CarsPage: React.FC = () => {
                 <div>No vehicles match your current preferences. Try adjusting your filters to see more options.</div>
               </div>
             ) : (
-              <div id="car-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+              <div id="car-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
                 {filteredCars.map((car) => {
                   const status = car.status || 'available';
                   const badgeWord =

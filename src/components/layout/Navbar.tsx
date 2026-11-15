@@ -47,9 +47,6 @@ export const Navbar: React.FC = () => {
           <Link to="/sell" className={isActive('/sell') ? 'active' : ''} id="nav-sell">
             Sell Your Car
           </Link>
-          <Link to="/compare" className={isActive('/compare') ? 'active' : ''} id="nav-compare">
-            Compare
-          </Link>
           <Link to="/contact" className={isActive('/contact') ? 'active' : ''} id="nav-contact">
             Contact Us
           </Link>

@@ -1,57 +1,130 @@
 import React from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { CheckCircle, SteeringWheel, MapPin, Phone, Car } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../services/api';
+import { useBodyClass } from '../hooks/useBodyClass';
 
 export const BookingConfirmationPage: React.FC = () => {
+  useBodyClass('booking-confirm-body');
+
   const [searchParams] = useSearchParams();
-  const ref = searchParams.get('ref') || 'TD-PENDING';
+  const ref = searchParams.get('ref') || 'KB-TD-90412';
+  const date = searchParams.get('date') || 'Preferred Schedule Pending';
+  const time = searchParams.get('time') || '10:00 AM (60 Mins)';
+  const carId = Number(searchParams.get('carId')) || 1;
+
+  const { data: car } = useQuery({
+    queryKey: ['booking-car', carId],
+    queryFn: () => api.cars.get(carId),
+    enabled: !!carId,
+  });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-16 sm:py-20 text-center">
-      <GlassCard variant="elevated" className="p-8 sm:p-12 space-y-6">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
-          <CheckCircle size={40} weight="fill" />
+    <div style={{ minHeight: '100vh', paddingBottom: '80px' }}>
+      {/* Hero Header */}
+      <section className="bc-hero">
+        <div className="bc-pass-badge">
+          <span className="material-symbols-outlined" style={{ fontSize: '32px', color: '#ffffff' }}>
+            check_circle
+          </span>
         </div>
-
-        <h1 className="text-3xl font-extrabold font-heading text-white">
-          Test Drive Scheduled
-        </h1>
-        <p className="text-xs sm:text-sm text-[#b6bdc4] leading-relaxed max-w-md mx-auto">
-          We have reserved your test drive slot at CJM Auto Garage. A concierge representative will call you to confirm your schedule.
+        <h1 className="bc-hero-title">Your Test Drive Is Confirmed</h1>
+        <p className="bc-hero-sub" id="bc-hero-message">
+          An unhurried 60-minute dynamic evaluation session has been reserved for you at the Batangas Flagship Pavilion.
+          Our atelier concierge team is staging the vehicle to factory calibration.
         </p>
+      </section>
 
-        <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#a2aab2] space-y-1">
-          <div className="text-[10px] uppercase font-bold text-[#7b828a]">Booking Reference</div>
-          <div className="font-mono text-xl font-bold text-white tracking-widest">{ref}</div>
-        </div>
+      {/* Structured Dashboard Grid */}
+      <main className="bc-grid-container">
+        <div className="bc-grid">
+          {/* Left: Boarding Pass */}
+          <div className="bc-pass-card">
+            <div className="bc-pass-header">
+              <div>
+                <span className="bc-pass-eyebrow">ATELIER DYNAMIC PASS</span>
+                <h2 className="bc-pass-number" id="bc-ref-number">
+                  PASS #{ref}
+                </h2>
+              </div>
+              <span className="material-symbols-outlined" style={{ fontSize: '28px', color: '#ffffff' }}>
+                qr_code_2
+              </span>
+            </div>
 
-        <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-xs text-left space-y-2 text-[#b6bdc4]">
-          <div className="flex items-start gap-2.5">
-            <MapPin size={16} className="text-sky-300 shrink-0 mt-0.5" />
-            <span>Showroom: CJM Auto Garage, Calayaan, Sta. Teresita, Batangas</span>
+            <div className="bc-countdown-bar">
+              <span className="bc-countdown-label">STATUS &bull; CONFIRMED APPOINTMENT</span>
+              <span className="bc-countdown-value" style={{ color: '#bde8cf' }}>
+                READY FOR STAGING
+              </span>
+            </div>
+
+            <div className="bc-details-matrix">
+              <div className="bc-matrix-row">
+                <span className="bc-matrix-label">Allocated Vehicle</span>
+                <span className="bc-matrix-val" id="bc-car-title">
+                  {car ? `${car.year} ${car.brand} ${car.model}` : '2021 Isuzu Sportivo X 2.5 Ddi'}
+                </span>
+              </div>
+              <div className="bc-matrix-row">
+                <span className="bc-matrix-label">Scheduled Date</span>
+                <span className="bc-matrix-val" id="bc-scheduled-date">
+                  {date}
+                </span>
+              </div>
+              <div className="bc-matrix-row">
+                <span className="bc-matrix-label">Time Window</span>
+                <span className="bc-matrix-val" id="bc-scheduled-time">
+                  {time}
+                </span>
+              </div>
+              <div className="bc-matrix-row">
+                <span className="bc-matrix-label">Pavilion Location</span>
+                <span className="bc-matrix-val">Batangas Flagship Pavilion, Sta. Teresita</span>
+              </div>
+              <div className="bc-matrix-row">
+                <span className="bc-matrix-label">Assigned Atelier Host</span>
+                <span className="bc-matrix-val">Chief Technical Specialist</span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Phone size={16} className="text-sky-300 shrink-0" />
-            <span>Hotline: +63 917 123 4567</span>
+
+          {/* Right: Directives Card */}
+          <div className="bc-directives-card">
+            <h3 className="bc-directives-title">Atelier Directives &amp; Protocol</h3>
+
+            <div className="bc-directive-step">
+              <span className="bc-directive-num">1</span>
+              <p className="bc-directive-text">
+                Please arrive 10 minutes prior to your window for license check and driving profile calibration.
+              </p>
+            </div>
+
+            <div className="bc-directive-step">
+              <span className="bc-directive-num">2</span>
+              <p className="bc-directive-text">
+                Bring your original valid Philippine Driver’s License or International Permit along with 1 government ID.
+              </p>
+            </div>
+
+            <div className="bc-directive-step">
+              <span className="bc-directive-num">3</span>
+              <p className="bc-directive-text">
+                Enjoy our private pavilion lounge, espresso bar, and detailed telemetry debrief following your drive.
+              </p>
+            </div>
+
+            <div className="bc-btn-group">
+              <Link to="/cars" className="bc-btn-white">
+                Explore More Fleet Cars
+              </Link>
+              <Link to="/" className="bc-btn-dark">
+                Return to Home
+              </Link>
+            </div>
           </div>
         </div>
-
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link to="/cars">
-            <Button variant="primary" icon={<Car size={16} weight="bold" />}>
-              Back to Inventory
-            </Button>
-          </Link>
-          <Link to="/buyer-dashboard">
-            <Button variant="glass">
-              Go to Buyer Dashboard
-            </Button>
-          </Link>
-        </div>
-      </GlassCard>
+      </main>
     </div>
   );
 };
-

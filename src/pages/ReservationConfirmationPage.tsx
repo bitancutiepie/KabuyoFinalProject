@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
+import { useBodyClass } from '../hooks/useBodyClass';
 
 export const ReservationConfirmationPage: React.FC = () => {
+  useBodyClass('res-confirm-body');
   const [searchParams] = useSearchParams();
   const ref = searchParams.get('reference') || searchParams.get('ref') || '';
 
