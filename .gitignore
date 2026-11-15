@@ -1,5 +1,7 @@
 # Node modules & build artifacts
 node_modules/
+dist/
+backups/
 npm-debug.log
 yarn-error.log
 
