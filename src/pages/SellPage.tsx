@@ -1,488 +1,599 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { api, formatPeso } from '../services/api';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import {
-  HandCoins,
-  Car,
-  Camera,
-  User,
-  CheckCircle,
-  CurrencyCircleDollar,
-  UploadSimple,
-  Trash,
-  Printer,
-  ShieldCheck,
-  ArrowRight,
-  ArrowLeft,
-} from '@phosphor-icons/react';
 
 export const SellPage: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
+  // Form states
+  const [brand, setBrand] = useState('Toyota');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState('2021');
+  const [mileageKm, setMileageKm] = useState('35000');
+  const [bodyType, setBodyType] = useState('SUV');
+  const [transmission, setTransmission] = useState('automatic');
+  const [fuelType, setFuelType] = useState('diesel');
+  const [askingPrice, setAskingPrice] = useState('850000');
+
+  const [sellerName, setSellerName] = useState(user?.fullName || user?.full_name || '');
+  const [sellerEmail, setSellerEmail] = useState(user?.email || '');
+  const [sellerPhone, setSellerPhone] = useState('');
+  const [locationCity, setLocationCity] = useState('Batangas');
+  const [conditionNotes, setConditionNotes] = useState('');
+
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
   const [error, setError] = useState<string | null>(null);
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [successRef, setSuccessRef] = useState<string | null>(null);
 
-  // Form state
-  const [formData, setFormData] = useState({
-    brand: 'Toyota',
-    model: '',
-    year: '2021',
-    mileage: '',
-    transmission: 'Automatic',
-    fuel: 'Gasoline',
-    condition: 'Good',
-    accident: 'No',
-    owners: '1',
-    records: 'Yes',
-    issues: '',
-    price: '',
-    sellerName: user?.full_name || '',
-    sellerContact: user?.phone || '',
-    sellerEmail: user?.email || '',
-    consent: false,
+  // Commission breakdown
+  const priceNum = Number(askingPrice) || 0;
+  const commission = Math.round(priceNum * 0.065);
+  const netPayout = priceNum - commission;
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setSelectedPhoto(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const sellMutation = useMutation({
+    mutationFn: async () => {
+      const formData = new FormData();
+      formData.append('brand', brand);
+      formData.append('model', model.trim());
+      formData.append('year', year);
+      formData.append('mileageKm', mileageKm);
+      formData.append('bodyType', bodyType);
+      formData.append('transmission', transmission);
+      formData.append('fuelType', fuelType);
+      formData.append('askingPrice', askingPrice);
+      formData.append('sellerName', sellerName.trim());
+      formData.append('sellerEmail', sellerEmail.trim());
+      formData.append('sellerPhone', sellerPhone.trim());
+      formData.append('locationCity', locationCity.trim());
+      if (conditionNotes.trim()) formData.append('conditionNotes', conditionNotes.trim());
+      if (selectedPhoto) formData.append('photo', selectedPhoto);
+
+      return api.consignments.submit(formData);
+    },
+    onSuccess: (data: any) => {
+      const ref = data?.consignment?.reference || data?.reference || '#KB-SUB-2026';
+      setSuccessRef(ref);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    onError: (err: any) => {
+      setError(err?.message || 'Failed to submit consignment. Please verify all required fields.');
+    },
   });
 
-  const [photos, setPhotos] = useState<{ file: File; preview: string; shotType: string }[]>([]);
-
-  // Commission computation: 6.5% standard commission
-  const askingPriceNum = Number(formData.price.replace(/,/g, '')) || 0;
-  const commissionRate = 0.065;
-  const commissionAmount = Math.round(askingPriceNum * commissionRate);
-  const netPayout = askingPriceNum - commissionAmount;
-
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const newFiles = Array.from(e.target.files);
-    const added = newFiles.map((file, idx) => ({
-      file,
-      preview: URL.createObjectURL(file),
-      shotType: idx === 0 ? 'front' : idx === 1 ? 'rear' : idx === 2 ? 'interior' : 'side',
-    }));
-    setPhotos([...photos, ...added]);
-  };
-
-  const removePhoto = (index: number) => {
-    setPhotos(photos.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.consent) {
-      setError('Please agree to the consignment terms to proceed.');
+    setError(null);
+
+    if (!model.trim()) {
+      setError('Vehicle model name is required.');
       return;
     }
-    setError(null);
-    setLoading(true);
-
-    try {
-      const data = new FormData();
-      data.append('brand', formData.brand);
-      data.append('model', formData.model);
-      data.append('year', formData.year);
-      data.append('mileage', formData.mileage);
-      data.append('transmission', formData.transmission);
-      data.append('fuel', formData.fuel);
-      data.append('condition', formData.condition);
-      data.append('accident', formData.accident);
-      data.append('owners', formData.owners);
-      data.append('records', formData.records);
-      data.append('issues', formData.issues);
-      data.append('price', String(askingPriceNum));
-      data.append('sellerName', formData.sellerName);
-      data.append('sellerContact', formData.sellerContact);
-      data.append('sellerEmail', formData.sellerEmail);
-      data.append('consent', '1');
-
-      photos.forEach((p) => {
-        data.append('photos', p.file);
-      });
-
-      const res = await api.sell.submit(data);
-      setSubmittedRef(res.refNo || res.submission.ref_no);
-    } catch (err: any) {
-      setError(err.message || 'Failed to submit consignment request');
-    } finally {
-      setLoading(false);
+    if (!sellerName.trim() || !sellerEmail.trim() || !sellerPhone.trim()) {
+      setError('Please provide complete seller contact details.');
+      return;
     }
+    if (!selectedPhoto) {
+      setError('Please upload at least one vehicle photo for verification.');
+      return;
+    }
+
+    sellMutation.mutate();
   };
 
-  if (submittedRef) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <GlassCard variant="elevated" className="p-8 sm:p-12 space-y-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
-            <CheckCircle size={40} weight="fill" />
-          </div>
-
-          <h2 className="text-3xl font-extrabold font-heading text-white">
-            Consignment Dossier Submitted
-          </h2>
-          <p className="text-xs sm:text-sm text-[#b6bdc4] leading-relaxed">
-            Your vehicle has been registered under reference:
+  return (
+    <div
+      style={{
+        backgroundColor: '#0b0c0e',
+        backgroundImage: "url('/assets/figma-radial-bg.png')",
+        backgroundSize: 'cover',
+        backgroundAttachment: 'fixed',
+        backgroundPosition: 'center top',
+        minHeight: '100vh',
+      }}
+    >
+      {/* Page Hero */}
+      <div className="sell-hero">
+        <div className="sell-hero-copy">
+          <p className="sell-hero-eyebrow">
+            <span className="ph ph-car" aria-hidden="true"></span>KaBuyo consignment
           </p>
 
-          <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-xl font-bold text-white tracking-widest">
-            {submittedRef}
-          </div>
+          <h1 className="sell-hero-title">
+            Sell your car<br />With confidence
+          </h1>
+          <p className="sell-hero-sub">
+            Submit your vehicle details to CJM Auto Garage. We will review your request and guide you through the next
+            steps.
+          </p>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-xs text-[#a2aab2] space-y-1">
-            <div>Target Asking Price: <strong className="text-white">{formatPeso(askingPriceNum)}</strong></div>
-            <div>Estimated Net Payout (93.5%): <strong className="text-emerald-300">{formatPeso(netPayout)}</strong></div>
-            <div className="pt-1 text-[11px] text-[#7b828a]">KaBuyo Commission: {formatPeso(commissionAmount)} (6.5%)</div>
-          </div>
+          <ul className="sell-hero-meta">
+            <li>
+              <span className="ph ph-clock" aria-hidden="true"></span>Reviewed within one business day
+            </li>
+            <li>
+              <span className="ph ph-camera" aria-hidden="true"></span>Photo inspection dossier
+            </li>
+            <li>
+              <span className="ph ph-chat-circle-dots" aria-hidden="true"></span>Guidance at every step
+            </li>
+          </ul>
+        </div>
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button variant="subtle" icon={<Printer size={16} />} onClick={() => window.print()}>
-              Print Submission Copy
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                setSubmittedRef(null);
-                setStep(1);
-                setPhotos([]);
+        <div className="sell-process lg-glass">
+          <p className="sell-process-eyebrow">How it works</p>
+          <ol className="sell-steps">
+            <li className="sell-step-card">
+              <span className="sell-step-num">01</span>
+              <div>
+                <strong>Share Your Car</strong>
+                <p>Enter vehicle details and upload photos.</p>
+              </div>
+            </li>
+            <li className="sell-step-card">
+              <span className="sell-step-num">02</span>
+              <div>
+                <strong>Dealership Review</strong>
+                <p>Our team checks your submission.</p>
+              </div>
+            </li>
+            <li className="sell-step-card">
+              <span className="sell-step-num">03</span>
+              <div>
+                <strong>Discuss Next Steps</strong>
+                <p>Receive guidance about consignment payout.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      {/* Seller Submission */}
+      <main className="page-wrapper main-content-layout sell-page" style={{ paddingTop: '10px', paddingBottom: '80px' }}>
+        <div className="sell-intro">
+          <div className="sell-eyebrow">Seller submission</div>
+          <h2 className="sell-title">Tell us about your vehicle</h2>
+          <p className="sell-subtitle">Provide the following details so our team can assess and approve your listing.</p>
+        </div>
+
+        {successRef ? (
+          <div
+            className="lg-glass"
+            style={{
+              padding: '48px 32px',
+              borderRadius: '24px',
+              textAlign: 'center',
+              maxWidth: '680px',
+              margin: '0 auto',
+            }}
+          >
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '50%',
+                background: 'rgba(46, 204, 113, 0.2)',
+                color: '#2ecc71',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 20px',
               }}
             >
-              Submit Another Car
-            </Button>
+              <span className="material-symbols-outlined" style={{ fontSize: '36px' }}>
+                check_circle
+              </span>
+            </div>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', color: '#fff', marginBottom: '8px' }}>
+              Consignment Dossier Received
+            </h3>
+            <p style={{ color: '#9ca3af', marginBottom: '24px', fontSize: '14px' }}>
+              Your submission reference is <strong style={{ color: '#fff' }}>{successRef}</strong>. Our appraisal team
+              at CJM Auto Garage will inspect your vehicle specs within one business day.
+            </p>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+              <button
+                type="button"
+                className="btn-auth-white"
+                onClick={() => {
+                  setSuccessRef(null);
+                  setModel('');
+                  setSelectedPhoto(null);
+                  setPhotoPreview(null);
+                }}
+              >
+                Submit Another Vehicle
+              </button>
+              <button
+                type="button"
+                className="btn-dashboard"
+                onClick={() => navigate('/cars')}
+              >
+                Browse Fleet
+              </button>
+            </div>
           </div>
-        </GlassCard>
-      </div>
-    );
-  }
+        ) : (
+          <div className="sell-shell">
+            {/* Progress rail */}
+            <aside className="sell-rail" aria-label="Application progress">
+              <div className="sell-rail-card lg-glass">
+                <p className="sell-rail-eyebrow">Application</p>
+                <ol className="sell-rail-steps">
+                  <li>
+                    <a href="#section-vehicle" className="is-active">
+                      <span className="sell-rail-num">01</span>
+                      <span className="sell-rail-label">Vehicle</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#section-photos">
+                      <span className="sell-rail-num">02</span>
+                      <span className="sell-rail-label">Photos</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#section-seller">
+                      <span className="sell-rail-num">03</span>
+                      <span className="sell-rail-label">Seller</span>
+                    </a>
+                  </li>
+                </ol>
+              </div>
 
-  return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* Page Header */}
-      <div className="mb-8">
-        <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1 flex items-center gap-2">
-          <HandCoins size={16} /> Certified Consignment Channel
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-black font-heading text-white">
-          Consign Your Vehicle with KaBuyo
-        </h1>
-        <p className="text-xs sm:text-sm text-[#a2aab2] mt-1">
-          Enjoy maximum net payout with our industry-low 6.5% commission, professional staging, and multi-point diagnostics.
-        </p>
-      </div>
+              <div className="sell-rail-card lg-glass sell-rail-card--need">
+                <p className="sell-rail-eyebrow">What you'll need</p>
+                <ul className="sell-rail-needs">
+                  <li>
+                    <span className="ph ph-car" aria-hidden="true"></span>Year, mileage and transmission
+                  </li>
+                  <li>
+                    <span className="ph ph-camera" aria-hidden="true"></span>Clear vehicle photo
+                  </li>
+                  <li>
+                    <span className="ph ph-phone" aria-hidden="true"></span>Philippine mobile number
+                  </li>
+                </ul>
+              </div>
+            </aside>
 
-      {/* Step Indicator Tabs */}
-      <div className="grid grid-cols-4 gap-2 mb-8 text-xs font-semibold">
-        {[
-          { num: 1, label: 'Vehicle', icon: <Car size={16} /> },
-          { num: 2, label: 'Pricing', icon: <CurrencyCircleDollar size={16} /> },
-          { num: 3, label: 'Photos', icon: <Camera size={16} /> },
-          { num: 4, label: 'Contact', icon: <User size={16} /> },
-        ].map((s) => (
-          <button
-            key={s.num}
-            type="button"
-            onClick={() => setStep(s.num)}
-            className={`p-3 rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              step === s.num
-                ? 'bg-white text-black border-white shadow-md'
-                : step > s.num
-                ? 'bg-white/10 text-white border-white/20'
-                : 'bg-white/[0.02] text-[#7b828a] border-white/5'
-            }`}
-          >
-            {s.icon}
-            <span className="hidden sm:inline">{s.label}</span>
-          </button>
-        ))}
-      </div>
+            <div className="sell-shell-main">
+              <div className="sell-layout sell-layout--single">
+                <form id="sell-form" className="sell-widget" onSubmit={handleSubmit} noValidate>
+                  {error && (
+                    <div
+                      style={{
+                        padding: '14px',
+                        borderRadius: '12px',
+                        marginBottom: '24px',
+                        background: 'rgba(239, 68, 68, 0.15)',
+                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        color: '#f87171',
+                        fontSize: '13px',
+                      }}
+                    >
+                      {error}
+                    </div>
+                  )}
 
-      <GlassCard variant="elevated" className="p-6 sm:p-10 space-y-6">
-        {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200">
-            {error}
+                  {/* Section 1: Vehicle */}
+                  <fieldset id="section-vehicle" className="sell-section">
+                    <legend className="sell-section-title">
+                      <span className="sell-section-num">01</span>Vehicle specifications
+                    </legend>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
+                      <div className="auth-field">
+                        <label className="form-label">Brand / Make *</label>
+                        <select
+                          className="auth-input-dark"
+                          value={brand}
+                          onChange={(e) => setBrand(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                        >
+                          {['Toyota', 'Isuzu', 'Mitsubishi', 'Honda', 'Ford', 'Nissan', 'Suzuki', 'Kia', 'Hyundai'].map(
+                            (b) => (
+                              <option key={b} value={b}>
+                                {b}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Model Name *</label>
+                        <input
+                          type="text"
+                          className="auth-input-dark"
+                          placeholder="e.g. Innova 2.8 V"
+                          value={model}
+                          onChange={(e) => setModel(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginTop: '16px' }}>
+                      <div className="auth-field">
+                        <label className="form-label">Model Year *</label>
+                        <input
+                          type="number"
+                          className="auth-input-dark"
+                          value={year}
+                          onChange={(e) => setYear(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Mileage (km) *</label>
+                        <input
+                          type="number"
+                          className="auth-input-dark"
+                          value={mileageKm}
+                          onChange={(e) => setMileageKm(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Body Architecture *</label>
+                        <select
+                          className="auth-input-dark"
+                          value={bodyType}
+                          onChange={(e) => setBodyType(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                        >
+                          {['SUV', 'MPV', 'Sedan', 'Pickup', 'Hatchback', 'Van'].map((b) => (
+                            <option key={b} value={b}>
+                              {b}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
+                      <div className="auth-field">
+                        <label className="form-label">Transmission</label>
+                        <select
+                          className="auth-input-dark"
+                          value={transmission}
+                          onChange={(e) => setTransmission(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                        >
+                          <option value="automatic">Automatic</option>
+                          <option value="manual">Manual</option>
+                        </select>
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Fuel Type</label>
+                        <select
+                          className="auth-input-dark"
+                          value={fuelType}
+                          onChange={(e) => setFuelType(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                        >
+                          <option value="diesel">Diesel</option>
+                          <option value="gasoline">Gasoline</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Financial Payout Calculation */}
+                    <div
+                      style={{
+                        marginTop: '24px',
+                        padding: '20px',
+                        borderRadius: '16px',
+                        background: 'rgba(255,255,255,0.03)',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      <label className="form-label">Target Asking Price (PHP)</label>
+                      <input
+                        type="number"
+                        className="auth-input-dark"
+                        value={askingPrice}
+                        onChange={(e) => setAskingPrice(e.target.value)}
+                        style={{ width: '100%', padding: '12px', fontSize: '18px', fontWeight: 600, color: '#fff' }}
+                        required
+                      />
+                      <div
+                        style={{
+                          marginTop: '16px',
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(3, 1fr)',
+                          gap: '12px',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <div style={{ background: '#181b21', padding: '10px', borderRadius: '10px' }}>
+                          <div style={{ fontSize: '10px', color: '#9ca3af' }}>Gross Listing</div>
+                          <div style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>
+                            ₱{priceNum.toLocaleString('en-PH')}
+                          </div>
+                        </div>
+                        <div style={{ background: '#181b21', padding: '10px', borderRadius: '10px' }}>
+                          <div style={{ fontSize: '10px', color: '#9ca3af' }}>KaBuyo Fee (6.5%)</div>
+                          <div style={{ fontSize: '14px', fontWeight: 600, color: '#f87171' }}>
+                            - ₱{commission.toLocaleString('en-PH')}
+                          </div>
+                        </div>
+                        <div style={{ background: '#181b21', padding: '10px', borderRadius: '10px' }}>
+                          <div style={{ fontSize: '10px', color: '#9ca3af' }}>Net Seller Payout (93.5%)</div>
+                          <div style={{ fontSize: '14px', fontWeight: 600, color: '#2ecc71' }}>
+                            ₱{netPayout.toLocaleString('en-PH')}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  {/* Section 2: Photos */}
+                  <fieldset id="section-photos" className="sell-section" style={{ marginTop: '36px' }}>
+                    <legend className="sell-section-title">
+                      <span className="sell-section-num">02</span>Vehicle photography
+                    </legend>
+                    <p style={{ fontSize: '12px', color: '#9ca3af', margin: '8px 0 16px' }}>
+                      Upload a high-resolution photo showing the vehicle's exterior condition.
+                    </p>
+
+                    <div
+                      style={{
+                        border: '2px dashed rgba(255,255,255,0.18)',
+                        borderRadius: '16px',
+                        padding: '32px 20px',
+                        textAlign: 'center',
+                        background: 'rgba(255,255,255,0.015)',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => document.getElementById('photo-upload-input')?.click()}
+                    >
+                      <input
+                        id="photo-upload-input"
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={handlePhotoChange}
+                      />
+                      {photoPreview ? (
+                        <div>
+                          <img
+                            src={photoPreview}
+                            alt="Vehicle preview"
+                            style={{
+                              maxWidth: '280px',
+                              maxHeight: '180px',
+                              borderRadius: '12px',
+                              margin: '0 auto 12px',
+                              objectFit: 'cover',
+                            }}
+                          />
+                          <p style={{ fontSize: '12px', color: '#2ecc71' }}>Photo selected. Click to change.</p>
+                        </div>
+                      ) : (
+                        <div>
+                          <span className="material-symbols-outlined" style={{ fontSize: '36px', color: '#9ca3af', marginBottom: '8px' }}>
+                            add_a_photo
+                          </span>
+                          <p style={{ color: '#fff', fontSize: '13px', fontWeight: 600, margin: '4px 0' }}>
+                            Click to upload vehicle photo
+                          </p>
+                          <span style={{ fontSize: '11px', color: '#9ca3af' }}>JPG, PNG or WEBP up to 10MB</span>
+                        </div>
+                      )}
+                    </div>
+                  </fieldset>
+
+                  {/* Section 3: Seller Contact */}
+                  <fieldset id="section-seller" className="sell-section" style={{ marginTop: '36px' }}>
+                    <legend className="sell-section-title">
+                      <span className="sell-section-num">03</span>Seller information
+                    </legend>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
+                      <div className="auth-field">
+                        <label className="form-label">Full Name *</label>
+                        <input
+                          type="text"
+                          className="auth-input-dark"
+                          placeholder="e.g. Maria Santos"
+                          value={sellerName}
+                          onChange={(e) => setSellerName(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Email Address *</label>
+                        <input
+                          type="email"
+                          className="auth-input-dark"
+                          placeholder="seller@domain.ph"
+                          value={sellerEmail}
+                          onChange={(e) => setSellerEmail(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
+                      <div className="auth-field">
+                        <label className="form-label">Mobile Number *</label>
+                        <input
+                          type="tel"
+                          className="auth-input-dark"
+                          placeholder="09XXXXXXXXX"
+                          value={sellerPhone}
+                          onChange={(e) => setSellerPhone(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+
+                      <div className="auth-field">
+                        <label className="form-label">Viewing Location *</label>
+                        <input
+                          type="text"
+                          className="auth-input-dark"
+                          placeholder="e.g. Sta. Teresita, Batangas"
+                          value={locationCity}
+                          onChange={(e) => setLocationCity(e.target.value)}
+                          style={{ width: '100%', padding: '12px' }}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="auth-field" style={{ marginTop: '16px' }}>
+                      <label className="form-label">Notes &amp; Vehicle History (Optional)</label>
+                      <textarea
+                        className="auth-input-dark"
+                        rows={3}
+                        placeholder="Mention any custom accessories, service history records, or clean title remarks..."
+                        value={conditionNotes}
+                        onChange={(e) => setConditionNotes(e.target.value)}
+                        style={{ width: '100%', padding: '12px', resize: 'vertical' }}
+                      ></textarea>
+                    </div>
+                  </fieldset>
+
+                  <div style={{ marginTop: '36px', display: 'flex', justifyContent: 'flex-end' }}>
+                    <button
+                      type="submit"
+                      className="btn-auth-white"
+                      disabled={sellMutation.isPending}
+                      style={{ cursor: 'pointer', padding: '14px 28px', fontSize: '13px' }}
+                    >
+                      {sellMutation.isPending ? 'Transmitting Dossier...' : 'Submit Consignment Dossier'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* STEP 1: VEHICLE BASICS */}
-          {step === 1 && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <h3 className="text-base font-bold font-heading text-white pb-2 border-b border-white/10">
-                Step 1: Vehicle Specifications
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                    Brand / Make
-                  </label>
-                  <select
-                    value={formData.brand}
-                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
-                  >
-                    <option value="Toyota" className="bg-[#14171c]">Toyota</option>
-                    <option value="Mitsubishi" className="bg-[#14171c]">Mitsubishi</option>
-                    <option value="Isuzu" className="bg-[#14171c]">Isuzu</option>
-                    <option value="Honda" className="bg-[#14171c]">Honda</option>
-                    <option value="Nissan" className="bg-[#14171c]">Nissan</option>
-                    <option value="Ford" className="bg-[#14171c]">Ford</option>
-                    <option value="Other" className="bg-[#14171c]">Other</option>
-                  </select>
-                </div>
-
-                <Input
-                  label="Model"
-                  required
-                  placeholder="e.g. Innova 2.5 E, Fortuner, Vios"
-                  value={formData.model}
-                  onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  label="Model Year"
-                  type="number"
-                  required
-                  min="1990"
-                  max="2026"
-                  placeholder="2021"
-                  value={formData.year}
-                  onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-                />
-
-                <Input
-                  label="Mileage (km)"
-                  required
-                  placeholder="e.g. 45000"
-                  value={formData.mileage}
-                  onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                    Transmission
-                  </label>
-                  <select
-                    value={formData.transmission}
-                    onChange={(e) => setFormData({ ...formData, transmission: e.target.value })}
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
-                  >
-                    <option value="Automatic" className="bg-[#14171c]">Automatic</option>
-                    <option value="Manual" className="bg-[#14171c]">Manual</option>
-                    <option value="CVT" className="bg-[#14171c]">CVT</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                    Fuel Type
-                  </label>
-                  <select
-                    value={formData.fuel}
-                    onChange={(e) => setFormData({ ...formData, fuel: e.target.value })}
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
-                  >
-                    <option value="Gasoline" className="bg-[#14171c]">Gasoline</option>
-                    <option value="Diesel" className="bg-[#14171c]">Diesel</option>
-                    <option value="Hybrid" className="bg-[#14171c]">Hybrid</option>
-                    <option value="Electric" className="bg-[#14171c]">Electric</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-4 flex justify-end">
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={() => setStep(2)}
-                  icon={<ArrowRight size={16} />}
-                >
-                  Continue to Pricing
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: PRICING & COMMISSION */}
-          {step === 2 && (
-            <div className="space-y-6 animate-in fade-in duration-200">
-              <h3 className="text-base font-bold font-heading text-white pb-2 border-b border-white/10">
-                Step 2: Desired Selling Price & Net Payout
-              </h3>
-
-              <Input
-                label="Target Asking Price (₱)"
-                required
-                placeholder="e.g. 750000"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                helperText="Enter the gross selling price you wish to list the car for."
-              />
-
-              {/* Commission Calculator Matrix */}
-              <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                  Real-Time Commission Breakdown (6.5%)
-                </h4>
-
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between text-[#b6bdc4]">
-                    <span>Target Selling Price:</span>
-                    <span className="font-bold text-white">{formatPeso(askingPriceNum)}</span>
-                  </div>
-                  <div className="flex justify-between text-[#7b828a]">
-                    <span>KaBuyo Commission (6.5%):</span>
-                    <span>- {formatPeso(commissionAmount)}</span>
-                  </div>
-                  <div className="flex justify-between pt-3 border-t border-white/10 text-base font-bold text-white">
-                    <span className="text-emerald-300">Net Seller Payout (93.5%):</span>
-                    <span className="text-emerald-300 font-display">{formatPeso(netPayout)}</span>
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-[#7b828a] leading-relaxed">
-                  * Includes 160-point inspection dossier, professional photo staging, advertising, and buyer escrow paperwork.
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-4">
-                <Button type="button" variant="subtle" onClick={() => setStep(1)} icon={<ArrowLeft size={16} />}>
-                  Back
-                </Button>
-                <Button type="button" variant="primary" onClick={() => setStep(3)} icon={<ArrowRight size={16} />}>
-                  Continue to Photos
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: PHOTOS */}
-          {step === 3 && (
-            <div className="space-y-6 animate-in fade-in duration-200">
-              <h3 className="text-base font-bold font-heading text-white pb-2 border-b border-white/10">
-                Step 3: Vehicle Photos
-              </h3>
-
-              <div className="border-2 border-dashed border-white/20 hover:border-white/40 rounded-2xl p-8 text-center transition-colors">
-                <UploadSimple size={36} className="text-[#a8afb7] mx-auto mb-3" />
-                <h4 className="text-sm font-bold text-white mb-1">Upload Exterior & Interior Photos</h4>
-                <p className="text-xs text-[#7b828a] mb-4">
-                  Front, rear, sides, cabin, engine bay, and odometer.
-                </p>
-                <label className="cursor-pointer">
-                  <span className="inline-flex items-center px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-[#e4e7ea] transition-all">
-                    Choose Files
-                  </span>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              {photos.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {photos.map((p, idx) => (
-                    <div key={idx} className="relative aspect-video rounded-xl overflow-hidden bg-black/40 border border-white/10">
-                      <img src={p.preview} alt="Upload preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => removePhoto(idx)}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/70 text-red-300 hover:text-red-100"
-                      >
-                        <Trash size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between pt-4">
-                <Button type="button" variant="subtle" onClick={() => setStep(2)} icon={<ArrowLeft size={16} />}>
-                  Back
-                </Button>
-                <Button type="button" variant="primary" onClick={() => setStep(4)} icon={<ArrowRight size={16} />}>
-                  Continue to Seller Info
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: SELLER INFO & SUBMIT */}
-          {step === 4 && (
-            <div className="space-y-6 animate-in fade-in duration-200">
-              <h3 className="text-base font-bold font-heading text-white pb-2 border-b border-white/10">
-                Step 4: Seller Contact & Confirmation
-              </h3>
-
-              <Input
-                label="Full Legal Name"
-                required
-                placeholder="Juan dela Cruz"
-                value={formData.sellerName}
-                onChange={(e) => setFormData({ ...formData, sellerName: e.target.value })}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  label="Contact Phone Number"
-                  type="tel"
-                  required
-                  placeholder="0917 123 4567"
-                  value={formData.sellerContact}
-                  onChange={(e) => setFormData({ ...formData, sellerContact: e.target.value })}
-                />
-                <Input
-                  label="Email Address"
-                  type="email"
-                  required
-                  placeholder="juan@gmail.com"
-                  value={formData.sellerEmail}
-                  onChange={(e) => setFormData({ ...formData, sellerEmail: e.target.value })}
-                />
-              </div>
-
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.consent}
-                    onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-                    className="mt-1 accent-sky-400 w-4 h-4 rounded cursor-pointer"
-                  />
-                  <span className="text-xs text-[#b6bdc4] leading-relaxed">
-                    I confirm that the submitted vehicle information is accurate, the vehicle title is clean of encumbrances or alarms, and I agree to KaBuyo's 6.5% consignment terms.
-                  </span>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-between pt-4">
-                <Button type="button" variant="subtle" onClick={() => setStep(3)} icon={<ArrowLeft size={16} />}>
-                  Back
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  isLoading={loading}
-                  icon={<HandCoins size={18} weight="bold" />}
-                >
-                  Submit Vehicle for Consignment
-                </Button>
-              </div>
-            </div>
-          )}
-        </form>
-      </GlassCard>
+      </main>
     </div>
   );
 };
-

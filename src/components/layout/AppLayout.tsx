@@ -5,7 +5,6 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { useCompare } from '../../context/CompareContext';
 import { ArrowsLeftRight, X } from '@phosphor-icons/react';
-import { Button } from '../ui/Button';
 
 export const AppLayout: React.FC = () => {
   const { selectedIds, clearCompare } = useCompare();
@@ -15,7 +14,7 @@ export const AppLayout: React.FC = () => {
   const isAdminPage = location.pathname.startsWith('/admin');
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#0b0c0e] text-[#f6f7f8] selection:bg-white/20 selection:text-white overflow-x-hidden max-w-[100vw]">
+    <div className="main-site-content site-revealed" id="main-site" style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Background Ambient Lighting (Glassmorphism 2.0) */}
       <AmbientLight />
 
@@ -23,40 +22,65 @@ export const AppLayout: React.FC = () => {
       <Navbar />
 
       {/* Main Routed View */}
-      <main className="flex-1 relative z-10">
+      <main style={{ flex: 1, position: 'relative', zIndex: 1 }}>
         <Outlet />
       </main>
+
+      {/* Footer */}
+      {!isAdminPage && <Footer />}
 
       {/* Floating Compare Tray if 1+ items selected and not on compare page */}
       {selectedIds.length > 0 && !isComparePage && !isAdminPage && (
         <aside
           aria-label="Vehicle comparison tray"
-          className="fixed bottom-6 right-6 z-40 animate-in fade-in slide-in-from-bottom-5 duration-300"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            zIndex: 999,
+          }}
         >
-          <div className="flex items-center gap-3 px-4 py-3 rounded-2xl lg-glass lg-edge-rim shadow-2xl border border-white/25">
-            <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <ArrowsLeftRight size={16} className="text-sky-300" />
-              <span>{selectedIds.length} car{selectedIds.length > 1 ? 's' : ''} in comparison</span>
+          <div
+            className="lg-glass"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '12px 18px',
+              borderRadius: '16px',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.8)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, color: '#fff' }}>
+              <ArrowsLeftRight size={16} />
+              <span>{selectedIds.length} car{selectedIds.length > 1 ? 's' : ''} selected</span>
             </div>
-            <Link to="/compare">
-              <Button size="sm" variant="primary">
-                Compare Now
-              </Button>
+            <Link
+              to="/compare"
+              className="btn-browse"
+              style={{ padding: '8px 16px', fontSize: '12px', textDecoration: 'none' }}
+            >
+              Compare Now
             </Link>
             <button
               onClick={clearCompare}
-              className="p-1 rounded-lg text-[#7b828a] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#7b828a',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '4px',
+              }}
               title="Clear all"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         </aside>
       )}
-
-      {/* Footer */}
-      {!isAdminPage && <Footer />}
     </div>
   );
 };
-

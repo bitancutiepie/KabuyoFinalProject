@@ -1,485 +1,1243 @@
-import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { api, formatPeso, formatKm } from '../services/api';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
-import { Modal } from '../components/ui/Modal';
-import { Input } from '../components/ui/Input';
-import { useCompare } from '../context/CompareContext';
-import {
-  ShieldCheck,
-  Clock,
-  Gauge,
-  GearSix,
-  GasPump,
-  Car as CarIcon,
-  CheckCircle,
-  ArrowsLeftRight,
-  BookmarkSimple,
-  SteeringWheel,
-  ChatCircleText,
-  Calculator,
-  CalendarBlank,
-  Star,
-  MapPin,
-  FileText,
-} from '@phosphor-icons/react';
+import React, { useState, useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '../services/api';
+import { Car, Review } from '../types';
 
 export const CarDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { isInCompare, toggleCompare } = useCompare();
+  const carId = Number(id);
+  const queryClient = useQueryClient();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
-  const [inquiryForm, setInquiryForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: 'Hello, I am interested in this vehicle. Is it still available for viewing?',
-  });
-  const [inquirySent, setInquirySent] = useState(false);
-  const [inquiryLoading, setInquiryLoading] = useState(false);
 
-  // Fetch Car details
+  // Direct Bank Term Planner state
+  const [dpPercent, setDpPercent] = useState(20);
+  const [termMonths, setTermMonths] = useState(36);
+  const [interestRate, setInterestRate] = useState(6.5);
+
+  // Review modal state
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewAuthor, setReviewAuthor] = useState('');
+  const [reviewBody, setReviewBody] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewSuccess, setReviewSuccess] = useState('');
+  const [reviewError, setReviewError] = useState('');
+
+  // Fetch car details
   const { data: car, isLoading, error } = useQuery({
-    queryKey: ['car-details', id],
-    queryFn: () => api.cars.get(id!),
-    enabled: Boolean(id),
+    queryKey: ['car-details', carId],
+    queryFn: () => api.cars.get(carId),
+    enabled: !isNaN(carId),
   });
 
-  // Fetch Reviews
+  // Fetch reviews
   const { data: reviewsData } = useQuery({
-    queryKey: ['car-reviews', id],
-    queryFn: () => api.cars.reviews(id!),
-    enabled: Boolean(id),
+    queryKey: ['car-reviews', carId],
+    queryFn: () => api.cars.reviews(carId),
+    enabled: !isNaN(carId),
   });
+
+  // Fetch similar cars
+  const { data: similarData } = useQuery({
+    queryKey: ['similar-cars', car?.brand],
+    queryFn: () => api.cars.list({ brand: car?.brand, limit: 3 }),
+    enabled: !!car?.brand,
+  });
+
+  const reviews: Review[] = reviewsData?.items || [];
+  const similarCars: Car[] = (similarData?.items || []).filter((c) => c.id !== carId).slice(0, 3);
+
+  // Photo gallery images
+  const images = useMemo(() => {
+    if (!car) return [];
+    if (car.images && car.images.length > 0) {
+      return car.images.map((img) => img.url);
+    }
+    return [
+      car.primaryImage || '/assets/car-innova.png',
+      '/assets/car-innova.png',
+      '/assets/car-innova.png',
+      '/assets/car-innova.png',
+    ];
+  }, [car]);
+
+  // Financing calculation
+  const carPrice = Number(car?.price || 0);
+  const downPaymentAmount = Math.round(carPrice * (dpPercent / 100));
+  const principal = carPrice - downPaymentAmount;
+  const totalInterest = principal * (interestRate / 100) * (termMonths / 12);
+  const monthlyPayment = termMonths > 0 ? Math.round((principal + totalInterest) / termMonths) : 0;
+
+  // Review mutation
+  const reviewMutation = useMutation({
+    mutationFn: () =>
+      api.cars.submitReview(carId, {
+        authorName: reviewAuthor,
+        rating: reviewRating,
+        body: reviewBody,
+      }),
+    onSuccess: () => {
+      setReviewSuccess('Thank you! Your review has been submitted for verification.');
+      setReviewAuthor('');
+      setReviewBody('');
+      queryClient.invalidateQueries({ queryKey: ['car-reviews', carId] });
+      setTimeout(() => {
+        setReviewModalOpen(false);
+        setReviewSuccess('');
+      }, 2000);
+    },
+    onError: (err: any) => {
+      setReviewError(err?.message || 'Failed to submit review.');
+    },
+  });
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    setReviewError('');
+    if (!reviewAuthor.trim() || !reviewBody.trim()) {
+      setReviewError('Please provide both your name and feedback.');
+      return;
+    }
+    reviewMutation.mutate();
+  };
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <div className="inline-block w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
-        <p className="mt-4 text-xs text-[#a8afb7]">Loading vehicle specifications...</p>
+      <div style={{ padding: '80px 20px', textAlign: 'center', color: '#9ca3af', minHeight: '60vh' }}>
+        Loading vehicle dossier...
       </div>
     );
   }
 
   if (error || !car) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <GlassCard className="p-10 space-y-4">
-          <h2 className="text-2xl font-bold font-heading text-white">Vehicle Not Found</h2>
-          <p className="text-xs text-[#a2aab2]">
-            The vehicle listing you requested might have been sold or removed.
-          </p>
-          <Link to="/cars">
-            <Button variant="primary">Browse All Inventory</Button>
-          </Link>
-        </GlassCard>
+      <div style={{ padding: '80px 20px', textAlign: 'center', minHeight: '60vh' }}>
+        <h2 style={{ color: '#fff', fontSize: '24px', marginBottom: '12px' }}>Vehicle Not Found</h2>
+        <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
+          The requested vehicle listing may have been sold or removed.
+        </p>
+        <Link to="/cars" className="btn-browse" style={{ textDecoration: 'none' }}>
+          Return to Inventory
+        </Link>
       </div>
     );
   }
 
-  const numericPrice = Number(car.price || 0);
-  const depositAmount = Math.round(numericPrice * 0.02);
-  const estimatedMonthly = Math.round((numericPrice * 0.8 * 1.24) / 36);
-
-  const displayYear = car.year || car.model_year;
-  const displayStock = car.stockNo || car.stock_no;
-  const displayMileage = car.mileageKm ?? car.mileage_km;
-
-  const rawImages =
-    car.images && car.images.length > 0
-      ? car.images.map((img) => img.url)
-      : [car.primaryImage || car.primary_image || '/assets/car-innova.png'];
-  const images = rawImages.map((url) => (url.startsWith('http') || url.startsWith('/') ? url : `/${url}`));
-  const currentImage = images[activeImageIndex] || images[0];
-
-  const comparing = isInCompare(car.id);
-  const isAvailable = car.status === 'available';
-
-  const handleInquirySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setInquiryLoading(true);
-    try {
-      await api.inquiries.create({
-        carId: car.id,
-        name: inquiryForm.name,
-        email: inquiryForm.email,
-        phone: inquiryForm.phone,
-        message: inquiryForm.message,
-        type: 'general',
-      });
-      setInquirySent(true);
-    } catch (err: any) {
-      alert(err.message || 'Failed to send inquiry');
-    } finally {
-      setInquiryLoading(false);
-    }
-  };
-
-  const checklistItems = [
-    { title: 'Chassis & Frame', desc: 'No structural weld defects or collision repairs' },
-    { title: 'Powertrain & OBD-II', desc: 'Zero engine fault codes, full compression verified' },
-    { title: 'Transmission & Drivetrain', desc: 'Smooth shift engagement and fluid analysis passed' },
-    { title: 'Electrical & Diagnostics', desc: 'All sensors, alternator, starter & lighting verified' },
-    { title: 'Suspension & Steering', desc: 'Bushings, tie-rods, ball joints & shocks inspected' },
-    { title: 'Airbags & Safety', desc: 'SRS modules active, ABS sensors responsive' },
-    { title: 'Air Conditioning', desc: 'Cabin compressor and climate control cooling to spec' },
-    { title: 'LTO Papers & Title', desc: 'Original OR/CR verified clean of encumbrance/alarms' },
-  ];
+  const title = `${car.year} ${car.brand} ${car.model} ${car.variant || ''}`.trim();
+  const activeImage = images[activeImageIndex] || car.primaryImage || '/assets/car-innova.png';
+  const deposit = Math.round(carPrice * 0.02);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* ── TOP HEADLINE STRIP ────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-6 mb-8 border-b border-white/10 gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-xs uppercase font-bold tracking-wider text-sky-300">
-              {car.brand} · Stock #{displayStock}
-            </span>
-            {isAvailable ? (
-              <Badge variant="available">Available in Showroom</Badge>
-            ) : car.status === 'reserved' ? (
-              <Badge variant="reserved">Active Hold</Badge>
-            ) : (
-              <Badge variant="sold">Sold</Badge>
-            )}
-            {car.assurance === '160-point' && (
-              <Badge variant="verified" icon={<ShieldCheck weight="fill" size={13} />}>
-                160-Point Certified
-              </Badge>
-            )}
+    <div
+      style={{
+        backgroundColor: '#0b0c0e',
+        backgroundImage: "url('/assets/figma-radial-bg.png')",
+        backgroundSize: 'cover',
+        backgroundAttachment: 'fixed',
+        backgroundPosition: 'center top',
+        minHeight: '100vh',
+      }}
+    >
+      {/* Vehicle Headline & Key Metric Banner (Node 88:92) */}
+      <div className="detail-headline">
+        <div className="detail-headline-inner">
+          <div className="detail-headline-copy">
+            <h1 className="detail-title" id="cd-title">
+              {title}
+            </h1>
+            <p className="detail-subtitle" id="cd-subtitle">
+              {car.cityHub || 'Sta. Teresita, Batangas'} &bull; {car.bodyLabel || 'Certified Vehicle'}
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black font-heading text-white">
-            {displayYear} {car.brand} {car.model} {car.variant || ''}
-          </h1>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant={comparing ? 'primary' : 'glass'}
-            icon={<ArrowsLeftRight size={16} weight={comparing ? 'bold' : 'regular'} />}
-            onClick={() => toggleCompare(car.id)}
-          >
-            {comparing ? 'In Comparison' : 'Compare'}
-          </Button>
-
-          <Button
-            variant="glass"
-            icon={<ChatCircleText size={16} />}
-            onClick={() => setInquiryModalOpen(true)}
-          >
-            Inquire
-          </Button>
+          <div className="detail-price">
+            <div className="detail-price-label">Cash price guarantee</div>
+            <div className="detail-price-value" id="cd-price">
+              {car.priceLabel || `₱${carPrice.toLocaleString('en-PH')}`}
+            </div>
+            <div className="detail-price-note" id="cd-note">
+              All transfer taxes and registration included
+            </div>
+            <div className="detail-price-actions">
+              <button type="button" aria-label="Save this vehicle" style={{ cursor: 'pointer' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                  bookmark
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Share this vehicle"
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  if (navigator.share) {
+                    navigator.share({ title, url: window.location.href });
+                  } else {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert('Link copied to clipboard!');
+                  }
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                  share
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* ── LEFT COLUMN: GALLERY & SPECS ───────────────────────────── */}
-        <div className="lg:col-span-8 space-y-8">
-          {/* Main Stage Image */}
-          <GlassCard className="overflow-hidden p-2">
-            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-black/60">
-              <img
-                src={currentImage}
-                alt={`${car.brand} ${car.model}`}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-semibold text-white">
-                Photo {activeImageIndex + 1} of {images.length}
-              </div>
-            </div>
+      {/* Main Layout: Gallery & Specs + Sticky Driveaway Action Card */}
+      <main className="page-wrapper main-content-layout" style={{ paddingTop: '10px', paddingBottom: '60px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '36px', alignItems: 'start' }}>
+          {/* Left Column: Gallery Stage + Specs Grid */}
+          <div>
+            {/* Editorial Vehicle Gallery Stage */}
+            <div className="editorial-gallery-stage" id="vehicle-editorial-gallery">
+              <div className="editorial-stage-viewport">
+                <img id="cd-hero" src={activeImage} alt={title} />
 
-            {/* Thumbnail Carousel */}
-            {images.length > 1 && (
-              <div className="flex items-center gap-2 pt-3 px-1 overflow-x-auto">
-                {images.map((img, idx) => (
+                {/* Stage Navigation Arrows */}
+                <button
+                  type="button"
+                  className="detail-arrow detail-arrow--prev"
+                  aria-label="Previous view"
+                  onClick={() =>
+                    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
+                  }
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                    arrow_back
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="detail-arrow detail-arrow--next"
+                  aria-label="Next view"
+                  onClick={() =>
+                    setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
+                  }
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                    arrow_forward
+                  </span>
+                </button>
+
+                {/* Counter Badge */}
+                <div className="detail-counter" id="cd-counter">
+                  {String(activeImageIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+                </div>
+              </div>
+
+              {/* Angle Selector Bar */}
+              <div className="editorial-angle-bar" id="editorial-angle-bar">
+                {['Front 3/4', 'Side Profile', 'Cabin Interior', 'Engine Bay'].map((chip, idx) => (
                   <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`relative w-20 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                      activeImageIndex === idx ? 'border-sky-400 scale-105' : 'border-white/10 opacity-70 hover:opacity-100'
-                    }`}
+                    key={chip}
+                    type="button"
+                    className={`angle-selector-chip ${activeImageIndex === idx ? 'is-active' : ''}`}
+                    onClick={() => setActiveImageIndex(idx % images.length)}
                   >
-                    <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                      {idx === 0
+                        ? 'view_in_ar'
+                        : idx === 1
+                        ? 'directions_car'
+                        : idx === 2
+                        ? 'airline_seat_recline_extra'
+                        : 'settings'}
+                    </span>
+                    {chip}
                   </button>
                 ))}
               </div>
-            )}
-          </GlassCard>
-
-          {/* Quick Specifications Matrix */}
-          <GlassCard className="p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-2">
-              <Gauge size={18} className="text-sky-300" />
-              Technical Specifications
-            </h3>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Mileage</span>
-                <span className="text-sm font-bold text-white mt-1 block">{formatKm(displayMileage)}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Transmission</span>
-                <span className="text-sm font-bold text-white mt-1 capitalize block">{car.transmission}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Fuel Type</span>
-                <span className="text-sm font-bold text-white mt-1 capitalize block">{car.fuel}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Body Style</span>
-                <span className="text-sm font-bold text-white mt-1 capitalize block">{car.body_type}</span>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Model Year</span>
-                <span className="text-sm font-bold text-white mt-1 block">{displayYear}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Condition</span>
-                <span className="text-sm font-bold text-white mt-1 capitalize block">{car.condition_type}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Exterior Color</span>
-                <span className="text-sm font-bold text-white mt-1 block">{car.color || 'Standard'}</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5">
-                <span className="text-[11px] uppercase tracking-wider text-[#7b828a] font-semibold block">Location</span>
-                <span className="text-sm font-bold text-white mt-1 block">{car.city_hub || 'Sta. Teresita'}</span>
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* 160-Point Diagnostic Inspection */}
-          <GlassCard className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <ShieldCheck size={18} className="text-sky-300" />
-                160-Point Certified Inspection
-              </h3>
-              <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                <CheckCircle size={14} weight="fill" /> Passed All Checks
-              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {checklistItems.map((item, idx) => (
+            {/* Gallery Thumbnails */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${Math.min(images.length, 5)}, 1fr)`,
+                gap: '12px',
+                marginBottom: '36px',
+              }}
+              id="cd-thumbs"
+            >
+              {images.slice(0, 5).map((url, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.02] border border-white/5"
+                  data-shot={idx}
+                  onClick={() => setActiveImageIndex(idx)}
+                  style={{
+                    height: '68px',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    border: idx === activeImageIndex ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)',
+                    opacity: idx === activeImageIndex ? 1 : 0.6,
+                  }}
                 >
-                  <CheckCircle size={16} weight="fill" className="text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">{item.title}</h4>
-                    <p className="text-[11px] text-[#a2aab2] mt-0.5">{item.desc}</p>
-                  </div>
+                  <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               ))}
             </div>
-          </GlassCard>
+          </div>
 
-          {/* Description */}
-          {car.description && (
-            <GlassCard className="p-6">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-3 flex items-center gap-2">
-                <FileText size={18} className="text-sky-300" />
-                Vehicle Overview
-              </h3>
-              <div className="text-xs sm:text-sm text-[#b3bac1] leading-relaxed whitespace-pre-line">
-                {car.description}
+          {/* Right column: reserve card */}
+          <div>
+            <div className="detail-action-card">
+              <span className="detail-price-label">All-inclusive driveaway price</span>
+              <div className="detail-price-value" id="cd-allin">
+                {car.priceLabel || `₱${carPrice.toLocaleString('en-PH')}`}
               </div>
-            </GlassCard>
-          )}
-
-          {/* Reviews Section */}
-          <GlassCard className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <Star size={18} weight="fill" className="text-amber-300" />
-                Verified Buyer Reviews
-              </h3>
-              {reviewsData && (
-                <span className="text-xs text-[#a8afb7]">
-                  {(reviewsData.items || []).length} review{(reviewsData.items || []).length !== 1 ? 's' : ''}
-                </span>
+              <p className="detail-price-note">
+                A 2% deposit (₱{deposit.toLocaleString('en-PH')}) holds this car for 48 hours.
+              </p>
+              {car.status === 'sold' ? (
+                <div
+                  style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    marginTop: '16px',
+                    padding: '14px',
+                    borderRadius: '12px',
+                    background: 'rgba(255,255,255,0.06)',
+                    color: '#9ca3af',
+                    fontWeight: 600,
+                  }}
+                >
+                  Vehicle Already Sold
+                </div>
+              ) : car.status === 'reserved' ? (
+                <div
+                  style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    marginTop: '16px',
+                    padding: '14px',
+                    borderRadius: '12px',
+                    background: 'rgba(245, 158, 11, 0.1)',
+                    border: '1px solid rgba(245, 158, 11, 0.3)',
+                    color: '#f59e0b',
+                    fontWeight: 600,
+                  }}
+                >
+                  Currently on 48h Hold
+                </div>
+              ) : (
+                <Link
+                  to={`/reserve?carId=${car.id}`}
+                  id="cd-reserve"
+                  className="btn-auth-white"
+                  style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    marginTop: '16px',
+                    textDecoration: 'none',
+                    fontWeight: 600,
+                  }}
+                >
+                  Reserve this car
+                </Link>
               )}
+
+              <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+                <Link
+                  to={`/test-drive?carId=${car.id}`}
+                  className="btn-dashboard"
+                  style={{
+                    flex: 1,
+                    textAlign: 'center',
+                    padding: '10px 14px',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    justifyContent: 'center',
+                  }}
+                >
+                  Book Test Drive
+                </Link>
+                <Link
+                  to={`/contact?subject=Inquiry on ${encodeURIComponent(title)}`}
+                  className="btn-dashboard"
+                  style={{
+                    flex: 1,
+                    textAlign: 'center',
+                    padding: '10px 14px',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    justifyContent: 'center',
+                  }}
+                >
+                  Ask Question
+                </Link>
+              </div>
             </div>
 
-            {reviewsData && (reviewsData.items || []).length > 0 ? (
-              <div className="space-y-4">
-                {(reviewsData.items || []).map((rev: any) => (
-                  <div key={rev.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">{rev.authorName || rev.user_name || 'Verified Buyer'}</span>
-                      <div className="flex items-center text-amber-300 text-xs">
-                        {[...Array(rev.rating || 5)].map((_, i) => (
-                          <Star key={i} weight="fill" size={12} />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-xs text-[#a2aab2] leading-relaxed">{rev.body || rev.comment}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-[#7b828a]">
-                No public reviews submitted yet for this vehicle stock.
+            <div className="detail-showroom-card">
+              <div className="detail-showroom-label">Showroom viewing</div>
+              <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.7, color: '#9ca3af' }}>
+                Monday to Saturday, 9am to 6pm. Call ahead and we will have the car cleaned and ready for you.
               </p>
-            )}
-          </GlassCard>
+            </div>
+          </div>
         </div>
 
-        {/* ── RIGHT COLUMN: STICKY PRICING & ACTION CARD ─────────────── */}
-        <aside className="lg:col-span-4 sticky top-24 space-y-6">
-          <GlassCard variant="elevated" className="p-6 space-y-6">
-            {/* Price Box */}
-            <div className="pb-4 border-b border-white/10">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#a8afb7]">
-                Cash Price Guarantee
+        {/* Vehicle Specifications (88:163) */}
+        <section className="detail-specs" style={{ marginTop: '40px' }}>
+          <div className="detail-specs-head">
+            <h2>Vehicle specifications</h2>
+            <span>Verified provenance data</span>
+          </div>
+
+          <div className="detail-specs-grid" id="cd-specs">
+            <div className="detail-spec">
+              <span>Stock No.</span>
+              <strong>{car.stockNo}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Model Year</span>
+              <strong>{car.year}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Body Style</span>
+              <strong>{car.bodyLabel || 'SUV / MPV'}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Transmission</span>
+              <strong>{car.transmissionLabel || car.transmission}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Fuel Type</span>
+              <strong>{car.fuelLabel || car.fuelType}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Mileage</span>
+              <strong>{car.mileageLabel || `${Number(car.mileageKm || 0).toLocaleString('en-PH')} km`}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Viewing Hub</span>
+              <strong>{car.cityHub || 'Sta. Teresita, Batangas'}</strong>
+            </div>
+            <div className="detail-spec">
+              <span>Assurance Level</span>
+              <strong>{car.assuranceLabel || '160-Point Certified'}</strong>
+            </div>
+          </div>
+        </section>
+
+        {/* Section: Certified 160-Point Mechanical Inspection Dossier */}
+        <section className="inspection-dossier-card" style={{ marginTop: '40px' }}>
+          <div className="inspection-dossier-header">
+            <div>
+              <h2 className="inspection-dossier-title">
+                <span className="material-symbols-outlined" style={{ fontSize: '24px', color: '#ffffff' }}>
+                  fact_check
+                </span>
+                160-Point Mechanical Inspection Dossier
+              </h2>
+              <p
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '12px',
+                  color: '#8b949e',
+                  margin: '4px 0 0 0',
+                }}
+              >
+                Inspected on-site at CJM Auto Garage, Sta. Teresita, Batangas. Fully road-tested with zero structural compromises.
+              </p>
+            </div>
+            <span className="inspection-verified-tag">
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                check_circle
               </span>
-              <div className="text-3xl sm:text-4xl font-black font-heading text-white mt-1">
-                {formatPeso(car.price)}
+              100% Passed
+            </span>
+          </div>
+
+          <div className="inspection-checklist-grid">
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">Powertrain &amp; Compression</div>
+                <div className="inspection-item-desc">
+                  Engine block verified leak-free, clean cold-start compression test, OEM manifold intact.
+                </div>
               </div>
-              <div className="text-xs text-sky-300 font-medium mt-1 flex items-center gap-1.5">
-                <ShieldCheck size={14} weight="fill" />
-                All transfer & registration fees included
+            </div>
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">Transmission &amp; Drivetrain</div>
+                <div className="inspection-item-desc">
+                  Clean gear engagement, clutch/torque converter lockup verified, differential fluids fresh.
+                </div>
+              </div>
+            </div>
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">Braking &amp; Hydraulic System</div>
+                <div className="inspection-item-desc">
+                  Minimum 80% brake pad life remaining, ABS sensor diagnostics clean, rotors surfaced.
+                </div>
+              </div>
+            </div>
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">Chassis &amp; Structural Rails</div>
+                <div className="inspection-item-desc">
+                  Zero frame distortion or flood markers. Factory weld integrity and crossmembers certified.
+                </div>
+              </div>
+            </div>
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">Cabin &amp; Electrical Electronics</div>
+                <div className="inspection-item-desc">
+                  Dual air-conditioning calibrated to factory spec, full instrument cluster OBD-II diagnostics clear.
+                </div>
+              </div>
+            </div>
+            <div className="inspection-item">
+              <span className="material-symbols-outlined inspection-item-icon">check_circle</span>
+              <div>
+                <div className="inspection-item-label">LTO Provenance &amp; Clean Title</div>
+                <div className="inspection-item-desc">
+                  Original OR/CR verified against the LTO registry. Clean title guarantee with zero police alarm.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section: Direct Bank Term Planner */}
+        <div className="detail-calc" style={{ marginTop: '40px' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '24px',
+              borderBottom: '1px solid rgba(255,255,255,0.06)',
+              paddingBottom: '16px',
+            }}
+          >
+            <div>
+              <div className="detail-calc-eyebrow">Financing estimator</div>
+              <div className="detail-calc-title">Direct bank term planner</div>
+            </div>
+            <div style={{ fontSize: '11px', color: '#9ca3af' }}>
+              Prime Bank Rates (BDO, BPI, Security Bank)
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '24px',
+              marginBottom: '32px',
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '12px',
+                  marginBottom: '8px',
+                }}
+              >
+                <span className="detail-calc-label">Down payment</span>
+                <strong style={{ color: '#fff' }} id="cd-dp-label">
+                  ₱{downPaymentAmount.toLocaleString('en-PH')} ({dpPercent}%)
+                </strong>
+              </div>
+              <input
+                type="range"
+                min="15"
+                max="50"
+                value={dpPercent}
+                onChange={(e) => setDpPercent(Number(e.target.value))}
+                id="cd-dp"
+                style={{ width: '100%', accentColor: '#fff' }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  color: '#9ca3af',
+                  marginTop: '4px',
+                }}
+              >
+                <span>15%</span>
+                <span>30%</span>
+                <span>50%</span>
               </div>
             </div>
 
-            {/* 48-Hour Hold CTA */}
-            <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-400/20 text-xs text-[#b6bdc4] space-y-1.5">
-                <div className="flex items-center gap-2 font-bold text-white">
-                  <Clock size={16} weight="fill" className="text-sky-300" />
-                  <span>48-Hour Exclusive Hold</span>
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '12px',
+                  marginBottom: '8px',
+                }}
+              >
+                <span className="detail-calc-label">Term horizon</span>
+                <strong style={{ color: '#fff' }} id="cd-term-label">
+                  {termMonths} Months
+                </strong>
+              </div>
+              <input
+                type="range"
+                min="12"
+                max="60"
+                step="12"
+                value={termMonths}
+                onChange={(e) => setTermMonths(Number(e.target.value))}
+                id="cd-term"
+                style={{ width: '100%', accentColor: '#fff' }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  color: '#9ca3af',
+                  marginTop: '4px',
+                }}
+              >
+                <span>12 Mo</span>
+                <span>36 Mo</span>
+                <span>60 Mo</span>
+              </div>
+            </div>
+
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '12px',
+                  marginBottom: '8px',
+                }}
+              >
+                <span className="detail-calc-label">Annual add-on</span>
+                <strong style={{ color: '#fff' }} id="cd-rate-label">
+                  {interestRate.toFixed(1)}% p.a.
+                </strong>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="9"
+                step="0.5"
+                value={interestRate}
+                onChange={(e) => setInterestRate(Number(e.target.value))}
+                id="cd-rate"
+                style={{ width: '100%', accentColor: '#fff' }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  color: '#9ca3af',
+                  marginTop: '4px',
+                }}
+              >
+                <span>5.0%</span>
+                <span>7.0%</span>
+                <span>9.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="detail-calc-results">
+            <div>
+              <div className="detail-calc-kicker">Estimated monthly installment</div>
+              <div
+                style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: '32px',
+                  fontWeight: 600,
+                  color: '#fff',
+                }}
+                id="cd-monthly"
+              >
+                ₱{monthlyPayment.toLocaleString('en-PH')}{' '}
+                <span style={{ fontSize: '14px', fontWeight: 400, color: '#9ca3af' }}>/ month</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="detail-calc-kicker">Financed principal</div>
+              <div
+                style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: '18px',
+                  fontWeight: 600,
+                  color: '#fff',
+                }}
+                id="cd-principal"
+              >
+                ₱{principal.toLocaleString('en-PH')}
+              </div>
+            </div>
+
+            <div>
+              <div className="detail-calc-kicker">Fast-track loan approval</div>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#2ecc71' }}>
+                48 Hours Notice
+              </div>
+            </div>
+
+            <Link
+              to="/loan-calculator"
+              className="btn-auth-white"
+              style={{
+                width: 'auto',
+                padding: '10px 22px',
+                textDecoration: 'none',
+                fontSize: '11px',
+              }}
+            >
+              Apply for Loan
+            </Link>
+          </div>
+        </div>
+
+        {/* Section: Certified Inclusions & Factory Equipment */}
+        <div className="detail-inclusions" style={{ marginTop: '40px' }}>
+          <div className="detail-section-head">
+            <div className="detail-eyebrow">PROVENANCE ASSURANCE &amp; FEATURES</div>
+            <h2 className="detail-section-title">CERTIFIED INCLUSIONS &amp; FACTORY EQUIPMENT</h2>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+            {[
+              {
+                img: '/assets/det_150_Point_Multi_Point_Diagnost.png',
+                title: '150-Point Multi-Point Diagnostic Pass',
+                desc: 'Full OBD-II scan without pending fault codes; alternator and battery health 96%.',
+              },
+              {
+                img: '/assets/det_Full_Leather_Upholstery_with_3.png',
+                title: 'Full Leather Upholstery with 3-Row Seating',
+                desc: 'Supple taupe leather with folding rear bench for modular luggage versatility.',
+              },
+              {
+                img: '/assets/det_Touchscreen_Infotainment___Rev.png',
+                title: 'Touchscreen Infotainment & Reverse Camera',
+                desc: 'Bluetooth hands-free audio, USB inputs, with high-definition park assist sensors.',
+              },
+              {
+                img: '/assets/det_Dual_High_Output_Manual_Air_Co.png',
+                title: 'Dual High-Output Manual Air Conditioning',
+                desc: 'Rear ceiling-mounted individual rotary louvers for second and third rows.',
+              },
+              {
+                img: '/assets/det_Factory_Alloy_Wheels_with_85__.png',
+                title: 'Factory Alloy Wheels with 85% Tread Tires',
+                desc: '15-inch multi-spoke OEM alloys wrapped in all-terrain Bridgestone Duelers.',
+              },
+              {
+                img: '/assets/det_Dual_Front_SRS_Airbags___Antil.png',
+                title: 'Dual Front SRS Airbags & Antilock Braking',
+                desc: 'Rigid side-impact door beams with factory high-tensile safety passenger cell.',
+              },
+              {
+                img: '/assets/det_Complete_Original_LTO_OR_CR___.png',
+                title: 'Complete Original LTO OR/CR & 2 Keys',
+                desc: 'Unencumbered Philippine documentation ready for instantaneous PNP-HPG clearance.',
+              },
+              {
+                img: '/assets/det_48_Hour_Money_Back_Guarantee.png',
+                title: '48-Hour Money-Back Guarantee',
+                desc: 'Complete peace of mind return assurance if condition falls below threshold.',
+              },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  background: '#111317',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ height: '130px' }}>
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
                 </div>
-                <p className="text-[11px] text-[#a2aab2]">
-                  Place a 2% deposit (<span className="text-white font-bold">{formatPeso(depositAmount)}</span>) to lock this car while your financing or papers clear.
-                </p>
+                <div style={{ padding: '16px' }}>
+                  <div style={{ fontWeight: 600, color: '#fff', fontSize: '13px', marginBottom: '6px' }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#9ca3af', lineHeight: 1.5 }}>{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Section: Vehicle Overview & Condition Report */}
+        <div className="detail-condition" style={{ marginTop: '40px' }}>
+          <div className="detail-eyebrow">INSPECTION DOSSIER &middot; CONDITION ASSESSMENT</div>
+          <h2 className="detail-section-title">VEHICLE OVERVIEW &amp; CONDITION REPORT</h2>
+
+          <div
+            style={{
+              fontSize: '13px',
+              color: '#9ca3af',
+              lineHeight: 1.7,
+              marginBottom: '32px',
+            }}
+          >
+            <p>
+              {car.description ||
+                `${title} is in immaculate mechanical condition, fully certified by the CJM Auto Garage diagnostic team. Every maintenance record is on file, and the vehicle has passed all highway and compression stress tests with zero warning markers.`}
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+            <div className="detail-condition-item">
+              <div style={{ fontWeight: 600, color: '#fff', fontSize: '13px', marginBottom: '4px' }}>
+                Assurance
+              </div>
+              <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                {car.assuranceLabel || '160-Point Certified'}
+              </div>
+            </div>
+            <div className="detail-condition-item">
+              <div style={{ fontWeight: 600, color: '#fff', fontSize: '13px', marginBottom: '4px' }}>
+                Condition
+              </div>
+              <div style={{ fontSize: '11px', color: '#6b7280' }}>Pre-Owned Clean Title</div>
+            </div>
+            <div className="detail-condition-item">
+              <div style={{ fontWeight: 600, color: '#fff', fontSize: '13px', marginBottom: '4px' }}>
+                Viewing hub
+              </div>
+              <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                {car.cityHub || 'Sta. Teresita, Batangas'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section: Verified Buyer Reviews & Feedback */}
+        <div className="detail-reviews-section" style={{ marginTop: '60px' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              marginBottom: '24px',
+              flexWrap: 'wrap',
+              gap: '16px',
+            }}
+          >
+            <div>
+              <div className="detail-eyebrow">COMMUNITY &amp; BUYER EXPERIENCES</div>
+              <h2 className="detail-section-title">VERIFIED REVIEWS &amp; OWNER RATINGS</h2>
+            </div>
+            <button
+              type="button"
+              id="btn-open-review-modal"
+              className="btn-auth-white"
+              style={{
+                width: 'auto',
+                padding: '10px 20px',
+                fontSize: '12px',
+                cursor: 'pointer',
+                textDecoration: 'none',
+              }}
+              onClick={() => setReviewModalOpen(true)}
+            >
+              Write a Review
+            </button>
+          </div>
+
+          <div id="cd-reviews-list" className="detail-reviews-grid">
+            {reviews.length === 0 ? (
+              <div
+                style={{
+                  fontSize: '13px',
+                  color: '#9ca3af',
+                  gridColumn: '1 / -1',
+                  padding: '24px',
+                  background: '#111317',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                  textAlign: 'center',
+                }}
+              >
+                No verified owner reviews yet. Be the first to share your driving impressions!
+              </div>
+            ) : (
+              reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  style={{
+                    background: '#111317',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    borderRadius: '16px',
+                    padding: '20px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '12px',
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, color: '#fff', fontSize: '14px' }}>
+                      {rev.authorName}
+                    </div>
+                    <div style={{ color: '#f59e0b', fontSize: '14px' }}>
+                      {'★'.repeat(rev.rating)}
+                      {'☆'.repeat(Math.max(0, 5 - rev.rating))}
+                    </div>
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6, margin: 0 }}>
+                    "{rev.body}"
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Section: Similar Curated Philippine Inventory */}
+        {similarCars.length > 0 && (
+          <div style={{ marginTop: '60px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+                marginBottom: '24px',
+              }}
+            >
+              <div>
+                <div className="detail-eyebrow">Peer comparisons</div>
+                <h2 className="detail-section-title">Similar curated Philippine inventory</h2>
+              </div>
+              <Link
+                to="/cars"
+                style={{
+                  fontFamily: 'var(--font-label)',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  textDecoration: 'none',
+                }}
+              >
+                Explore All &rarr;
+              </Link>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }} id="cd-similar">
+              {similarCars.map((sim) => (
+                <article key={sim.id} className="car-card">
+                  <div className="car-image-container">
+                    <img
+                      src={sim.primaryImage || '/assets/car-innova.png'}
+                      alt={sim.title}
+                      loading="lazy"
+                    />
+                    <span className={`car-badge is-${sim.status || 'available'}`}>
+                      <i className="car-badge-dot" aria-hidden="true"></i>
+                      {sim.statusLabel || 'Available'}
+                    </span>
+                  </div>
+                  <span className="car-make">{sim.brand}</span>
+                  <div className="car-title-row">
+                    <h3 className="car-title">{sim.title}</h3>
+                  </div>
+                  <div className="car-price">
+                    {sim.priceLabel || `₱${Number(sim.price).toLocaleString('en-PH')}`}
+                  </div>
+                  <Link
+                    to={`/cars/${sim.id}`}
+                    className="btn-card-details"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <i className="ph ph-eye ph-light"></i>
+                    <span>View Details</span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Review Submission Modal */}
+      {reviewModalOpen && (
+        <div
+          id="review-modal-backdrop"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.8)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '20px',
+          }}
+          onClick={() => setReviewModalOpen(false)}
+        >
+          <div
+            className="review-modal-card"
+            style={{
+              background: '#111317',
+              border: '1px solid rgba(255,255,255,0.15)',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '520px',
+              padding: '28px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px',
+              }}
+            >
+              <div>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#a1a4aa',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                  }}
+                >
+                  Vehicle Feedback
+                </span>
+                <h3
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    color: '#fff',
+                    margin: '4px 0 0',
+                  }}
+                >
+                  Share Your Experience
+                </h3>
+              </div>
+              <button
+                type="button"
+                id="btn-close-review-modal"
+                onClick={() => setReviewModalOpen(false)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#9ca3af',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '4px',
+                }}
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <form id="car-review-form" onSubmit={handleSubmitReview}>
+              <div style={{ marginBottom: '18px' }}>
+                <label
+                  style={{
+                    display: 'block',
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#a1a4aa',
+                    textTransform: 'uppercase',
+                    marginBottom: '8px',
+                  }}
+                >
+                  Rating
+                </label>
+                <div id="review-star-picker" style={{ display: 'flex', gap: '8px', cursor: 'pointer' }}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={star}
+                      className="material-symbols-outlined review-star"
+                      data-val={star}
+                      style={{
+                        fontSize: '28px',
+                        color: star <= reviewRating ? '#f59e0b' : '#4b5563',
+                      }}
+                      onClick={() => setReviewRating(star)}
+                    >
+                      star
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              {isAvailable ? (
-                <Link to={`/reserve?carId=${car.id}`} className="block">
-                  <Button
-                    size="lg"
-                    variant="primary"
-                    className="w-full"
-                    icon={<BookmarkSimple size={18} weight="bold" />}
-                  >
-                    Hold This Car ({formatPeso(depositAmount)})
-                  </Button>
-                </Link>
-              ) : (
-                <Button size="lg" variant="subtle" disabled className="w-full">
-                  Currently Under Hold
-                </Button>
+              <div style={{ marginBottom: '18px' }}>
+                <label
+                  htmlFor="review-author"
+                  style={{
+                    display: 'block',
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#a1a4aa',
+                    textTransform: 'uppercase',
+                    marginBottom: '8px',
+                  }}
+                >
+                  Your Name / Screen Name
+                </label>
+                <input
+                  type="text"
+                  id="review-author"
+                  name="authorName"
+                  value={reviewAuthor}
+                  onChange={(e) => setReviewAuthor(e.target.value)}
+                  placeholder="e.g. Maria Santos"
+                  required
+                  style={{
+                    width: '100%',
+                    background: '#16191f',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '8px',
+                    padding: '12px 14px',
+                    color: '#fff',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '13px',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '22px' }}>
+                <label
+                  htmlFor="review-body"
+                  style={{
+                    display: 'block',
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#a1a4aa',
+                    textTransform: 'uppercase',
+                    marginBottom: '8px',
+                  }}
+                >
+                  Comments &amp; Driving Experience
+                </label>
+                <textarea
+                  id="review-body"
+                  name="body"
+                  rows={4}
+                  value={reviewBody}
+                  onChange={(e) => setReviewBody(e.target.value)}
+                  placeholder="Describe the vehicle's driving dynamics, fuel efficiency, cabin comfort, or condition..."
+                  style={{
+                    width: '100%',
+                    background: '#16191f',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '8px',
+                    padding: '12px 14px',
+                    color: '#fff',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '13px',
+                    outline: 'none',
+                    resize: 'vertical',
+                    boxSizing: 'border-box',
+                  }}
+                ></textarea>
+              </div>
+
+              {reviewError && (
+                <div
+                  style={{
+                    padding: '12px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    marginBottom: '16px',
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#f87171',
+                  }}
+                >
+                  {reviewError}
+                </div>
               )}
 
-              <Link to={`/test-drive?carId=${car.id}`} className="block">
-                <Button
-                  size="md"
-                  variant="glass"
-                  className="w-full"
-                  icon={<SteeringWheel size={16} />}
+              {reviewSuccess && (
+                <div
+                  style={{
+                    padding: '12px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    marginBottom: '16px',
+                    background: 'rgba(46, 204, 113, 0.1)',
+                    border: '1px solid rgba(46, 204, 113, 0.3)',
+                    color: '#2ecc71',
+                  }}
                 >
-                  Schedule Test Drive
-                </Button>
-              </Link>
-            </div>
+                  {reviewSuccess}
+                </div>
+              )}
 
-            {/* Financing Estimate Preview */}
-            <div className="pt-4 border-t border-white/10 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#a8afb7] flex items-center gap-1.5">
-                  <Calculator size={14} /> Est. Monthly (36 mo)
-                </span>
-                <span className="font-bold text-white">{formatPeso(estimatedMonthly)}/mo</span>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                <button
+                  type="button"
+                  id="btn-cancel-review"
+                  onClick={() => setReviewModalOpen(false)}
+                  style={{
+                    padding: '10px 18px',
+                    fontSize: '12px',
+                    background: 'transparent',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    color: '#fff',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  id="btn-submit-review"
+                  className="btn-auth-white"
+                  disabled={reviewMutation.isPending}
+                  style={{ padding: '10px 22px', fontSize: '12px', border: 'none', cursor: 'pointer' }}
+                >
+                  {reviewMutation.isPending ? 'Submitting...' : 'Submit Review'}
+                </button>
               </div>
-              <p className="text-[11px] text-[#7b828a]">
-                Based on 20% down payment with 8% p.a. bank financing.
-              </p>
-              <Link to={`/loan-calculator?price=${car.price}`} className="text-xs text-sky-300 hover:text-white font-medium inline-block">
-                Customize in Financing Calculator →
-              </Link>
-            </div>
-          </GlassCard>
-        </aside>
-      </div>
-
-      {/* ── INQUIRY MODAL ────────────────────────────────────────────── */}
-      <Modal
-        isOpen={inquiryModalOpen}
-        onClose={() => {
-          setInquiryModalOpen(false);
-          setInquirySent(false);
-        }}
-        title={`Inquire About ${car.brand} ${car.model}`}
-      >
-        {inquirySent ? (
-          <div className="text-center py-6 space-y-4">
-            <CheckCircle size={48} weight="fill" className="text-emerald-400 mx-auto" />
-            <h4 className="text-lg font-bold text-white">Inquiry Dispatched</h4>
-            <p className="text-xs text-[#a2aab2]">
-              Our sales representative at CJM Auto Garage will reach out to you within 2 business hours.
-            </p>
-            <Button variant="primary" onClick={() => setInquiryModalOpen(false)}>
-              Done
-            </Button>
+            </form>
           </div>
-        ) : (
-          <form onSubmit={handleInquirySubmit} className="space-y-4">
-            <Input
-              label="Your Full Name"
-              required
-              value={inquiryForm.name}
-              onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
-              placeholder="e.g. Juan dela Cruz"
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Email Address"
-                type="email"
-                required
-                value={inquiryForm.email}
-                onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
-                placeholder="juan@gmail.com"
-              />
-              <Input
-                label="Phone Number"
-                required
-                value={inquiryForm.phone}
-                onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
-                placeholder="0917 123 4567"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                Message / Question
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={inquiryForm.message}
-                onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
-                className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-[#7b828a] focus:outline-none focus:border-white/40"
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full"
-              isLoading={inquiryLoading}
-            >
-              Send Inquiry
-            </Button>
-          </form>
-        )}
-      </Modal>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,245 +1,329 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { SteeringWheel, CalendarBlank, Clock, MapPin, CheckCircle } from '@phosphor-icons/react';
+import { Car } from '../types';
 
 export const TestDrivePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const carId = searchParams.get('carId');
+  const carId = Number(searchParams.get('carId')) || 1;
 
-  const { data: car } = useQuery({
-    queryKey: ['test-drive-car', carId],
-    queryFn: () => (carId ? api.cars.get(carId) : Promise.reject('No carId')),
-    enabled: Boolean(carId),
+  const [fullName, setFullName] = useState(user?.fullName || user?.full_name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState('');
+  const [preferredDate, setPreferredDate] = useState(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
   });
-
-  const { data: inventory } = useQuery({
-    queryKey: ['inventory-all-td'],
-    queryFn: () => api.cars.list({ limit: 50 }),
-    enabled: !carId,
-  });
-
-  const [selectedCarId, setSelectedCarId] = useState<string>(carId || '');
-  const [formData, setFormData] = useState({
-    name: user?.full_name || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    preferredDate: '',
-    preferredTime: '10:00 AM',
-    notes: '',
-  });
-
-  const [loading, setLoading] = useState(false);
+  const [preferredTime, setPreferredTime] = useState('10:00');
+  const [driverLicense, setDriverLicense] = useState('');
+  const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (carId) setSelectedCarId(carId);
-  }, [carId]);
+  // Fetch car details
+  const { data: car, isLoading } = useQuery({
+    queryKey: ['test-drive-car', carId],
+    queryFn: () => api.cars.get(carId),
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const testDriveMutation = useMutation({
+    mutationFn: () =>
+      api.testDrives.book({
+        carId,
+        buyerName: fullName.trim(),
+        buyerEmail: email.trim(),
+        buyerPhone: phone.trim(),
+        scheduledAt: `${preferredDate}T${preferredTime}:00`,
+        notes: notes.trim() || undefined,
+      }),
+    onSuccess: (data: any) => {
+      const ref = data?.testDrive?.reference || data?.reference || '#KB-TD-2026';
+      navigate(`/booking-confirmation?reference=${encodeURIComponent(ref)}`);
+    },
+    onError: (err: any) => {
+      setError(err?.message || 'Failed to book test drive. Please check your slot selection.');
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCarId) {
-      setError('Please select a vehicle to test drive.');
+    setError(null);
+
+    if (!fullName.trim() || !email.trim() || !phone.trim()) {
+      setError('Please provide your complete contact details.');
       return;
     }
-    setError(null);
-    setLoading(true);
 
-    try {
-      const res = await api.testDrives.create({
-        carId: selectedCarId,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        preferredDate: formData.preferredDate,
-        preferredTime: formData.preferredTime,
-        notes: formData.notes,
-      });
-
-      navigate(`/booking-confirmation?ref=${res.refNo}`);
-    } catch (err: any) {
-      setError(err.message || 'Failed to schedule test drive');
-    } finally {
-      setLoading(false);
-    }
+    testDriveMutation.mutate();
   };
 
-  const targetCar = car || inventory?.items.find((c) => String(c.id) === selectedCarId);
+  if (isLoading) {
+    return (
+      <div style={{ padding: '80px 20px', textAlign: 'center', color: '#9ca3af', minHeight: '60vh' }}>
+        Preparing vehicle test-drive dossier...
+      </div>
+    );
+  }
+
+  const title = car ? `${car.year} ${car.brand} ${car.model}` : 'Selected Vehicle';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      <div className="mb-8">
-        <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1 flex items-center gap-2">
-          <SteeringWheel size={16} /> VIP Showroom Experience
+    <div
+      style={{
+        backgroundColor: '#0b0c0e',
+        backgroundImage: "url('/assets/figma-radial-bg.png')",
+        backgroundSize: 'cover',
+        backgroundAttachment: 'fixed',
+        backgroundPosition: 'center top',
+        minHeight: '100vh',
+      }}
+    >
+      {/* Hero Header */}
+      <section className="td-hero">
+        <div className="td-protocol-badge">
+          <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+            speed
+          </span>
+          <span>CONCIERGE TRIAL PROTOCOL &bull; 60-MINUTE UNHURRIED DRIVE</span>
         </div>
-        <h1 className="text-3xl font-black font-heading text-white">Schedule a Test Drive</h1>
-        <p className="text-xs sm:text-sm text-[#a2aab2] mt-1">
-          Take any certified vehicle on a comprehensive highway & city test drive around CJM Auto Garage, Sta. Teresita.
+        <h1 className="td-hero-title">Schedule Your Private Test Drive</h1>
+        <p className="td-hero-sub">
+          Experience verified engineering on open circuit or scenic Batangas routes with an assigned atelier
+          specialist.
         </p>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        {/* Left Form */}
-        <div className="md:col-span-7">
-          <GlassCard className="p-6 sm:p-8 space-y-6">
-            <h3 className="text-base font-bold font-heading text-white pb-3 border-b border-white/10">
-              Booking Details
-            </h3>
+      {/* Two-Column Primary Workspace Grid */}
+      <main className="td-workspace-container" style={{ paddingBottom: '80px' }}>
+        <div className="td-workspace-grid">
+          {/* LEFT COLUMN: Vehicle Telemetry & Atelier Guidance (5 Cols) */}
+          <aside>
+            <div className="td-car-display-card">
+              <div className="td-card-header-badge">
+                <div className="td-badge-pill">
+                  <span className="td-badge-dot"></span>
+                  <span>TIER-1 VERIFIED PASS &bull; LOT #{car?.stockNo || '088'}</span>
+                </div>
+                <span className="td-atelier-code">CJM-ATELIER-PH</span>
+              </div>
+
+              <div className="td-car-img-wrap">
+                <img
+                  src={car?.primaryImage || '/assets/car-innova.png'}
+                  alt={title}
+                  id="td-car-img"
+                  className="td-car-img"
+                />
+              </div>
+
+              <div>
+                <h2 className="td-car-title" id="td-car-title">
+                  {title}
+                </h2>
+                <div className="td-car-specs-strip" id="td-car-specs">
+                  <span>{car?.transmissionLabel || 'Automatic'}</span> &bull;{' '}
+                  <span>{car?.fuelLabel || 'Diesel'}</span> &bull;{' '}
+                  <span>{car?.mileageLabel || `${car?.mileageKm || 0} KM`}</span>
+                </div>
+              </div>
+
+              <div className="td-valuation-matrix">
+                <div>
+                  <span className="td-val-eyebrow">CASH OUTRIGHT VALUATION</span>
+                  <div className="td-val-cash" id="td-val-cash">
+                    {car?.priceLabel || `₱${Number(car?.price || 0).toLocaleString('en-PH')}`}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <span className="td-val-eyebrow">BESPOKE FINANCING</span>
+                  <div className="td-val-finance" id="td-val-finance">
+                    Est. ₱{Math.round(Number(car?.price || 0) * 0.024).toLocaleString('en-PH')}/mo
+                  </div>
+                </div>
+              </div>
+
+              <div className="td-location-box">
+                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: '#111' }}>
+                  pin_drop
+                </span>
+                <div>
+                  <div className="td-location-title">Batangas Flagship Pavilion</div>
+                  <div className="td-location-address">Calayaan, Sta. Teresita, Batangas</div>
+                  <div style={{ fontSize: '10px', color: '#555', marginTop: '2px' }}>
+                    Or VIP Doorstep Delivery in Metro Manila
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Protocol & Preparation Panel */}
+            <div className="td-protocol-panel" style={{ marginTop: '20px' }}>
+              <h3 className="td-protocol-title">Test Drive Protocol &amp; Preparation</h3>
+
+              <div className="td-protocol-item">
+                <div className="td-protocol-icon-box">
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                    timer
+                  </span>
+                </div>
+                <div>
+                  <h4 className="td-protocol-item-title">DURATION</h4>
+                  <p className="td-protocol-item-desc">
+                    60 minutes unhurried dynamic drive spanning highway grade and urban elevation circuits.
+                  </p>
+                </div>
+              </div>
+
+              <div className="td-protocol-item">
+                <div className="td-protocol-icon-box">
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                    badge
+                  </span>
+                </div>
+                <div>
+                  <h4 className="td-protocol-item-title">REQUIRED CREDENTIALS</h4>
+                  <p className="td-protocol-item-desc">
+                    Valid Philippine or International Driver's License and secondary government photo ID.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* RIGHT COLUMN: Booking Form */}
+          <div className="td-form-card">
+            <h2 className="td-form-title">Concierge Reservation Details</h2>
+            <p className="td-form-subtitle">
+              Select your preferred appointment window. Our liaison concierge confirms availability within two hours.
+            </p>
 
             {error && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200">
+              <div
+                style={{
+                  padding: '12px',
+                  borderRadius: '8px',
+                  marginBottom: '20px',
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  color: '#f87171',
+                  fontSize: '12px',
+                }}
+              >
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Select Car if not specified in URL */}
-              {!carId && (
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                    Select Vehicle
-                  </label>
-                  <select
-                    value={selectedCarId}
-                    onChange={(e) => setSelectedCarId(e.target.value)}
+            <form onSubmit={handleSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div className="auth-field">
+                  <label className="form-label">Full Name *</label>
+                  <input
+                    type="text"
+                    className="auth-input-dark"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Maria Santos"
+                    style={{ width: '100%', padding: '12px' }}
                     required
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
-                  >
-                    <option value="" disabled className="bg-[#14171c]">Choose from available stock...</option>
-                    {inventory?.items.map((c) => (
-                      <option key={c.id} value={c.id} className="bg-[#14171c]">
-                        {c.model_year} {c.brand} {c.model} (#{c.stock_no})
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
-              )}
-
-              <Input
-                label="Full Name"
-                required
-                placeholder="Juan dela Cruz"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  label="Email Address"
-                  type="email"
-                  required
-                  placeholder="juan@gmail.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-                <Input
-                  label="Phone Number"
-                  type="tel"
-                  required
-                  placeholder="0917 123 4567"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                />
+                <div className="auth-field">
+                  <label className="form-label">Email Address *</label>
+                  <input
+                    type="email"
+                    className="auth-input-dark"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@domain.ph"
+                    style={{ width: '100%', padding: '12px' }}
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  label="Preferred Date"
-                  type="date"
-                  required
-                  value={formData.preferredDate}
-                  onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                />
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                    Time Slot
-                  </label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div className="auth-field">
+                  <label className="form-label">Mobile Number (ph) *</label>
+                  <input
+                    type="tel"
+                    className="auth-input-dark"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="09XXXXXXXXX"
+                    style={{ width: '100%', padding: '12px' }}
+                    required
+                  />
+                </div>
+                <div className="auth-field">
+                  <label className="form-label">Driver's License No. (Optional)</label>
+                  <input
+                    type="text"
+                    className="auth-input-dark"
+                    value={driverLicense}
+                    onChange={(e) => setDriverLicense(e.target.value)}
+                    placeholder="N01-XX-XXXXXX"
+                    style={{ width: '100%', padding: '12px' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div className="auth-field">
+                  <label className="form-label">Preferred Date *</label>
+                  <input
+                    type="date"
+                    className="auth-input-dark"
+                    value={preferredDate}
+                    onChange={(e) => setPreferredDate(e.target.value)}
+                    style={{ width: '100%', padding: '12px' }}
+                    required
+                  />
+                </div>
+                <div className="auth-field">
+                  <label className="form-label">Preferred Time Window *</label>
                   <select
-                    value={formData.preferredTime}
-                    onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
+                    className="auth-input-dark"
+                    value={preferredTime}
+                    onChange={(e) => setPreferredTime(e.target.value)}
+                    style={{ width: '100%', padding: '12px' }}
                   >
-                    <option value="9:00 AM" className="bg-[#14171c]">9:00 AM - Morning</option>
-                    <option value="10:30 AM" className="bg-[#14171c]">10:30 AM - Morning</option>
-                    <option value="1:30 PM" className="bg-[#14171c]">1:30 PM - Afternoon</option>
-                    <option value="3:00 PM" className="bg-[#14171c]">3:00 PM - Afternoon</option>
-                    <option value="4:30 PM" className="bg-[#14171c]">4:30 PM - Late Afternoon</option>
+                    <option value="09:00">09:00 AM (Morning Route)</option>
+                    <option value="11:00">11:00 AM (Late Morning)</option>
+                    <option value="14:00">02:00 PM (Afternoon Circuit)</option>
+                    <option value="16:00">04:00 PM (Golden Hour Sunset Drive)</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4]">
-                  Driver's License & Viewing Requests (Optional)
-                </label>
+              <div className="auth-field" style={{ marginBottom: '24px' }}>
+                <label className="form-label">Route Preferences / Requests</label>
                 <textarea
-                  rows={2}
-                  placeholder="Bring valid driver's license for highway test drive..."
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
-                />
+                  className="auth-input-dark"
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Specify if you prefer highway acceleration, suspension testing, or steep hill climbing tests..."
+                  style={{ width: '100%', padding: '12px', resize: 'vertical' }}
+                ></textarea>
               </div>
 
-              <Button
+              <button
                 type="submit"
-                variant="primary"
-                size="lg"
-                className="w-full mt-4"
-                isLoading={loading}
-                icon={<SteeringWheel size={18} weight="bold" />}
+                className="btn-auth-white"
+                disabled={testDriveMutation.isPending}
+                style={{ width: '100%', padding: '14px', fontSize: '13px', cursor: 'pointer' }}
               >
-                Confirm Test Drive Appointment
-              </Button>
+                {testDriveMutation.isPending ? 'Confirming Concierge Slot...' : 'Confirm Test Drive Appointment'}
+              </button>
             </form>
-          </GlassCard>
+          </div>
         </div>
-
-        {/* Right Info */}
-        <aside className="md:col-span-5 space-y-4">
-          {targetCar && (
-            <GlassCard variant="elevated" className="p-6 space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#a8afb7]">
-                Selected Vehicle
-              </h4>
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-black/40">
-                <img
-                  src={targetCar.primary_image || (targetCar.images && targetCar.images[0]?.url) || '/assets/car-innova.png'}
-                  alt={targetCar.model}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div>
-                <div className="text-xs text-[#7b828a] uppercase font-bold">{targetCar.brand} · {targetCar.model_year}</div>
-                <div className="text-lg font-bold text-white">{targetCar.model} {targetCar.variant || ''}</div>
-              </div>
-            </GlassCard>
-          )}
-
-          <GlassCard className="p-6 space-y-3 text-xs text-[#b6bdc4]">
-            <h4 className="font-bold text-white flex items-center gap-2">
-              <MapPin size={16} className="text-sky-300" /> Location & Checklist
-            </h4>
-            <p className="text-[11px] text-[#a2aab2]">
-              Showroom: CJM Auto Garage, Calayaan, Sta. Teresita, Batangas.
-            </p>
-            <ul className="space-y-1.5 text-[11px] text-[#b6bdc4]">
-              <li>✓ Please present valid Philippine Driver's License.</li>
-              <li>✓ Accompanied by certified test technician.</li>
-              <li>✓ Route includes scenic provincial highway & incline test.</li>
-            </ul>
-          </GlassCard>
-        </aside>
-      </div>
+      </main>
     </div>
   );
 };
-

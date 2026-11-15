@@ -1,469 +1,693 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
-import type { CarFilterParams } from '../types';
-import { VehicleCard } from '../components/cards/VehicleCard';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import {
-  MagnifyingGlass,
-  Funnel,
-  X,
-  CaretLeft,
-  CaretRight,
-  ArrowsClockwise,
-} from '@phosphor-icons/react';
+import { useCompare } from '../context/CompareContext';
+import { Car } from '../types';
 
 export const CarsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const { selectedIds, toggleCar, clearCompare } = useCompare();
 
-  // Parse filters from URL
+  // Filters state from URL
+  const selectedMake = searchParams.get('make') || '';
+  const selectedBody = searchParams.get('bodyType') || searchParams.get('body') || '';
+  const selectedAssurance = searchParams.get('assurance') || '';
+  const selectedTrans = searchParams.get('trans') || '';
+  const selectedFuel = searchParams.get('fuel') || '';
+  const sort = searchParams.get('sort') || 'newest';
   const query = searchParams.get('q') || '';
-  const brand = searchParams.get('brand') || '';
-  const body = searchParams.get('body') || '';
-  const fuel = searchParams.get('fuel') || '';
-  const transmission = searchParams.get('transmission') || '';
-  const minPrice = searchParams.get('minPrice') || '';
-  const maxPrice = searchParams.get('maxPrice') || '';
-  const sort = (searchParams.get('sort') as CarFilterParams['sort']) || 'newest';
-  const page = parseInt(searchParams.get('page') || '1', 10);
 
-  const [searchInput, setSearchInput] = useState(query);
+  const [minBudget, setMinBudget] = useState(400000);
+  const [maxBudget, setMaxBudget] = useState(2500000);
+  const [yearFrom, setYearFrom] = useState('2014');
+  const [yearTo, setYearTo] = useState('2024');
 
-  useEffect(() => {
-    setSearchInput(query);
-  }, [query]);
-
-  // Fetch facets
-  const { data: facets } = useQuery({
-    queryKey: ['car-facets'],
-    queryFn: () => api.cars.facets(),
-  });
-
-  // Fetch cars
-  const { data: carsData, isLoading, refetch } = useQuery({
-    queryKey: ['cars-list', brand, body, fuel, transmission, minPrice, maxPrice, query, sort, page],
+  // Query vehicles from API
+  const { data: carsData, isLoading } = useQuery({
+    queryKey: ['cars-inventory', selectedMake, selectedBody, sort, query],
     queryFn: () =>
       api.cars.list({
-        brand: brand || undefined,
-        body: body || undefined,
-        fuel: fuel || undefined,
-        transmission: transmission || undefined,
-        minPrice: minPrice || undefined,
-        maxPrice: maxPrice || undefined,
+        brand: selectedMake || undefined,
+        bodyType: selectedBody || undefined,
+        sort: sort || undefined,
         q: query || undefined,
-        sort,
-        page,
-        limit: 9,
+        limit: 50,
       }),
   });
 
-  const updateFilter = (key: string, value: string) => {
+  const allCars: Car[] = carsData?.items || [];
+
+  // Filter cars locally for sliders/ranges/assurance/trans/fuel
+  const filteredCars = useMemo(() => {
+    return allCars.filter((car) => {
+      const price = Number(car.price) || 0;
+      if (price < minBudget || price > maxBudget) return false;
+
+      const year = Number(car.year) || 0;
+      const yFrom = Number(yearFrom) || 0;
+      const yTo = Number(yearTo) || 9999;
+      if (year && (year < yFrom || year > yTo)) return false;
+
+      if (selectedAssurance && car.assuranceLabel !== selectedAssurance) return false;
+      if (
+        selectedTrans &&
+        car.transmission &&
+        !car.transmission.toLowerCase().includes(selectedTrans.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedFuel &&
+        car.fuelType &&
+        !car.fuelType.toLowerCase().includes(selectedFuel.toLowerCase())
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [allCars, minBudget, maxBudget, yearFrom, yearTo, selectedAssurance, selectedTrans, selectedFuel]);
+
+  const updateFilter = (key: string, val: string | null) => {
     const next = new URLSearchParams(searchParams);
-    if (value) {
-      next.set(key, value);
+    if (val) {
+      next.set(key, val);
     } else {
       next.delete(key);
     }
-    next.set('page', '1');
     setSearchParams(next);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleReset = (e: React.MouseEvent) => {
     e.preventDefault();
-    updateFilter('q', searchInput.trim());
-  };
-
-  const clearAllFilters = () => {
     setSearchParams(new URLSearchParams());
-    setSearchInput('');
+    setMinBudget(400000);
+    setMaxBudget(2500000);
+    setYearFrom('2014');
+    setYearTo('2024');
   };
-
-  const hasActiveFilters = Boolean(
-    brand || body || fuel || transmission || minPrice || maxPrice || query || sort !== 'newest'
-  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-8 mb-8 border-b border-white/10 gap-4">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">
-            Certified Pre-Owned Inventory
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-white">
-            Available Vehicles
-          </h1>
-        </div>
-
-        {/* Search Bar & Mobile Filter Trigger */}
-        <div className="flex items-center gap-3">
-          <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
-            <Input
-              placeholder="Search make, model, stock #"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              leftIcon={<MagnifyingGlass size={16} />}
-              className="py-2 text-xs"
-            />
-          </form>
-
-          <Button
-            variant="glass"
-            className="md:hidden"
-            icon={<Funnel size={16} />}
-            onClick={() => setShowMobileFilters(true)}
-          >
-            Filters
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        {/* ── DESKTOP FILTER SIDEBAR ─────────────────────────────────── */}
-        <aside className="hidden md:block md:col-span-3 space-y-6">
-          <GlassCard className="p-5 space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <span className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <Funnel size={16} /> Filters
-              </span>
-              {hasActiveFilters && (
-                <button
-                  onClick={clearAllFilters}
-                  className="text-xs text-sky-300 hover:text-white transition-colors cursor-pointer"
-                >
-                  Reset All
-                </button>
-              )}
-            </div>
-
-            {/* Brand Filter */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-2 block">
-                Brand
-              </label>
-              <select
-                value={brand}
-                onChange={(e) => updateFilter('brand', e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none cursor-pointer"
-              >
-                <option value="" className="bg-[#14171c]">All Brands</option>
-                {facets?.brands.map((b) => (
-                  <option key={b.brand} value={b.brand} className="bg-[#14171c]">
-                    {b.brand} ({b.count})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Body Type Filter */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-2 block">
-                Body Type
-              </label>
-              <select
-                value={body}
-                onChange={(e) => updateFilter('body', e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none cursor-pointer capitalize"
-              >
-                <option value="" className="bg-[#14171c]">All Body Types</option>
-                {facets?.bodyTypes.map((bt) => (
-                  <option key={bt.body_type} value={bt.body_type} className="bg-[#14171c]">
-                    {bt.body_type} ({bt.count})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Transmission */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-2 block">
-                Transmission
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {['automatic', 'manual'].map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => updateFilter('transmission', transmission === t ? '' : t)}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium capitalize border transition-all cursor-pointer ${
-                      transmission === t
-                        ? 'bg-white text-black border-white shadow-sm'
-                        : 'bg-white/[0.04] border-white/10 text-[#b6bdc4] hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+    <div
+      style={{
+        backgroundColor: '#0b0c0e',
+        backgroundImage: "url('/assets/figma-radial-bg.png')",
+        backgroundSize: 'cover',
+        backgroundAttachment: 'fixed',
+        backgroundPosition: 'center top',
+        minHeight: '100vh',
+      }}
+    >
+      <main className="page-wrapper main-content-layout" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+        <div className="inventory-grid-layout" style={{ gridTemplateColumns: '320px 1fr', gap: '24px' }}>
+          {/* Left Filters Sidebar */}
+          <aside className="filters-sidebar">
+            <div className="filter-head" style={{ marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: '#fff' }}>
+                  tune
+                </span>
+                <span className="filter-title" style={{ fontSize: '14px' }}>
+                  Filters
+                </span>
               </div>
-            </div>
-
-            {/* Fuel Type */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-2 block">
-                Fuel
-              </label>
-              <select
-                value={fuel}
-                onChange={(e) => updateFilter('fuel', e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none cursor-pointer capitalize"
+              <a
+                href="/cars"
+                onClick={handleReset}
+                className="filter-reset-link"
+                style={{ color: '#9ca3af', fontSize: '11px', fontWeight: 600, textDecoration: 'none' }}
               >
-                <option value="" className="bg-[#14171c]">All Fuel Types</option>
-                {facets?.fuels.map((f) => (
-                  <option key={f.fuel} value={f.fuel} className="bg-[#14171c]">
-                    {f.fuel} ({f.count})
-                  </option>
-                ))}
-              </select>
+                Reset all
+              </a>
             </div>
 
-            {/* Price Cap */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-2 block">
-                Max Price
-              </label>
-              <select
-                value={maxPrice}
-                onChange={(e) => updateFilter('maxPrice', e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none cursor-pointer"
-              >
-                <option value="" className="bg-[#14171c]">No Maximum</option>
-                <option value="400000" className="bg-[#14171c]">₱400,000</option>
-                <option value="600000" className="bg-[#14171c]">₱600,000</option>
-                <option value="800000" className="bg-[#14171c]">₱800,000</option>
-                <option value="1000000" className="bg-[#14171c]">₱1,000,000</option>
-                <option value="1500000" className="bg-[#14171c]">₱1,500,000</option>
-              </select>
-            </div>
-          </GlassCard>
-        </aside>
-
-        {/* ── VEHICLE GRID & CONTROLS ───────────────────────────────── */}
-        <section className="md:col-span-9 flex flex-col gap-6">
-          {/* Subheader: Results count & Sort */}
-          <div className="flex flex-wrap items-center justify-between gap-4 py-2 px-4 rounded-xl bg-white/[0.02] border border-white/5">
-            <div className="text-xs text-[#a8afb7]">
-              Showing <span className="font-bold text-white">{carsData?.items.length || 0}</span> of{' '}
-              <span className="font-bold text-white">{carsData?.total || 0}</span> vehicles
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[#7b828a] font-medium">Sort by:</span>
-              <select
-                value={sort}
-                onChange={(e) => updateFilter('sort', e.target.value)}
-                className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer"
-              >
-                <option value="newest" className="bg-[#14171c]">Newest Listed</option>
-                <option value="price_asc" className="bg-[#14171c]">Price: Low to High</option>
-                <option value="price_desc" className="bg-[#14171c]">Price: High to Low</option>
-                <option value="year_desc" className="bg-[#14171c]">Model Year (Newest)</option>
-                <option value="mileage_asc" className="bg-[#14171c]">Lowest Mileage</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Active Filter Tags */}
-          {hasActiveFilters && (
-            <div className="flex flex-wrap items-center gap-2">
-              {brand && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs text-white border border-white/15">
-                  Brand: {brand}
-                  <button onClick={() => updateFilter('brand', '')} className="hover:text-red-300">
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-              {body && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs text-white border border-white/15 capitalize">
-                  Body: {body}
-                  <button onClick={() => updateFilter('body', '')} className="hover:text-red-300">
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-              {fuel && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs text-white border border-white/15 capitalize">
-                  Fuel: {fuel}
-                  <button onClick={() => updateFilter('fuel', '')} className="hover:text-red-300">
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-              {transmission && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs text-white border border-white/15 capitalize">
-                  {transmission}
-                  <button onClick={() => updateFilter('transmission', '')} className="hover:text-red-300">
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-              {query && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs text-white border border-white/15">
-                  Query: "{query}"
-                  <button onClick={() => updateFilter('q', '')} className="hover:text-red-300">
-                    <X size={12} />
-                  </button>
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Grid of Vehicles */}
-          {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="h-96 rounded-2xl bg-white/[0.03] animate-pulse border border-white/5" />
-              ))}
-            </div>
-          ) : !carsData?.items || carsData.items.length === 0 ? (
-            <GlassCard className="p-12 text-center flex flex-col items-center justify-center gap-4">
-              <ArrowsClockwise size={36} className="text-[#7b828a]" />
-              <h3 className="text-lg font-bold font-heading text-white">No Vehicles Match Your Filter</h3>
-              <p className="text-xs text-[#a2aab2] max-w-sm">
-                Try adjusting your search criteria or resetting filters to see our full inventory.
-              </p>
-              <Button variant="primary" onClick={clearAllFilters}>
-                Reset Filters
-              </Button>
-            </GlassCard>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {carsData.items.map((car) => (
-                <VehicleCard key={car.id} car={car} />
-              ))}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {carsData && carsData.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-8">
-              <Button
-                variant="subtle"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => updateFilter('page', String(page - 1))}
-                icon={<CaretLeft size={14} />}
-              >
-                Previous
-              </Button>
-              <span className="text-xs text-[#b6bdc4] px-4 font-medium">
-                Page {page} of {carsData.totalPages}
-              </span>
-              <Button
-                variant="subtle"
-                size="sm"
-                disabled={page >= carsData.totalPages}
-                onClick={() => updateFilter('page', String(page + 1))}
-                icon={<CaretRight size={14} />}
-              >
-                Next
-              </Button>
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* ── MOBILE FILTER MODAL / DRAWER ────────────────────────────── */}
-      {showMobileFilters && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-md"
-            onClick={() => setShowMobileFilters(false)}
-          />
-          <div className="relative w-full max-w-lg z-10">
-            <GlassCard variant="elevated" className="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <span className="text-sm font-bold uppercase tracking-wider text-white">Filters</span>
-                <button
-                  onClick={() => setShowMobileFilters(false)}
-                  className="p-1 rounded-lg text-[#b6bdc4] hover:text-white"
+            {/* Active Filter Chips */}
+            <div id="active-chips" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
+              {selectedMake && (
+                <span
+                  className="compare-badge-pill"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => updateFilter('make', null)}
                 >
-                  <X size={20} />
-                </button>
-              </div>
+                  Make: {selectedMake} &times;
+                </span>
+              )}
+              {selectedBody && (
+                <span
+                  className="compare-badge-pill"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => updateFilter('bodyType', null)}
+                >
+                  Body: {selectedBody} &times;
+                </span>
+              )}
+              {selectedTrans && (
+                <span
+                  className="compare-badge-pill"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => updateFilter('trans', null)}
+                >
+                  Trans: {selectedTrans} &times;
+                </span>
+              )}
+              {selectedFuel && (
+                <span
+                  className="compare-badge-pill"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => updateFilter('fuel', null)}
+                >
+                  Fuel: {selectedFuel} &times;
+                </span>
+              )}
+            </div>
 
-              {/* Brand */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-1.5 block">
-                  Brand
+            {/* Assurance Tier dropdown */}
+            <details className="side-filter" open>
+              <summary>
+                <span className="side-filter-value">
+                  {selectedAssurance ? selectedAssurance : 'Select assurance tier'}
+                </span>
+                <span className="material-symbols-outlined side-filter-chev">expand_more</span>
+              </summary>
+              <div className="side-filter-menu">
+                <label className="filter-option">
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <input
+                      type="checkbox"
+                      name="assurance"
+                      value="160-Point Certified"
+                      checked={selectedAssurance === '160-Point Certified'}
+                      onChange={(e) =>
+                        updateFilter('assurance', e.target.checked ? '160-Point Certified' : null)
+                      }
+                      style={{ accentColor: '#fff' }}
+                    />
+                    <span>160-Point Certified</span>
+                  </span>
                 </label>
-                <select
-                  value={brand}
-                  onChange={(e) => updateFilter('brand', e.target.value)}
-                  className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"
-                >
-                  <option value="" className="bg-[#14171c]">All Brands</option>
-                  {facets?.brands.map((b) => (
-                    <option key={b.brand} value={b.brand} className="bg-[#14171c]">
-                      {b.brand} ({b.count})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Body Type */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-1.5 block">
-                  Body Type
+                <label className="filter-option">
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <input
+                      type="checkbox"
+                      name="assurance"
+                      value="Clean Title Only"
+                      checked={selectedAssurance === 'Clean Title Only'}
+                      onChange={(e) =>
+                        updateFilter('assurance', e.target.checked ? 'Clean Title Only' : null)
+                      }
+                      style={{ accentColor: '#fff' }}
+                    />
+                    <span>Clean Title Only</span>
+                  </span>
                 </label>
-                <select
-                  value={body}
-                  onChange={(e) => updateFilter('body', e.target.value)}
-                  className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white capitalize"
-                >
-                  <option value="" className="bg-[#14171c]">All Body Types</option>
-                  {facets?.bodyTypes.map((bt) => (
-                    <option key={bt.body_type} value={bt.body_type} className="bg-[#14171c]">
-                      {bt.body_type} ({bt.count})
-                    </option>
-                  ))}
-                </select>
               </div>
+            </details>
 
-              {/* Transmission */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#b6bdc4] mb-1.5 block">
-                  Transmission
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {['automatic', 'manual'].map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => updateFilter('transmission', transmission === t ? '' : t)}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-medium capitalize border transition-all ${
-                        transmission === t
-                          ? 'bg-white text-black border-white'
-                          : 'bg-white/[0.04] border-white/10 text-[#b6bdc4]'
-                      }`}
+            {/* Manufacturer dropdown */}
+            <details className="side-filter" open>
+              <summary>
+                <span className="side-filter-value">
+                  {selectedMake ? selectedMake : 'Select manufacturer'}
+                </span>
+                <span className="material-symbols-outlined side-filter-chev">expand_more</span>
+              </summary>
+              <div className="side-filter-menu">
+                {['Toyota', 'Isuzu', 'Mitsubishi', 'Honda', 'Ford', 'Nissan', 'Suzuki', 'Kia'].map((mfr) => (
+                  <label key={mfr} className="filter-option">
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input
+                        type="checkbox"
+                        name="mfr"
+                        value={mfr}
+                        checked={selectedMake.toLowerCase() === mfr.toLowerCase()}
+                        onChange={(e) => updateFilter('make', e.target.checked ? mfr : null)}
+                        style={{ accentColor: '#fff' }}
+                      />
+                      <span>{mfr}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </details>
+
+            {/* Body Architecture */}
+            <div className="filter-block">
+              <div className="filter-head">
+                <span className="filter-title">Body architecture</span>
+              </div>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {['SUV', 'MPV / AUV', 'SEDAN', 'PICKUP', 'HATCHBACK'].map((body) => {
+                  const active =
+                    selectedBody.toLowerCase() === body.toLowerCase() ||
+                    (body === 'SEDAN' && selectedBody.toLowerCase() === 'sedan');
+                  return (
+                    <span
+                      key={body}
+                      className={`compare-badge-pill body-arch-pill ${active ? 'is-active' : ''}`}
+                      style={{
+                        padding: '4px 10px',
+                        cursor: 'pointer',
+                        background: active ? '#ffffff' : undefined,
+                        color: active ? '#0b0c0e' : undefined,
+                      }}
+                      onClick={() => updateFilter('bodyType', active ? null : body)}
                     >
-                      {t}
-                    </button>
+                      {body}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Budget Range */}
+            <div className="filter-block">
+              <div className="filter-head">
+                <span className="filter-title">Budget range</span>
+                <span style={{ fontSize: '11px', color: '#9ca3af' }}>PHP (₱)</span>
+              </div>
+              <div className="budget-values">
+                <input
+                  className="budget-value-input"
+                  id="budget-min-value"
+                  type="text"
+                  value={`₱${minBudget.toLocaleString('en-PH')}`}
+                  readOnly
+                />
+                <input
+                  className="budget-value-input budget-value-input--end"
+                  id="budget-max-value"
+                  type="text"
+                  value={`₱${maxBudget.toLocaleString('en-PH')}`}
+                  readOnly
+                />
+              </div>
+              <div className="budget-dual">
+                <input
+                  id="budget-range-min"
+                  type="range"
+                  min="300000"
+                  max="2500000"
+                  step="50000"
+                  value={minBudget}
+                  onChange={(e) => setMinBudget(Number(e.target.value))}
+                  aria-label="Minimum budget"
+                />
+                <input
+                  id="budget-range"
+                  type="range"
+                  min="300000"
+                  max="2500000"
+                  step="50000"
+                  value={maxBudget}
+                  onChange={(e) => setMaxBudget(Number(e.target.value))}
+                  aria-label="Maximum budget"
+                />
+              </div>
+              <div className="budget-hints">
+                <span>Min: ₱{(minBudget / 1000).toFixed(0)}K</span>
+                <span>Max: ₱{(maxBudget / 1000000).toFixed(1)}M</span>
+              </div>
+            </div>
+
+            {/* Model Year Interval */}
+            <div className="filter-block">
+              <div className="filter-head">
+                <span className="filter-title">Model year interval</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '11px', color: '#9ca3af', display: 'block', marginBottom: '4px' }}>
+                    From
+                  </label>
+                  <input
+                    id="year-from"
+                    type="text"
+                    className="auth-input-dark"
+                    value={yearFrom}
+                    onChange={(e) => setYearFrom(e.target.value)}
+                    style={{ padding: '8px 12px', fontSize: '12px', width: '100%' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '11px', color: '#9ca3af', display: 'block', marginBottom: '4px' }}>
+                    To
+                  </label>
+                  <input
+                    id="year-to"
+                    type="text"
+                    className="auth-input-dark"
+                    value={yearTo}
+                    onChange={(e) => setYearTo(e.target.value)}
+                    style={{ padding: '8px 12px', fontSize: '12px', width: '100%' }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Transmission & Fuel Type */}
+            <div className="filter-block" style={{ borderBottom: 'none' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
+                <div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-label)',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      color: '#9ca3af',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Transmission
+                  </div>
+                  {['Automatic', 'Manual'].map((t) => (
+                    <label key={t} className="filter-option" style={{ padding: '2px 0' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                        <input
+                          type="radio"
+                          name="trans"
+                          checked={selectedTrans.toLowerCase() === t.toLowerCase()}
+                          onChange={() =>
+                            updateFilter('trans', selectedTrans.toLowerCase() === t.toLowerCase() ? null : t)
+                          }
+                          style={{ accentColor: '#fff' }}
+                        />
+                        <span>{t}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                <div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-label)',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      color: '#9ca3af',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Fuel type
+                  </div>
+                  {['Diesel', 'Gasoline'].map((f) => (
+                    <label key={f} className="filter-option" style={{ padding: '2px 0' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                        <input
+                          type="radio"
+                          name="fuel"
+                          checked={selectedFuel.toLowerCase() === f.toLowerCase()}
+                          onChange={() =>
+                            updateFilter('fuel', selectedFuel.toLowerCase() === f.toLowerCase() ? null : f)
+                          }
+                          style={{ accentColor: '#fff' }}
+                        />
+                        <span>{f}</span>
+                      </span>
+                    </label>
                   ))}
                 </div>
               </div>
+            </div>
+          </aside>
 
-              <div className="pt-4 flex items-center gap-3">
-                <Button variant="subtle" className="w-1/2" onClick={clearAllFilters}>
-                  Reset All
-                </Button>
-                <Button
-                  variant="primary"
-                  className="w-1/2"
-                  onClick={() => setShowMobileFilters(false)}
-                >
-                  Show Results
-                </Button>
+          {/* Right Content: Inventory Toolbar + Grid + Pagination */}
+          <div>
+            {/* Top Results Bar */}
+            <div id="results-bar">
+              <div className="results-headline-wrap">
+                <span className="results-dot" aria-hidden="true"></span>
+                <div className="results-headline-block">
+                  <p id="results-headline">
+                    Showing {filteredCars.length} of {allCars.length} Certified Vehicles
+                  </p>
+                  <p className="results-sub">Pre-inspected Philippine fleet units</p>
+                </div>
               </div>
-            </GlassCard>
+
+              <div className="results-tools">
+                <label className="results-sort">
+                  <span className="results-sort-label">Sort:</span>
+                  <select
+                    id="sort-select"
+                    value={sort}
+                    onChange={(e) => updateFilter('sort', e.target.value)}
+                  >
+                    <option value="newest">Newest Arrivals</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="year-desc">Year: Newest First</option>
+                    <option value="mileage-asc">Mileage: Lowest First</option>
+                  </select>
+                </label>
+
+                <div className="results-view">
+                  <span className="material-symbols-outlined is-active">grid_view</span>
+                  <span className="material-symbols-outlined">view_agenda</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3x2 Car Grid */}
+            {isLoading ? (
+              <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af' }}>
+                Loading certified inventory...
+              </div>
+            ) : filteredCars.length === 0 ? (
+              <div
+                id="no-results"
+                style={{
+                  display: 'block',
+                  textAlign: 'center',
+                  padding: '56px 24px',
+                  background: '#111317',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '18px',
+                  color: '#9ca3af',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '14px',
+                  lineHeight: 1.7,
+                }}
+              >
+                <span
+                  className="material-symbols-outlined"
+                  style={{ display: 'block', fontSize: '36px', color: '#9ca3af', marginBottom: '12px' }}
+                >
+                  search_off
+                </span>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    color: '#fff',
+                    marginBottom: '6px',
+                  }}
+                >
+                  No Vehicles Found
+                </div>
+                <div>No vehicles match your current preferences. Try adjusting your filters to see more options.</div>
+              </div>
+            ) : (
+              <div id="car-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                {filteredCars.map((car) => {
+                  const status = car.status || 'available';
+                  const badgeWord =
+                    car.statusLabel ||
+                    (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+                  const specs = [
+                    car.year,
+                    car.mileageLabel || `${Number(car.mileageKm || 0).toLocaleString('en-PH')} km`,
+                    `${car.fuelLabel || car.fuelType || ''} ${car.transmissionLabel || car.transmission || ''}`.trim(),
+                  ]
+                    .filter(Boolean)
+                    .join(' • ');
+
+                  const isCompared = selectedIds.includes(car.id);
+
+                  return (
+                    <div key={car.id} className="inventory-card" data-car-id={car.id}>
+                      <div className="inv-media">
+                        <img
+                          src={car.primaryImage || '/assets/car-innova.png'}
+                          alt={car.title}
+                          loading="lazy"
+                        />
+                        <span className={`inv-badge is-${status}`}>
+                          <i className="car-badge-dot" aria-hidden="true"></i>
+                          {badgeWord}
+                        </span>
+                        <span className="inv-save material-symbols-outlined" aria-hidden="true">
+                          bookmark
+                        </span>
+                      </div>
+
+                      <div className="inv-body">
+                        <div>
+                          <div className="inv-brand">
+                            <span>{car.brand}</span>
+                            <span className="inv-hub">{car.cityHub || car.bodyLabel || 'Sta. Teresita'}</span>
+                          </div>
+                          <h3 className="inv-title">{car.title}</h3>
+                          <p className="inv-meta">{specs}</p>
+                        </div>
+
+                        <div>
+                          <div className="inv-fin">
+                            <div>
+                              <div className="inv-label">ALL-IN PRICE</div>
+                              <div className="inv-price">
+                                {car.priceLabel || `₱${Number(car.price).toLocaleString('en-PH')}`}
+                              </div>
+                            </div>
+                            <div className="inv-fin-right">
+                              <div className="inv-label">FINANCING</div>
+                              <div className="inv-finance">
+                                Est. ₱
+                                {Number(
+                                  car.monthlyEstimate || Math.round(Number(car.price || 0) * 0.024)
+                                ).toLocaleString('en-PH')}
+                                /mo
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="inv-actions">
+                            <label className="inv-compare" style={{ cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                checked={isCompared}
+                                onChange={() => toggleCar(car.id)}
+                              />
+                              <span>COMPARE</span>
+                            </label>
+                            <Link
+                              to={`/cars/${car.id}`}
+                              className="btn-card-details"
+                              style={{ textDecoration: 'none' }}
+                            >
+                              <i className="ph ph-eye ph-light"></i>
+                              <span>View Details</span>
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Bottom Pagination Bar */}
+            <div
+              id="pagination-bar"
+              style={{
+                padding: '16px 24px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: '24px',
+              }}
+            >
+              <div style={{ fontFamily: 'var(--font-label)', fontSize: '11px', fontWeight: 600, color: '#9ca3af' }}>
+                <span id="results-count">
+                  Displaying {filteredCars.length} of {allCars.length} filtered units
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Floating Docked Compare Drawer */}
+      {selectedIds.length > 0 && (
+        <div className="docked-compare-drawer" style={{ display: 'flex' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: '#22262e',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                compare_arrows
+              </span>
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#fff',
+                  }}
+                >
+                  Parallel spec matrix
+                </span>
+                <span
+                  id="compare-slot-count"
+                  style={{
+                    padding: '2px 6px',
+                    background: '#22262e',
+                    borderRadius: '4px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#fff',
+                  }}
+                >
+                  {selectedIds.length} / 4 Slots
+                </span>
+              </div>
+              <div id="compare-slot-text" style={{ fontSize: '11px', color: '#9ca3af' }}>
+                {selectedIds.length} of 4 Vehicles Selected for Parallel Audit
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <button
+              onClick={clearCompare}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                fontFamily: 'var(--font-label)',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: '#9ca3af',
+                cursor: 'pointer',
+              }}
+            >
+              Clear all
+            </button>
+            <Link
+              to="/compare"
+              className="btn-auth-white"
+              style={{
+                padding: '10px 20px',
+                fontSize: '12px',
+                textDecoration: 'none',
+                width: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <span>Compare ({selectedIds.length} vehicles)</span>
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                arrow_forward
+              </span>
+            </Link>
           </div>
         </div>
       )}
     </div>
   );
 };
-

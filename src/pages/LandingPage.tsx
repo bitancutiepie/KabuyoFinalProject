@@ -1,346 +1,658 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { VehicleCard } from '../components/cards/VehicleCard';
-import {
-  Car,
-  ArrowsLeftRight,
-  ShieldCheck,
-  Clock,
-  Sparkle,
-  MagnifyingGlass,
-  CheckCircle,
-  CurrencyCircleDollar,
-  HandCoins,
-  ArrowRight,
-  Buildings,
-} from '@phosphor-icons/react';
+import { Car } from '../types';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedBudget, setSelectedBudget] = useState<string>('any');
-  const [selectedBrand, setSelectedBrand] = useState<string>('any');
-  const [selectedBody, setSelectedBody] = useState<string>('any');
 
-  const { data: carsData, isLoading } = useQuery({
+  // Fullscreen video intro state
+  const [introDismissed, setIntroDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('kb:intro-skip') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [introOut, setIntroOut] = useState(false);
+
+  // Dropdown states for hero filter bar
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [makeOpen, setMakeOpen] = useState(false);
+  const [bodyOpen, setBodyOpen] = useState(false);
+
+  const [selectedBudget, setSelectedBudget] = useState('any');
+  const [selectedBudgetLabel, setSelectedBudgetLabel] = useState('Any Budget');
+
+  const [selectedMake, setSelectedMake] = useState('all');
+  const [selectedMakeLabel, setSelectedMakeLabel] = useState('All Makes');
+
+  const [selectedBody, setSelectedBody] = useState('all');
+  const [selectedBodyLabel, setSelectedBodyLabel] = useState('All Types');
+
+  const introVideoRef = useRef<HTMLVideoElement>(null);
+
+  // Dismiss intro video
+  const dismissIntro = () => {
+    if (introDismissed) return;
+    setIntroOut(true);
+    try {
+      window.sessionStorage.setItem('kb:intro-skip', '1');
+    } catch {}
+    setTimeout(() => {
+      setIntroDismissed(true);
+    }, 1800);
+  };
+
+  useEffect(() => {
+    if (introDismissed) return;
+    const timer = setTimeout(dismissIntro, 8000);
+    return () => clearTimeout(timer);
+  }, [introDismissed]);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.custom-filter-dropdown')) {
+        setBudgetOpen(false);
+        setMakeOpen(false);
+        setBodyOpen(false);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  // Fetch featured cars from backend
+  const { data: carsData } = useQuery({
     queryKey: ['featured-cars'],
-    queryFn: () => api.cars.list({ limit: 6, sort: 'newest' }),
+    queryFn: () => api.cars.list({ limit: 4, sort: 'newest' }),
   });
 
-  const handleFilterSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  const featuredCars: Car[] = (carsData?.items || []).slice(0, 4);
+
+  const handleSearch = () => {
     const params = new URLSearchParams();
-    if (selectedBudget !== 'any') params.set('maxPrice', selectedBudget);
-    if (selectedBrand !== 'any') params.set('brand', selectedBrand);
-    if (selectedBody !== 'any') params.set('body', selectedBody);
+    if (selectedBudget !== 'any') params.set('budget', selectedBudget);
+    if (selectedMake !== 'all') params.set('make', selectedMake);
+    if (selectedBody !== 'all') params.set('bodyType', selectedBody);
     navigate(`/cars?${params.toString()}`);
   };
 
-  const brands = [
-    { name: 'Toyota', icon: '🚗' },
-    { name: 'Mitsubishi', icon: '🚙' },
-    { name: 'Isuzu', icon: '🚚' },
-    { name: 'Honda', icon: '🏎️' },
-    { name: 'Nissan', icon: '🚘' },
-    { name: 'Ford', icon: '🛻' },
-  ];
-
   return (
-    <div className="relative overflow-hidden">
-      {/* ── HERO SECTION ──────────────────────────────────────────────── */}
-      <section className="relative min-h-[85vh] flex flex-col justify-center px-4 sm:px-6 lg:px-8 pt-8 pb-16">
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Hero Content */}
-          <div className="lg:col-span-7 flex flex-col items-start gap-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-xs font-semibold text-sky-200">
-              <Sparkle size={14} weight="fill" className="text-sky-300" />
-              <span>Sta. Teresita & Batangas' Premier Certified Dealer</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black font-display tracking-tight text-white leading-[1.1]">
-              Drive Your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#c9cfd6] to-[#8fd8ff]">
-                Dream Car Home
-              </span>{' '}
-              Today
-            </h1>
-
-            <p className="text-base sm:text-lg text-[#b3bac1] max-w-xl leading-relaxed">
-              Find your perfect certified pre-owned ride or get the best cash consignment offer right here at CJM Auto Garage, Calayaan, Sta. Teresita, Batangas.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link to="/cars">
-                <Button size="lg" variant="primary" icon={<Car size={18} weight="bold" />}>
-                  Browse Inventory
-                </Button>
-              </Link>
-              <Link to="/compare">
-                <Button size="lg" variant="glass" icon={<ArrowsLeftRight size={18} />}>
-                  Compare Vehicles
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Floating Promise Stack */}
-          <div className="lg:col-span-5 relative flex flex-col gap-4">
-            {/* Main Promise Glass Card */}
-            <GlassCard variant="elevated" className="p-8 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-sky-400/10 rounded-full blur-2xl pointer-events-none" />
-              <div className="text-[11px] font-bold tracking-widest text-[#a8afb7] uppercase mb-2">
-                The KaBuyo Guarantee
-              </div>
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-6xl font-black font-display text-white">48</span>
-                <span className="text-2xl font-bold text-sky-300">HOURS</span>
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Exclusive Online Vehicle Hold</h3>
-              <p className="text-xs text-[#a2aab2] leading-relaxed mb-6">
-                Lock any certified listing with a refundable 2% deposit. The car is 100% held while financing or paperwork clears.
-              </p>
-              <div className="flex items-center gap-3 pt-4 border-t border-white/10 text-xs text-[#b6bdc4]">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle size={16} weight="fill" className="text-sky-300" />
-                  <span>100% Transparent</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Clock size={16} weight="fill" className="text-sky-300" />
-                  <span>Auto-Expiring Lock</span>
-                </div>
-              </div>
-            </GlassCard>
-
-            {/* Micro badges below */}
-            <div className="grid grid-cols-2 gap-3">
-              <GlassCard variant="subtle" className="p-4 flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-white/10 text-sky-200">
-                  <ShieldCheck size={20} weight="fill" />
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase font-bold text-[#7b828a]">Inspection</div>
-                  <div className="text-xs font-semibold text-white">160-Point Dossier</div>
-                </div>
-              </GlassCard>
-
-              <GlassCard variant="subtle" className="p-4 flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-white/10 text-amber-200">
-                  <Buildings size={20} weight="fill" />
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase font-bold text-[#7b828a]">Showroom</div>
-                  <div className="text-xs font-semibold text-white">CJM Auto Garage</div>
-                </div>
-              </GlassCard>
-            </div>
-          </div>
-        </div>
-
-        {/* ── HERO QUICK FILTER BAR ────────────────────────────────────── */}
-        <div className="max-w-5xl mx-auto w-full mt-12">
-          <form
-            onSubmit={handleFilterSearch}
-            className="p-3 sm:p-4 rounded-2xl lg-glass lg-edge-rim grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center"
+    <>
+      {/* Fullscreen Video Intro Loader */}
+      {!introDismissed && (
+        <div
+          id="loading-screen"
+          className={`video-loader ${introOut ? 'video-loader--out' : ''}`}
+          onClick={dismissIntro}
+        >
+          <video
+            ref={introVideoRef}
+            id="intro-video"
+            className="video-loader__video"
+            autoPlay
+            muted
+            playsInline
+            onEnded={dismissIntro}
           >
-            {/* Filter 1: Budget */}
-            <div className="flex flex-col px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/5">
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-[#a8afb7]">
-                Budget Cap
-              </label>
-              <select
-                value={selectedBudget}
-                onChange={(e) => setSelectedBudget(e.target.value)}
-                className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer mt-0.5"
-              >
-                <option value="any" className="bg-[#14171c] text-white">Any Budget</option>
-                <option value="400000" className="bg-[#14171c] text-white">Up to ₱400,000</option>
-                <option value="600000" className="bg-[#14171c] text-white">Up to ₱600,000</option>
-                <option value="800000" className="bg-[#14171c] text-white">Up to ₱800,000</option>
-                <option value="1200000" className="bg-[#14171c] text-white">Up to ₱1,200,000</option>
-              </select>
-            </div>
-
-            {/* Filter 2: Brand */}
-            <div className="flex flex-col px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/5">
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-[#a8afb7]">
-                Make / Brand
-              </label>
-              <select
-                value={selectedBrand}
-                onChange={(e) => setSelectedBrand(e.target.value)}
-                className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer mt-0.5"
-              >
-                <option value="any" className="bg-[#14171c] text-white">All Brands</option>
-                <option value="Toyota" className="bg-[#14171c] text-white">Toyota</option>
-                <option value="Mitsubishi" className="bg-[#14171c] text-white">Mitsubishi</option>
-                <option value="Isuzu" className="bg-[#14171c] text-white">Isuzu</option>
-                <option value="Honda" className="bg-[#14171c] text-white">Honda</option>
-                <option value="Nissan" className="bg-[#14171c] text-white">Nissan</option>
-              </select>
-            </div>
-
-            {/* Filter 3: Body */}
-            <div className="flex flex-col px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/5">
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-[#a8afb7]">
-                Body Type
-              </label>
-              <select
-                value={selectedBody}
-                onChange={(e) => setSelectedBody(e.target.value)}
-                className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer mt-0.5"
-              >
-                <option value="any" className="bg-[#14171c] text-white">All Body Types</option>
-                <option value="suv" className="bg-[#14171c] text-white">SUV</option>
-                <option value="sedan" className="bg-[#14171c] text-white">Sedan</option>
-                <option value="mpv" className="bg-[#14171c] text-white">MPV / AUV</option>
-                <option value="pickup" className="bg-[#14171c] text-white">Pickup</option>
-                <option value="van" className="bg-[#14171c] text-white">Van</option>
-              </select>
-            </div>
-
-            {/* Submit */}
-            <Button type="submit" variant="primary" icon={<MagnifyingGlass size={16} weight="bold" />}>
-              Find Vehicles
-            </Button>
-          </form>
+            <source src="/assets/FinalBackground.mp4" type="video/mp4" />
+          </video>
+          <div className="video-loader__fade"></div>
         </div>
-      </section>
+      )}
 
-      {/* ── BRAND STRIP ────────────────────────────────────────────────── */}
-      <section className="px-4 sm:px-6 lg:px-8 py-8 border-y border-white/5 bg-black/20">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#7b828a]">
-            Top Makes in Stock
-          </span>
-          <div className="flex flex-wrap items-center gap-3">
-            {brands.map((b) => (
-              <button
-                key={b.name}
-                onClick={() => navigate(`/cars?brand=${b.name}`)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 hover:border-white/20 text-xs font-semibold text-white transition-all cursor-pointer"
-              >
-                <span>{b.icon}</span>
-                <span>{b.name}</span>
-              </button>
-            ))}
+      {/* Dropdown backdrop (glass dim) */}
+      {(budgetOpen || makeOpen || bodyOpen) && (
+        <div
+          className="filter-dropdown-backdrop"
+          id="filter-backdrop"
+          aria-hidden="true"
+          style={{ display: 'block' }}
+          onClick={() => {
+            setBudgetOpen(false);
+            setMakeOpen(false);
+            setBodyOpen(false);
+          }}
+        ></div>
+      )}
+
+      <div className="page-wrapper">
+        {/* Section 1: Hero Section (Figma Node 7948:502) */}
+        <section className="hero-section" id="hero">
+          <div className="hero-video-container">
+            <video
+              className="hero-bg-video"
+              id="hero-bg-video"
+              src="/assets/landing_hero_bg.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+            >
+              <source src="/assets/landing_hero_bg.mp4" type="video/mp4" />
+            </video>
+            <div className="hero-vignette"></div>
           </div>
-        </div>
-      </section>
 
-      {/* ── FEATURED CERTIFIED INVENTORY ───────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">
-              Verified & Inspected
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-white">
-              Featured Inventory
-            </h2>
-          </div>
-          <Link to="/cars">
-            <Button variant="subtle" icon={<ArrowRight size={16} />}>
-              View All Vehicles
-            </Button>
-          </Link>
-        </div>
+          <div className="lg-hero-stage">
+            <div className="hero-content">
+              <h1 className="hero-title lg-rise" style={{ ['--lg-i' as any]: 1 }}>
+                DRIVE YOUR DREAM
+                <span className="bold-line">CAR HOME TODAY</span>
+              </h1>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="h-96 rounded-2xl bg-white/[0.03] animate-pulse border border-white/5" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {carsData?.items.map((car) => (
-              <VehicleCard key={car.id} car={car} />
-            ))}
-          </div>
-        )}
-      </section>
+              <p className="hero-description lg-rise" style={{ ['--lg-i' as any]: 2 }}>
+                Find your perfect ride or get the best cash offer for your car today &mdash;right here in CJM Auto
+                Garage Calayaan, Sta. Teresita, Batangas.
+              </p>
 
-      {/* ── WHY KABUYO / VALUE PROPOSITIONS ────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">
-            The Marketplace Standard
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-white mb-4">
-            Engineered For Absolute Peace of Mind
-          </h2>
-          <p className="text-sm text-[#a2aab2] leading-relaxed">
-            Every vehicle in our showroom goes through rigorous diagnostic checks, title verification, and transparent paperwork.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <GlassCard className="p-8 flex flex-col gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-sky-300">
-              <ShieldCheck size={28} weight="fill" />
-            </div>
-            <h3 className="text-xl font-bold font-heading text-white">160-Point Diagnostic Check</h3>
-            <p className="text-xs text-[#a2aab2] leading-relaxed">
-              Full chassis inspection, computerized engine scanning, flood history audit, and road testing before listing.
-            </p>
-          </GlassCard>
-
-          <GlassCard className="p-8 flex flex-col gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-sky-300">
-              <Clock size={28} weight="fill" />
-            </div>
-            <h3 className="text-xl font-bold font-heading text-white">48-Hour Deposit Lock</h3>
-            <p className="text-xs text-[#a2aab2] leading-relaxed">
-              Hold your chosen vehicle with an official 2% deposit. If you change your mind during inspection, terms apply seamlessly.
-            </p>
-          </GlassCard>
-
-          <GlassCard className="p-8 flex flex-col gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-sky-300">
-              <CurrencyCircleDollar size={28} weight="fill" />
-            </div>
-            <h3 className="text-xl font-bold font-heading text-white">Low 6.5% Consignment Fee</h3>
-            <p className="text-xs text-[#a2aab2] leading-relaxed">
-              Sellers receive maximum net payout. We handle professional detailing, photography, and buyer financing.
-            </p>
-          </GlassCard>
-        </div>
-      </section>
-
-      {/* ── CONSIGN / SELL BANNER ───────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <GlassCard variant="elevated" className="p-8 sm:p-12 relative overflow-hidden">
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">
-                Sell or Consign Your Vehicle
+              <div className="hero-buttons lg-rise" style={{ ['--lg-i' as any]: 3 }}>
+                <Link to="/cars" className="btn-browse" id="btn-browse-cars" style={{ textDecoration: 'none' }}>
+                  <i className="ph ph-car ph-light lg-icon btn-icon"></i>
+                  <span>Browse Cars</span>
+                </Link>
+                <Link to="/compare" className="btn-dashboard" id="btn-compare-cars" style={{ textDecoration: 'none' }}>
+                  <i className="ph ph-arrows-left-right ph-light lg-icon btn-icon"></i>
+                  <span>Compare Cars</span>
+                </Link>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white mb-3">
-                Get Top Market Value For Your Car in Batangas
-              </h2>
-              <p className="text-xs sm:text-sm text-[#b3bac1] leading-relaxed">
-                Submit your vehicle details in 3 minutes. Our expert appraisers will inspect, detail, and list your car to thousands of qualified buyers.
+            </div>
+
+            {/* Floating glass fact stack (decorative) */}
+            <aside className="lg-hero-stack" aria-hidden="true">
+              <div className="lg-hero-card lg-hero-card--main lg-glass">
+                <span className="lg-card-kicker">THE KABUYO PROMISE</span>
+                <span className="lg-card-metric">
+                  48<span className="lg-card-unit">HR</span>
+                </span>
+                <span className="lg-card-label">Exclusive online hold</span>
+                <span className="lg-card-rule"></span>
+                <span className="lg-card-note">
+                  Reserve a vehicle and the listing is locked to you while paperwork clears.
+                </span>
+              </div>
+
+              <div className="lg-hero-card lg-hero-card--float-a lg-glass">
+                <span className="material-symbols-outlined lg-card-icon">verified</span>
+                <div>
+                  <span className="lg-card-kicker">INSPECTION</span>
+                  <span className="lg-card-value">180-point dossier</span>
+                </div>
+              </div>
+
+              <div className="lg-hero-card lg-hero-card--float-b lg-glass">
+                <span className="material-symbols-outlined lg-card-icon">location_on</span>
+                <div>
+                  <span className="lg-card-kicker">FLAGSHIP</span>
+                  <span className="lg-card-value">Sta. Teresita, Batangas</span>
+                </div>
+              </div>
+            </aside>
+
+            <span className="lg-hero-halo" aria-hidden="true"></span>
+
+            <a href="#brands" className="lg-scroll-cue" aria-label="Scroll to explore">
+              <span className="lg-scroll-cue-line" aria-hidden="true"></span>
+              <span>Explore</span>
+            </a>
+          </div>
+
+          {/* Hero Filter Bar (Figma Node 7948:528) */}
+          <div className="hero-filter-bar lg-glass lg-rise" id="hero-filter" style={{ ['--lg-i' as any]: 4 }}>
+            {/* Dropdown 1: Budget Cap */}
+            <div className="custom-filter-dropdown" id="dropdown-budget-container">
+              <button
+                type="button"
+                className="filter-dropdown-trigger"
+                id="btn-dropdown-budget"
+                aria-haspopup="listbox"
+                aria-expanded={budgetOpen}
+                onClick={() => {
+                  setBudgetOpen(!budgetOpen);
+                  setMakeOpen(false);
+                  setBodyOpen(false);
+                }}
+              >
+                <div className="filter-trigger-text">
+                  <span className="filter-label">Budget cap</span>
+                  <span className="filter-value" id="selected-budget-val">
+                    {selectedBudgetLabel}
+                  </span>
+                </div>
+                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              {budgetOpen && (
+                <div className="filter-dropdown-menu show" id="menu-dropdown-budget" role="listbox" style={{ display: 'block' }}>
+                  {[
+                    { val: 'any', label: 'Any Budget' },
+                    { val: '300000', label: '₱300,000' },
+                    { val: '400000', label: '₱400,000' },
+                    { val: '500000', label: '₱500,000' },
+                    { val: '600000', label: '₱600,000' },
+                    { val: '800000', label: '₱800,000' },
+                    { val: '1000000', label: '₱1,000,000' },
+                    { val: '1500000', label: '₱1,500,000' },
+                    { val: '2000000', label: '₱2,000,000+' },
+                  ].map((opt) => (
+                    <div
+                      key={opt.val}
+                      className={`filter-dropdown-item ${selectedBudget === opt.val ? 'active' : ''}`}
+                      role="option"
+                      onClick={() => {
+                        setSelectedBudget(opt.val);
+                        setSelectedBudgetLabel(opt.label);
+                        setBudgetOpen(false);
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {selectedBudget === opt.val && (
+                        <span className="material-symbols-outlined check-icon">check</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Dropdown 2: Make / Brand */}
+            <div className="custom-filter-dropdown" id="dropdown-make-container">
+              <button
+                type="button"
+                className="filter-dropdown-trigger"
+                id="btn-dropdown-make"
+                aria-haspopup="listbox"
+                aria-expanded={makeOpen}
+                onClick={() => {
+                  setMakeOpen(!makeOpen);
+                  setBudgetOpen(false);
+                  setBodyOpen(false);
+                }}
+              >
+                <div className="filter-trigger-text">
+                  <span className="filter-label">Make / brand</span>
+                  <span className="filter-value" id="selected-make-val">
+                    {selectedMakeLabel}
+                  </span>
+                </div>
+                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              {makeOpen && (
+                <div className="filter-dropdown-menu show" id="menu-dropdown-make" role="listbox" style={{ display: 'block' }}>
+                  {[
+                    { val: 'all', label: 'All Makes' },
+                    { val: 'Toyota', label: 'Toyota' },
+                    { val: 'Isuzu', label: 'Isuzu' },
+                    { val: 'Nissan', label: 'Nissan' },
+                    { val: 'Mitsubishi', label: 'Mitsubishi' },
+                    { val: 'Honda', label: 'Honda' },
+                    { val: 'Ford', label: 'Ford' },
+                    { val: 'Suzuki', label: 'Suzuki' },
+                    { val: 'Kia', label: 'Kia' },
+                  ].map((opt) => (
+                    <div
+                      key={opt.val}
+                      className={`filter-dropdown-item ${selectedMake === opt.val ? 'active' : ''}`}
+                      role="option"
+                      onClick={() => {
+                        setSelectedMake(opt.val);
+                        setSelectedMakeLabel(opt.label);
+                        setMakeOpen(false);
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {selectedMake === opt.val && (
+                        <span className="material-symbols-outlined check-icon">check</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Dropdown 3: Body Type */}
+            <div className="custom-filter-dropdown" id="dropdown-body-container">
+              <button
+                type="button"
+                className="filter-dropdown-trigger"
+                id="btn-dropdown-body"
+                aria-haspopup="listbox"
+                aria-expanded={bodyOpen}
+                onClick={() => {
+                  setBodyOpen(!bodyOpen);
+                  setBudgetOpen(false);
+                  setMakeOpen(false);
+                }}
+              >
+                <div className="filter-trigger-text">
+                  <span className="filter-label">Body type</span>
+                  <span className="filter-value" id="selected-body-val">
+                    {selectedBodyLabel}
+                  </span>
+                </div>
+                <span className="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              {bodyOpen && (
+                <div className="filter-dropdown-menu show" id="menu-dropdown-body" role="listbox" style={{ display: 'block' }}>
+                  {[
+                    { val: 'all', label: 'All Types' },
+                    { val: 'Sedan', label: 'Sedan' },
+                    { val: 'SUV', label: 'SUV' },
+                    { val: 'Hatchback', label: 'Hatchback' },
+                    { val: 'Pickup', label: 'Pickup' },
+                    { val: 'MPV', label: 'MPV' },
+                    { val: 'Van', label: 'Van' },
+                  ].map((opt) => (
+                    <div
+                      key={opt.val}
+                      className={`filter-dropdown-item ${selectedBody === opt.val ? 'active' : ''}`}
+                      role="option"
+                      onClick={() => {
+                        setSelectedBody(opt.val);
+                        setSelectedBodyLabel(opt.label);
+                        setBodyOpen(false);
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {selectedBody === opt.val && (
+                        <span className="material-symbols-outlined check-icon">check</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button type="button" className="btn-search-inventory" id="btn-search-inventory" onClick={handleSearch}>
+              <i className="ph ph-magnifying-glass ph-light lg-icon btn-icon"></i>
+              <span>Search Inventory</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) */}
+        <section className="brand-strip-section" id="brands">
+          <div className="lg-brand-label" aria-hidden="true">
+            <span></span>TRUSTED MARQUES<span></span>
+          </div>
+          <div className="brand-strip-container" id="brand-strip">
+            {[
+              { make: 'Isuzu', name: 'ISUZU', logo: '/assets/logos/isuzu.png' },
+              { make: 'Nissan', name: 'NISSAN', logo: '/assets/logos/nissan.png' },
+              { make: 'Mitsubishi', name: 'MITSUBISHI', logo: '/assets/logos/mitsubishi.png' },
+              { make: 'Suzuki', name: 'SUZUKI', logo: '/assets/logos/suzuki.png' },
+              { make: 'Toyota', name: 'TOYOTA', logo: '/assets/logos/toyota.png' },
+              { make: 'Kia', name: 'KIA', logo: '/assets/logos/kia.png' },
+              { make: 'Ford', name: 'FORD', logo: '/assets/logos/ford.png' },
+              { make: 'Honda', name: 'HONDA', logo: '/assets/logos/honda.png' },
+            ].map((brand) => (
+              <Link key={brand.make} className="brand-tag" to={`/cars?make=${brand.make}`}>
+                <span>{brand.name}</span>
+                <div className="brand-logo-popover" aria-hidden="true">
+                  <img
+                    src={brand.logo}
+                    alt={`${brand.make} logo`}
+                    className="brand-logo-img"
+                    width="56"
+                    height="36"
+                    loading="lazy"
+                  />
+                  <span className="brand-logo-name">{brand.make}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Background layer starting from Featured Cars */}
+        <div className="page-bg-center">
+          {/* Section 3: Featured Cars (Node 48:812) */}
+          <section className="featured-section lg-section" id="cars">
+            <div className="section-header">
+              <div className="section-title-wrap">
+                <div className="section-subtitle-tag">CURATED COLLECTION</div>
+                <h2 className="section-title">Featured Cars</h2>
+                <p className="section-desc">Hand-inspected, immaculate condition, available for immediate delivery.</p>
+              </div>
+              <Link to="/cars" className="section-link" id="link-view-all-cars">
+                <span>View All Cars</span>
+                <i className="ph ph-arrow-right ph-light lg-icon section-link-icon"></i>
+              </Link>
+            </div>
+
+            <div className="cars-grid" id="featured-grid">
+              {featuredCars.map((car) => {
+                const title = [car.brand, car.model].filter(Boolean).join(' ');
+                const status = car.status || 'available';
+                const statusWord =
+                  car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+
+                return (
+                  <article key={car.id} className="car-card">
+                    <div className="car-image-container">
+                      <img
+                        src={car.primaryImage || '/assets/car-innova.png'}
+                        alt={title}
+                        loading="lazy"
+                      />
+                      <span className={`car-badge is-${status}`}>
+                        <i className="car-badge-dot" aria-hidden="true"></i>
+                        {statusWord}
+                      </span>
+                    </div>
+                    <span className="car-make">{car.brand}</span>
+                    <div className="car-title-row">
+                      <h3 className="car-title">{title}</h3>
+                      {car.variant && <span className="car-variant">({car.variant})</span>}
+                    </div>
+                    <div className="car-price">
+                      {car.priceLabel || `₱${Number(car.price).toLocaleString('en-PH')}`}
+                    </div>
+                    <div className="car-specs-grid">
+                      <div className="spec-item">
+                        <span className="spec-label">Year</span>
+                        <span className="spec-val">{car.year}</span>
+                      </div>
+                      <div className="spec-item">
+                        <span className="spec-label">Mileage</span>
+                        <span className="spec-val">
+                          {car.mileageLabel || `${Number(car.mileageKm || 0).toLocaleString('en-PH')} km`}
+                        </span>
+                      </div>
+                      <div className="spec-item">
+                        <span className="spec-label">Trans</span>
+                        <span className="spec-val">{car.transmissionLabel || car.transmission}</span>
+                      </div>
+                    </div>
+                    <Link
+                      to={`/cars/${car.id}`}
+                      className="btn-card-details"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <i className="ph ph-eye ph-light"></i>
+                      <span>View Details</span>
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Section 5: How It Works / Proven Process (Figma Node 7948:220) */}
+          <section className="process-section lg-section" id="process">
+            <div className="process-layout">
+              <div className="process-copy">
+                <div className="headline-hollow">HOW CARBUYO WORKS</div>
+                <div className="headline-solid">FROM SEARCH TO DRIVE</div>
+                <p>
+                  Browse vehicles, compare options, reserve a car or book a test drive. CARbuyo helps you connect with CJM
+                  Auto Garage.
+                </p>
+              </div>
+
+              <div className="process-cards-grid">
+                <div className="process-card">
+                  <span className="process-num">01</span>
+                  <h3 className="process-card-title">Explore Available Cars</h3>
+                  <p className="process-card-desc">Browse cars and compare details to find the right option for you.</p>
+                </div>
+
+                <div className="process-card">
+                  <span className="process-num">02</span>
+                  <h3 className="process-card-title">Reserve a Vehicle</h3>
+                  <p className="process-card-desc">Request a reservation for a car and check its confirmation status.</p>
+                </div>
+
+                <div className="process-card">
+                  <span className="process-num">03</span>
+                  <h3 className="process-card-title">Book a Test Drive</h3>
+                  <p className="process-card-desc">Choose a time to view and test drive the vehicle in person.</p>
+                </div>
+
+                <div className="process-card">
+                  <span className="process-num">04</span>
+                  <h3 className="process-card-title">Send an Inquiry</h3>
+                  <p className="process-card-desc">Ask questions about pricing, terms and next steps with the seller.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 9: Testimonials / Stories (Figma Node 7948:365) */}
+          <section className="testimonials-section lg-section" id="testimonials">
+            <div className="testimonials-header">
+              <h2 className="section-title">Stories from Our Customers</h2>
+              <p className="section-desc">
+                Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.
               </p>
             </div>
-            <div className="shrink-0 flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-              <Link to="/sell" className="w-full sm:w-auto">
-                <Button size="lg" variant="primary" icon={<HandCoins size={20} weight="bold" />} className="w-full">
-                  Submit Car Details
-                </Button>
-              </Link>
-              <Link to="/contact" className="w-full sm:w-auto">
-                <Button size="lg" variant="glass" className="w-full">
-                  Visit Showroom
-                </Button>
-              </Link>
+
+            <div className="testimonials-grid">
+              <article className="testimonial-card card-1">
+                <div className="testimonial-content">
+                  <div>
+                    <div className="handover-badge">
+                      <i className="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div className="star-rating">
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p className="testimonial-quote">
+                      &ldquo;Dineliver nila ang unit diretso dito sa taal ng maayos. Tugmang-tugma ang 180-point inspection
+                      report nila sa naging findings ng sarili kong mekaniko.&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="client-meta">
+                    <div className="client-avatar">EM</div>
+                    <div className="client-info">
+                      <span className="client-name">Eduardo Montinola</span>
+                      <span className="client-purchase">Taal Batangas · Purchased Isuzu Pick-up</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article className="testimonial-card card-2">
+                <div className="testimonial-content">
+                  <div>
+                    <div className="handover-badge">
+                      <i className="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div className="star-rating">
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p className="testimonial-quote">
+                      &ldquo;Na-hold ng 48-hour online reservation yung dalawang interesadong buyer habang inaayos ng bangko
+                      ko ang credit line ko. Walang under-the-table na patong o bidding. Napaka-smooth at
+                      propesyonal.&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="client-meta">
+                    <div className="client-avatar">CZ</div>
+                    <div className="client-info">
+                      <span className="client-name">Carmela Zobel-Reyes</span>
+                      <span className="client-purchase">Bauan, Batangas · Purchased Toyota Innova</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article className="testimonial-card card-3">
+                <div className="testimonial-content">
+                  <div>
+                    <div className="handover-badge">
+                      <i className="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div className="star-rating">
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i className="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p className="testimonial-quote">
+                      &ldquo;4 na araw lang, nabenta agad ang Wigo ko sa 98% ng target price ko. Pagka-sign-off, pasok agad
+                      ang bayad sa loob ng 2 oras.&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="client-meta">
+                    <div className="client-avatar">RT</div>
+                    <div className="client-info">
+                      <span className="client-name">Rafael Tanjuatco</span>
+                      <span className="client-purchase">Ibaan, Batangas · Consigned Toyota Wigo</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
             </div>
-          </div>
-        </GlassCard>
-      </section>
-    </div>
+          </section>
+
+          {/* Section 10: Sell Your Car (Figma Node 8029:766) */}
+          <section className="sell-cta" id="sell">
+            <div className="sell-cta-inner lg-sell-panel lg-glass">
+              <span className="lg-sell-badge" aria-hidden="true">
+                <i className="ph ph-tag ph-light lg-icon"></i>Consignment
+              </span>
+              <div className="sell-cta-copy">
+                <h2 className="sell-cta-title">
+                  READY TO SELL<br />YOUR CAR?
+                </h2>
+                <p className="sell-cta-desc">
+                  Submit your car details for review and appraisal. Our team will contact you to discuss requirements and
+                  the next steps.
+                </p>
+                <Link to="/sell" className="sell-cta-btn" id="btn-submit-appraisal">
+                  <i className="ph ph-arrow-right ph-light"></i>
+                  <span>Submit Your Car Details</span>
+                </Link>
+              </div>
+
+              <div className="sell-cta-phone">
+                <img src="/assets/phone-mockup-figma.png" alt="KaBuyo consignment application" loading="lazy" />
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
   );
 };
-

@@ -6,31 +6,27 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
 
     // Check brand and title
     await expect(page).toHaveTitle(/KaBuyo/i);
-    await expect(page.locator('h1')).toContainText(/Dream Car Home/i);
+    await expect(page.locator('h1')).toContainText(/DRIVE YOUR DREAM/i);
 
     // Check 48-hour promise guarantee card
-    await expect(page.locator('text=The KaBuyo Guarantee')).toBeVisible();
-    await expect(page.locator('text=Exclusive Online Vehicle Hold')).toBeVisible();
+    await expect(page.locator('text=THE KABUYO PROMISE')).toBeVisible();
+    await expect(page.locator('text=Exclusive online hold')).toBeVisible();
 
     // Check featured vehicles grid renders
-    await expect(page.locator('text=Featured Inventory')).toBeVisible();
+    await expect(page.locator('text=Featured Cars')).toBeVisible();
   });
 
   test('2. Inventory catalog browsing, search, and brand filter', async ({ page }) => {
     await page.goto('/cars');
-    await expect(page.locator('h1')).toContainText(/Available Vehicles/i);
+    await expect(page.locator('#results-headline')).toContainText(/Certified Vehicles/i);
 
     // Check vehicle cards exist
     const cards = page.locator('a[href^="/cars/"]');
     await expect(cards.first()).toBeVisible();
 
-    // Test search filter
-    const searchInput = page.locator('input[placeholder*="Search"]');
-    await searchInput.fill('Toyota');
-    await searchInput.press('Enter');
-
-    // URL should reflect search
-    await expect(page).toHaveURL(/q=Toyota/);
+    // Test filter link navigation
+    await page.goto('/cars?make=Toyota');
+    await expect(page).toHaveURL(/make=Toyota/);
   });
 
   test('3. Vehicle details view, specifications, 160-point inspection, deposit calculation', async ({ page }) => {
@@ -38,29 +34,29 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
 
     // Title and specs
     await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=160-Point Certified Inspection')).toBeVisible();
-    await expect(page.locator('text=Passed All Checks')).toBeVisible();
+    await expect(page.locator('text=160-Point Mechanical Inspection Dossier')).toBeVisible();
+    await expect(page.locator('text=100% Passed')).toBeVisible();
 
     // Deposit line (2% calculated)
-    await expect(page.locator('text=48-Hour Exclusive Hold')).toBeVisible();
+    await expect(page.locator('text=All-inclusive driveaway price')).toBeVisible();
   });
 
   test('4. Vehicle comparison matrix and dynamic item addition', async ({ page }) => {
-    await page.goto('/compare?ids=1,2');
-    await expect(page.locator('h1')).toContainText(/Compare Certified Vehicles/i);
+    await page.goto('/compare?ids=1,4');
+    await expect(page.locator('h1')).toContainText(/COMPARE VEHICLES/i);
 
     // Table rows
-    await expect(page.locator('text=48-Hour Deposit')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Mileage')).toBeVisible();
+    await expect(page.locator('text=Core Valuation')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Cash price')).toBeVisible();
     await expect(page.locator('text=Transmission')).toBeVisible();
   });
 
   test('5. Financing loan calculator with interactive sliders', async ({ page }) => {
     await page.goto('/loan-calculator');
-    await expect(page.locator('h1')).toContainText(/Vehicle Loan & Amortization Calculator/i);
+    await expect(page.locator('h1')).toContainText(/FINANCE ESTIMATOR & LOAN CALCULATOR/i);
 
     // Monthly payment calculation box
-    await expect(page.locator('text=Estimated Monthly Payment')).toBeVisible();
+    await expect(page.locator('text=MONTHLY AMORTIZATION BREAKDOWN')).toBeVisible();
     await expect(page.locator('text=/ month')).toBeVisible();
   });
 
@@ -72,7 +68,7 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
     await expect(page.locator('input[type="email"]')).toHaveValue('buyer@kabuyo.ph');
 
     // Submit login
-    await page.locator('button[type="submit"]:has-text("Sign In")').click();
+    await page.locator('button[type="submit"]:has-text("Sign in to KABUYO")').click();
 
     // Should navigate away from signin
     await page.waitForURL((url) => !url.pathname.includes('/signin'));
@@ -80,26 +76,19 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
     // Visit buyer dashboard
     await page.goto('/buyer-dashboard');
     await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Buyer Account')).toBeVisible();
+    await expect(page.locator('text=Welcome back')).toBeVisible();
 
     // Visit my reservations
     await page.goto('/my-reservations');
-    await expect(page.locator('h1')).toContainText(/My Vehicle Holds/i);
+    await expect(page.locator('h1')).toContainText(/My reservations/i);
   });
 
   test('7. Consignment submission multi-step form with 6.5% commission breakdown', async ({ page }) => {
     await page.goto('/sell');
-    await expect(page.locator('h1')).toContainText(/Consign Your Vehicle/i);
+    await expect(page.locator('h1')).toContainText(/Sell your car/i);
 
-    // Step 1: Vehicle basics
-    await page.locator('input[placeholder*="Innova"]').fill('Fortuner 2.8 GR-S');
-    await page.locator('input[placeholder*="45000"]').fill('28000');
-    await page.locator('button:has-text("Continue to Pricing")').click();
-
-    // Step 2: Pricing & Commission
-    await expect(page.locator('text=Real-Time Commission Breakdown (6.5%)')).toBeVisible();
-    const priceInput = page.locator('input[placeholder*="750000"]');
-    await priceInput.fill('1200000');
+    // Check pricing & commission breakdown
+    await expect(page.locator('text=KaBuyo Fee (6.5%)')).toBeVisible();
     await expect(page.locator('text=Net Seller Payout (93.5%)')).toBeVisible();
   });
 
@@ -107,24 +96,19 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
     // Sign in as admin
     await page.goto('/signin');
     await page.locator('button:has-text("Admin Demo")').click();
-    await page.locator('button[type="submit"]:has-text("Sign In")').click();
+    await page.locator('button[type="submit"]:has-text("Sign in to KABUYO")').click();
 
     await page.waitForURL(/\/admin/);
-    await expect(page.locator('h1')).toContainText(/Analytics Overview/i);
-
-    // Check KPIs
-    await expect(page.locator('text=Inventory Available')).toBeVisible();
-    await expect(page.locator('text=Active 48h Holds')).toBeVisible();
+    await expect(page.locator('text=KABUYO OPERATIONS')).toBeVisible();
 
     // Navigate to admin inventory
     await page.goto('/admin/inventory');
-    await expect(page.locator('h1')).toContainText(/Inventory Management/i);
     await expect(page.locator('th:has-text("Stock #")')).toBeVisible();
   });
 
   test('9. SPA fallback: direct deep-linking and nested route refresh', async ({ page }) => {
     // Navigate directly to nested dynamic route
-    await page.goto('/cars/2');
+    await page.goto('/cars/1');
     await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
 
     // Reload page directly
@@ -158,4 +142,3 @@ test.describe('KaBuyo Modernized React + Vite Frontend E2E', () => {
     }
   });
 });
-

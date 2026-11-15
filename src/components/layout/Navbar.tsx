@@ -1,235 +1,277 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCompare } from '../../context/CompareContext';
-import { Button } from '../ui/Button';
-import {
-  Car,
-  ArrowsLeftRight,
-  HandCoins,
-  Calculator,
-  AddressBook,
-  User,
-  SignOut,
-  List,
-  X,
-  Gauge,
-  BookmarkSimple,
-  ShieldCheck,
-} from '@phosphor-icons/react';
 
 export const Navbar: React.FC = () => {
   const { user, isAdmin, logout } = useAuth();
-  const { selectedIds } = useCompare();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 30);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const handleLogout = async () => {
     await logout();
+    setAccountMenuOpen(false);
     navigate('/');
   };
 
-  const navLinks = [
-    { to: '/cars', label: 'Inventory', icon: <Car size={16} /> },
-    {
-      to: '/compare',
-      label: 'Compare',
-      icon: <ArrowsLeftRight size={16} />,
-      badge: selectedIds.length > 0 ? selectedIds.length : null,
-    },
-    { to: '/sell', label: 'Sell Car', icon: <HandCoins size={16} /> },
-    { to: '/loan-calculator', label: 'Financing', icon: <Calculator size={16} /> },
-    { to: '/contact', label: 'Showroom', icon: <AddressBook size={16} /> },
-  ];
-
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
 
   return (
-    <header className="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 rounded-2xl lg-glass lg-edge-rim">
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <img
-            src="/assets/logo.png"
-            alt="KaBuyo Logo"
-            className="w-8 h-8 object-contain transition-transform group-hover:scale-105"
-          />
-          <div className="flex flex-col">
-            <span className="text-lg font-black font-display tracking-tight text-white group-hover:text-sky-300 transition-colors">
-              KaBuyo
-            </span>
-            <span className="text-[10px] tracking-widest uppercase text-[#a8afb7] -mt-1 font-semibold">
-              Certified Auto
-            </span>
-          </div>
+    <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`} id="site-header" style={{ position: 'sticky', top: 0, zIndex: 900 }}>
+      <div className="header-container">
+        <Link to="/" className="brand-logo" id="header-logo" style={{ textDecoration: 'none' }}>
+          <img src="/assets/logo.png" alt="KaBuyo Logo" />
+          <span className="brand-name">KaBuyo</span>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => {
-            const active = isActive(link.to);
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all ${
-                  active
-                    ? 'bg-white/15 text-white shadow-sm border border-white/20'
-                    : 'text-[#b6bdc4] hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {link.icon}
-                <span>{link.label}</span>
-                {link.badge && (
-                  <span className="px-1.5 py-0.2 bg-sky-500/30 text-sky-200 border border-sky-400/30 text-[10px] font-bold rounded-full">
-                    {link.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        <nav className="site-nav" id="primary-nav" aria-label="Main Navigation">
+          <Link to="/" className={isActive('/') && location.pathname === '/' ? 'active' : ''} id="nav-home">
+            Home
+          </Link>
+          <Link to="/cars" className={isActive('/cars') ? 'active' : ''} id="nav-cars">
+            Buy Cars
+          </Link>
+          <Link to="/sell" className={isActive('/sell') ? 'active' : ''} id="nav-sell">
+            Sell Your Car
+          </Link>
+          <Link to="/compare" className={isActive('/compare') ? 'active' : ''} id="nav-compare">
+            Compare
+          </Link>
+          <Link to="/contact" className={isActive('/contact') ? 'active' : ''} id="nav-contact">
+            Contact Us
+          </Link>
         </nav>
 
-        {/* Right Auth / Profile Controls */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="header-actions">
           {user ? (
-            <div className="flex items-center gap-2">
-              {isAdmin && (
-                <Link to="/admin">
-                  <Button size="sm" variant="subtle" icon={<Gauge size={14} />}>
-                    Admin
-                  </Button>
-                </Link>
-              )}
-              <Link to="/my-reservations">
-                <Button size="sm" variant="subtle" icon={<BookmarkSimple size={14} />}>
-                  My Holds
-                </Button>
-              </Link>
-              <Link to="/buyer-dashboard">
-                <Button size="sm" variant="glass" icon={<User size={14} weight="bold" />}>
-                  {(user.fullName || user.full_name || 'Buyer').split(' ')[0]}
-                </Button>
-              </Link>
+            <div className="account-menu-wrapper" style={{ position: 'relative' }}>
               <button
-                onClick={handleLogout}
-                title="Sign out"
-                className="p-2 rounded-xl text-[#b6bdc4] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                type="button"
+                className="btn-pill-auth"
+                id="account-menu-trigger"
+                aria-haspopup="true"
+                aria-expanded={accountMenuOpen}
+                onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+                title="Account Menu"
+                style={{ cursor: 'pointer' }}
               >
-                <SignOut size={16} />
+                <span className="btn-pill-auth-text">
+                  {isAdmin ? 'Admin Console' : (user.fullName || user.full_name || 'My Account').split(' ')[0]}
+                </span>
+                <div className="btn-pill-auth-icon">
+                  <i className="ph ph-user ph-light lg-icon"></i>
+                </div>
               </button>
+
+              {accountMenuOpen && (
+                <div
+                  className="account-dropdown-menu"
+                  id="account-dropdown-menu"
+                  role="menu"
+                  style={{
+                    display: 'block',
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '8px',
+                    zIndex: 1000,
+                  }}
+                >
+                  <div className="account-menu-heading">Account menu</div>
+                  {isAdmin ? (
+                    <>
+                      <Link to="/admin" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        Admin Dashboard
+                      </Link>
+                      <Link to="/admin/inventory" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        Manage Inventory
+                      </Link>
+                      <Link to="/admin/reservations" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        Reservations Ledger
+                      </Link>
+                      <Link to="/admin/consignments" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        Consignments Queue
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/buyer-dashboard" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        Account Overview
+                      </Link>
+                      <Link to="/my-reservations" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        My Reservations
+                      </Link>
+                      <Link to="/buyer-dashboard" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        My Test Drives
+                      </Link>
+                      <Link to="/contact" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        My Inquiries
+                      </Link>
+                      <Link to="/sell" className="account-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                        My Submissions
+                      </Link>
+                    </>
+                  )}
+                  <div className="account-menu-divider"></div>
+                  <button
+                    type="button"
+                    className="account-menu-item sign-out"
+                    onClick={handleLogout}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/signin">
-                <Button size="sm" variant="subtle" icon={<User size={14} />}>
-                  Sign In
-                </Button>
-              </Link>
-              <Link to="/signup">
-                <Button size="sm" variant="primary">
-                  Register
-                </Button>
-              </Link>
-            </div>
+            <Link to="/signin" className="btn-pill-auth" id="btn-signin" title="Sign In" style={{ textDecoration: 'none' }}>
+              <span className="btn-pill-auth-text">Sign In</span>
+              <div className="btn-pill-auth-icon">
+                <i className="ph ph-user ph-light lg-icon"></i>
+              </div>
+            </Link>
           )}
-        </div>
 
-        {/* Mobile Menu Hamburger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-[#b6bdc4] hover:text-white focus:outline-none cursor-pointer"
-          aria-label="Toggle menu"
-        >
-          {mobileMenuOpen ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
-        </button>
+          <button
+            type="button"
+            className={`glass-nav-toggle ${mobileMenuOpen ? 'is-open' : ''}`}
+            id="lg-nav-toggle"
+            aria-label="Open navigation"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            <span className="glass-nav-toggle-bar"></span>
+            <span className="glass-nav-toggle-bar"></span>
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-4 top-20 z-50 p-5 rounded-2xl lg-glass lg-edge-rim animate-in fade-in slide-in-from-top-4 duration-200">
-          <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold ${
-                  isActive(link.to) ? 'bg-white/15 text-white' : 'text-[#b6bdc4] hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  {link.icon}
-                  <span>{link.label}</span>
-                </div>
-                {link.badge && (
-                  <span className="px-2 py-0.5 bg-sky-500/30 text-sky-200 border border-sky-400/30 text-xs font-bold rounded-full">
-                    {link.badge}
-                  </span>
-                )}
-              </Link>
-            ))}
-
-            <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-2">
-              {user ? (
-                <>
-                  <Link
-                    to="/buyer-dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-white font-medium hover:bg-white/5"
-                  >
-                    <User size={16} />
-                    <span>Buyer Dashboard ({user.fullName || user.full_name})</span>
-                  </Link>
-                  <Link
-                    to="/my-reservations"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-white font-medium hover:bg-white/5"
-                  >
-                    <BookmarkSimple size={16} />
-                    <span>My Reservations</span>
-                  </Link>
-                  {isAdmin && (
-                    <Link
-                      to="/admin"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-sky-300 font-semibold hover:bg-white/5"
-                    >
-                      <Gauge size={16} />
-                      <span>Admin Management</span>
-                    </Link>
-                  )}
-                  <button
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      handleLogout();
-                    }}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-red-300 font-medium hover:bg-red-500/10 cursor-pointer text-left"
-                  >
-                    <SignOut size={16} />
-                    <span>Sign Out</span>
-                  </button>
-                </>
+        <div
+          className="lg-mobile-drawer lg-glass"
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 8px)',
+            left: '16px',
+            right: '16px',
+            borderRadius: '20px',
+            padding: '20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            zIndex: 950,
+          }}
+        >
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Home
+          </Link>
+          <Link
+            to="/cars"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Buy Cars
+          </Link>
+          <Link
+            to="/sell"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Sell Your Car
+          </Link>
+          <Link
+            to="/compare"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Compare Cars
+          </Link>
+          <Link
+            to="/loan-calculator"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Loan Calculator
+          </Link>
+          <Link
+            to="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', borderRadius: '10px' }}
+          >
+            Contact Us
+          </Link>
+          {user ? (
+            <>
+              <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '4px 0' }} />
+              {isAdmin ? (
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px' }}
+                >
+                  Admin Console
+                </Link>
               ) : (
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <Link to="/signin" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="glass" className="w-full">
-                      Sign In
-                    </Button>
-                  </Link>
-                  <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="primary" className="w-full">
-                      Register
-                    </Button>
-                  </Link>
-                </div>
+                <Link
+                  to="/buyer-dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px' }}
+                >
+                  My Dashboard
+                </Link>
               )}
-            </div>
-          </nav>
+              <button
+                type="button"
+                onClick={handleLogout}
+                style={{
+                  color: '#f87171',
+                  background: 'transparent',
+                  border: 'none',
+                  textAlign: 'left',
+                  padding: '10px 14px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                }}
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/signin"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ color: '#fff', textDecoration: 'none', padding: '10px 14px', fontWeight: 600 }}
+            >
+              Sign In &rarr;
+            </Link>
+          )}
         </div>
       )}
     </header>
   );
 };
-

@@ -7,9 +7,9 @@ export const AmbientLight: React.FC = memo(() => {
       <span className="lg-orb lg-orb--b" />
       <span className="lg-orb lg-orb--c" />
       <span className="lg-grid-lines" />
+      <span className="lg-noise" />
     </div>
   );
 });
 
 AmbientLight.displayName = 'AmbientLight';
-

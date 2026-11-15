@@ -1,144 +1,210 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { User, Lock, Phone, UserPlus, ShieldCheck } from '@phosphor-icons/react';
 
 export const SignUpPage: React.FC = () => {
-  const { register } = useAuth();
-  const navigate = useNavigate();
-
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Passwords do not match.');
       return;
     }
-
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long');
+      setError('Password must be at least 8 characters long.');
       return;
     }
 
-    setLoading(true);
-
+    setIsLoading(true);
     try {
-      await register({
-        full_name: fullName,
-        email,
-        password,
-        phone: phone || undefined,
-      });
-      navigate('/cars');
+      await register({ full_name: fullName, email, password });
+      navigate('/cars', { replace: true });
     } catch (err: any) {
-      setError(err.message || 'Registration failed');
+      setError(err?.message || 'Registration failed. Please check your information.');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16 sm:py-24">
-      <GlassCard variant="elevated" className="p-8 sm:p-10 space-y-6">
-        <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 mb-2">
-            <img src="/assets/logo.png" alt="KaBuyo" className="w-8 h-8 object-contain" />
-            <span className="text-2xl font-black font-display text-white">KaBuyo</span>
-          </Link>
-          <h1 className="text-2xl font-bold font-heading text-white">Create Buyer Account</h1>
-          <p className="text-xs text-[#a2aab2]">
-            Join KaBuyo to lock verified vehicles, save comparisons, and book VIP test drives.
-          </p>
-        </div>
+    <div className="auth-body">
+      {/* Top bar */}
+      <header className="auth-topbar">
+        <Link className="auth-wordmark" to="/">
+          <img src="/assets/logo.png" alt="KaBuyo Logo" />
+          <span>KaBuyo</span>
+        </Link>
 
-        {error && (
-          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 font-medium">
-            {error}
+        <Link className="auth-return" to="/">
+          <span className="material-symbols-outlined">undo</span>
+          <span>Return to home</span>
+        </Link>
+      </header>
+
+      <main className="auth-main">
+        <section className="auth-card auth-card--signup" aria-labelledby="signup-title">
+          {/* Editorial panel */}
+          <div className="auth-visual">
+            <img src="/assets/auth-car-vignette.png" alt="Automotive showroom vignette" />
+            <div className="auth-visual-copy">
+              <h2 className="auth-visual-title">
+                Your Next Drive<br />Starts<br />Here.
+              </h2>
+              <p>Discover quality vehicles, connect with trusted sellers, and find the perfect car for your journey.</p>
+            </div>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Full Name"
-            type="text"
-            required
-            placeholder="Juan dela Cruz"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            leftIcon={<User size={16} />}
-          />
+          {/* Form panel */}
+          <div className="auth-panel">
+            <div className="auth-form-wrap">
+              <p className="auth-eyebrow">Client onboarding</p>
+              <h1 className="auth-title" id="signup-title">
+                Create Account
+              </h1>
+              <p className="auth-lede">
+                Join Kabuyo&rsquo;s premier certified pre-owned automotive collective in the Philippines.
+              </p>
 
-          <Input
-            label="Email Address"
-            type="email"
-            required
-            placeholder="juan@example.ph"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            leftIcon={<User size={16} />}
-          />
+              {error && (
+                <p
+                  id="signup-alert"
+                  className="auth-alert"
+                  role="alert"
+                  style={{
+                    display: 'block',
+                    background: 'rgba(239, 68, 68, 0.15)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#f87171',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    marginBottom: '16px',
+                  }}
+                >
+                  {error}
+                </p>
+              )}
 
-          <Input
-            label="Phone Number"
-            type="tel"
-            placeholder="0917 123 4567"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            leftIcon={<Phone size={16} />}
-          />
+              <form id="signup-form" onSubmit={handleSubmit} noValidate>
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signup-name">Full name</label>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type="text"
+                      id="signup-name"
+                      name="fullName"
+                      className="auth-input"
+                      placeholder="e.g. Eduardo Montinola"
+                      autoComplete="name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                      autoFocus
+                    />
+                  </div>
+                </div>
 
-          <Input
-            label="Password"
-            type="password"
-            required
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            leftIcon={<Lock size={16} />}
-          />
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signup-email">Email address</label>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type="email"
+                      id="signup-email"
+                      name="email"
+                      className="auth-input"
+                      placeholder="client@kabuyo.ph"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
 
-          <Input
-            label="Confirm Password"
-            type="password"
-            required
-            placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            leftIcon={<Lock size={16} />}
-          />
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signup-password">Password</label>
+                    <span className="auth-hint">Min. 8 characters</span>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      id="signup-password"
+                      name="password"
+                      className="auth-input"
+                      placeholder="Create master security pass"
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="auth-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label="Show password"
+                    >
+                      <span className="material-symbols-outlined">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
 
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full mt-2"
-            size="lg"
-            isLoading={loading}
-            icon={<UserPlus size={18} weight="bold" />}
-          >
-            Create Account
-          </Button>
-        </form>
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signup-confirm">Confirm password</label>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      id="signup-confirm"
+                      name="confirmPassword"
+                      className="auth-input"
+                      placeholder="Repeat password"
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
 
-        <div className="text-center pt-2 text-xs text-[#a8afb7]">
-          Already have an account?{' '}
-          <Link to="/signin" className="text-white font-semibold hover:underline">
-            Sign In
-          </Link>
-        </div>
-      </GlassCard>
+                <button type="submit" className="auth-submit" disabled={isLoading} style={{ cursor: 'pointer', marginTop: '16px' }}>
+                  <span>{isLoading ? 'Creating Account...' : 'Complete Registration'}</span>
+                  <span className="material-symbols-outlined">arrow_forward</span>
+                </button>
+              </form>
+
+              <p className="auth-alt">
+                Already registered?<br />
+                <Link to="/signin">
+                  Sign in here
+                  <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
+                    north_east
+                  </span>
+                </Link>
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };
-

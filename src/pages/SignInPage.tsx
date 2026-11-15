@@ -1,140 +1,224 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { GlassCard } from '../components/ui/GlassCard';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { User, Lock, SignIn as SignInIcon, ShieldCheck } from '@phosphor-icons/react';
 
 export const SignInPage: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
   const from = (location.state as any)?.from?.pathname || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
-
+    setIsLoading(true);
     try {
-      const user = await login({ email, password });
-      if (user.role === 'admin') {
-        navigate('/admin');
+      const loggedUser = await login({ email, password });
+      if (loggedUser?.role === 'admin' && from === '/') {
+        navigate('/admin', { replace: true });
       } else {
         navigate(from, { replace: true });
       }
     } catch (err: any) {
-      setError(err.message || 'Invalid email or password');
+      setError(err?.message || 'Invalid email or password.');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
-  const fillDemo = (role: 'buyer' | 'admin') => {
-    if (role === 'buyer') {
-      setEmail('buyer@kabuyo.ph');
-      setPassword('Buyer123!');
-    } else {
-      setEmail('admin@kabuyo.ph');
-      setPassword('Admin123!');
-    }
+  const handleDemoLogin = (demoEmail: string, demoPass: string) => {
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setError(null);
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16 sm:py-24">
-      <GlassCard variant="elevated" className="p-8 sm:p-10 space-y-6">
-        <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 mb-2">
-            <img src="/assets/logo.png" alt="KaBuyo" className="w-8 h-8 object-contain" />
-            <span className="text-2xl font-black font-display text-white">KaBuyo</span>
-          </Link>
-          <h1 className="text-2xl font-bold font-heading text-white">Sign In to Your Account</h1>
-          <p className="text-xs text-[#a2aab2]">
-            Access your 48-hour holds, test drive bookings, and vehicle inquiries.
-          </p>
-        </div>
+    <div className="auth-body">
+      {/* Top bar */}
+      <header className="auth-topbar">
+        <Link className="auth-wordmark" to="/">
+          <img src="/assets/logo.png" alt="KaBuyo Logo" />
+          <span>KaBuyo</span>
+        </Link>
 
-        {error && (
-          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 font-medium">
-            {error}
+        <Link className="auth-return" to="/">
+          <span className="material-symbols-outlined">undo</span>
+          <span>Return to home</span>
+        </Link>
+      </header>
+
+      <main className="auth-main">
+        <section className="auth-card" aria-labelledby="signin-title">
+          {/* Editorial panel */}
+          <div className="auth-visual">
+            <img src="/assets/auth-car-vignette.png" alt="Automotive showroom vignette" />
+            <div className="auth-visual-copy">
+              <h2 className="auth-visual-title">
+                Welcome Back.<br />Your Next Drive Awaits.
+              </h2>
+              <p>
+                Sign in to explore quality vehicles, manage your reservations, and continue your journey toward finding
+                the perfect car.
+              </p>
+            </div>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Email Address"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="buyer@kabuyo.ph"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            leftIcon={<User size={16} />}
-          />
+          {/* Form panel */}
+          <div className="auth-panel">
+            <div className="auth-form-wrap">
+              <h1 className="auth-title" id="signin-title">
+                Client Sign In
+              </h1>
+              <p className="auth-lede">Access your verified automotive portfolio and reservations.</p>
 
-          <Input
-            label="Password"
-            type="password"
-            required
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            leftIcon={<Lock size={16} />}
-          />
+              {error && (
+                <p
+                  id="signin-alert"
+                  className="auth-alert"
+                  role="alert"
+                  style={{
+                    display: 'block',
+                    background: 'rgba(239, 68, 68, 0.15)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#f87171',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    marginBottom: '16px',
+                  }}
+                >
+                  {error}
+                </p>
+              )}
 
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full mt-2"
-            size="lg"
-            isLoading={loading}
-            icon={<SignInIcon size={18} weight="bold" />}
-          >
-            Sign In
-          </Button>
-        </form>
+              <form id="signin-form" onSubmit={handleSubmit} noValidate>
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signin-email">Email address</label>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type="email"
+                      id="signin-email"
+                      name="email"
+                      className="auth-input"
+                      placeholder="juandelacruz@gmail.com"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      autoFocus
+                    />
+                    <span className="material-symbols-outlined auth-input-icon">mail</span>
+                  </div>
+                </div>
 
-        {/* Demo Credentials Quick-Fill helper */}
-        <div className="pt-4 border-t border-white/10 space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7b828a] text-center">
-            Demo Credentials
+                <div className="auth-field">
+                  <div className="auth-label-row">
+                    <label htmlFor="signin-password">Password</label>
+                  </div>
+                  <div className="auth-input-wrap">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      id="signin-password"
+                      name="password"
+                      className="auth-input"
+                      placeholder="Your password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="auth-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label="Show password"
+                    >
+                      <span className="material-symbols-outlined">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Demo Credentials Helper */}
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '8px',
+                    margin: '16px 0',
+                    background: 'rgba(255,255,255,0.03)',
+                    padding: '8px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                  }}
+                >
+                  <span style={{ fontSize: '11px', color: '#9ca3af', alignSelf: 'center' }}>Demo:</span>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin('buyer@kabuyo.ph', 'Buyer123!')}
+                    style={{
+                      background: 'rgba(255,255,255,0.08)',
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      color: '#fff',
+                      fontSize: '11px',
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Buyer Demo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin('admin@kabuyo.ph', 'Admin123!')}
+                    style={{
+                      background: 'rgba(255,255,255,0.08)',
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      color: '#fff',
+                      fontSize: '11px',
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Admin Demo
+                  </button>
+                </div>
+
+                <div className="auth-inline-row" style={{ marginBottom: '16px' }}>
+                  <Link className="auth-link-strong" to="/contact">
+                    Forgot password?
+                  </Link>
+                </div>
+
+                <button type="submit" className="auth-submit" disabled={isLoading} style={{ cursor: 'pointer' }}>
+                  <span>{isLoading ? 'Signing in...' : 'Sign in to KABUYO'}</span>
+                  <span className="material-symbols-outlined">arrow_forward</span>
+                </button>
+              </form>
+
+              <p className="auth-alt">
+                No account yet?<br />
+                <Link to="/signup">
+                  Create an account
+                  <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
+                    north_east
+                  </span>
+                </Link>
+              </p>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="subtle"
-              size="sm"
-              onClick={() => fillDemo('buyer')}
-            >
-              Buyer Demo
-            </Button>
-            <Button
-              type="button"
-              variant="subtle"
-              size="sm"
-              onClick={() => fillDemo('admin')}
-            >
-              Admin Demo
-            </Button>
-          </div>
-        </div>
-
-        <div className="text-center pt-2 text-xs text-[#a8afb7]">
-          Don't have an account yet?{' '}
-          <Link to="/signup" className="text-white font-semibold hover:underline">
-            Register as Buyer
-          </Link>
-        </div>
-      </GlassCard>
+        </section>
+      </main>
     </div>
   );
 };
-
