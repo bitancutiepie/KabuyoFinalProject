@@ -101,19 +101,9 @@ export const CarsPage: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: '#0b0c0e',
-        backgroundImage: "url('/assets/figma-radial-bg.png')",
-        backgroundSize: 'cover',
-        backgroundAttachment: 'fixed',
-        backgroundPosition: 'center top',
-        minHeight: '100vh',
-      }}
-    >
-      <main className="page-wrapper main-content-layout" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
-        <div className="inventory-grid-layout" style={{ gridTemplateColumns: '320px 1fr', gap: '24px' }}>
-          {/* Left Filters Sidebar */}
+    <main className="page-wrapper main-content-layout" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+      <div className="inventory-grid-layout">
+        {/* Left Filters Sidebar */}
           <aside className="filters-sidebar">
             <div className="filter-head" style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -644,96 +634,5 @@ export const CarsPage: React.FC = () => {
           </div>
         </div>
       </main>
-
-      {/* Floating Docked Compare Drawer */}
-      {selectedIds.length > 0 && (
-        <div className="docked-compare-drawer" style={{ display: 'flex' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                background: '#22262e',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-              }}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                compare_arrows
-              </span>
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-label)',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#fff',
-                  }}
-                >
-                  Parallel spec matrix
-                </span>
-                <span
-                  id="compare-slot-count"
-                  style={{
-                    padding: '2px 6px',
-                    background: '#22262e',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#fff',
-                  }}
-                >
-                  {selectedIds.length} / 4 Slots
-                </span>
-              </div>
-              <div id="compare-slot-text" style={{ fontSize: '11px', color: '#9ca3af' }}>
-                {selectedIds.length} of 4 Vehicles Selected for Parallel Audit
-              </div>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <button
-              onClick={clearCompare}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                fontFamily: 'var(--font-label)',
-                fontSize: '11px',
-                fontWeight: 600,
-                color: '#9ca3af',
-                cursor: 'pointer',
-              }}
-            >
-              Clear all
-            </button>
-            <Link
-              to="/compare"
-              className="btn-auth-white"
-              style={{
-                padding: '10px 20px',
-                fontSize: '12px',
-                textDecoration: 'none',
-                width: 'auto',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>Compare ({selectedIds.length} vehicles)</span>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
-                arrow_forward
-              </span>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
   );
 };

@@ -198,6 +198,39 @@ export const SellPage: React.FC = () => {
   const effectiveTrans = transmission === '__other' ? transmissionOther : transmission;
   const effectiveFuel = fuel === '__other' ? fuelOther : fuel;
 
+  // Save draft explicitly
+  const handleSaveDraft = () => {
+    const d = {
+      brand,
+      brandOther,
+      model,
+      modelOther,
+      year,
+      body,
+      mileage,
+      transmission,
+      transmissionOther,
+      fuel,
+      fuelOther,
+      condition,
+      accident,
+      owners,
+      records,
+      issues,
+      price: priceRaw,
+      sellerName,
+      sellerContact,
+      sellerEmail,
+      consent,
+    };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      setDraftStatus('Draft saved in this browser. Photos are not stored — re-add them if you reload.');
+    } catch {
+      setDraftStatus('This browser could not save the draft.');
+    }
+  };
+
   // Photo handlers
   const handlePhotoSelect = (shotId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -478,22 +511,22 @@ export const SellPage: React.FC = () => {
                   </li>
                   <li>
                     <a
-                      href="#section-pricing"
-                      className={activeStep === 'section-pricing' ? 'is-active' : ''}
-                      onClick={(e) => { e.preventDefault(); scrollToSection('section-pricing'); }}
-                    >
-                      <span className="sell-rail-num">03</span>
-                      <span className="sell-rail-label">Pricing</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a
                       href="#section-seller"
                       className={activeStep === 'section-seller' ? 'is-active' : ''}
                       onClick={(e) => { e.preventDefault(); scrollToSection('section-seller'); }}
                     >
-                      <span className="sell-rail-num">04</span>
+                      <span className="sell-rail-num">03</span>
                       <span className="sell-rail-label">Seller</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#section-review"
+                      className={activeStep === 'section-review' ? 'is-active' : ''}
+                      onClick={(e) => { e.preventDefault(); scrollToSection('section-review'); }}
+                    >
+                      <span className="sell-rail-num">04</span>
+                      <span className="sell-rail-label">Review</span>
                     </a>
                   </li>
                 </ol>
@@ -523,7 +556,7 @@ export const SellPage: React.FC = () => {
 
             {/* Main Form Body */}
             <div className="sell-shell-main">
-              <div className="sell-layout">
+              <div className="sell-layout sell-layout--single">
                 <form id="sell-form" className="sell-widget" onSubmit={handleSubmit} noValidate>
                   {submissionError && (
                     <p id="sell-alert" className="sell-alert is-visible is-error" role="alert">
@@ -819,6 +852,52 @@ export const SellPage: React.FC = () => {
                         ></textarea>
                       </div>
                     </div>
+
+                    {/* Pricing subblock */}
+                    <div className="sell-subblock sell-subblock--price" id="section-pricing">
+                      <p className="sell-subblock-title">
+                        <span className="ph ph-tag" aria-hidden="true"></span>Asking price
+                      </p>
+
+                      <div className={`field sell-price-field ${fieldErrors.price ? 'has-error' : ''}`}>
+                        <label className="form-label" htmlFor="sell-price">Desired selling price (₱)</label>
+                        <div className="sell-price-input">
+                          <span className="sell-price-prefix" aria-hidden="true">₱</span>
+                          <input
+                            id="sell-price"
+                            name="price"
+                            type="text"
+                            inputMode="numeric"
+                            className="auth-input-dark"
+                            placeholder="e.g. 850,000"
+                            value={priceRaw}
+                            onChange={(e) => setPriceRaw(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="calculator-box" style={{ marginTop: '20px', padding: '16px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
+                          <span>Target list price:</span>
+                          <strong id="price-gross" style={{ color: '#fff' }}>{formatCurrency(grossPrice)}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
+                          <span>KaBuyo Fee (6.5%) consignment commission:</span>
+                          <strong id="price-commission" style={{ color: '#f87171' }}>&minus; {formatCurrency(commission)}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
+                          <span>Online listing & showroom placement:</span>
+                          <span style={{ color: '#2ecc71', fontWeight: 600 }}>FREE (₱0)</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 4px', marginTop: '8px', borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: '15px' }}>
+                          <span style={{ color: '#fff', fontWeight: 600 }}>Net Seller Payout (93.5%):</span>
+                          <strong id="price-net" style={{ color: '#ffffff', fontSize: '18px', fontWeight: 700 }}>{formatCurrency(netPayout)}</strong>
+                        </div>
+                      </div>
+
+                      <p className="sell-note">You can discuss the final selling price with the dealership after review.</p>
+                    </div>
                   </section>
 
                   {/* STEP 2: PHOTOS & CONDITION */}
@@ -933,262 +1012,217 @@ export const SellPage: React.FC = () => {
                     <p className="photo-note">Suggested: 4&ndash;8 clear photos. Each angle is required before submitting.</p>
                   </section>
 
-                  {/* STEP 3: PRICING & CONSIGNMENT CALCULATOR */}
-                  <section className="sell-section" id="section-pricing">
-                    <header className="sell-section-head">
-                      <span className="sell-step">Step 03 of 04</span>
-                      <h3>Pricing &amp; Consignment breakdown</h3>
-                      <p>Set your target selling price and see your guaranteed payout after commission.</p>
-                    </header>
-
-                    <div className="sell-subblock sell-subblock--price">
-                      <p className="sell-subblock-title">
-                        <span className="ph ph-tag" aria-hidden="true"></span>Asking price
-                      </p>
-
-                      <div className={`field sell-price-field ${fieldErrors.price ? 'has-error' : ''}`}>
-                        <label className="form-label" htmlFor="sell-price">Desired selling price (₱)</label>
-                        <div className="sell-price-input">
-                          <span className="sell-price-prefix" aria-hidden="true">₱</span>
-                          <input
-                            id="sell-price"
-                            name="price"
-                            type="text"
-                            inputMode="numeric"
-                            className="auth-input-dark"
-                            placeholder="e.g. 850,000"
-                            value={priceRaw}
-                            onChange={(e) => setPriceRaw(e.target.value)}
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div className="calculator-box" style={{ marginTop: '20px', padding: '16px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
-                          <span>Target list price:</span>
-                          <strong id="price-gross" style={{ color: '#fff' }}>{formatCurrency(grossPrice)}</strong>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
-                          <span>KaBuyo Fee (6.5%) consignment commission:</span>
-                          <strong id="price-commission" style={{ color: '#f87171' }}>&minus; {formatCurrency(commission)}</strong>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px', color: '#b6bdc4' }}>
-                          <span>Online listing & showroom placement:</span>
-                          <span style={{ color: '#2ecc71', fontWeight: 600 }}>FREE (₱0)</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 4px', marginTop: '8px', borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: '15px' }}>
-                          <span style={{ color: '#fff', fontWeight: 600 }}>Net Seller Payout (93.5%):</span>
-                          <strong id="price-net" style={{ color: '#ffffff', fontSize: '18px', fontWeight: 700 }}>{formatCurrency(netPayout)}</strong>
-                        </div>
-                      </div>
-
-                      <p className="sell-note" style={{ marginTop: '14px' }}>
-                        You can discuss and finalize the list price with the showroom appraisal team upon physical vehicle check.
-                      </p>
-                    </div>
-                  </section>
-
-                  {/* STEP 4: SELLER INFORMATION */}
+                  {/* STEP 3: SELLER INFORMATION */}
                   <section className="sell-section" id="section-seller">
                     <header className="sell-section-head">
-                      <span className="sell-step">Step 04 of 04</span>
-                      <h3>Seller contact</h3>
-                      <p>How our concierge and appraisal team can reach you.</p>
+                      <span className="sell-step">Step 03 of 04</span>
+                      <h3>Seller information</h3>
+                      <p>Tell us how the dealership can contact you.</p>
                     </header>
 
-                    <div className="sell-subblock">
+                    <div className="sell-grid">
                       <div className={`field ${fieldErrors.sellerName ? 'has-error' : ''}`}>
-                        <label className="form-label" htmlFor="seller-name">Full name *</label>
+                        <label className="form-label" htmlFor="seller-name">Full name</label>
                         <input
                           id="seller-name"
                           name="sellerName"
                           type="text"
                           className="auth-input-dark"
-                          placeholder="e.g. Maria Santos"
+                          placeholder="Enter your full name"
                           value={sellerName}
                           onChange={(e) => setSellerName(e.target.value)}
                           required
                         />
                       </div>
 
-                      <div className="sell-grid" style={{ marginTop: '16px' }}>
-                        <div className={`field ${fieldErrors.sellerContact ? 'has-error' : ''}`}>
-                          <label className="form-label" htmlFor="seller-contact">Philippine mobile number *</label>
-                          <input
-                            id="seller-contact"
-                            name="sellerContact"
-                            type="tel"
-                            className="auth-input-dark"
-                            placeholder="e.g. 0917 123 4567"
-                            value={sellerContact}
-                            onChange={(e) => setSellerContact(e.target.value)}
-                            required
-                          />
-                        </div>
-
-                        <div className={`field ${fieldErrors.sellerEmail ? 'has-error' : ''}`}>
-                          <label className="form-label" htmlFor="seller-email">Email address *</label>
-                          <input
-                            id="seller-email"
-                            name="sellerEmail"
-                            type="email"
-                            className="auth-input-dark"
-                            placeholder="e.g. maria@example.ph"
-                            value={sellerEmail}
-                            onChange={(e) => setSellerEmail(e.target.value)}
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ marginTop: '20px' }}>
-                        <label className="filter-option" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer' }}>
-                          <input
-                            type="checkbox"
-                            id="sell-consent"
-                            name="consent"
-                            checked={consent}
-                            onChange={(e) => setConsent(e.target.checked)}
-                            style={{ accentColor: '#fff', marginTop: '3px' }}
-                            required
-                          />
-                          <span style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 }}>
-                            I confirm that I am the legal owner or authorized representative of this vehicle, and that the information
-                            provided is accurate to the best of my knowledge.
-                          </span>
-                        </label>
+                      <div className={`field ${fieldErrors.sellerContact ? 'has-error' : ''}`}>
+                        <label className="form-label" htmlFor="seller-contact">Contact number</label>
+                        <input
+                          id="seller-contact"
+                          name="sellerContact"
+                          type="tel"
+                          className="auth-input-dark"
+                          placeholder="e.g. 09XX XXX XXXX"
+                          value={sellerContact}
+                          onChange={(e) => setSellerContact(e.target.value)}
+                          required
+                        />
                       </div>
                     </div>
 
-                    {/* Missing fields list */}
+                    <div className={`field ${fieldErrors.sellerEmail ? 'has-error' : ''}`} style={{ marginTop: '16px' }}>
+                      <label className="form-label" htmlFor="seller-email">Email address (optional)</label>
+                      <input
+                        id="seller-email"
+                        name="sellerEmail"
+                        type="email"
+                        className="auth-input-dark"
+                        placeholder="e.g. name@email.com"
+                        value={sellerEmail}
+                        onChange={(e) => setSellerEmail(e.target.value)}
+                      />
+                    </div>
+                  </section>
+
+                  {/* STEP 4: REVIEW & CONSENT */}
+                  <section className="sell-section" id="section-review">
+                    <header className="sell-section-head">
+                      <span className="sell-step">Step 04 of 04</span>
+                      <h3>Review &amp; consent</h3>
+                      <p>Confirm your information before submitting the request.</p>
+                    </header>
+
+                    <div className="dossier" id="review-dossier">
+                      <div className="dossier-head">
+                        <div>
+                          <div className="dossier-eyebrow">Seller submission dossier</div>
+                          <div className="dossier-ref">Ref: <strong>{refId}</strong> &middot; Prepared {preparedDate}</div>
+                        </div>
+                        <div className={`dossier-status ${missingItems.length === 0 ? 'is-ready' : ''}`}>
+                          {missingItems.length === 0 ? 'Ready for review' : 'Draft'}
+                        </div>
+                      </div>
+
+                      {/* Vehicle section */}
+                      <section className="dossier-section">
+                        <div className="dossier-section-head">
+                          <h4>Vehicle</h4>
+                          <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-vehicle')}>
+                            <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                        <dl className="dossier-rows">
+                          <div className="dossier-row"><dt>Brand / model</dt><dd>{`${effectiveBrand} ${effectiveModel}`.trim() || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Model year</dt><dd>{year || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Mileage</dt><dd>{mileage ? `${mileage} km` : '—'}</dd></div>
+                          <div className="dossier-row"><dt>Transmission</dt><dd>{effectiveTrans || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Fuel type</dt><dd>{effectiveFuel || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Overall condition</dt><dd>{condition || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Accident history</dt><dd>{accident || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Previous owners</dt><dd>{owners || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Maintenance records</dt><dd>{records || '—'}</dd></div>
+                          {issues && <div className="dossier-row"><dt>Known issues</dt><dd>{issues}</dd></div>}
+                        </dl>
+                      </section>
+
+                      {/* Pricing section */}
+                      <section className="dossier-section">
+                        <div className="dossier-section-head">
+                          <h4>Pricing</h4>
+                          <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-pricing')}>
+                            <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                        <dl className="dossier-rows">
+                          <div className="dossier-row"><dt>Desired selling price</dt><dd>{formatCurrency(grossPrice)}</dd></div>
+                          <div className="dossier-row"><dt>KaBuyo commission (6.5%)</dt><dd style={{ color: '#f87171' }}>&minus; {formatCurrency(commission)}</dd></div>
+                          <div className="dossier-row"><dt>You receive</dt><dd style={{ fontWeight: 700, color: '#fff' }}>{formatCurrency(netPayout)}</dd></div>
+                        </dl>
+                      </section>
+
+                      {/* Photos section */}
+                      <section className="dossier-section">
+                        <div className="dossier-section-head">
+                          <h4>Photos ({photoCount}/{PHOTO_SHOTS.length})</h4>
+                          <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-photos')}>
+                            <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                        <div className="dossier-thumbs">
+                          {PHOTO_SHOTS.map((shot) => {
+                            const p = photos[shot.id];
+                            if (p) {
+                              return (
+                                <figure key={shot.id} className="dossier-thumb">
+                                  <img src={p.url} alt={shot.title} />
+                                  <figcaption>{shot.title}</figcaption>
+                                </figure>
+                              );
+                            }
+                            return (
+                              <figure key={shot.id} className="dossier-thumb is-missing">
+                                <span className="dossier-missing-glyph" aria-hidden="true">&mdash;</span>
+                                <figcaption>{shot.title}</figcaption>
+                              </figure>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      {/* Seller section */}
+                      <section className="dossier-section">
+                        <div className="dossier-section-head">
+                          <h4>Seller</h4>
+                          <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-seller')}>
+                            <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                        <dl className="dossier-rows">
+                          <div className="dossier-row"><dt>Full name</dt><dd>{sellerName || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Contact number</dt><dd>{sellerContact || '—'}</dd></div>
+                          <div className="dossier-row"><dt>Email address</dt><dd>{sellerEmail || '—'}</dd></div>
+                        </dl>
+                      </section>
+                    </div>
+
+                    <label className="checkbox-label sell-consent">
+                      <input
+                        type="checkbox"
+                        id="sell-consent"
+                        name="consent"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                        required
+                      />
+                      <span>
+                        I confirm that the submitted vehicle information is accurate, and I agree to the terms and conditions for selling my car.
+                      </span>
+                    </label>
+
                     {missingItems.length > 0 && (
-                      <div id="missing-list" style={{ marginTop: '16px', padding: '12px 16px', background: 'rgba(255,255,255,0.04)', borderRadius: '10px', fontSize: '12px', color: '#9ca3af', border: '1px solid rgba(255,255,255,0.06)' }}>
-                        <strong style={{ color: '#fff' }}>Still missing:</strong> {missingItems.join(' · ')}
+                      <div id="missing-list" className="missing-list">
+                        <strong>Still missing:</strong> {missingItems.join(' · ')}
                       </div>
                     )}
 
-                    <div style={{ marginTop: '24px' }}>
+                    <div className="sell-actions">
                       <button
                         type="submit"
                         id="sell-submit"
                         className="btn-auth-white"
-                        style={{ width: '100%', padding: '16px', fontSize: '14px', fontWeight: 700 }}
                         disabled={isSubmitting || missingItems.length > 0}
                       >
-                        {isSubmitting ? 'Creating Consignment Dossier...' : 'Submit Vehicle for Consignment Review'}
+                        <span className="ph ph-paper-plane-tilt" aria-hidden="true"></span>
+                        <span>{isSubmitting ? 'Submitting...' : 'Submit for Review'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="save-draft"
+                        className="btn-ghost"
+                        onClick={handleSaveDraft}
+                      >
+                        <span className="ph ph-floppy-disk" aria-hidden="true"></span>
+                        <span>Save Draft</span>
                       </button>
                     </div>
+
+                    <p id="draft-status" className="draft-status" role="status" aria-live="polite">
+                      {draftStatus}
+                    </p>
                   </section>
                 </form>
-
-                {/* Right Sticky Dossier */}
-                <aside className="sell-aside">
-                  <div className="dossier" id="review-dossier">
-                    <div className="dossier-head">
-                      <div>
-                        <div className="dossier-eyebrow">Seller submission dossier</div>
-                        <div className="dossier-ref">Ref: <strong>{refId}</strong> &middot; Prepared {preparedDate}</div>
-                      </div>
-                      <div className={`dossier-status ${missingItems.length === 0 ? 'is-ready' : ''}`}>
-                        {missingItems.length === 0 ? 'Ready for review' : 'Draft'}
-                      </div>
-                    </div>
-
-                    {/* Vehicle section */}
-                    <section className="dossier-section">
-                      <div className="dossier-section-head">
-                        <h4>Vehicle</h4>
-                        <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-vehicle')}>
-                          <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                          </svg>
-                          <span>Edit</span>
-                        </button>
-                      </div>
-                      <dl className="dossier-rows">
-                        <div className="dossier-row"><dt>Brand / model</dt><dd>{`${effectiveBrand} ${effectiveModel}`.trim() || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Model year</dt><dd>{year || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Mileage</dt><dd>{mileage ? `${mileage} km` : '—'}</dd></div>
-                        <div className="dossier-row"><dt>Transmission</dt><dd>{effectiveTrans || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Fuel type</dt><dd>{effectiveFuel || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Overall condition</dt><dd>{condition || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Accident history</dt><dd>{accident || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Previous owners</dt><dd>{owners || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Maintenance records</dt><dd>{records || '—'}</dd></div>
-                        {issues && <div className="dossier-row"><dt>Known issues</dt><dd>{issues}</dd></div>}
-                      </dl>
-                    </section>
-
-                    {/* Pricing section */}
-                    <section className="dossier-section">
-                      <div className="dossier-section-head">
-                        <h4>Pricing</h4>
-                        <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-pricing')}>
-                          <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                          </svg>
-                          <span>Edit</span>
-                        </button>
-                      </div>
-                      <dl className="dossier-rows">
-                        <div className="dossier-row"><dt>Desired selling price</dt><dd>{formatCurrency(grossPrice)}</dd></div>
-                        <div className="dossier-row"><dt>KaBuyo commission (6.5%)</dt><dd style={{ color: '#f87171' }}>&minus; {formatCurrency(commission)}</dd></div>
-                        <div className="dossier-row"><dt>You receive</dt><dd style={{ fontWeight: 700, color: '#fff' }}>{formatCurrency(netPayout)}</dd></div>
-                      </dl>
-                    </section>
-
-                    {/* Photos section */}
-                    <section className="dossier-section">
-                      <div className="dossier-section-head">
-                        <h4>Photos ({photoCount}/{PHOTO_SHOTS.length})</h4>
-                        <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-photos')}>
-                          <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                          </svg>
-                          <span>Edit</span>
-                        </button>
-                      </div>
-                      <div className="dossier-thumbs">
-                        {PHOTO_SHOTS.map((shot) => {
-                          const p = photos[shot.id];
-                          if (p) {
-                            return (
-                              <figure key={shot.id} className="dossier-thumb">
-                                <img src={p.url} alt={shot.title} />
-                                <figcaption>{shot.title}</figcaption>
-                              </figure>
-                            );
-                          }
-                          return (
-                            <figure key={shot.id} className="dossier-thumb is-missing">
-                              <span className="dossier-missing-glyph" aria-hidden="true">&mdash;</span>
-                              <figcaption>{shot.title}</figcaption>
-                            </figure>
-                          );
-                        })}
-                      </div>
-                    </section>
-
-                    {/* Seller section */}
-                    <section className="dossier-section">
-                      <div className="dossier-section-head">
-                        <h4>Seller</h4>
-                        <button type="button" className="dossier-edit" onClick={() => scrollToSection('section-seller')}>
-                          <svg className="dossier-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                          </svg>
-                          <span>Edit</span>
-                        </button>
-                      </div>
-                      <dl className="dossier-rows">
-                        <div className="dossier-row"><dt>Full name</dt><dd>{sellerName || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Contact number</dt><dd>{sellerContact || '—'}</dd></div>
-                        <div className="dossier-row"><dt>Email address</dt><dd>{sellerEmail || '—'}</dd></div>
-                      </dl>
-                    </section>
-                  </div>
-                </aside>
               </div>
             </div>
           </div>

@@ -27,3 +27,4 @@ export function useBodyClass(className: string, backgroundStyle?: { [key: string
     };
   }, [className, backgroundStyle]);
 }
+

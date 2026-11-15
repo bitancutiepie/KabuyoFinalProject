@@ -1,22 +1,44 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { AmbientLight } from './AmbientLight';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { useCompare } from '../../context/CompareContext';
 import { useGlassInteractions } from '../../hooks/useGlassInteractions';
-import { ArrowsLeftRight, X } from '@phosphor-icons/react';
+import { api } from '../../services/api';
 
 export const AppLayout: React.FC = () => {
   useGlassInteractions();
-  const { selectedIds, clearCompare } = useCompare();
+  const { selectedIds, clearCompare, removeCar } = useCompare();
   const location = useLocation();
 
   const isComparePage = location.pathname === '/compare';
   const isAdminPage = location.pathname.startsWith('/admin');
 
+  // Query cars data so docked compare chips have titles & images
+  const { data: carsData } = useQuery({
+    queryKey: ['cars-compare-preview'],
+    queryFn: () => api.cars.list({ limit: 60 }),
+    enabled: selectedIds.length > 0,
+    staleTime: 60000,
+  });
+
+  const selectedCars = selectedIds.map(
+    (id) =>
+      carsData?.items?.find((c) => c.id === id) || {
+        id,
+        title: `Vehicle #${id}`,
+        primaryImage: '/assets/car-innova.png',
+      }
+  );
+
   return (
-    <div className="main-site-content site-revealed" id="main-site" style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      className="main-site-content site-revealed"
+      id="main-site"
+      style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       {/* Background Ambient Lighting (Glassmorphism 2.0) */}
       <AmbientLight />
 
@@ -31,57 +53,111 @@ export const AppLayout: React.FC = () => {
       {/* Footer */}
       {!isAdminPage && <Footer />}
 
-      {/* Floating Compare Tray if 1+ items selected and not on compare page */}
+      {/* Floating Docked Compare Drawer (matches public/cars.html lines 320-345) */}
       {selectedIds.length > 0 && !isComparePage && !isAdminPage && (
-        <aside
-          aria-label="Vehicle comparison tray"
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            zIndex: 999,
-          }}
-        >
-          <div
-            className="lg-glass"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              padding: '12px 18px',
-              borderRadius: '16px',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.8)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, color: '#fff' }}>
-              <ArrowsLeftRight size={16} />
-              <span>{selectedIds.length} car{selectedIds.length > 1 ? 's' : ''} selected</span>
-            </div>
-            <Link
-              to="/compare"
-              className="btn-browse"
-              style={{ padding: '8px 16px', fontSize: '12px', textDecoration: 'none' }}
+        <div className="docked-compare-drawer" role="region" aria-label="Parallel spec matrix compare drawer">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: '#22262e',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+              }}
             >
-              Compare Now
-            </Link>
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                compare_arrows
+              </span>
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontFamily: 'var(--font-label)', fontSize: '11px', fontWeight: 600, color: '#fff' }}>
+                  Parallel spec matrix
+                </span>
+                <span
+                  id="compare-slot-count"
+                  style={{
+                    padding: '2px 6px',
+                    background: '#22262e',
+                    borderRadius: '4px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#fff',
+                  }}
+                >
+                  {selectedIds.length} / 4 Slots
+                </span>
+              </div>
+              <div id="compare-slot-text" style={{ fontSize: '11px', color: '#9ca3af' }}>
+                {selectedIds.length} of 4 Vehicles Selected for Parallel Audit
+              </div>
+            </div>
+          </div>
+
+          {/* Selected Chips with Thumbnails */}
+          <div id="compare-drawer-chips" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {selectedCars.map((car) => (
+              <div className="docked-compare-chip" key={car.id}>
+                <img src={car.primaryImage || '/assets/car-innova.png'} alt={car.title} />
+                <span>{car.title}</span>
+                <span
+                  className="compare-chip-x"
+                  style={{ cursor: 'pointer', color: '#6b7280', fontSize: '14px', marginLeft: '4px' }}
+                  onClick={() => (removeCar ? removeCar(car.id) : null)}
+                  title={`Remove ${car.title}`}
+                >
+                  &times;
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <button
+              id="compare-clear-all"
+              type="button"
               onClick={clearCompare}
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#7b828a',
+                padding: 0,
                 cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                padding: '4px',
+                fontFamily: 'var(--font-label)',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: '#9ca3af',
+                textDecoration: 'none',
               }}
-              title="Clear all"
             >
-              <X size={16} />
+              Clear all
             </button>
+            <Link
+              to={`/compare?ids=${selectedIds.join(',')}`}
+              className="btn-auth-white"
+              style={{
+                padding: '10px 20px',
+                fontSize: '12px',
+                textDecoration: 'none',
+                width: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <span id="compare-action-text">
+                Compare ({selectedIds.length} vehicle{selectedIds.length === 1 ? '' : 's'})
+              </span>
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                arrow_forward
+              </span>
+            </Link>
           </div>
-        </aside>
+        </div>
       )}
     </div>
   );

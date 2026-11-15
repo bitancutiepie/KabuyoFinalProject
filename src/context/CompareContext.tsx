@@ -3,7 +3,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 interface CompareContextType {
   selectedIds: number[];
   addToCompare: (id: number) => void;
+  addCar: (id: number) => void;
   removeFromCompare: (id: number) => void;
+  removeCar: (id: number) => void;
   toggleCompare: (id: number) => void;
   clearCompare: () => void;
   isInCompare: (id: number) => boolean;
@@ -15,9 +17,9 @@ export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [selectedIds, setSelectedIds] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('kabuyo_compare_ids');
-      return saved ? JSON.parse(saved) : [4, 1, 2];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return [4, 1, 2];
+      return [];
     }
   });
 
@@ -59,7 +61,9 @@ export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ child
       value={{
         selectedIds,
         addToCompare,
+        addCar: addToCompare,
         removeFromCompare,
+        removeCar: removeFromCompare,
         toggleCompare,
         clearCompare,
         isInCompare,
