@@ -15,7 +15,8 @@
     "smoke": "node scripts/smoke.js",
     "test": "npm run check && npm run smoke",
     "db:views": "node scripts/db-views.js",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "db:seed:demo": "node scripts/db-seed.js"
   },
   "keywords": [
     "kabuyo",
