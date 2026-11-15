@@ -207,18 +207,49 @@ export interface TestDrive {
   model_year?: number;
 }
 
-export interface AdminSummary {
-  kpis: {
-    inventory_total: number;
-    inventory_available: number;
-    active_holds: number;
-    sales_mtd: number;
-    revenue_mtd: number;
-    pending_consignments: number;
-    new_inquiries: number;
+export interface AdminKpis {
+  listed: number;
+  available: number;
+  reserved: number;
+  sold: number;
+  availableValue?: number;
+  availableValueLabel?: string;
+  activeHolds: number;
+  depositsHeld: number;
+  depositsHeldLabel?: string;
+  completedSales: number;
+  revenue: number;
+  revenueLabel?: string;
+  newInquiries: number;
+  newTestDrives: number;
+  pendingConsignments: number;
+  pendingReviews: number;
+  // Legacy aliases
+  inventory_total?: number;
+  inventory_available?: number;
+  active_holds?: number;
+  sales_mtd?: number;
+  revenue_mtd?: number;
+  pending_consignments?: number;
+  new_inquiries?: number;
+}
+
+export interface AdminCharts {
+  sales?: Array<{ month: string; deals: number; revenue: number; revenueLabel?: string }>;
+  brands?: Array<{ brand: string; listings: number; available: number; avgPrice: number; avgPriceLabel?: string }>;
+  inventory?: Array<{ status: string; listings: number; stock_value: number; avg_price: number }>;
+  bands?: Array<{ band: string; count: number }>;
+  funnel?: {
+    steps: Array<{ key: string; label: string; value: number }>;
+    sellThroughRate?: number;
   };
-  recent_reservations: Reservation[];
-  pending_consignments: SellSubmission[];
+}
+
+export interface AdminSummary {
+  kpis: AdminKpis;
+  charts?: AdminCharts;
+  recent_reservations?: Reservation[];
+  pending_consignments?: SellSubmission[];
 }
 
 export interface AdminCarParams {

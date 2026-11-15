@@ -1,18 +1,15 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api, formatPeso, formatDate } from '../../services/api';
-import { GlassCard } from '../../components/ui/GlassCard';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Link } from 'react-router-dom';
+import { api, formatPeso } from '../../services/api';
 import { AnalyticsChart } from '../../components/admin/AnalyticsChart';
 import {
-  Car,
-  BookmarkSimple,
+  DownloadSimple,
+  SteeringWheel,
   HandCoins,
-  CurrencyCircleDollar,
   ChatCircle,
-  Clock,
-  ArrowUpRight,
+  Star,
+  CircleNotch,
 } from '@phosphor-icons/react';
 
 export const AdminDashboardPage: React.FC = () => {
@@ -22,154 +19,222 @@ export const AdminDashboardPage: React.FC = () => {
   });
 
   const kpis = summary?.kpis || {
-    inventory_total: 0,
-    inventory_available: 0,
-    active_holds: 0,
-    sales_mtd: 0,
-    revenue_mtd: 0,
-    pending_consignments: 0,
-    new_inquiries: 0,
+    listed: 0,
+    available: 0,
+    activeHolds: 0,
+    depositsHeld: 0,
+    depositsHeldLabel: '',
+    completedSales: 0,
+    revenue: 0,
+    revenueLabel: '',
+    newTestDrives: 0,
+    pendingConsignments: 0,
+    newInquiries: 0,
+    pendingReviews: 0,
   };
 
-  const recentReservations = summary?.recent_reservations || [];
-  const pendingConsignments = summary?.pending_consignments || [];
+  const waitingCount =
+    (kpis.newTestDrives || 0) +
+    (kpis.pendingConsignments || 0) +
+    (kpis.newInquiries || 0) +
+    (kpis.pendingReviews || 0);
+
+  const todoItems = [
+    {
+      to: '/admin/test-drives',
+      count: kpis.newTestDrives || 0,
+      label: 'test drive requests waiting for a yes',
+      icon: <SteeringWheel size={16} />,
+    },
+    {
+      to: '/admin/consignments',
+      count: kpis.pendingConsignments || 0,
+      label: 'cars offered to us, not looked at yet',
+      icon: <HandCoins size={16} />,
+    },
+    {
+      to: '/admin/messages',
+      count: kpis.newInquiries || 0,
+      label: 'messages with no reply',
+      icon: <ChatCircle size={16} />,
+    },
+    {
+      to: '/admin/reviews',
+      count: kpis.pendingReviews || 0,
+      label: 'reviews to check',
+      icon: <Star size={16} />,
+    },
+  ].filter((item) => item.count > 0);
+
+  const handleExport = async () => {
+    try {
+      const res = await api.cars.list({ limit: 100 });
+      const cars = res.items || [];
+      const header = ['Stock', 'Car', 'Brand', 'Model', 'Year', 'Price', 'Gearbox', 'Fuel', 'Mileage', 'Status'];
+      const lines = [header.join(',')].concat(
+        cars.map((car) =>
+          [
+            car.stock_no || '',
+            car.title || `${car.model_year} ${car.brand} ${car.model}`,
+            car.brand || '',
+            car.model || '',
+            car.model_year || '',
+            car.price || 0,
+            car.transmission || '',
+            car.fuel_type || '',
+            car.mileage_km || '',
+            car.status || '',
+          ]
+            .map((cell) => '"' + String(cell ?? '').replace(/"/g, '""') + '"')
+            .join(',')
+        )
+      );
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `kabuyo-cars-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (err) {
+      console.error('Failed to export cars:', err);
+    }
+  };
+
+  const monthName = (m: string) => {
+    const [year, mon] = String(m).split('-');
+    if (!year || !mon) return m;
+    return new Intl.DateTimeFormat('en-PH', { month: 'short', year: '2-digit' }).format(
+      new Date(Number(year), Number(mon) - 1, 1)
+    );
+  };
+
+  const salesDataList = summary?.charts?.sales || [];
+  const salesLabels = salesDataList.length
+    ? salesDataList.map((row) => monthName(row.month))
+    : ['No sales yet'];
+  const salesData = salesDataList.length
+    ? salesDataList.map((row) => Number(row.revenue) || 0)
+    : [0];
+
+  const funnelSteps = summary?.charts?.funnel?.steps || [];
+  const funnelLabels = funnelSteps.length
+    ? funnelSteps.map((step) => step.label)
+    : ['Listed', 'Held', 'Sold'];
+  const funnelData = funnelSteps.length
+    ? funnelSteps.map((step) => Number(step.value) || 0)
+    : [0, 0, 0];
+
+  if (isLoading) {
+    return (
+      <div className="adm-loading" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <CircleNotch size={18} className="animate-spin" />
+        Loading dashboard overview&hellip;
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8">
-      {/* Page Title */}
-      <div>
-        <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">
-          Operations & Performance
+    <section className="adm-view" data-view-panel="overview">
+      <header className="view-head">
+        <div className="view-head-text">
+          <h1>Overview</h1>
+          <p>What needs you today, and how the lot is doing.</p>
         </div>
-        <h1 className="text-3xl font-black font-heading text-white">
-          Executive Analytics Overview
-        </h1>
-      </div>
-
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <GlassCard className="p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-sky-500/10 text-sky-300">
-            <Car size={24} weight="fill" />
-          </div>
-          <div>
-            <div className="text-[11px] uppercase font-bold text-[#7b828a]">Inventory Available</div>
-            <div className="text-2xl font-black font-heading text-white">
-              {kpis.inventory_available} <span className="text-xs text-[#7b828a]">/ {kpis.inventory_total} total</span>
-            </div>
-          </div>
-        </GlassCard>
-
-        <GlassCard className="p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-amber-500/10 text-amber-300">
-            <BookmarkSimple size={24} weight="fill" />
-          </div>
-          <div>
-            <div className="text-[11px] uppercase font-bold text-[#7b828a]">Active 48h Holds</div>
-            <div className="text-2xl font-black font-heading text-white">{kpis.active_holds}</div>
-          </div>
-        </GlassCard>
-
-        <GlassCard className="p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-300">
-            <CurrencyCircleDollar size={24} weight="fill" />
-          </div>
-          <div>
-            <div className="text-[11px] uppercase font-bold text-[#7b828a]">Revenue (MTD)</div>
-            <div className="text-2xl font-black font-heading text-white">{formatPeso(kpis.revenue_mtd)}</div>
-          </div>
-        </GlassCard>
-
-        <GlassCard className="p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-purple-500/10 text-purple-300">
-            <HandCoins size={24} weight="fill" />
-          </div>
-          <div>
-            <div className="text-[11px] uppercase font-bold text-[#7b828a]">Pending Consignments</div>
-            <div className="text-2xl font-black font-heading text-white">{kpis.pending_consignments}</div>
-          </div>
-        </GlassCard>
-      </div>
-
-      {/* Analytics Chart Section */}
-      <GlassCard className="p-6 space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-              Monthly Sales & Inquiries Velocity
-            </h3>
-            <p className="text-xs text-[#a2aab2]">Completed transactions and customer inquiry volume</p>
-          </div>
+        <div className="view-actions">
+          <button type="button" className="btn-soft" onClick={handleExport}>
+            <DownloadSimple size={16} />
+            Download car list
+          </button>
         </div>
+      </header>
 
-        <AnalyticsChart
-          type="line"
-          labels={['Week 1', 'Week 2', 'Week 3', 'Week 4']}
-          data={[3, 7, 5, 12]}
-          label="Dealership Inquiries & Holds"
-        />
-      </GlassCard>
+      {/* Key Numbers / KPI Row */}
+      <section className="kpi-row" id="ov-kpis" aria-label="Key numbers">
+        <article className="kpi">
+          <span className="label">Cars listed</span>
+          <span className="value">{kpis.listed ?? 0}</span>
+          <span className="hint">{kpis.available ?? 0} ready to sell</span>
+        </article>
 
-      {/* Two Column Section: Recent Holds & Consignments */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Reservations */}
-        <GlassCard className="p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <Clock size={16} className="text-sky-300" /> Recent 48-Hour Holds
-            </h3>
-            <span className="text-xs text-[#7b828a]">{recentReservations.length} recorded</span>
-          </div>
+        <article className="kpi">
+          <span className="label">Cars on hold</span>
+          <span className="value">{kpis.activeHolds ?? 0}</span>
+          <span className="hint">
+            {kpis.depositsHeldLabel || formatPeso(kpis.depositsHeld || 0)} in deposits
+          </span>
+        </article>
 
-          {recentReservations.length === 0 ? (
-            <p className="text-xs text-[#7b828a] py-6 text-center">No active holds recorded.</p>
+        <article className="kpi">
+          <span className="label">Sales</span>
+          <span className="value">{kpis.completedSales ?? 0}</span>
+          <span className="hint">
+            {kpis.revenueLabel || formatPeso(kpis.revenue || 0)} collected
+          </span>
+        </article>
+
+        <article className="kpi">
+          <span className="label">Waiting on you</span>
+          <span className="value">{waitingCount}</span>
+          <span className="hint">Bookings, sellers, messages and reviews</span>
+        </article>
+      </section>
+
+      {/* Interactive Activity / Waiting on you Card */}
+      <section className="todo-card">
+        <header>
+          <h2>Waiting on you</h2>
+          <span>Click a line to open it</span>
+        </header>
+        <div className="todo-list" id="ov-todo">
+          {todoItems.length === 0 ? (
+            <div className="todo-row is-clear">Nothing is waiting. Everything is up to date.</div>
           ) : (
-            <div className="space-y-3">
-              {recentReservations.slice(0, 5).map((res) => (
-                <div key={res.id} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between text-xs">
-                  <div>
-                    <div className="font-mono font-bold text-white">{res.ref_no}</div>
-                    <div className="text-[#a2aab2]">{res.buyer_name} · {formatPeso(res.deposit_amount)}</div>
-                  </div>
-                  <Badge variant={res.status === 'active' ? 'available' : 'neutral'}>
-                    {res.status}
-                  </Badge>
-                </div>
-              ))}
-            </div>
+            todoItems.map((item, idx) => (
+              <Link key={idx} to={item.to} className="todo-row">
+                <strong>{item.count}</strong>
+                <span>{item.label}</span>
+                <span className="hint">Open</span>
+              </Link>
+            ))
           )}
-        </GlassCard>
+        </div>
+      </section>
 
-        {/* Pending Consignments */}
-        <GlassCard className="p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <HandCoins size={16} className="text-amber-300" /> Pending Consignments
-            </h3>
-            <span className="text-xs text-[#7b828a]">{pendingConsignments.length} pending</span>
+      {/* Analytics Charts Grid */}
+      <section className="chart-grid">
+        <article className="chart-card">
+          <header>
+            <h2>Sales by month</h2>
+            <span>Money from finished deals</span>
+          </header>
+          <div className="canvas-wrap">
+            <AnalyticsChart
+              type="line"
+              labels={salesLabels}
+              data={salesData}
+              label="Revenue"
+              formatValue={(val) => formatPeso(val)}
+            />
           </div>
+        </article>
 
-          {pendingConsignments.length === 0 ? (
-            <p className="text-xs text-[#7b828a] py-6 text-center">No pending consignments.</p>
-          ) : (
-            <div className="space-y-3">
-              {pendingConsignments.slice(0, 5).map((con) => (
-                <div key={con.id} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between text-xs">
-                  <div>
-                    <div className="font-bold text-white">{con.model_year} {con.brand} {con.model}</div>
-                    <div className="text-[#a2aab2]">Seller: {con.seller_name} ({con.seller_contact})</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold text-emerald-300">{formatPeso(con.asking_price)}</div>
-                    <Badge variant="neutral">{con.status}</Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </GlassCard>
-      </div>
-    </div>
+        <article className="chart-card">
+          <header>
+            <h2>Where people drop off</h2>
+            <span>From listing to sale</span>
+          </header>
+          <div className="canvas-wrap">
+            <AnalyticsChart
+              type="bar"
+              labels={funnelLabels}
+              data={funnelData}
+              label="Cars"
+            />
+          </div>
+        </article>
+      </section>
+    </section>
   );
 };
 

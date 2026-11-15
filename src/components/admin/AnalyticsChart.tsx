@@ -31,6 +31,7 @@ interface AnalyticsChartProps {
   labels: string[];
   data: number[];
   label?: string;
+  formatValue?: (val: number) => string;
 }
 
 export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
@@ -39,6 +40,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
   labels,
   data,
   label = 'Value',
+  formatValue,
 }) => {
   const chartData = {
     labels,
@@ -46,21 +48,26 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
       {
         label,
         data,
-        borderColor: '#8fd8ff',
+        borderColor: '#ffffff',
         backgroundColor: (context: any) => {
-          const ctx = context.chart.ctx;
-          const gradient = ctx.createLinearGradient(0, 0, 0, 250);
-          gradient.addColorStop(0, 'rgba(143, 216, 255, 0.35)');
-          gradient.addColorStop(1, 'rgba(143, 216, 255, 0.0)');
+          if (type === 'bar') {
+            return 'rgba(255, 255, 255, 0.65)';
+          }
+          const ctx = context.chart?.ctx;
+          if (!ctx) return 'rgba(255, 255, 255, 0.1)';
+          const gradient = ctx.createLinearGradient(0, 0, 0, 240);
+          gradient.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+          gradient.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
           return gradient;
         },
+        borderRadius: type === 'bar' ? 4 : 0,
         fill: true,
         tension: 0.35,
-        borderWidth: 2,
+        borderWidth: type === 'bar' ? 1 : 2,
         pointBackgroundColor: '#ffffff',
-        pointBorderColor: '#8fd8ff',
-        pointRadius: 4,
-        pointHoverRadius: 6,
+        pointBorderColor: '#ffffff',
+        pointRadius: 3,
+        pointHoverRadius: 5,
       },
     ],
   };
@@ -73,13 +80,21 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
         display: false,
       },
       tooltip: {
-        backgroundColor: 'rgba(11, 12, 14, 0.9)',
+        backgroundColor: 'rgba(14, 16, 20, 0.95)',
         titleColor: '#ffffff',
+        titleFont: { size: 12, weight: '600' },
         bodyColor: '#b6bdc4',
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        bodyFont: { size: 11 },
+        borderColor: 'rgba(255, 255, 255, 0.18)',
         borderWidth: 1,
         padding: 10,
         boxPadding: 4,
+        cornerRadius: 8,
+        callbacks: formatValue
+          ? {
+              label: (context: any) => ` ${label}: ${formatValue(context.parsed.y ?? context.raw)}`,
+            }
+          : undefined,
       },
     },
     scales: {
@@ -91,23 +106,28 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
           color: '#7b828a',
           font: { size: 10 },
         },
+        border: { display: false },
       },
       y: {
+        beginAtZero: true,
         grid: {
           color: 'rgba(255, 255, 255, 0.05)',
         },
         ticks: {
           color: '#7b828a',
           font: { size: 10 },
+          callback: formatValue
+            ? (value: any) => (value >= 1000000 ? `₱${(value / 1000000).toFixed(1)}M` : value >= 1000 ? `₱${(value / 1000).toFixed(0)}k` : value)
+            : undefined,
         },
+        border: { display: false },
       },
     },
   };
 
   return (
-    <div className="w-full h-64">
+    <div style={{ width: '100%', height: '100%', minHeight: '220px' }}>
       {type === 'line' ? <Line data={chartData} options={options} /> : <Bar data={chartData} options={options} />}
     </div>
   );
 };
-

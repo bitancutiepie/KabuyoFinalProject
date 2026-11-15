@@ -1,6 +1,8 @@
 import React from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 import {
   SquaresFour,
   Car,
@@ -11,12 +13,20 @@ import {
   Star,
   SignOut,
   Warning,
+  User,
+  ArrowLeft,
 } from '@phosphor-icons/react';
 
 export const AdminLayout: React.FC = () => {
   const { user, isAdmin, logout, isLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { data: summary } = useQuery({
+    queryKey: ['admin-summary'],
+    queryFn: () => api.admin.summary(),
+    enabled: !!user && isAdmin,
+  });
 
   if (isLoading) {
     return (
@@ -55,83 +65,133 @@ export const AdminLayout: React.FC = () => {
     navigate('/');
   };
 
-  const navItems = [
-    { to: '/admin', label: 'Analytics Overview', icon: <SquaresFour size={16} /> },
-    { to: '/admin/inventory', label: 'Inventory Fleet', icon: <Car size={16} /> },
-    { to: '/admin/reservations', label: 'Reservations Ledger', icon: <BookmarkSimple size={16} /> },
-    { to: '/admin/consignments', label: 'Consignment Dossiers', icon: <HandCoins size={16} /> },
-    { to: '/admin/test-drives', label: 'Test Drive Bookings', icon: <SteeringWheel size={16} /> },
-    { to: '/admin/messages', label: 'Inquiries Inbox', icon: <ChatCircle size={16} /> },
-    { to: '/admin/reviews', label: 'Review Moderation', icon: <Star size={16} /> },
-  ];
+  const kpis = summary?.kpis;
 
   return (
-    <div className="admin-body">
+    <div className="admin-body" style={{ minHeight: '100vh' }}>
+      <div className="lg-ambient" aria-hidden="true">
+        <span className="lg-orb lg-orb--a"></span>
+        <span className="lg-orb lg-orb--b"></span>
+        <span className="lg-orb lg-orb--c"></span>
+      </div>
+
       <div className="adm">
-        {/* Sidebar */}
-        <aside className="adm-side">
+        {/* Left rail */}
+        <aside className="adm-side" id="adm-side">
           <Link to="/" className="adm-brand">
-            <img src="/assets/logo.png" alt="KaBuyo" />
-            <span>KABUYO OPERATIONS</span>
+            <img src="/assets/logo.png" alt="KaBuyo Logo" />
+            <span>KaBuyo Operations</span>
           </Link>
 
-          <div className="adm-side-label">Operations Console</div>
+          <p className="adm-side-label">Main</p>
 
-          <nav className="adm-nav" aria-label="Admin Navigation">
-            {navItems.map((item) => {
-              const active = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`adm-nav-item ${active ? 'is-active' : ''}`}
-                  style={{
-                    background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                    color: active ? '#ffffff' : '#c4c7c8',
-                  }}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          <nav className="adm-nav" id="adm-nav" aria-label="Admin sections">
+            <Link
+              to="/admin"
+              className={`adm-nav-item ${location.pathname === '/admin' ? 'is-active' : ''}`}
+            >
+              <SquaresFour size={18} />
+              Overview
+            </Link>
+            <Link
+              to="/admin/inventory"
+              className={`adm-nav-item ${location.pathname === '/admin/inventory' ? 'is-active' : ''}`}
+            >
+              <Car size={18} />
+              Inventory
+            </Link>
+            <Link
+              to="/admin/reservations"
+              className={`adm-nav-item ${location.pathname === '/admin/reservations' ? 'is-active' : ''}`}
+            >
+              <BookmarkSimple size={18} />
+              Reservations
+              <span className={`adm-count ${!kpis?.activeHolds ? 'is-zero' : ''}`}>
+                {kpis?.activeHolds ?? 0}
+              </span>
+            </Link>
+            <Link
+              to="/admin/test-drives"
+              className={`adm-nav-item ${location.pathname === '/admin/test-drives' ? 'is-active' : ''}`}
+            >
+              <SteeringWheel size={18} />
+              Test drives
+              <span className={`adm-count ${!kpis?.newTestDrives ? 'is-zero' : ''}`}>
+                {kpis?.newTestDrives ?? 0}
+              </span>
+            </Link>
+            <Link
+              to="/admin/consignments"
+              className={`adm-nav-item ${location.pathname === '/admin/consignments' ? 'is-active' : ''}`}
+            >
+              <HandCoins size={18} />
+              Seller requests
+              <span className={`adm-count ${!kpis?.pendingConsignments ? 'is-zero' : ''}`}>
+                {kpis?.pendingConsignments ?? 0}
+              </span>
+            </Link>
           </nav>
 
-          <div style={{ marginTop: 'auto', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <div style={{ fontSize: '11px', color: '#9ca3af' }}>
-                Signed in as <strong style={{ color: '#fff' }}>{user.email}</strong>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <Link
-                to="/"
-                className="adm-nav-item"
-                style={{ flex: 1, padding: '8px 10px', fontSize: '11px', justifyContent: 'center' }}
-              >
-                Website
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="adm-nav-item"
-                style={{
-                  flex: 1,
-                  padding: '8px 10px',
-                  fontSize: '11px',
-                  justifyContent: 'center',
-                  color: '#f87171',
-                }}
-              >
-                Sign Out
-              </button>
+          <p className="adm-side-label">Mailbox</p>
+
+          <nav className="adm-nav" aria-label="Mailbox">
+            <Link
+              to="/admin/messages"
+              className={`adm-nav-item ${location.pathname === '/admin/messages' ? 'is-active' : ''}`}
+            >
+              <ChatCircle size={18} />
+              Messages
+              <span className={`adm-count ${!kpis?.newInquiries ? 'is-zero' : ''}`}>
+                {kpis?.newInquiries ?? 0}
+              </span>
+            </Link>
+            <Link
+              to="/admin/reviews"
+              className={`adm-nav-item ${location.pathname === '/admin/reviews' ? 'is-active' : ''}`}
+            >
+              <Star size={18} />
+              Reviews
+              <span className={`adm-count ${!kpis?.pendingReviews ? 'is-zero' : ''}`}>
+                {kpis?.pendingReviews ?? 0}
+              </span>
+            </Link>
+          </nav>
+
+          <div className="adm-sidebar-account">
+            <span className="adm-account-dot">
+              <User size={15} />
+            </span>
+            <div>
+              <div className="adm-account-name">{user.name || user.email.split('@')[0]}</div>
+              <div className="adm-account-role">Administrator</div>
             </div>
           </div>
+
+          <button type="button" className="adm-signout" onClick={handleLogout}>
+            <SignOut size={16} />
+            Sign out
+          </button>
         </aside>
 
-        {/* Main Console View */}
-        <div style={{ padding: '32px 40px', minWidth: 0, overflowY: 'auto' }}>
-          <Outlet />
+        {/* Right side */}
+        <div className="adm-main">
+          <header className="adm-top">
+            <Link to="/" className="adm-back">
+              <ArrowLeft size={16} />
+              Back to the website
+            </Link>
+            <span className="adm-demo-badge">Demo data</span>
+            <span className="adm-account">
+              <span>{user.name || user.email}</span>
+              <span className="adm-account-dot">
+                <User size={14} />
+              </span>
+            </span>
+          </header>
+
+          <main className="adm-views" id="admin-content">
+            <Outlet />
+          </main>
         </div>
       </div>
     </div>
