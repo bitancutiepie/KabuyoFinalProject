@@ -2,6 +2,7 @@
 node_modules/
 dist/
 backups/
+test-results/
 npm-debug.log
 yarn-error.log
 

@@ -1,0 +1,100 @@
+/* ==========================================================================
+   KaBuyo — Glassmorphism 2.0 Design Tokens
+   ========================================================================== */
+
+@property --lg-glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --lg-sheen {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -40%;
+}
+
+@property --lg-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* Monochrome Ink & Surface Tiers */
+  --lg-ink: #f6f7f8;
+  --lg-ink-strong: #ffffff;
+  --lg-muted: #b6bdc4;
+  --lg-dim: #7b828a;
+  --lg-body: #b3bac1;
+  --lg-note: #a2aab2;
+  --lg-bg: #0b0c0e;
+
+  /* Accent Chromatic Tokens (Reserved for edge rim glow & ambient light) */
+  --lg-cyan: #8fd8ff;
+  --lg-violet: #b7a8ff;
+  --lg-amber: #ffcf9a;
+  --lg-rose: #ff9ec7;
+  --lg-mint: #9cf0d1;
+
+  /* Glass Surface Gradients & Shading */
+  --lg-glass-tint: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 36%,
+    rgba(255, 255, 255, 0.015) 62%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+
+  --lg-glass-tint-strong: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.08) 36%,
+    rgba(255, 255, 255, 0.02) 62%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+
+  --lg-glass-edge: rgba(255, 255, 255, 0.16);
+  --lg-glass-edge-strong: rgba(255, 255, 255, 0.28);
+  --lg-glass-edge-subtle: rgba(255, 255, 255, 0.08);
+
+  --lg-edge: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.18) 20%,
+    rgba(255, 255, 255, 0.03) 48%,
+    rgba(143, 216, 255, 0.28) 78%,
+    rgba(183, 168, 255, 0.44) 100%
+  );
+
+  --lg-bevel: inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+    inset -1px -1px 0 rgba(143, 216, 255, 0.14);
+
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    var(--lg-bevel);
+
+  --lg-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    0 12px 28px -18px rgba(0, 0, 0, 0.8),
+    0 0 90px -52px rgba(143, 216, 255, 0.2);
+
+  --lg-shadow-sm: 0 8px 20px -8px rgba(0, 0, 0, 0.8),
+    0 2px 6px -2px rgba(0, 0, 0, 0.6);
+
+  /* Geometry & Radii */
+  --lg-radius-xl: 32px;
+  --lg-radius-lg: 28px;
+  --lg-radius-md: 20px;
+  --lg-radius-sm: 14px;
+  --lg-radius-xs: 8px;
+
+  /* Blur & Backdrop */
+  --lg-blur: blur(24px) saturate(170%) brightness(1.06);
+  --lg-blur-soft: blur(14px) saturate(155%) brightness(1.05);
+  --lg-blur-card: blur(20px) saturate(160%) brightness(1.04);
+
+  /* Easing curves */
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+

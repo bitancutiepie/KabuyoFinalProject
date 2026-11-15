@@ -5,6 +5,7 @@
  * cookies first-party and removes CORS from the day-to-day workflow.
  */
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -23,6 +24,7 @@ const app = express();
 app.disable('x-powered-by');
 
 const publicDir = path.resolve(__dirname, '..', 'public');
+const distDir = path.resolve(__dirname, '..', 'dist');
 
 // ── security & parsing ───────────────────────────────────────────────────
 app.use(
@@ -113,16 +115,33 @@ app.use('/api', require('./routes/reviews.routes'));
 
 // ── static: uploaded files + the site itself ─────────────────────────────
 app.use('/uploads', express.static(uploadDir, { maxAge: '1h' }));
-app.use(express.static(publicDir, { extensions: ['html'] }));
 
-// HTML 404 page for anything that is not an API call.
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
-  if (req.method === 'GET' && req.accepts('html')) {
-    return res.status(404).sendFile(path.join(publicDir, '404.html'));
-  }
-  return next();
-});
+if (fs.existsSync(distDir)) {
+  // Production React SPA: serve bundled assets and public images
+  app.use(express.static(distDir));
+  app.use('/assets', express.static(path.join(publicDir, 'assets')));
+
+  // SPA client-side routing fallback
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    if (req.method === 'GET' && req.accepts('html')) {
+      return res.sendFile(path.join(distDir, 'index.html'));
+    }
+    return next();
+  });
+} else {
+  // Vanilla fallback if React app is not built
+  app.use(express.static(publicDir, { extensions: ['html'] }));
+
+  // HTML 404 page for anything that is not an API call.
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    if (req.method === 'GET' && req.accepts('html')) {
+      return res.status(404).sendFile(path.join(publicDir, '404.html'));
+    }
+    return next();
+  });
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
