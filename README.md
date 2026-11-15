@@ -217,7 +217,8 @@ The interface uses a glass language built on layered surfaces: a shared ambient 
 | `public/css/page-transitions.css` | Native cross-document View Transitions plus a CSS fallback |
 | `public/js/transitions.js` | Transition orchestration, link prefetch, double-navigation guard |
 | `public/js/motion.js` | Scroll reveals, gated on transition arrival |
-| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |
+| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |\n\n## Screenshots\n\nDrop captures into `docs/screenshots/` (suggested names below). They are referenced, not bundled, so the README renders once the files exist.\n\n| File | Page |\n|---|---|\n| `docs/screenshots/landing.png` | Landing page with the ambient field |\n| `docs/screenshots/cars.png` | Catalog with filters and comparison drawer |\n| `docs/screenshots/car-details.png` | Vehicle detail showroom |\n| `docs/screenshots/compare.png` | Comparison matrix |\n| `docs/screenshots/sell.png` | Consignment dossier |\n| `docs/screenshots/contact.png` | Concierge contact page with the map |\n| `docs/screenshots/admin.png` | Admin analytics dashboard |\n\n```markdown\n![Landing](docs/screenshots/landing.png)\n```","oldString">
+| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |","path":"D:\\KabuyoFinalProject\\README.md
 
 > [!TIP]
 > To build a new screen, start from `glass-core.css` primitives and add one `<page>-glass.css` overlay. Never fork the shared tokens into a page file — that is how the pages drifted apart before the redesign.
