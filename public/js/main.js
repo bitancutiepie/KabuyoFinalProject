@@ -74,6 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Toggle current
         dropdown.classList.toggle('is-open', !isOpen);
         trigger.setAttribute('aria-expanded', String(!isOpen));
+        // Backdrop state
+        const anyOpen = Array.from(filterDropdowns).some(d => d.classList.contains('is-open'));
+        document.body.classList.toggle('filter-open', anyOpen);
       });
     }
 
@@ -99,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Close dropdown
         dropdown.classList.remove('is-open');
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('filter-open');
       });
     });
   });
@@ -112,6 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
       }
     });
+    document.body.classList.remove('filter-open');
   });
 
   // Search Inventory Action: forward selections to cars.html

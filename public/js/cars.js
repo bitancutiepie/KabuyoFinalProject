@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <input type="checkbox">
                 <span>COMPARE</span>
               </label>
-              <a href="car-details.html?carId=${Number(car.id)}" class="card-details-pill">VIEW DETAILS</a>
+              <a href="car-details.html?carId=${Number(car.id)}" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>
             </div>
           </div>
         </div>

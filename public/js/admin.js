@@ -327,7 +327,8 @@
   async function loadInventory() {
     const params = {};
     if ($('inv-status').value) params.status = $('inv-status').value;
-    state.cars = await api().admin.cars(params);
+    const carData = await api().admin.cars(params);
+    state.cars = (carData && Array.isArray(carData.items)) ? carData.items : (Array.isArray(carData) ? carData : []);
     state.carPage = 1;
     renderInventory();
   }
@@ -439,7 +440,8 @@
   async function loadReservations() {
     const params = {};
     if ($('res-status').value) params.status = $('res-status').value;
-    state.reservations = await api().admin.reservations(params);
+    const resData = await api().admin.reservations(params);
+    state.reservations = (resData && Array.isArray(resData.items)) ? resData.items : (Array.isArray(resData) ? resData : []);
     state.resPage = 1;
     if (state.resSelected && !state.reservations.some((r) => r.id === state.resSelected)) {
       state.resSelected = null;
@@ -562,7 +564,8 @@
   }
 
   async function loadTestDrives() {
-    state.testDrives = await api().admin.testDrives({});
+    const tdData = await api().admin.testDrives({});
+    state.testDrives = (tdData && Array.isArray(tdData.items)) ? tdData.items : (Array.isArray(tdData) ? tdData : []);
     if (state.tdSelected && !state.testDrives.some((r) => r.id === state.tdSelected)) {
       state.tdSelected = null;
     }
@@ -634,7 +637,8 @@
     $(queue.body).innerHTML = '<tr class="empty-row"><td colspan="' + queue.columns + '">Loading&hellip;</td></tr>';
 
     try {
-      const items = await queue.load();
+      const raw = await queue.load();
+      const items = (raw && Array.isArray(raw.items)) ? raw.items : (Array.isArray(raw) ? raw : []);
       $(queue.body).innerHTML = items.length
         ? items.map((item) =>
           '<tr>' + queue.row(item).map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('')

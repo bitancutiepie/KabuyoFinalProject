@@ -1,0 +1,2351 @@
+/* ==========================================================================
+   KaBuyo — Landing page · Glassmorphism 2.0
+   ==========================================================================
+   Page-scoped layer loaded only by index.html, after styles.css, index.css and
+   motion.css. Nothing here can leak into another page: every rule is either
+   new (.lg-*) or an override of a landing selector.
+
+   Design language (2.0)
+   ---------------------
+   - Glass has THICKNESS: a gradient edge ring (bright top-left, cool
+     bottom-right), a directional bevel, and an inner glow, not just a tint.
+   - Edges react to light: the ring brightens and follows the cursor
+     (--lg-mx / --lg-my, written by landing-glass.js) via the registered
+     --lg-glow property.
+   - Chromatic depth: cyan / violet / amber / rose light bleeds through the
+     surfaces and into their rims, never over text.
+   - Clean, fluid surfaces: no noise. A light sheen glides across each pane
+     on hover (--lg-sheen), blobs of colour drift and counter-rotate behind
+     the glass, and edge light travels the rim.
+   - Saturated, slightly brightened backdrops (saturate + brightness) so the
+     light field behind the glass stays vivid.
+   - Springy motion (linear() easing) where supported, with a safe fallback.
+   - Motion is opt-in: html.lg-js gates every hidden state, so the page is
+     fully readable if JavaScript or GSAP never arrives.
+   - Respects prefers-reduced-motion, prefers-reduced-transparency and
+     prefers-contrast; falls back to solid surfaces without backdrop-filter.
+   ========================================================================== */
+
+/* Registered properties — let the browser animate light, not just move boxes.
+   --lg-glow inherits so the edge-ring pseudo-elements can read it from their
+   host while the host runs the transition. */
+@property --lg-glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --lg-sheen {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -40%;
+}
+
+@property --lg-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.landing-page {
+  --lg-ink: #f6f7f8;
+  --lg-muted: #a8afb7;
+  --lg-dim: #7b828a;
+
+  /* Light palette */
+  --lg-cyan: #8fd8ff;
+  --lg-violet: #b7a8ff;
+  --lg-amber: #ffcf9a;
+  --lg-rose: #ff9ec7;
+  --lg-mint: #9cf0d1;
+
+  /* Surface fill */
+  --lg-glass-tint: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      rgba(255, 255, 255, 0.015) 62%,
+      rgba(255, 255, 255, 0.07) 100%);
+
+  /* Edges */
+  --lg-glass-edge: rgba(255, 255, 255, 0.16);
+  --lg-glass-edge-strong: rgba(255, 255, 255, 0.28);
+  /* The ring: light hits top-left, refracts cool toward bottom-right. */
+  --lg-edge: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.18) 20%,
+      rgba(255, 255, 255, 0.03) 48%,
+      rgba(255, 255, 255, 0.16) 76%,
+      rgba(255, 255, 255, 0.42) 100%);
+
+  /* Thickness: directional bevel + inner glow, drawn inside the surface. */
+  --lg-bevel: inset 2px 2px 4px -2px rgba(255, 255, 255, 0.34),
+    inset -2px -3px 7px -3px rgba(255, 255, 255, 0.26),
+    inset 0 0 22px rgba(255, 255, 255, 0.02);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    var(--lg-bevel);
+
+  --lg-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    0 12px 28px -18px rgba(0, 0, 0, 0.8),
+    0 0 90px -52px rgba(255, 255, 255, 0.2);
+
+  --lg-radius-lg: 28px;
+  --lg-radius-md: 20px;
+
+  /* Saturate + a touch of brightness keeps the light field vivid under glass. */
+  --lg-blur: blur(24px) saturate(170%) brightness(1.06);
+  --lg-blur-soft: blur(14px) saturate(155%) brightness(1.05);
+
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .landing-page {
+    --lg-spring: linear(0, 0.0586, 0.1981, 0.3735, 0.5525, 0.7142, 0.8475, 0.9483, 1.0175, 1.0594, 1.0793, 1.0833, 1.0768, 1.0643, 1.0494, 1.0346, 1.0215, 1.0109, 1.003, 0.9977, 0.9946, 0.9932, 0.9931, 0.9938, 0.9949, 0.9961, 0.9973, 0.9984, 0.9992, 0.9999, 1.0003, 1.0005, 1.0006, 1.0006, 1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Ambient light field
+   --------------------------------------------------------------------------
+   Fixed, pointer-events:none, sits under the content. The orbs are pure
+   gradients (no filter: blur) so they stay cheap on integrated GPUs.
+   -------------------------------------------------------------------------- */
+.lg-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s var(--lg-ease);
+}
+
+.site-revealed .lg-ambient {
+  opacity: 1;
+}
+
+.lg-orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.lg-orb--a {
+  width: 62vw;
+  height: 62vw;
+  max-width: 900px;
+  max-height: 900px;
+  top: -18vw;
+  right: -14vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.1) 34%,
+      rgba(255, 255, 255, 0) 68%);
+  animation: lg-drift-a 15s ease-in-out infinite alternate;
+}
+
+.lg-orb--b {
+  width: 54vw;
+  height: 54vw;
+  max-width: 780px;
+  max-height: 780px;
+  top: 34%;
+  left: -20vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.08) 36%,
+      rgba(255, 255, 255, 0) 70%);
+  animation: lg-drift-b 19s ease-in-out infinite alternate;
+}
+
+.lg-orb--c {
+  width: 46vw;
+  height: 46vw;
+  max-width: 660px;
+  max-height: 660px;
+  bottom: -16vw;
+  right: 4vw;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.07) 38%,
+      rgba(255, 255, 255, 0) 70%);
+  animation: lg-drift-c 22s ease-in-out infinite alternate;
+}
+
+@keyframes lg-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-9%, 12%, 0) scale(1.2); }
+}
+
+@keyframes lg-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(11%, -10%, 0) scale(0.92); }
+}
+
+@keyframes lg-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-12%, -9%, 0) scale(1.22); }
+}
+
+/* Faint architectural grid — grounds the glass in a space. */
+.lg-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
+}
+
+
+/* Aurora mesh — a slow-turning conic wash plus two static gradient pools.
+   Rotation is transform-only, so it stays on the compositor. */
+.lg-ambient {
+  background:
+    radial-gradient(ellipse 50% 40% at 78% 8%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 8% 62%, rgba(255, 255, 255, 0.06), transparent 70%);
+}
+
+.lg-ambient::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  background: conic-gradient(from 0deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.08) 50deg,
+      rgba(255, 255, 255, 0) 110deg,
+      rgba(255, 255, 255, 0.055) 170deg,
+      rgba(255, 255, 255, 0) 220deg,
+      rgba(156, 240, 209, 0.045) 280deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  will-change: transform;
+  animation: lg-aurora 44s linear infinite;
+}
+
+@keyframes lg-aurora {
+  to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   2. Glass primitives
+   -------------------------------------------------------------------------- */
+.lg-glass {
+  position: relative;
+  background:
+    linear-gradient(115deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 26%,
+      rgba(255, 255, 255, 0) 72%,
+      rgba(255, 255, 255, 0.05) 100%),
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    var(--lg-glass-tint);
+  border: 1px solid var(--lg-glass-edge);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  transition: --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.lg-glass:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+/* Pointer-tracked refraction. landing-glass.js writes --lg-mx / --lg-my.
+   Two lights: a tight white core and a wide cool bloom. */
+.lg-spotlight {
+  position: relative;
+}
+
+.lg-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.5s ease;
+  background:
+    radial-gradient(180px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.15) 0%,
+      transparent 70%),
+    radial-gradient(420px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.05) 40%,
+      transparent 72%);
+}
+
+.lg-spotlight:hover::after {
+  opacity: 1;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. Header — floating glass rail
+   -------------------------------------------------------------------------- */
+.landing-page .site-header {
+  height: auto;
+  padding: 16px 24px 0;
+  background: transparent;
+  border-bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: padding 0.4s var(--lg-ease);
+}
+
+.landing-page .header-container {
+  position: relative;
+  max-width: 1280px;
+  width: 100%;
+  height: 68px;
+  padding: 0 10px 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: height 0.4s var(--lg-ease), background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.landing-page .header-container::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 42%);
+  opacity: 0.8;
+}
+
+.landing-page .site-header.is-scrolled {
+  padding-top: 10px;
+}
+
+.landing-page .site-header.is-scrolled .header-container {
+  height: 58px;
+  background: linear-gradient(145deg,
+      rgba(18, 20, 24, 0.82) 0%,
+      rgba(18, 20, 24, 0.66) 100%);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 1), var(--lg-highlight);
+}
+
+.landing-page .brand-logo {
+  position: relative;
+  z-index: 1;
+  gap: 10px;
+}
+
+.landing-page .brand-logo img {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+
+.landing-page .brand-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.landing-page .site-nav {
+  position: relative;
+  z-index: 1;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.landing-page .site-nav a {
+  position: relative;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: #b9c0c7;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.landing-page .site-nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.landing-page .site-nav a.active {
+  color: #0c0d0f;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+  box-shadow: 0 6px 18px -8px rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.landing-page .header-actions {
+  position: relative;
+  z-index: 1;
+  gap: 10px;
+}
+
+.landing-page .btn-pill-auth {
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.landing-page .btn-pill-auth:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px -14px rgba(255, 255, 255, 0.35);
+}
+
+/* Mobile menu trigger */
+.lg-nav-toggle {
+  display: none;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lg-nav-toggle-bar {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 0.3s var(--lg-ease), opacity 0.3s ease;
+}
+
+.lg-nav-toggle.is-open .lg-nav-toggle-bar:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.lg-nav-toggle.is-open .lg-nav-toggle-bar:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   4. Hero
+   -------------------------------------------------------------------------- */
+.landing-page .hero-section {
+  position: relative;
+  min-height: 740px;
+  padding: 88px var(--section-padding-x) 46px;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.landing-page .hero-video-container {
+  border-radius: 0 0 36px 36px;
+  overflow: hidden;
+}
+
+.landing-page .hero-bg-video {
+  opacity: 0.9;
+  filter: saturate(0.9) contrast(1.04);
+}
+
+.landing-page .hero-vignette {
+  background:
+    radial-gradient(ellipse 60% 70% at 24% 42%, rgba(8, 9, 11, 0.55) 0%, rgba(8, 9, 11, 0) 70%),
+    radial-gradient(ellipse 70% 80% at 82% 30%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(90deg, rgba(8, 9, 11, 0.78) 0%, rgba(8, 9, 11, 0.34) 44%, rgba(8, 9, 11, 0.42) 100%),
+    linear-gradient(180deg, rgba(10, 11, 13, 0.55) 0%, rgba(10, 11, 13, 0) 30%, #121315 100%);
+}
+
+.lg-hero-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  align-items: center;
+  gap: 40px;
+  min-height: 460px;
+}
+
+.landing-page .hero-content {
+  max-width: 700px;
+  position: relative;
+  z-index: 3;
+}
+
+.landing-page .hero-title {
+  font-size: clamp(44px, 4.9vw, 72px);
+  line-height: 0.98;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  margin: 0 0 22px;
+  max-width: 660px;
+  background: linear-gradient(105deg, #ffffff 8%, #dfe3e8 38%, #9aa1a9 78%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.65));
+}
+
+.landing-page .hero-title .bold-line {
+  font-weight: 700;
+  background: linear-gradient(105deg, #ffffff 0%, #e9edf1 42%, #a6adb5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.18));
+}
+
+.landing-page .hero-description {
+  font-size: 16px;
+  line-height: 1.72;
+  max-width: 470px;
+  color: #c6ccd3;
+  margin-bottom: 30px;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* Primary buttons — glass + metallic, with a light sweep on hover. */
+.landing-page .hero-buttons {
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.landing-page .btn-browse,
+.landing-page .btn-dashboard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 16px 30px;
+  transition: transform 0.3s var(--lg-ease), box-shadow 0.3s var(--lg-ease);
+}
+
+.landing-page .btn-browse {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%);
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+
+.landing-page .btn-dashboard {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 34px -22px #000;
+  font-weight: 500;
+}
+
+.landing-page .btn-browse::after,
+.landing-page .btn-dashboard::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: left 0.7s var(--lg-ease);
+  pointer-events: none;
+}
+
+.landing-page .btn-browse::after {
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+}
+
+.landing-page .btn-browse:hover,
+.landing-page .btn-dashboard:hover {
+  transform: translateY(-2px);
+}
+
+.landing-page .btn-browse:hover::after,
+.landing-page .btn-dashboard:hover::after {
+  left: 130%;
+}
+
+/* Floating fact stack */
+.lg-hero-stack {
+  position: relative;
+  min-height: 470px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.lg-hero-card {
+  position: absolute;
+  border-radius: var(--lg-radius-lg);
+  padding: 26px 26px 24px;
+  will-change: transform;
+}
+
+.lg-hero-card--main {
+  top: 84px;
+  right: 0;
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-glass-tint);
+  animation: lg-float-main 9s ease-in-out infinite;
+}
+
+.lg-hero-card--float-a,
+.lg-hero-card--float-b {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 18px;
+  border-radius: 18px;
+}
+
+.lg-hero-card--float-a {
+  top: 0;
+  left: 0;
+  width: min(218px, 76%);
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--lg-glass-tint);
+  animation: lg-float-a 7.5s ease-in-out infinite;
+}
+
+.lg-hero-card--float-b {
+  bottom: 0;
+  left: 6px;
+  width: min(252px, 80%);
+  background:
+    radial-gradient(120% 120% at 100% 100%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 62%),
+    var(--lg-glass-tint);
+  animation: lg-float-b 8.5s ease-in-out infinite;
+}
+
+@keyframes lg-float-main {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes lg-float-a {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-8px) rotate(0.4deg); }
+}
+
+@keyframes lg-float-b {
+  0%, 100% { transform: translateY(0) rotate(0.5deg); }
+  50% { transform: translateY(9px) rotate(-0.4deg); }
+}
+
+.lg-card-kicker {
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #aeb6be;
+}
+
+.lg-card-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 76px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: #ffffff;
+  margin-top: 4px;
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.35);
+}
+
+.lg-card-unit {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #9fc7dc;
+}
+
+.lg-card-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8ebee;
+}
+
+.lg-card-rule {
+  display: block;
+  height: 1px;
+  margin: 14px 0 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.02));
+}
+
+.lg-card-note {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9aa1a9;
+}
+
+.lg-hero-card--float-a .lg-card-icon,
+.lg-hero-card--float-b .lg-card-icon {
+  font-size: 22px;
+  color: #dfe6ec;
+  flex-shrink: 0;
+}
+
+.lg-card-value {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.lg-hero-halo {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  width: 520px;
+  height: 520px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 66%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lg-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  z-index: 3;
+  font-family: var(--font-label);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #7f878f;
+  text-decoration: none;
+}
+
+.lg-scroll-cue-line {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+  position: relative;
+  overflow: hidden;
+}
+
+.lg-scroll-cue-line::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(180deg, transparent, #ffffff, transparent);
+  animation: lg-cue 2.6s var(--lg-ease) infinite;
+}
+
+@keyframes lg-cue {
+  0% { top: -70%; }
+  70%, 100% { top: 120%; }
+}
+
+/* Search dock */
+.landing-page .hero-filter-bar {
+  position: relative;
+  z-index: 40;
+  max-width: min(1160px, 100%);
+  margin: 34px auto 0;
+  padding: 10px;
+  border-radius: 20px;
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.035) 46%,
+      rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 1), var(--lg-highlight);
+  gap: 10px;
+}
+
+.landing-page .filter-dropdown-trigger {
+  min-height: 60px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 13px;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.landing-page .custom-filter-dropdown:hover .filter-dropdown-trigger,
+.landing-page .filter-dropdown-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.landing-page .filter-dropdown-menu {
+  background: rgba(16, 18, 22, 0.94);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1);
+}
+
+.landing-page .btn-search-inventory {
+  height: 60px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(165deg, #ffffff 0%, #f3f4f6 40%, #d3d6da 100%);
+  color: #0b0c0e;
+  font-weight: 600;
+  box-shadow: 0 16px 34px -18px rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* --------------------------------------------------------------------------
+   5. Brand rail
+   -------------------------------------------------------------------------- */
+.landing-page .brand-strip-section {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 0 46px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(10, 11, 13, 0.6) 0%, rgba(18, 20, 24, 0.35) 50%, rgba(10, 11, 13, 0.6) 100%);
+}
+
+.lg-brand-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  font-family: var(--font-label);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #6f777f;
+}
+
+.lg-brand-label span {
+  width: min(110px, 14vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18));
+}
+
+.lg-brand-label span:last-child {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.landing-page .brand-strip-container {
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+  padding: 2px var(--section-padding-x) 6px;
+  scrollbar-width: none;
+}
+
+.landing-page .brand-strip-container::-webkit-scrollbar {
+  display: none;
+}
+
+.landing-page .brand-tag {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  height: auto;
+  padding: 11px 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease, background 0.3s ease;
+}
+
+.landing-page .brand-tag:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+}
+
+.landing-page .brand-logo-popover {
+  border-radius: 14px;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(18, 20, 24, 0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+}
+
+/* Raise the hovered brand tag above its neighbours so its glass popover
+   never overlaps or gets clipped by adjacent tags. */
+.landing-page .brand-tag {
+  position: relative;
+  z-index: 1;
+  transition: z-index 0s linear 0.24s;
+}
+
+.landing-page .brand-tag:hover {
+  z-index: 100;
+  transition-delay: 0s;
+}
+
+/* --------------------------------------------------------------------------
+   6. Shared section rhythm
+   -------------------------------------------------------------------------- */
+.landing-page .lg-section {
+  position: relative;
+}
+
+.landing-page .lg-section::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(1000px, 84%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  pointer-events: none;
+}
+
+.landing-page .featured-section {
+  padding-top: 104px;
+  padding-bottom: 104px;
+}
+
+.landing-page .section-header {
+  align-items: flex-end;
+  margin-bottom: 42px;
+}
+
+.landing-page .featured-section .section-subtitle-tag,
+.landing-page .testimonials-header .section-subtitle-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #c3cad1;
+  letter-spacing: 0.22em;
+}
+
+.landing-page .featured-section .section-title,
+.landing-page .testimonials-header .section-title,
+.landing-page .process-copy .headline-hollow,
+.landing-page .process-copy .headline-solid,
+.landing-page .sell-cta-title {
+  background: linear-gradient(105deg, #8b9096 0%, #ffffff 58%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 14px 40px rgba(0, 0, 0, 0.55));
+}
+
+.landing-page .section-link {
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease, background 0.3s ease;
+}
+
+.landing-page .section-link:hover {
+  transform: translateX(4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   7. Vehicle cards — the most layered glass on the page
+   -------------------------------------------------------------------------- */
+.landing-page .car-card {
+  min-height: 518px;
+  border-radius: 24px;
+  padding: 16px;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.025) 42%,
+      rgba(12, 13, 16, 0.5) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.45s var(--lg-ease), border-color 0.35s ease, box-shadow 0.45s var(--lg-ease);
+}
+
+.landing-page .car-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 48px 80px -36px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 60px -20px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.landing-page .car-image-container {
+  height: 196px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.landing-page .car-image-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%, rgba(0, 0, 0, 0.3) 100%);
+  pointer-events: none;
+}
+
+.landing-page .car-badge {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 2;
+}
+
+.landing-page .car-specs-grid {
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.landing-page .btn-card-details {
+  height: 42px;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.25s ease, border-color 0.25s ease, letter-spacing 0.25s ease;
+}
+
+.landing-page .btn-card-details:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+/* --------------------------------------------------------------------------
+   8. Process
+   -------------------------------------------------------------------------- */
+.landing-page .process-section {
+  padding-top: 110px;
+  padding-bottom: 110px;
+}
+
+.landing-page .process-layout {
+  gap: 56px;
+  align-items: stretch;
+}
+
+.landing-page .process-copy {
+  position: relative;
+  padding: 44px 42px;
+  border-radius: var(--lg-radius-lg);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 56%),
+    var(--lg-glass-tint);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.landing-page .process-copy .headline-hollow,
+.landing-page .process-copy .headline-solid {
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.02;
+}
+
+.landing-page .process-copy p {
+  color: #b9c0c7;
+  margin-top: 4px;
+}
+
+.landing-page .process-cards-grid {
+  gap: 18px;
+}
+
+.landing-page .process-card {
+  min-height: 214px;
+  border-radius: 22px;
+  padding: 24px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 60%, rgba(12, 13, 16, 0.4));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.4s var(--lg-ease), border-color 0.3s ease, box-shadow 0.4s ease;
+}
+
+.landing-page .process-card:nth-child(2),
+.landing-page .process-card:nth-child(4) {
+  transform: translateY(18px);
+}
+
+.landing-page .process-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 34px 60px -30px rgba(0, 0, 0, 1), 0 0 50px -24px rgba(255, 255, 255, 0.3);
+}
+
+.landing-page .process-card:nth-child(2):hover,
+.landing-page .process-card:nth-child(4):hover {
+  transform: translateY(12px);
+}
+
+.landing-page .process-card .process-num {
+  font-size: 46px;
+  font-weight: 300;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+  text-shadow: none;
+  letter-spacing: -0.04em;
+}
+
+.landing-page .process-card-title {
+  font-size: 17px;
+}
+
+/* --------------------------------------------------------------------------
+   9. Testimonials
+   -------------------------------------------------------------------------- */
+.landing-page .testimonials-section {
+  padding-top: 40px;
+  padding-bottom: 110px;
+}
+
+.landing-page .testimonials-header {
+  align-items: center;
+  margin-bottom: 56px;
+}
+
+.landing-page .testimonial-card {
+  min-height: 400px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 20, 24, 0.35);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  box-shadow: 0 34px 64px -36px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.5s var(--lg-ease), box-shadow 0.5s var(--lg-ease), border-color 0.35s ease;
+}
+
+.landing-page .testimonial-card::after {
+  background: linear-gradient(to top,
+      #0d0e11 0%,
+      rgba(13, 14, 17, 0.88) 44%,
+      rgba(13, 14, 17, 0.18) 78%,
+      rgba(13, 14, 17, 0) 100%);
+}
+
+.landing-page .testimonial-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 46px 80px -36px rgba(0, 0, 0, 1), 0 0 60px -24px rgba(255, 255, 255, 0.2);
+}
+
+.landing-page .handover-badge {
+  background: rgba(16, 18, 22, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+}
+
+.landing-page .client-avatar {
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* --------------------------------------------------------------------------
+   10. Sell CTA — the anchor glass panel
+   -------------------------------------------------------------------------- */
+.landing-page .sell-cta {
+  padding: 20px var(--section-padding-x) 110px;
+}
+
+.landing-page .lg-sell-panel {
+  position: relative;
+  max-width: 1240px;
+  padding: 64px 60px;
+  border-radius: 34px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(80% 120% at 0% 100%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  backdrop-filter: blur(26px) saturate(145%);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, 1), var(--lg-highlight);
+}
+
+.lg-sell-badge {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c3cad1;
+}
+
+.lg-sell-badge .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.landing-page .sell-cta-title {
+  font-size: clamp(42px, 5vw, 70px);
+  line-height: 0.98;
+}
+
+.landing-page .sell-cta-desc {
+  color: #bcc3ca;
+}
+
+.landing-page .sell-cta-btn {
+  border-radius: 999px;
+  padding: 17px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(165deg, #ffffff 0%, #f1f2f4 40%, #d0d3d8 100%);
+  box-shadow: 0 16px 36px -18px rgba(255, 255, 255, 0.5), inset 0 1px 0 #ffffff;
+  transition: transform 0.3s var(--lg-ease), box-shadow 0.3s var(--lg-ease);
+}
+
+.landing-page .sell-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -18px rgba(255, 255, 255, 0.55), inset 0 1px 0 #ffffff;
+}
+
+.landing-page .sell-cta-phone {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   11. Footer
+   -------------------------------------------------------------------------- */
+.landing-page .lg-footer {
+  position: relative;
+  padding: 30px var(--section-padding-x) 34px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.7) 0%, rgba(8, 9, 11, 0.95) 100%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.landing-page .lg-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(760px, 80%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+}
+
+.landing-page .figma-footer-container {
+  justify-content: center;
+  text-align: center;
+  letter-spacing: 0.08em;
+  color: #7c848c;
+}
+
+/* --------------------------------------------------------------------------
+   12. Glass 2.0 surface system
+   --------------------------------------------------------------------------
+   Sits after the section rules above and before motion/responsive, so it
+   upgrades every surface without touching layout, transforms or breakpoints.
+   Note: the edge ring uses ::before on each host. If styles.css or index.css
+   already use ::before on one of these, tell me and I'll move the ring.
+   -------------------------------------------------------------------------- */
+
+/* 12a. Gradient edge ring — a 1px masked gradient that reads as a glass rim.
+   --lg-glow (0 → 1 on hover) adds a bright spot that follows the pointer. */
+.landing-page :is(.header-container, .hero-filter-bar, .car-card, .process-copy, .process-card, .testimonial-card, .lg-sell-panel) {
+  position: relative;
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card,
+    .landing-page .lg-sell-panel)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      radial-gradient(260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, calc(0.9 * var(--lg-glow))) 0%,
+        rgba(255, 255, 255, 0) 62%),
+      var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* With the ring doing the edge work, the CSS border drops to a faint outer
+     hairline: two edges one pixel apart is what sells the glass thickness. */
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card,
+.landing-page .lg-sell-panel) {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Sell panel: a conic light travels the rim on hover. */
+  .landing-page .lg-sell-panel::before {
+    background:
+      conic-gradient(from var(--lg-angle),
+        transparent 0deg,
+        transparent 250deg,
+        rgba(255, 255, 255, 0.95) 295deg,
+        rgba(255, 255, 255, 0.9) 332deg,
+        transparent 360deg),
+      var(--lg-edge);
+  }
+
+  .landing-page .lg-sell-panel::before {
+    animation: lg-spin 14s linear infinite;
+  }
+
+  .landing-page .lg-sell-panel:hover::before {
+    animation-duration: 5s;
+  }
+}
+
+@keyframes lg-spin {
+  to { --lg-angle: 360deg; }
+}
+
+/* 12b. Surfaces — sheen + chromatic pools + bevel + saturated backdrop. */
+.landing-page .header-container {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(145deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 40%,
+      rgba(255, 255, 255, 0.025) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: height 0.5s var(--lg-ease), background 0.4s ease, box-shadow 0.4s ease, --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .header-container:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.landing-page .hero-filter-bar {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(70% 140% at 0% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(145deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 1),
+    0 0 80px -48px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+  transition: box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .hero-filter-bar:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.landing-page .filter-dropdown-trigger {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -8px 14px -10px rgba(0, 0, 0, 0.5);
+}
+
+.landing-page .filter-dropdown-menu {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(160deg, rgba(34, 38, 46, 0.9) 0%, rgba(14, 16, 20, 0.94) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1), var(--lg-highlight);
+  z-index: 1000;
+}
+
+.landing-page .custom-filter-dropdown {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-page .custom-filter-dropdown.is-open {
+  z-index: 100;
+}
+
+/* Compact dropdown menu so it doesn't sprawl over the content below. */
+.landing-page .filter-dropdown-menu {
+  max-height: 220px;
+  padding: 4px;
+}
+
+.landing-page .filter-dropdown-item {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* Glass backdrop shown while a dropdown is open. */
+.filter-dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(8, 9, 11, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--lg-ease);
+}
+
+body.filter-open .filter-dropdown-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Push the brand strip down while a dropdown is open so the menu
+   doesn't overlap the car-brand tags. */
+body.filter-open .brand-strip-section {
+  margin-top: 230px;
+  transition: margin-top 0.25s var(--lg-ease);
+}
+
+.brand-strip-section {
+  transition: margin-top 0.25s var(--lg-ease);
+}
+
+/* Cards */
+.landing-page .car-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 60% at 100% 100%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(12, 13, 16, 0.5) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
+  backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), border-color 0.35s ease,
+    box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .car-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 48px 80px -36px rgba(0, 0, 0, 1),
+    0 0 70px -22px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+}
+
+.landing-page .process-copy {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(80% 70% at 100% 100%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--lg-glass-tint);
+  transition: box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .process-copy:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.landing-page .process-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 60%, rgba(12, 13, 16, 0.4));
+  -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), border-color 0.3s ease,
+    box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .process-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 34px 60px -30px rgba(0, 0, 0, 1),
+    0 0 60px -22px rgba(255, 255, 255, 0.38),
+    var(--lg-highlight);
+}
+
+.landing-page .testimonial-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 20, 24, 0.35) 55%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
+  box-shadow: 0 34px 64px -36px rgba(0, 0, 0, 1), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), box-shadow 0.5s var(--lg-ease),
+    border-color 0.35s ease, --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .testimonial-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 46px 80px -36px rgba(0, 0, 0, 1),
+    0 0 70px -24px rgba(255, 255, 255, 0.28),
+    var(--lg-highlight);
+}
+
+.landing-page .lg-sell-panel {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(90% 140% at 100% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(80% 120% at 0% 100%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(60% 80% at 50% 50%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, 1),
+    0 0 120px -60px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+  transition: box-shadow 0.6s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.landing-page .lg-sell-panel:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+/* Hero fact stack — same sheen and bevel as every other surface. */
+.lg-hero-card--main {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-glass-tint);
+}
+
+.lg-hero-card--float-a {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--lg-glass-tint);
+}
+
+.lg-hero-card--float-b {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 120% at 100% 100%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 62%),
+    var(--lg-glass-tint);
+}
+
+/* Chromatic fringe on the hero metric: a hint of dispersion, not a glitch. */
+.lg-card-metric {
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.4),
+    -1px 0 0 rgba(255, 130, 190, 0.28),
+    1px 0 0 rgba(120, 220, 255, 0.32);
+}
+
+/* 12c. Chips — small pieces of glass share one recipe. */
+.landing-page :is(.brand-tag,
+  .section-link,
+  .featured-section .section-subtitle-tag,
+  .testimonials-header .section-subtitle-tag,
+  .lg-sell-badge,
+  .handover-badge) {
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+  backdrop-filter: var(--lg-blur-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -6px 10px -8px rgba(255, 255, 255, 0.24),
+    0 8px 20px -14px rgba(0, 0, 0, 0.8);
+}
+
+.landing-page .brand-tag:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -6px 10px -8px rgba(255, 255, 255, 0.34),
+    0 14px 28px -14px rgba(255, 255, 255, 0.3);
+}
+
+/* 12d. Buttons — metallic primary gets a cool under-glow; ghost gets bevel. */
+.landing-page .btn-browse,
+.landing-page .sell-cta-btn,
+.landing-page .btn-search-inventory {
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    0 0 44px -14px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.landing-page .btn-dashboard {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -8px 16px -10px rgba(255, 255, 255, 0.28),
+    0 16px 34px -22px #000;
+}
+
+.landing-page .btn-browse:active,
+.landing-page .btn-dashboard:active,
+.landing-page .sell-cta-btn:active,
+.landing-page .btn-search-inventory:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.12s;
+}
+
+/* 12e. Focus — a cool glass ring, visible on every surface. */
+.landing-page :is(a, button, [role="button"], input, select, summary, .filter-dropdown-trigger):focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   13. Motion primitives (gated by .lg-js)
+   -------------------------------------------------------------------------- */
+.lg-js .lg-rise {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 1s var(--lg-ease), transform 1s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 90ms);
+  will-change: opacity, transform;
+}
+
+.lg-js .lg-rise.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lg-js .lg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition: opacity 0.9s var(--lg-ease), transform 0.9s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 80ms);
+}
+
+.lg-js .lg-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-js .lg-rise,
+  .lg-js .lg-reveal,
+  .lg-js .lg-rise.is-in,
+  .lg-js .lg-reveal.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lg-orb,
+  .lg-hero-card,
+  .lg-scroll-cue-line::after {
+    animation: none !important;
+  }
+
+  .landing-page .car-card:hover,
+  .landing-page .process-card:hover,
+  .landing-page .testimonial-card:hover,
+  .landing-page .btn-browse:hover,
+  .landing-page .btn-dashboard:hover,
+  .landing-page .sell-cta-btn:hover {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .lg-hero-card--main {
+    width: min(300px, 100%);
+  }
+
+  .lg-hero-card--float-a {
+    width: min(220px, 82%);
+  }
+
+  .lg-hero-card--float-b {
+    width: min(240px, 86%);
+  }
+
+  .landing-page .hero-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-page .hero-filter-bar .btn-search-inventory {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .lg-hero-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .lg-hero-stack {
+    display: none;
+  }
+
+  .lg-hero-halo {
+    display: none;
+  }
+
+  .landing-page .hero-content {
+    max-width: 720px;
+  }
+
+  .landing-page .hero-section {
+    min-height: 0;
+    padding-top: 72px;
+    padding-bottom: 40px;
+  }
+
+  .landing-page .process-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-page .process-copy {
+    padding: 36px 32px;
+  }
+
+  .landing-page .process-card:nth-child(2),
+  .landing-page .process-card:nth-child(4) {
+    transform: none;
+  }
+
+  .landing-page .process-card:nth-child(2):hover,
+  .landing-page .process-card:nth-child(4):hover {
+    transform: translateY(-4px);
+  }
+
+  .landing-page .lg-sell-panel {
+    padding: 48px 40px;
+  }
+
+  .landing-page .testimonials-grid {
+    grid-template-columns: 1fr;
+    max-width: 620px;
+  }
+
+  .landing-page .testimonial-card {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 900px) {
+  .lg-nav-toggle {
+    display: inline-flex;
+  }
+
+  .landing-page .site-nav {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 8px;
+    right: 8px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(22, 24, 29, 0.985) 0%, rgba(11, 12, 16, 0.985) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 1);
+  }
+
+  .landing-page .site-nav.nav-open {
+    display: flex;
+  }
+
+  .landing-page .site-nav a {
+    padding: 13px 16px;
+    border-radius: 14px;
+  }
+
+  .landing-page .site-nav a.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-page .site-header {
+    padding: 12px 14px 0;
+  }
+
+  .landing-page .header-container {
+    height: 60px;
+    padding: 0 8px 0 16px;
+  }
+
+  .landing-page .brand-name {
+    font-size: 18px;
+  }
+
+  .landing-page .btn-pill-auth {
+    height: 38px;
+    padding-left: 14px;
+  }
+
+  .landing-page .btn-pill-auth-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .landing-page .btn-pill-auth-text {
+    font-size: 13px;
+  }
+
+  .landing-page .hero-section {
+    padding-top: 52px;
+  }
+
+  .landing-page .hero-title {
+    font-size: clamp(36px, 9.6vw, 52px);
+  }
+
+  .landing-page .hero-description {
+    font-size: 15px;
+  }
+
+  .landing-page .hero-buttons {
+    flex-wrap: wrap;
+  }
+
+  .lg-scroll-cue {
+    display: none;
+  }
+
+  .landing-page .featured-section {
+    padding-top: 76px;
+    padding-bottom: 76px;
+  }
+
+  .landing-page .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .landing-page .section-title {
+    font-size: 40px;
+  }
+
+  .landing-page .process-section {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .landing-page .process-copy {
+    padding: 30px 24px;
+  }
+
+  .landing-page .lg-sell-panel {
+    padding: 36px 22px;
+    border-radius: 26px;
+  }
+
+  .lg-sell-badge {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .landing-page .sell-cta {
+    padding-bottom: 80px;
+  }
+
+  .landing-page .testimonials-header .section-title {
+    font-size: 36px;
+    line-height: 1.1;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-page .hero-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-page .hero-filter-bar .btn-search-inventory {
+    grid-column: span 1;
+  }
+
+  .landing-page .hero-filter-bar {
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .landing-page .brand-strip-container {
+    justify-content: flex-start;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .landing-page .testimonial-card {
+    min-height: 320px;
+  }
+}
+/* --------------------------------------------------------------------------
+   15. Fluid layer
+   --------------------------------------------------------------------------
+   Everything here is about flow: counter-rotating colour behind the glass,
+   light that travels every rim on hover, and a slow sheen that glides across
+   the hero cards. All of it is transform / registered-property driven.
+   -------------------------------------------------------------------------- */
+.lg-ambient::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.09) 60deg,
+      rgba(156, 240, 209, 0) 130deg,
+      rgba(255, 255, 255, 0.07) 200deg,
+      rgba(255, 255, 255, 0) 270deg,
+      rgba(255, 255, 255, 0.06) 320deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: lg-aurora-rev 56s linear infinite;
+}
+
+@keyframes lg-aurora-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes lg-sheen {
+  0%, 55% { --lg-sheen: -40%; }
+  100% { --lg-sheen: 140%; }
+}
+
+/* Hero cards: float + a sheen that glides across on its own. */
+.lg-hero-card--main {
+  animation: lg-float-main 9s ease-in-out infinite, lg-sheen 8s ease-in-out infinite;
+}
+
+.lg-hero-card--float-a {
+  animation: lg-float-a 7.5s ease-in-out infinite, lg-sheen 9s ease-in-out -3s infinite;
+}
+
+.lg-hero-card--float-b {
+  animation: lg-float-b 8.5s ease-in-out infinite, lg-sheen 10s ease-in-out -6s infinite;
+}
+
+/* Edge light flows around any rim on hover. */
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card)::before {
+    background:
+      conic-gradient(from var(--lg-angle),
+        transparent 0deg,
+        transparent 250deg,
+        rgba(143, 216, 255, calc(0.95 * var(--lg-glow))) 296deg,
+        rgba(255, 158, 199, calc(0.7 * var(--lg-glow))) 322deg,
+        rgba(255, 207, 154, calc(0.85 * var(--lg-glow))) 340deg,
+        transparent 360deg),
+      radial-gradient(260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, calc(0.9 * var(--lg-glow))) 0%,
+        rgba(255, 255, 255, 0) 62%),
+      var(--lg-edge);
+  }
+
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card):hover::before {
+    animation: lg-spin 6s linear infinite;
+  }
+}
+
+/* Smooth, liquid state changes on interactive glass. */
+.landing-page .site-nav a,
+.landing-page .filter-dropdown-trigger,
+.landing-page .btn-card-details {
+  transition-timing-function: var(--lg-ease);
+  transition-duration: 0.45s;
+}
+
+/* --------------------------------------------------------------------------
+   16. Button choreography
+   --------------------------------------------------------------------------
+   Every button gets a hover that feels alive, not just a lift:
+   - primary (metal): a liquid highlight flows across the surface, the cool
+     under-glow breathes, and a cursor-position light blooms on top.
+   - ghost (glass): a conic rim of colour spins around the edge.
+   - details: the white fill rises like liquid from the bottom.
+   - icons spring sideways; the search icon tilts; the avatar chip leans in.
+   Optional: set --lg-bx / --lg-by on a button from pointermove and the bloom
+   follows the cursor (see the snippet in the notes). Without JS it blooms from
+   the top centre.
+   -------------------------------------------------------------------------- */
+
+/* Primary buttons — flowing metal + cursor bloom + breathing under-glow. */
+.landing-page .btn-browse,
+.landing-page .sell-cta-btn,
+.landing-page .btn-search-inventory {
+  background:
+    radial-gradient(110px circle at var(--lg-bx, 50%) var(--lg-by, 0%),
+      rgba(143, 216, 255, calc(0.55 * var(--lg-glow))) 0%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(105deg, #ffffff 0%, #e3e6ea 24%, #ffffff 40%, #cfd2d6 68%, #ffffff 100%);
+  background-size: auto, 260% 100%;
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0 0, 14% 50%;
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.45s var(--lg-ease),
+    --lg-glow 0.5s ease, letter-spacing 0.4s var(--lg-ease);
+}
+
+.landing-page .btn-browse:hover,
+.landing-page .sell-cta-btn:hover,
+.landing-page .btn-search-inventory:hover {
+  --lg-glow: 1;
+  letter-spacing: 0.012em;
+  animation: lg-metal 2.8s linear infinite, lg-underglow 2.2s ease-in-out infinite;
+}
+
+@keyframes lg-metal {
+  from { background-position: 0 0, 0% 50%; }
+  to { background-position: 0 0, 160% 50%; }
+}
+
+@keyframes lg-underglow {
+
+  0%,
+  100% {
+    box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+      0 0 44px -14px rgba(255, 255, 255, 0.4),
+      inset 0 1px 0 #ffffff,
+      inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  50% {
+    box-shadow: 0 20px 44px -14px rgba(255, 255, 255, 0.62),
+      0 0 70px -8px rgba(255, 255, 255, 0.7),
+      inset 0 1px 0 #ffffff,
+      inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Ghost glass button — cursor bloom + a spinning conic rim. */
+.landing-page .btn-dashboard {
+  background:
+    radial-gradient(120px circle at var(--lg-bx, 50%) var(--lg-by, 0%),
+      rgba(255, 255, 255, calc(0.3 * var(--lg-glow))) 0%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.45s var(--lg-ease), --lg-glow 0.5s ease;
+}
+
+.landing-page .btn-dashboard:hover {
+  --lg-glow: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -8px 16px -10px rgba(255, 255, 255, 0.4),
+    0 18px 40px -20px rgba(255, 255, 255, 0.45);
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .landing-page .btn-dashboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--lg-angle),
+        rgba(255, 255, 255, 0.2) 0deg,
+        rgba(255, 255, 255, 0.2) 230deg,
+        #8fd8ff 285deg,
+        #b7a8ff 315deg,
+        #ff9ec7 338deg,
+        #ffcf9a 352deg,
+        rgba(255, 255, 255, 0.2) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+  }
+
+  .landing-page .btn-dashboard:hover::before {
+    opacity: 1;
+    animation: lg-spin 2.4s linear infinite;
+  }
+}
+
+/* Details button — the fill rises like liquid, text flips on cue. */
+.landing-page .btn-card-details {
+  background:
+    radial-gradient(ellipse 150% 130% at 50% 100%, #ffffff 0 99%, transparent 100%) no-repeat 50% 100% / 100% 0%,
+    rgba(255, 255, 255, 0.04);
+  transition: background-size 0.65s var(--lg-ease), color 0.3s ease 0.12s,
+    border-color 0.3s ease, transform 0.55s var(--lg-spring), letter-spacing 0.4s var(--lg-ease);
+}
+
+.landing-page .btn-card-details:hover {
+  background:
+    radial-gradient(ellipse 150% 130% at 50% 100%, #ffffff 0 99%, transparent 100%) no-repeat 50% 100% / 100% 100%,
+    rgba(255, 255, 255, 0.04);
+  border-color: #ffffff;
+  color: #0b0c0e;
+  transform: translateY(-2px);
+  letter-spacing: 0.02em;
+}
+
+/* Icons — spring sideways; the search glyph tilts. */
+.landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details) .material-symbols-outlined {
+  transition: transform 0.55s var(--lg-spring);
+}
+
+.landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .section-link, .btn-card-details):hover .material-symbols-outlined {
+  transform: translateX(5px);
+}
+
+.landing-page .btn-search-inventory:hover .material-symbols-outlined {
+  transform: scale(1.18) rotate(-12deg);
+}
+
+/* Account pill — the icon chip leans in and glows. */
+.landing-page .btn-pill-auth {
+  transition: transform 0.5s var(--lg-spring), box-shadow 0.4s var(--lg-ease);
+}
+
+.landing-page .btn-pill-auth-icon {
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.4s ease;
+}
+
+.landing-page .btn-pill-auth:hover .btn-pill-auth-icon {
+  transform: translateX(2px) scale(1.12);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+}
+
+/* Nav — links lift with a soft cool glow; mobile toggle springs. */
+.landing-page .site-nav a {
+  transition: color 0.3s ease, background 0.3s ease,
+    transform 0.5s var(--lg-spring), text-shadow 0.3s ease;
+}
+
+.landing-page .site-nav a:not(.active):hover {
+  transform: translateY(-1px);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+}
+
+.lg-nav-toggle {
+  transition: transform 0.5s var(--lg-spring), border-color 0.3s ease, background 0.3s ease;
+}
+
+.lg-nav-toggle:hover {
+  transform: scale(1.08);
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Chips — spring lift on the brand tags and section links. */
+.landing-page .brand-tag {
+  transition: transform 0.55s var(--lg-spring), border-color 0.3s ease,
+    background 0.3s ease, box-shadow 0.4s ease;
+}
+
+.landing-page .brand-tag:hover {
+  transform: translateY(-4px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .landing-page .btn-browse:hover,
+  .landing-page .sell-cta-btn:hover,
+  .landing-page .btn-search-inventory:hover,
+  .landing-page .btn-dashboard:hover::before {
+    animation: none !important;
+  }
+
+  .landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details, .btn-pill-auth, .site-nav a, .brand-tag):hover,
+  .landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details):hover .material-symbols-outlined,
+  .landing-page .btn-pill-auth:hover .btn-pill-auth-icon,
+  .lg-nav-toggle:hover {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Accessibility & fallbacks
+   --------------------------------------------------------------------------
+   Placed last so these win over every surface rule above.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+  .lg-ambient::before,
+  .lg-ambient::after,
+  .lg-hero-card--main,
+  .lg-hero-card--float-a,
+  .lg-hero-card--float-b,
+  .landing-page .lg-sell-panel::before,
+  :is(.lg-glass, .landing-page .car-card, .landing-page .process-card):hover::before {
+    animation: none !important;
+  }
+}
+
+/* No backdrop-filter support: swap translucent glass for solid surfaces. */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card,
+    .landing-page .testimonial-card,
+    .landing-page .lg-sell-panel,
+    .lg-hero-card--main,
+    .lg-hero-card--float-a,
+    .lg-hero-card--float-b) {
+    background: #14161a;
+  }
+}
+
+/* Reduced transparency / more contrast: solid surfaces, crisp edges. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .landing-page {
+    --lg-edge: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
+    --lg-muted: #c9cfd6;
+    --lg-dim: #a3aab1;
+  }
+
+  :is(.lg-glass,
+    .landing-page .header-container,
+    .landing-page .hero-filter-bar,
+    .landing-page .car-card,
+    .landing-page .process-copy,
+    .landing-page .process-card,
+    .landing-page .testimonial-card,
+    .landing-page .lg-sell-panel,
+    .lg-hero-card--main,
+    .lg-hero-card--float-a,
+    .lg-hero-card--float-b,
+    .landing-page .filter-dropdown-menu,
+    .landing-page .btn-dashboard,
+    .landing-page .lg-footer) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #14161a;
+  }
+
+  :is(.landing-page .brand-tag,
+    .landing-page .section-link,
+    .landing-page .lg-sell-badge,
+    .landing-page .handover-badge) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #1b1e23;
+  }
+
+  .lg-spotlight::after {
+    mix-blend-mode: normal;
+  }
+}

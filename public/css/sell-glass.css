@@ -1,0 +1,1332 @@
+/* ==========================================================================
+   KaBuyo — Sell Your Car · "Consignment Dossier"
+   ==========================================================================
+   Loaded AFTER glass-core.css. This file is presentation only: it never
+   touches layout-critical rules from sell.css, it layers the shared glass
+   language (tint + edge + bevel + ambient) on top of the existing page and
+   re-groups the form into a numbered, progressive dossier.
+
+   Structure it assumes (see sell.html):
+     .sell-hero > .sell-hero-copy + .sell-process
+     .sell-shell > .sell-rail + .sell-shell-main > #sell-form
+     #sell-form > .sell-section (×4) > .sell-subblock (vehicle only)
+
+   Deliberately NOT a shared View Transition element: the nav bar stays put.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Page frame
+   -------------------------------------------------------------------------- */
+.sell-hero,
+.sell-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero — copy left, process card right
+   -------------------------------------------------------------------------- */
+.sell-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 48px;
+  align-items: start;
+  padding: 48px 16px 36px;
+}
+
+.sell-hero-copy {
+  min-width: 0;
+}
+
+.sell-hero-eyebrow,
+.sell-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c3cad1;
+  margin: 0 0 20px;
+}
+
+.sell-hero-eyebrow .ph {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.sell-hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  color: #f7f9fa;
+  margin: 0 0 16px;
+}
+
+.sell-hero-sub {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: #aeb5bd;
+  max-width: 54ch;
+  margin: 0 0 24px;
+}
+
+.sell-hero-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.sell-hero-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #b3bac1;
+}
+
+.sell-hero-meta .ph {
+  font-size: 15px;
+  color: #e6eaee;
+}
+
+/* Process card ------------------------------------------------------------ */
+.sell-process {
+  border-radius: var(--lg-radius-lg);
+  padding: 24px 24px 26px;
+  box-shadow: 0 40px 80px -48px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+}
+
+.sell-process-eyebrow {
+  margin: 0 0 18px;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #aab2ba;
+}
+
+.sell-process .sell-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sell-process .sell-step-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 0 0 22px;
+}
+
+.sell-process .sell-step-card:last-child {
+  padding-bottom: 0;
+}
+
+/* Vertical connector between the numbered badges. */
+.sell-process .sell-step-card:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 50px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.03));
+  pointer-events: none;
+}
+
+.sell-process .sell-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #f2f4f6;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.sell-process .sell-step-card strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f4f6f8;
+  margin: 2px 0 4px;
+}
+
+.sell-process .sell-step-card p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #b3bac1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Section intro
+   -------------------------------------------------------------------------- */
+.sell-intro {
+  max-width: 1152px;
+  margin: 0 auto 22px;
+}
+
+.sell-title {
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #f7f9fa;
+  margin: 0 0 8px;
+}
+
+.sell-subtitle {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b3bac1;
+  max-width: 62ch;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Shell — sticky progress rail + column of dossier cards
+   -------------------------------------------------------------------------- */
+.sell-shell {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.sell-shell-main {
+  min-width: 0;
+}
+
+.sell-rail {
+  position: sticky;
+  top: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sell-rail-card {
+  border-radius: var(--lg-radius-md);
+  padding: 18px 16px 20px;
+  box-shadow: 0 26px 54px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+}
+
+.sell-rail-eyebrow {
+  margin: 0 0 12px;
+  padding-left: 10px;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a2aab2;
+}
+
+.sell-rail-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sell-rail-steps a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #b3bac1;
+  transition: background 0.3s var(--lg-ease), border-color 0.3s ease, color 0.3s ease;
+}
+
+.sell-rail-steps a:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef1f3;
+}
+
+.sell-rail-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #c5ccd3;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.sell-rail-steps a.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sell-rail-steps a.is-active .sell-rail-num {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+.sell-rail-steps a.is-done {
+  color: #c5ccd3;
+}
+
+.sell-rail-steps a.is-done .sell-rail-num {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.sell-rail-needs {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  display: grid;
+  gap: 11px;
+}
+
+.sell-rail-needs li {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b6bdc4;
+}
+
+.sell-rail-needs .ph {
+  font-size: 15px;
+  color: #dfe3e7;
+  margin-top: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   5. The form becomes a transparent shell holding glass cards
+   -------------------------------------------------------------------------- */
+#sell-form.sell-widget {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#sell-form .sell-section {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 28px 30px 30px;
+  border: 1px solid var(--lg-glass-edge);
+  border-radius: var(--lg-radius-lg);
+  background:
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: 0 40px 84px -48px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  scroll-margin-top: 120px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+#sell-form .sell-section::before {
+  content: "";
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  pointer-events: none;
+}
+
+#sell-form .sell-section:last-of-type {
+  margin-bottom: 0;
+}
+
+/* Dossier "Edit" jumps back to a block: light the target card. */
+#sell-form .sell-section.is-highlight {
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08), 0 40px 84px -48px rgba(0, 0, 0, 0.95);
+}
+
+/* Section head ------------------------------------------------------------ */
+#sell-form .sell-section-head {
+  margin: 0 0 22px;
+}
+
+#sell-form .sell-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c3cad1;
+}
+
+#sell-form .sell-section-head h3 {
+  font-family: var(--font-label);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #f7f9fa;
+  margin: 0 0 8px;
+}
+
+#sell-form .sell-section-head p {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b3bac1;
+}
+
+/* Sub-blocks -------------------------------------------------------------- */
+.sell-subblock {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-margin-top: 130px;
+}
+
+#sell-form .sell-subblock:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sell-subblock-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #aab2ba;
+}
+
+.sell-subblock-title .ph {
+  font-size: 14px;
+  color: #d5dade;
+}
+
+/* Pricing tile: the one number people actually came for. */
+.sell-subblock--price {
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.sell-subblock--price.is-highlight {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   6. Fields — glass insets
+   -------------------------------------------------------------------------- */
+#sell-form .sell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0 0 16px;
+}
+
+#sell-form .sell-grid:last-child {
+  margin-bottom: 0;
+}
+
+#sell-form .sell-grid .field,
+#sell-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+}
+
+#sell-form .form-label {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+  transition: color 0.25s ease;
+}
+
+#sell-form .field:focus-within .form-label {
+  color: #e9edf0;
+}
+
+#sell-form .field-other {
+  margin-top: 2px;
+}
+
+#sell-form .auth-input-dark {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f3f5f7;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#sell-form .auth-input-dark:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+#sell-form .auth-input-dark:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.34);
+  background-color: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+#sell-form .auth-input-dark::placeholder {
+  color: #9aa2aa;
+}
+
+#sell-form .auth-input-dark:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+#sell-form .auth-input-dark.has-error {
+  border-color: rgba(248, 113, 113, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 3px rgba(248, 113, 113, 0.1);
+}
+
+#sell-form textarea.auth-input-dark {
+  height: auto;
+  min-height: 96px;
+  padding: 12px 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+#sell-form select.auth-input-dark {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%23c9d0d6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 12px 8px;
+}
+
+#sell-form option {
+  background-color: #14161a;
+  color: #f3f5f7;
+}
+
+/* Price field ------------------------------------------------------------- */
+.sell-price-input {
+  position: relative;
+}
+
+.sell-price-prefix {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #c9d0d6;
+  pointer-events: none;
+}
+
+#sell-form .sell-price-input .auth-input-dark {
+  padding-left: 34px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+#sell-form .sell-note {
+  margin: 12px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a2aab2;
+}
+
+/* --------------------------------------------------------------------------
+   7. Step 02 — photos
+   -------------------------------------------------------------------------- */
+#sell-form .photo-card {
+  padding: 22px 22px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.photo-card-head h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #f4f6f8;
+}
+
+.photo-card-head h4 .ph {
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.photo-card-head p {
+  margin: 0 0 16px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #b3bac1;
+}
+
+#sell-form .photo-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.photo-progress-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b3bac1;
+}
+
+.photo-progress-label .ph {
+  font-size: 14px;
+  color: #dfe3e7;
+}
+
+#sell-form .photo-progress-count {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #b3bac1;
+  white-space: nowrap;
+}
+
+#sell-form .photo-progress-count strong {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+#sell-form .angle-guide {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+#sell-form .angle-guide-head h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0f3f5;
+}
+
+#sell-form .angle-guide-head p {
+  margin: 0 0 16px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #aab2ba;
+}
+
+/* Diagram first, then the ten upload chips in two columns: the checklist is
+   the action, the diagram is reference. Stacking keeps every title on one
+   line inside the narrower dossier column. */
+#sell-form .angle-guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+#sell-form .angle-guide-stage {
+  max-width: 300px;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+
+#sell-form .angle-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+
+#sell-form .angle-shot {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+#sell-form .angle-shot:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+#sell-form .angle-shot-title {
+  font-size: 12px;
+  color: #c9d0d6;
+}
+
+#sell-form .angle-shot.has-photo {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Marker → row highlight (sell.js adds .is-target for 1.2s). */
+#sell-form .angle-shot.is-target {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+#sell-form .angle-shot-thumb {
+  width: 24px;
+  height: 24px;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+#sell-form .angle-add {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #d4d4d4;
+}
+
+#sell-form .photo-note {
+  margin: 12px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a2aab2;
+}
+
+/* --------------------------------------------------------------------------
+   8. Step 04 — dossier, consent, actions
+   -------------------------------------------------------------------------- */
+#sell-form .dossier {
+  margin: 0 0 22px;
+  padding: 22px 22px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+}
+
+#sell-form .dossier-head {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+#sell-form .dossier-eyebrow {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #aab2ba;
+}
+
+#sell-form .dossier-ref {
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #aab2ba;
+}
+
+#sell-form .dossier-ref strong {
+  color: #ffffff;
+}
+
+#sell-form .dossier-status {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dfe3e7;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#sell-form .dossier-status.is-ready {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+#sell-form .dossier-section {
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+#sell-form .dossier-section:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+#sell-form .dossier-section-head {
+  margin-bottom: 10px;
+}
+
+#sell-form .dossier-section-head h4 {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9c0c7;
+}
+
+#sell-form .dossier-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #eaeef1;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+#sell-form .dossier-edit:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.26);
+  opacity: 1;
+}
+
+#sell-form .dossier-edit-icon {
+  width: 10px;
+  height: 10px;
+}
+
+#sell-form .dossier-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+  padding-bottom: 14px;
+  margin: 0;
+}
+
+#sell-form .dossier-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+#sell-form .dossier-row dt {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a2aab2;
+}
+
+#sell-form .dossier-row dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #eef1f3;
+  word-break: break-word;
+}
+
+#sell-form .dossier-thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+#sell-form .dossier-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+#sell-form .dossier-thumb.is-missing {
+  background: rgba(255, 255, 255, 0.02);
+  color: #a2aab2;
+}
+
+/* Consent ----------------------------------------------------------------- */
+#sell-form .sell-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #b6bdc4;
+}
+
+#sell-form .sell-consent input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #ffffff;
+  flex-shrink: 0;
+}
+
+#sell-form .missing-list {
+  padding: 11px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+/* Actions ----------------------------------------------------------------- */
+#sell-form .sell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+#sell-form .sell-actions .btn-auth-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 18px 36px -20px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+#sell-form .sell-actions .btn-auth-white .ph {
+  font-size: 15px;
+  color: #0b0c0e;
+}
+
+#sell-form .sell-actions .btn-auth-white:disabled {
+  box-shadow: none;
+}
+
+#sell-form .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef1f3;
+  font-family: var(--font-label);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--lg-ease);
+}
+
+#sell-form .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+#sell-form .btn-ghost .ph {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+#sell-form .draft-status {
+  margin: 10px 0 0;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #a2aab2;
+  min-height: 1em;
+}
+
+/* --------------------------------------------------------------------------
+   9. Success panel
+   -------------------------------------------------------------------------- */
+#sell-form .sell-success {
+  padding: 40px 24px 34px;
+  margin: 0;
+  border: 1px solid var(--lg-glass-edge);
+  border-radius: var(--lg-radius-lg);
+  background:
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: 0 40px 84px -48px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  text-align: center;
+}
+
+#sell-form .sell-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 20px 40px -22px rgba(0, 0, 0, 0.9);
+  color: #ffffff;
+}
+
+#sell-form .sell-success-icon .ph {
+  font-size: 34px;
+  color: #ffffff;
+}
+
+#sell-form .sell-success h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f7f9fa;
+}
+
+#sell-form .sell-success p {
+  margin: 0 auto 18px;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #b3bac1;
+}
+
+#sell-form .sell-success-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b3bac1;
+}
+
+#sell-form .sell-success-ref strong {
+  color: #ffffff;
+  letter-spacing: 0.06em;
+}
+
+#sell-form .sell-success-payout {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #b6bdc4;
+}
+
+#sell-form .sell-success-payout strong {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: #ffffff;
+}
+
+#sell-form .sell-success .sell-actions {
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   10. Footer
+   -------------------------------------------------------------------------- */
+.sell-footer {
+  padding: 26px var(--section-padding-x) 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.5) 0%, rgba(8, 9, 11, 0.9) 100%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.sell-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1152px;
+  margin: 0 auto;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #9aa2aa;
+}
+
+/* --------------------------------------------------------------------------
+   11. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .sell-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 36px 16px 28px;
+  }
+
+  .sell-process {
+    max-width: 560px;
+  }
+
+  .sell-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* Rail becomes a horizontal progress strip above the cards. */
+  .sell-rail {
+    position: static;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .sell-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sell-rail-card {
+    flex: 0 0 auto;
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .sell-rail-card--need,
+  .sell-rail-eyebrow {
+    display: none;
+  }
+
+  .sell-rail-steps {
+    display: flex;
+    gap: 4px;
+  }
+
+  .sell-rail-steps a {
+    grid-template-columns: auto auto;
+    padding: 7px 14px 7px 8px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  #sell-form .sell-section {
+    padding: 22px 18px 24px;
+    border-radius: 20px;
+  }
+
+  #sell-form .sell-section::before {
+    left: 18px;
+    right: 18px;
+  }
+
+  #sell-form .sell-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  #sell-form .angle-guide-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #sell-form .angle-guide-stage {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  #sell-form .dossier-rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #sell-form .sell-actions .btn-auth-white,
+  #sell-form .sell-actions .btn-ghost {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sell-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 520px) {
+  #sell-form .angle-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Reduced motion / no backdrop-filter / print
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #sell-form .sell-section,
+  #sell-form .auth-input-dark,
+  .sell-rail-steps a,
+  #sell-form .btn-ghost,
+  .sell-subblock--price {
+    transition: none !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  #sell-form .sell-section,
+  .sell-process,
+  .sell-rail-card,
+  .sell-footer {
+    background-color: #14161a;
+  }
+}
+
+@media print {
+  .sell-hero,
+  .sell-intro,
+  .sell-rail,
+  .sell-footer,
+  #sell-form .sell-section {
+    background: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

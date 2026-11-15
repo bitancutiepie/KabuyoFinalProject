@@ -45,7 +45,7 @@
       '<span class="spec-val">' + esc(car.transmissionLabel) + '</span></div>' +
       '</div>' +
       '<a href="car-details.html?carId=' + encodeURIComponent(car.id) +
-      '" class="btn-card-details" style="text-decoration: none;"><span>View Details</span></a>' +
+      '" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>' +
       '</article>';
   };
 

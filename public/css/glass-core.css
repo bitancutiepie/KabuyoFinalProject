@@ -1,3 +1,66 @@
+/* Button icon spacing + alignment (icon left, text right). */
+.landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .btn-card-details, .section-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-page :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .btn-card-details, .section-link) .ph {
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+/* Button icon color contrast: readable against each button's background. */
+.landing-page .btn-browse .ph,
+.landing-page .sell-cta-btn .ph,
+.landing-page .btn-search-inventory .ph,
+.landing-page .btn-card-details:hover .ph {
+  color: #0b0c0e;
+}
+
+.landing-page .btn-dashboard .ph,
+.landing-page .btn-card-details .ph,
+.landing-page .section-link .ph {
+  color: #e8ebee;
+}
+
+/* Phosphor icon glass styling — thin/light weights read as etched glass. */
+.lg-icon {
+  font-size: 1.1em;
+  color: var(--lg-muted);
+  transition: color 0.3s ease, filter 0.3s ease, transform 0.5s var(--lg-ease);
+}
+
+.lg-icon:hover {
+  color: var(--lg-ink);
+  filter: drop-shadow(0 0 8px #ffffff);
+  transform: scale(1.08);
+}
+
+/* Phosphor weight helpers for glass surfaces */
+.ph-thin { font-weight: 100; }
+.ph-light { font-weight: 300; }
+
+/* ==========================================================================
+   Registered properties — shared across all pages. */
+@property --lg-glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --lg-sheen {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -40%;
+}
+
+@property --lg-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 /* ==========================================================================
    KaBuyo — Glass core (shared chrome)
    ==========================================================================
@@ -17,24 +80,46 @@
   --lg-muted: #a8afb7;
   --lg-dim: #7b828a;
 
-  --lg-glass-tint: linear-gradient(145deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(255, 255, 255, 0.045) 38%,
-      rgba(255, 255, 255, 0.015) 62%,
-      rgba(255, 255, 255, 0.06) 100%);
-  --lg-glass-edge: rgba(255, 255, 255, 0.16);
-  --lg-glass-edge-strong: rgba(255, 255, 255, 0.28);
-  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
-  --lg-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
-    0 12px 28px -18px rgba(0, 0, 0, 0.8);
-  --lg-radius-lg: 28px;
-  --lg-radius-md: 20px;
-  --lg-blur: blur(22px) saturate(135%);
-  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --lg-cyan: #8fd8ff;
   --lg-violet: #b7a8ff;
   --lg-amber: #ffcf9a;
+  --lg-rose: #ff9ec7;
+  --lg-mint: #9cf0d1;
+
+  --lg-glass-tint: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      rgba(255, 255, 255, 0.015) 62%,
+      rgba(255, 255, 255, 0.07) 100%);
+
+  --lg-glass-edge: rgba(255, 255, 255, 0.16);
+  --lg-glass-edge-strong: rgba(255, 255, 255, 0.28);
+  --lg-edge: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.18) 20%,
+      rgba(255, 255, 255, 0.03) 48%,
+      rgba(255, 255, 255, 0.16) 76%,
+      rgba(255, 255, 255, 0.42) 100%);
+
+  --lg-bevel: inset 2px 2px 4px -2px rgba(255, 255, 255, 0.34),
+    inset -2px -3px 7px -3px rgba(255, 255, 255, 0.26),
+    inset 0 0 22px rgba(255, 255, 255, 0.02);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    var(--lg-bevel);
+
+  --lg-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    0 12px 28px -18px rgba(0, 0, 0, 0.8),
+    0 0 90px -52px rgba(255, 255, 255, 0.2);
+
+  --lg-radius-lg: 28px;
+  --lg-radius-md: 20px;
+
+  --lg-blur: blur(24px) saturate(170%) brightness(1.06);
+  --lg-blur-soft: blur(14px) saturate(155%) brightness(1.05);
+
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 /* --------------------------------------------------------------------------
@@ -70,9 +155,9 @@
   top: -18vw;
   right: -14vw;
   background: radial-gradient(circle at 50% 50%,
-      rgba(143, 216, 255, 0.16) 0%,
-      rgba(143, 216, 255, 0.06) 34%,
-      rgba(143, 216, 255, 0) 68%);
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.06) 34%,
+      rgba(255, 255, 255, 0) 68%);
   animation: lg-drift-a 24s ease-in-out infinite alternate;
 }
 
@@ -84,9 +169,9 @@
   top: 34%;
   left: -20vw;
   background: radial-gradient(circle at 50% 50%,
-      rgba(183, 168, 255, 0.13) 0%,
-      rgba(183, 168, 255, 0.05) 36%,
-      rgba(183, 168, 255, 0) 70%);
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      rgba(255, 255, 255, 0) 70%);
   animation: lg-drift-b 30s ease-in-out infinite alternate;
 }
 
@@ -98,9 +183,9 @@
   bottom: -16vw;
   right: 4vw;
   background: radial-gradient(circle at 50% 50%,
-      rgba(255, 207, 154, 0.10) 0%,
-      rgba(255, 207, 154, 0.04) 38%,
-      rgba(255, 207, 154, 0) 70%);
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(255, 255, 255, 0.04) 38%,
+      rgba(255, 255, 255, 0) 70%);
   animation: lg-drift-c 34s ease-in-out infinite alternate;
 }
 
@@ -433,7 +518,7 @@
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow: 0 48px 80px -36px rgba(0, 0, 0, 1),
     0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 0 60px -20px rgba(143, 216, 255, 0.22),
+    0 0 60px -20px rgba(255, 255, 255, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
@@ -665,5 +750,1032 @@
 
   .btn-pill-auth-text {
     font-size: 13px;
+  }
+}
+
+/* === Promoted from landing-glassv2.css (Glassmorphism 2.0) === */
+/* --------------------------------------------------------------------------
+   12. Glass 2.0 surface system
+   --------------------------------------------------------------------------
+   Sits after the section rules above and before motion/responsive, so it
+   upgrades every surface without touching layout, transforms or breakpoints.
+   Note: the edge ring uses ::before on each host. If styles.css or index.css
+   already use ::before on one of these, tell me and I'll move the ring.
+   -------------------------------------------------------------------------- */
+
+/* 12a. Gradient edge ring — a 1px masked gradient that reads as a glass rim.
+   --lg-glow (0 → 1 on hover) adds a bright spot that follows the pointer. */
+:is(.header-container, .hero-filter-bar, .car-card, .process-copy, .process-card, .testimonial-card, .lg-sell-panel) {
+  position: relative;
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card,
+    .lg-sell-panel)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      radial-gradient(260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, calc(0.9 * var(--lg-glow))) 0%,
+        rgba(255, 255, 255, 0) 62%),
+      var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* With the ring doing the edge work, the CSS border drops to a faint outer
+     hairline: two edges one pixel apart is what sells the glass thickness. */
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card,
+.lg-sell-panel) {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Sell panel: a conic light travels the rim on hover. */
+  .lg-sell-panel::before {
+    background:
+      conic-gradient(from var(--lg-angle),
+        transparent 0deg,
+        transparent 250deg,
+        rgba(255, 255, 255, 0.95) 295deg,
+        rgba(255, 255, 255, 0.9) 332deg,
+        transparent 360deg),
+      var(--lg-edge);
+  }
+
+  .lg-sell-panel::before {
+    animation: lg-spin 14s linear infinite;
+  }
+
+  .lg-sell-panel:hover::before {
+    animation-duration: 5s;
+  }
+}
+
+@keyframes lg-spin {
+  to { --lg-angle: 360deg; }
+}
+
+/* 12b. Surfaces — sheen + chromatic pools + bevel + saturated backdrop. */
+.header-container {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(145deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 40%,
+      rgba(255, 255, 255, 0.025) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: height 0.5s var(--lg-ease), background 0.4s ease, box-shadow 0.4s ease, --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.header-container:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.hero-filter-bar {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(70% 140% at 0% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(145deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 1),
+    0 0 80px -48px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+  transition: box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.hero-filter-bar:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.filter-dropdown-trigger {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -8px 14px -10px rgba(0, 0, 0, 0.5);
+}
+
+.filter-dropdown-menu {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(160deg, rgba(34, 38, 46, 0.9) 0%, rgba(14, 16, 20, 0.94) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1), var(--lg-highlight);
+  z-index: 1000;
+}
+
+.custom-filter-dropdown {
+  position: relative;
+  z-index: 1;
+}
+
+.custom-filter-dropdown.is-open {
+  z-index: 100;
+}
+
+/* Compact dropdown menu so it doesn't sprawl over the content below. */
+.filter-dropdown-menu {
+  max-height: 220px;
+  padding: 4px;
+}
+
+.filter-dropdown-item {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* Glass backdrop shown while a dropdown is open. */
+.filter-dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(8, 9, 11, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--lg-ease);
+}
+
+body.filter-open .filter-dropdown-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Push the brand strip down while a dropdown is open so the menu
+   doesn't overlap the car-brand tags. */
+body.filter-open .brand-strip-section {
+  margin-top: 230px;
+  transition: margin-top 0.25s var(--lg-ease);
+}
+
+.brand-strip-section {
+  transition: margin-top 0.25s var(--lg-ease);
+}
+
+/* Cards */
+.car-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 60% at 100% 100%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(12, 13, 16, 0.5) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
+  backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), border-color 0.35s ease,
+    box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.car-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 48px 80px -36px rgba(0, 0, 0, 1),
+    0 0 70px -22px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+}
+
+.process-copy {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(80% 70% at 100% 100%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--lg-glass-tint);
+  transition: box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.process-copy:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+.process-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 60%, rgba(12, 13, 16, 0.4));
+  -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), border-color 0.3s ease,
+    box-shadow 0.5s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.process-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 34px 60px -30px rgba(0, 0, 0, 1),
+    0 0 60px -22px rgba(255, 255, 255, 0.38),
+    var(--lg-highlight);
+}
+
+.testimonial-card {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 20, 24, 0.35) 55%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
+  box-shadow: 0 34px 64px -36px rgba(0, 0, 0, 1), var(--lg-highlight);
+  transition: transform 0.6s var(--lg-spring), box-shadow 0.5s var(--lg-ease),
+    border-color 0.35s ease, --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.testimonial-card:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+  box-shadow: 0 46px 80px -36px rgba(0, 0, 0, 1),
+    0 0 70px -24px rgba(255, 255, 255, 0.28),
+    var(--lg-highlight);
+}
+
+.lg-sell-panel {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(90% 140% at 100% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(80% 120% at 0% 100%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(60% 80% at 50% 50%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, 1),
+    0 0 120px -60px rgba(255, 255, 255, 0.3),
+    var(--lg-highlight);
+  transition: box-shadow 0.6s var(--lg-ease), --lg-glow 0.6s ease, --lg-sheen 1.4s var(--lg-ease);
+}
+
+.lg-sell-panel:hover {
+  --lg-glow: 1;
+  --lg-sheen: 140%;
+}
+
+/* Hero fact stack — same sheen and bevel as every other surface. */
+.lg-hero-card--main {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-glass-tint);
+}
+
+.lg-hero-card--float-a {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--lg-glass-tint);
+}
+
+.lg-hero-card--float-b {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    radial-gradient(120% 120% at 100% 100%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 62%),
+    var(--lg-glass-tint);
+}
+
+/* Chromatic fringe on the hero metric: a hint of dispersion, not a glitch. */
+.lg-card-metric {
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.4),
+    -1px 0 0 rgba(255, 130, 190, 0.28),
+    1px 0 0 rgba(120, 220, 255, 0.32);
+}
+
+/* 12c. Chips — small pieces of glass share one recipe. */
+:is(.brand-tag,
+  .section-link,
+  .featured-section .section-subtitle-tag,
+  .testimonials-header .section-subtitle-tag,
+  .lg-sell-badge,
+  .handover-badge) {
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+  backdrop-filter: var(--lg-blur-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -6px 10px -8px rgba(255, 255, 255, 0.24),
+    0 8px 20px -14px rgba(0, 0, 0, 0.8);
+}
+
+.brand-tag:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -6px 10px -8px rgba(255, 255, 255, 0.34),
+    0 14px 28px -14px rgba(255, 255, 255, 0.3);
+}
+
+/* 12d. Buttons — metallic primary gets a cool under-glow; ghost gets bevel. */
+.btn-browse,
+.sell-cta-btn,
+.btn-search-inventory {
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    0 0 44px -14px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.btn-dashboard {
+  background:
+    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -8px 16px -10px rgba(255, 255, 255, 0.28),
+    0 16px 34px -22px #000;
+}
+
+.btn-browse:active,
+.btn-dashboard:active,
+.sell-cta-btn:active,
+.btn-search-inventory:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.12s;
+}
+
+/* 12e. Focus — a cool glass ring, visible on every surface. */
+:is(a, button, [role="button"], input, select, summary, .filter-dropdown-trigger):focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   13. Motion primitives (gated by .lg-js)
+   -------------------------------------------------------------------------- */
+.lg-js .lg-rise {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 1s var(--lg-ease), transform 1s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 90ms);
+  will-change: opacity, transform;
+}
+
+.lg-js .lg-rise.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lg-js .lg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition: opacity 0.9s var(--lg-ease), transform 0.9s var(--lg-ease);
+  transition-delay: calc(var(--lg-i, 0) * 80ms);
+}
+
+.lg-js .lg-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-js .lg-rise,
+  .lg-js .lg-reveal,
+  .lg-js .lg-rise.is-in,
+  .lg-js .lg-reveal.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lg-orb,
+  .lg-hero-card,
+  .lg-scroll-cue-line::after {
+    animation: none !important;
+  }
+
+  .car-card:hover,
+  .process-card:hover,
+  .testimonial-card:hover,
+  .btn-browse:hover,
+  .btn-dashboard:hover,
+  .sell-cta-btn:hover {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .lg-hero-card--main {
+    width: min(300px, 100%);
+  }
+
+  .lg-hero-card--float-a {
+    width: min(220px, 82%);
+  }
+
+  .lg-hero-card--float-b {
+    width: min(240px, 86%);
+  }
+
+  .hero-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-filter-bar .btn-search-inventory {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .lg-hero-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .lg-hero-stack {
+    display: none;
+  }
+
+  .lg-hero-halo {
+    display: none;
+  }
+
+  .hero-content {
+    max-width: 720px;
+  }
+
+  .hero-section {
+    min-height: 0;
+    padding-top: 72px;
+    padding-bottom: 40px;
+  }
+
+  .process-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .process-copy {
+    padding: 36px 32px;
+  }
+
+  .process-card:nth-child(2),
+  .process-card:nth-child(4) {
+    transform: none;
+  }
+
+  .process-card:nth-child(2):hover,
+  .process-card:nth-child(4):hover {
+    transform: translateY(-4px);
+  }
+
+  .lg-sell-panel {
+    padding: 48px 40px;
+  }
+
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+    max-width: 620px;
+  }
+
+  .testimonial-card {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 900px) {
+  .lg-nav-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 8px;
+    right: 8px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(22, 24, 29, 0.985) 0%, rgba(11, 12, 16, 0.985) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 1);
+  }
+
+  .site-nav.nav-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    padding: 13px 16px;
+    border-radius: 14px;
+  }
+
+  .site-nav a.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    padding: 12px 14px 0;
+  }
+
+  .header-container {
+    height: 60px;
+    padding: 0 8px 0 16px;
+  }
+
+  .brand-name {
+    font-size: 18px;
+  }
+
+  .btn-pill-auth {
+    height: 38px;
+    padding-left: 14px;
+  }
+
+  .btn-pill-auth-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .btn-pill-auth-text {
+    font-size: 13px;
+  }
+
+  .hero-section {
+    padding-top: 52px;
+  }
+
+  .hero-title {
+    font-size: clamp(36px, 9.6vw, 52px);
+  }
+
+  .hero-description {
+    font-size: 15px;
+  }
+
+  .hero-buttons {
+    flex-wrap: wrap;
+  }
+
+  .lg-scroll-cue {
+    display: none;
+  }
+
+  .featured-section {
+    padding-top: 76px;
+    padding-bottom: 76px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .section-title {
+    font-size: 40px;
+  }
+
+  .process-section {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .process-copy {
+    padding: 30px 24px;
+  }
+
+  .lg-sell-panel {
+    padding: 36px 22px;
+    border-radius: 26px;
+  }
+
+  .lg-sell-badge {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .sell-cta {
+    padding-bottom: 80px;
+  }
+
+  .testimonials-header .section-title {
+    font-size: 36px;
+    line-height: 1.1;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-filter-bar .btn-search-inventory {
+    grid-column: span 1;
+  }
+
+  .hero-filter-bar {
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .brand-strip-container {
+    justify-content: flex-start;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .testimonial-card {
+    min-height: 320px;
+  }
+}
+/* --------------------------------------------------------------------------
+   15. Fluid layer
+   --------------------------------------------------------------------------
+   Everything here is about flow: counter-rotating colour behind the glass,
+   light that travels every rim on hover, and a slow sheen that glides across
+   the hero cards. All of it is transform / registered-property driven.
+   -------------------------------------------------------------------------- */
+.lg-ambient::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.09) 60deg,
+      rgba(156, 240, 209, 0) 130deg,
+      rgba(255, 255, 255, 0.07) 200deg,
+      rgba(255, 255, 255, 0) 270deg,
+      rgba(255, 255, 255, 0.06) 320deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: lg-aurora-rev 56s linear infinite;
+}
+
+@keyframes lg-aurora-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes lg-sheen {
+  0%, 55% { --lg-sheen: -40%; }
+  100% { --lg-sheen: 140%; }
+}
+
+/* Hero cards: float + a sheen that glides across on its own. */
+.lg-hero-card--main {
+  animation: lg-float-main 9s ease-in-out infinite, lg-sheen 8s ease-in-out infinite;
+}
+
+.lg-hero-card--float-a {
+  animation: lg-float-a 7.5s ease-in-out infinite, lg-sheen 9s ease-in-out -3s infinite;
+}
+
+.lg-hero-card--float-b {
+  animation: lg-float-b 8.5s ease-in-out infinite, lg-sheen 10s ease-in-out -6s infinite;
+}
+
+/* Edge light flows around any rim on hover. */
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card)::before {
+    background:
+      conic-gradient(from var(--lg-angle),
+        transparent 0deg,
+        transparent 250deg,
+        rgba(143, 216, 255, calc(0.95 * var(--lg-glow))) 296deg,
+        rgba(255, 158, 199, calc(0.7 * var(--lg-glow))) 322deg,
+        rgba(255, 207, 154, calc(0.85 * var(--lg-glow))) 340deg,
+        transparent 360deg),
+      radial-gradient(260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, calc(0.9 * var(--lg-glow))) 0%,
+        rgba(255, 255, 255, 0) 62%),
+      var(--lg-edge);
+  }
+
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card):hover::before {
+    animation: lg-spin 6s linear infinite;
+  }
+}
+
+/* Smooth, liquid state changes on interactive glass. */
+.site-nav a,
+.filter-dropdown-trigger,
+.btn-card-details {
+  transition-timing-function: var(--lg-ease);
+  transition-duration: 0.45s;
+}
+
+/* --------------------------------------------------------------------------
+   16. Button choreography
+   --------------------------------------------------------------------------
+   Every button gets a hover that feels alive, not just a lift:
+   - primary (metal): a liquid highlight flows across the surface, the cool
+     under-glow breathes, and a cursor-position light blooms on top.
+   - ghost (glass): a conic rim of colour spins around the edge.
+   - details: the white fill rises like liquid from the bottom.
+   - icons spring sideways; the search icon tilts; the avatar chip leans in.
+   Optional: set --lg-bx / --lg-by on a button from pointermove and the bloom
+   follows the cursor (see the snippet in the notes). Without JS it blooms from
+   the top centre.
+   -------------------------------------------------------------------------- */
+
+/* Primary buttons — flowing metal + cursor bloom + breathing under-glow. */
+.btn-browse,
+.sell-cta-btn,
+.btn-search-inventory {
+  background:
+    radial-gradient(110px circle at var(--lg-bx, 50%) var(--lg-by, 0%),
+      rgba(143, 216, 255, calc(0.55 * var(--lg-glow))) 0%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(105deg, #ffffff 0%, #e3e6ea 24%, #ffffff 40%, #cfd2d6 68%, #ffffff 100%);
+  background-size: auto, 260% 100%;
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0 0, 14% 50%;
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.45s var(--lg-ease),
+    --lg-glow 0.5s ease, letter-spacing 0.4s var(--lg-ease);
+}
+
+.btn-browse:hover,
+.sell-cta-btn:hover,
+.btn-search-inventory:hover {
+  --lg-glow: 1;
+  letter-spacing: 0.012em;
+  animation: lg-metal 2.8s linear infinite, lg-underglow 2.2s ease-in-out infinite;
+}
+
+@keyframes lg-metal {
+  from { background-position: 0 0, 0% 50%; }
+  to { background-position: 0 0, 160% 50%; }
+}
+
+@keyframes lg-underglow {
+
+  0%,
+  100% {
+    box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+      0 0 44px -14px rgba(255, 255, 255, 0.4),
+      inset 0 1px 0 #ffffff,
+      inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  50% {
+    box-shadow: 0 20px 44px -14px rgba(255, 255, 255, 0.62),
+      0 0 70px -8px rgba(255, 255, 255, 0.7),
+      inset 0 1px 0 #ffffff,
+      inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Ghost glass button — cursor bloom + a spinning conic rim. */
+.btn-dashboard {
+  background:
+    radial-gradient(120px circle at var(--lg-bx, 50%) var(--lg-by, 0%),
+      rgba(255, 255, 255, calc(0.3 * var(--lg-glow))) 0%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.45s var(--lg-ease), --lg-glow 0.5s ease;
+}
+
+.btn-dashboard:hover {
+  --lg-glow: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -8px 16px -10px rgba(255, 255, 255, 0.4),
+    0 18px 40px -20px rgba(255, 255, 255, 0.45);
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .btn-dashboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--lg-angle),
+        rgba(255, 255, 255, 0.2) 0deg,
+        rgba(255, 255, 255, 0.2) 230deg,
+        #8fd8ff 285deg,
+        #b7a8ff 315deg,
+        #ff9ec7 338deg,
+        #ffcf9a 352deg,
+        rgba(255, 255, 255, 0.2) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+  }
+
+  .btn-dashboard:hover::before {
+    opacity: 1;
+    animation: lg-spin 2.4s linear infinite;
+  }
+}
+
+/* Details button — the fill rises like liquid, text flips on cue. */
+.btn-card-details {
+  background:
+    radial-gradient(ellipse 150% 130% at 50% 100%, #ffffff 0 99%, transparent 100%) no-repeat 50% 100% / 100% 0%,
+    rgba(255, 255, 255, 0.04);
+  transition: background-size 0.65s var(--lg-ease), color 0.3s ease 0.12s,
+    border-color 0.3s ease, transform 0.55s var(--lg-spring), letter-spacing 0.4s var(--lg-ease);
+}
+
+.btn-card-details:hover {
+  background:
+    radial-gradient(ellipse 150% 130% at 50% 100%, #ffffff 0 99%, transparent 100%) no-repeat 50% 100% / 100% 100%,
+    rgba(255, 255, 255, 0.04);
+  border-color: #ffffff;
+  color: #0b0c0e;
+  transform: translateY(-2px);
+  letter-spacing: 0.02em;
+}
+
+/* Icons — spring sideways; the search glyph tilts. */
+:is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details) .material-symbols-outlined {
+  transition: transform 0.55s var(--lg-spring);
+}
+
+:is(.btn-browse, .btn-dashboard, .sell-cta-btn, .section-link, .btn-card-details):hover .material-symbols-outlined {
+  transform: translateX(5px);
+}
+
+.btn-search-inventory:hover .material-symbols-outlined {
+  transform: scale(1.18) rotate(-12deg);
+}
+
+/* Account pill — the icon chip leans in and glows. */
+.btn-pill-auth {
+  transition: transform 0.5s var(--lg-spring), box-shadow 0.4s var(--lg-ease);
+}
+
+.btn-pill-auth-icon {
+  transition: transform 0.55s var(--lg-spring), box-shadow 0.4s ease;
+}
+
+.btn-pill-auth:hover .btn-pill-auth-icon {
+  transform: translateX(2px) scale(1.12);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+}
+
+/* Nav — links lift with a soft cool glow; mobile toggle springs. */
+.site-nav a {
+  transition: color 0.3s ease, background 0.3s ease,
+    transform 0.5s var(--lg-spring), text-shadow 0.3s ease;
+}
+
+.site-nav a:not(.active):hover {
+  transform: translateY(-1px);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+}
+
+.lg-nav-toggle {
+  transition: transform 0.5s var(--lg-spring), border-color 0.3s ease, background 0.3s ease;
+}
+
+.lg-nav-toggle:hover {
+  transform: scale(1.08);
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Chips — spring lift on the brand tags and section links. */
+.brand-tag {
+  transition: transform 0.55s var(--lg-spring), border-color 0.3s ease,
+    background 0.3s ease, box-shadow 0.4s ease;
+}
+
+.brand-tag:hover {
+  transform: translateY(-4px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .btn-browse:hover,
+  .sell-cta-btn:hover,
+  .btn-search-inventory:hover,
+  .btn-dashboard:hover::before {
+    animation: none !important;
+  }
+
+  :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details, .btn-pill-auth, .site-nav a, .brand-tag):hover,
+  :is(.btn-browse, .btn-dashboard, .sell-cta-btn, .btn-search-inventory, .section-link, .btn-card-details):hover .material-symbols-outlined,
+  .btn-pill-auth:hover .btn-pill-auth-icon,
+  .lg-nav-toggle:hover {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Accessibility & fallbacks
+   --------------------------------------------------------------------------
+   Placed last so these win over every surface rule above.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+  .lg-ambient::before,
+  .lg-ambient::after,
+  .lg-hero-card--main,
+  .lg-hero-card--float-a,
+  .lg-hero-card--float-b,
+  .lg-sell-panel::before,
+  :is(.lg-glass, .car-card, .process-card):hover::before {
+    animation: none !important;
+  }
+}
+
+/* No backdrop-filter support: swap translucent glass for solid surfaces. */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card,
+    .testimonial-card,
+    .lg-sell-panel,
+    .lg-hero-card--main,
+    .lg-hero-card--float-a,
+    .lg-hero-card--float-b) {
+    background: #14161a;
+  }
+}
+
+/* Reduced transparency / more contrast: solid surfaces, crisp edges. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  {
+    --lg-edge: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
+    --lg-muted: #c9cfd6;
+    --lg-dim: #a3aab1;
+  }
+
+  :is(.lg-glass,
+    .header-container,
+    .hero-filter-bar,
+    .car-card,
+    .process-copy,
+    .process-card,
+    .testimonial-card,
+    .lg-sell-panel,
+    .lg-hero-card--main,
+    .lg-hero-card--float-a,
+    .lg-hero-card--float-b,
+    .filter-dropdown-menu,
+    .btn-dashboard,
+    .lg-footer) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #14161a;
+  }
+
+  :is(.brand-tag,
+    .section-link,
+    .lg-sell-badge,
+    .handover-badge) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #1b1e23;
+  }
+
+  .lg-spotlight::after {
+    mix-blend-mode: normal;
   }
 }

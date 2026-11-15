@@ -3202,24 +3202,10 @@ img[src$=".svg"] {
 /* ==========================================================================
    Cross-page transitions
    ==========================================================================
-   View Transitions only work cross-document in very recent Chrome, so the fade
-   is done directly: body fades in on load via animation, and js/transitions.js
-   adds .is-leaving to fade out before navigating. Without that script the pages
-   simply load as they always did. */
-
-@keyframes kabuyo-page-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-body {
-  animation: kabuyo-page-in 260ms ease;
-  transition: opacity 180ms ease;
-}
-
-body.is-leaving {
-  opacity: 0;
-}
+   Moved to css/page-transitions.css: native cross-document View Transitions
+   where supported (Chrome/Edge 126+, Safari 18.2+), with the original fade as
+   the fallback for everything else. The fade must NOT be declared here, or it
+   would run on top of the native transition in modern browsers. */
 
 /* ==========================================================================
    Motion System & Micro-Interactions (Phase 4)

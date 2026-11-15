@@ -17,6 +17,20 @@
     document.documentElement.classList.add('reduced-motion');
   }
 
+  // Were we carried here by the cross-document page transition? If so, the
+  // page transition already performed the entrance move, so replaying the hero
+  // timeline (or hiding above-the-fold content for a scroll reveal) would show
+  // the user a second, competing animation — the classic "choppy" handoff.
+  let vtArrival = false;
+  try {
+    vtArrival =
+      window.sessionStorage.getItem('kb:in-site-nav') === '1' &&
+      document.documentElement.classList.contains('kb-vt');
+    window.sessionStorage.removeItem('kb:in-site-nav');
+  } catch (err) {
+    /* private mode */
+  }
+
   // --- 1. Lenis Smooth Momentum Scrolling ---
   let lenisInstance = null;
   function initLenis() {
@@ -78,6 +92,11 @@
     );
 
     targets.forEach(function (el) {
+      // Arrived via a transition: anything already on screen is at its final
+      // resting state. Only elements below the fold get the reveal treatment.
+      if (vtArrival && el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        return;
+      }
       if (!el.classList.contains('reveal-on-scroll')) {
         el.classList.add('reveal-on-scroll');
       }
@@ -86,6 +105,10 @@
   }
 
   function initStaggerGrids() {
+    // Arrived via a page transition: cards render straight into their final
+    // state, otherwise the incoming snapshot can catch them mid-fade.
+    if (vtArrival) return;
+
     const grids = document.querySelectorAll('#featured-grid, #inventory-grid, #cd-reviews-list');
     grids.forEach(function (grid) {
       const mutObserver = new MutationObserver(function () {
@@ -105,7 +128,7 @@
 
   // --- 3. Hero Entrance Choreography ---
   function initHeroEntrance() {
-    if (prefersReducedMotion || !window.gsap) return;
+    if (prefersReducedMotion || !window.gsap || vtArrival) return;
 
     const heroTitle = document.querySelector('.hero-title');
     const heroDesc = document.querySelector('.hero-description');

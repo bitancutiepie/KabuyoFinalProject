@@ -16,14 +16,27 @@
 
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/glass-core.css">
+  <link rel="stylesheet" href="../css/page-transitions.css">
+  <link rel="stylesheet" href="../css/admin-glass.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="admin-body">
 
+  <!-- Ambient light field -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+  </div>
+
   <div class="adm">
 
     <!-- Left rail -->
-    <aside class="adm-side">
+    <aside class="adm-side" id="adm-side">
       <a class="adm-brand" href="../index.html">
         <img src="../assets/logo.png" alt="KaBuyo Logo">
         <span>KaBuyo</span>
@@ -33,21 +46,21 @@
 
       <nav class="adm-nav" id="adm-nav" aria-label="Admin sections">
         <a class="adm-nav-item" href="#overview" data-view="overview">
-          <span class="material-symbols-outlined">grid_view</span>Overview
+          <i class="ph ph-squares-four ph-light"></i>Overview
         </a>
         <a class="adm-nav-item" href="#inventory" data-view="inventory">
-          <span class="material-symbols-outlined">directions_car</span>Inventory
+          <i class="ph ph-car ph-light"></i>Inventory
         </a>
         <a class="adm-nav-item" href="#reservations" data-view="reservations">
-          <span class="material-symbols-outlined">event_available</span>Reservations
+          <i class="ph ph-calendar-check ph-light"></i>Reservations
           <span class="adm-count" id="count-reservations">0</span>
         </a>
         <a class="adm-nav-item" href="#testdrives" data-view="testdrives">
-          <span class="material-symbols-outlined">calendar_month</span>Test drives
+          <i class="ph ph-calendar ph-light"></i>Test drives
           <span class="adm-count" id="count-testdrives">0</span>
         </a>
         <a class="adm-nav-item" href="#sellers" data-view="sellers">
-          <span class="material-symbols-outlined">sell</span>Seller requests
+          <i class="ph ph-tag ph-light"></i>Seller requests
           <span class="adm-count" id="count-sellers">0</span>
         </a>
       </nav>
@@ -56,17 +69,25 @@
 
       <nav class="adm-nav" aria-label="Mailbox">
         <a class="adm-nav-item" href="#messages" data-view="messages">
-          <span class="material-symbols-outlined">forum</span>Messages
+          <i class="ph ph-chat-circle ph-light"></i>Messages
           <span class="adm-count" id="count-messages">0</span>
         </a>
         <a class="adm-nav-item" href="#reviews" data-view="reviews">
-          <span class="material-symbols-outlined">reviews</span>Reviews
+          <i class="ph ph-star ph-light"></i>Reviews
           <span class="adm-count" id="count-reviews">0</span>
         </a>
       </nav>
 
+      <div class="adm-sidebar-account">
+        <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+        <div>
+          <div class="adm-account-name" id="admin-who-side">Admin</div>
+          <div class="adm-account-role">Administrator</div>
+        </div>
+      </div>
+
       <button type="button" class="adm-signout" id="admin-signout">
-        <span class="material-symbols-outlined">logout</span>Sign out
+        <i class="ph ph-sign-out ph-light"></i>Sign out
       </button>
     </aside>
 
@@ -75,11 +96,12 @@
 
       <header class="adm-top">
         <a class="adm-back" href="../index.html">
-          <span class="material-symbols-outlined">arrow_back</span>Back to the website
+          <i class="ph ph-arrow-left ph-light"></i>Back to the website
         </a>
+        <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
         <span class="adm-account">
           <span id="admin-who">Admin</span>
-          <span class="adm-account-dot material-symbols-outlined">person</span>
+          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
         </span>
       </header>
 
@@ -96,7 +118,7 @@
             </div>
             <div class="view-actions">
               <button type="button" class="btn-soft" id="overview-export">
-                <span class="material-symbols-outlined">download</span>Download car list
+                <i class="ph ph-download-simple ph-light"></i>Download car list
               </button>
             </div>
           </header>
@@ -132,10 +154,10 @@
             </div>
             <div class="view-actions">
               <button type="button" class="btn-soft" id="inv-export">
-                <span class="material-symbols-outlined">download</span>Download list
+                <i class="ph ph-download-simple ph-light"></i>Download list
               </button>
               <button type="button" class="btn-solid" id="inv-add">
-                <span class="material-symbols-outlined">add</span>Add a car
+                <i class="ph ph-plus ph-light"></i>Add a car
               </button>
             </div>
           </header>
@@ -144,7 +166,7 @@
 
           <div class="filter-bar">
             <label class="f-search">
-              <span class="material-symbols-outlined">search</span>
+              <i class="ph ph-magnifying-glass ph-light"></i>
               <input type="search" id="inv-search" placeholder="Search a brand, model or stock number" autocomplete="off">
             </label>
             <label class="f-select">
@@ -158,7 +180,7 @@
               </select>
             </label>
             <button type="button" class="btn-ghost" id="inv-reset">
-              <span class="material-symbols-outlined">refresh</span>Reset
+              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
             </button>
           </div>
 
@@ -212,7 +234,7 @@
 
           <div class="filter-bar">
             <label class="f-search">
-              <span class="material-symbols-outlined">search</span>
+              <i class="ph ph-magnifying-glass ph-light"></i>
               <input type="search" id="res-search" placeholder="Search a name, car or reference" autocomplete="off">
             </label>
             <label class="f-select">
@@ -226,7 +248,7 @@
               </select>
             </label>
             <button type="button" class="btn-ghost" id="res-reset">
-              <span class="material-symbols-outlined">refresh</span>Reset
+              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
             </button>
           </div>
 
@@ -281,10 +303,10 @@
           <div class="toolbar">
             <div class="toolbar-tabs" id="td-tabs">
               <a class="is-active" href="#testdrives" data-td-view="calendar">
-                <span class="material-symbols-outlined">calendar_month</span>Calendar
+                <i class="ph ph-calendar ph-light"></i>Calendar
               </a>
               <a href="#testdrives" data-td-view="list">
-                <span class="material-symbols-outlined">list</span>List
+                <i class="ph ph-list ph-light"></i>List
               </a>
             </div>
             <div class="toolbar-chips" id="td-chips">
@@ -298,11 +320,11 @@
 
           <div class="month-bar">
             <button type="button" class="icon-btn" id="td-prev" aria-label="Previous month">
-              <span class="material-symbols-outlined">chevron_left</span>
+              <i class="ph ph-caret-left ph-light"></i>
             </button>
             <strong id="td-month">Month</strong>
             <button type="button" class="icon-btn" id="td-next" aria-label="Next month">
-              <span class="material-symbols-outlined">chevron_right</span>
+              <i class="ph ph-caret-right ph-light"></i>
             </button>
             <button type="button" class="btn-ghost btn-today" id="td-today">This month</button>
           </div>
@@ -429,7 +451,7 @@
       <header>
         <h2 id="car-dialog-title">Add a car</h2>
         <button type="button" class="icon-btn" id="car-dialog-close" aria-label="Close">
-          <span class="material-symbols-outlined">close</span>
+          <i class="ph ph-x ph-light"></i>
         </button>
       </header>
 
@@ -487,6 +509,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/glass-interactions.js"></script>
   <script src="../js/admin.js"></script>
 
 </body>

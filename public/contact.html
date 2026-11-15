@@ -18,11 +18,23 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/glass-core.css">
+  <link rel="stylesheet" href="css/contact-glass.css">
+  <link rel="stylesheet" href="css/page-transitions.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
 
   <div class="main-site-content site-revealed">
+
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
 
     <!-- Header Navigation -->
     <header class="site-header">
@@ -40,6 +52,10 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
           <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <span>My Account</span>
             <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
@@ -50,79 +66,101 @@
 
     <main class="page-wrapper main-content-layout contact-page">
 
-      <!-- ===== Concierge channels (8026:436 §1) ===== -->
-      <section class="contact-panel">
-        <p class="contact-eyebrow">LIAISON &amp; COMMUNICATIONS</p>
+      <!-- ===== Hero ===== -->
+      <section class="contact-hero">
+        <p class="contact-eyebrow"><span class="ph ph-chat-circle-dots" aria-hidden="true"></span>Liaison &amp; communications</p>
         <h1 class="contact-title">Direct concierge channels</h1>
-
-        <div class="channel-grid">
-          <article class="channel-panel">
-            <p class="channel-kicker">Physical atelier</p>
-            <h2 class="channel-heading">CJM Auto Garage</h2>
-            <p class="channel-copy">Calayaan, Sta. Teresita, Batangas 4206, Philippines.</p>
-          </article>
-
-          <article class="channel-panel">
-            <p class="channel-kicker">Concierge hotline</p>
-            <a class="channel-heading" href="tel:+638889282896">+63 (0) 888-KABUYO</a>
-            <p class="channel-copy">Mon &ndash; Sat, 8:30 AM to 8:00 PM PHT. VIP direct paging operational 24/7.</p>
-            <div class="channel-actions">
-              <a class="channel-btn" href="tel:+638889282896">
-                <span class="material-symbols-outlined">call</span>
-                <span>Call now</span>
-              </a>
-              <a class="channel-btn" href="https://wa.me/639178882277">
-                <span class="material-symbols-outlined">chat</span>
-                <span>WhatsApp</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="channel-panel">
-            <p class="channel-kicker">Digital correspondence</p>
-            <a class="channel-mail" href="mailto:concierge@kabuyo.ph">concierge@kabuyo.ph</a>
-            <a class="channel-mail" href="mailto:inquiries@kabuyo.ph">inquiries@kabuyo.ph</a>
-            <p class="channel-copy">Encrypted attachments supported for title audits and appraisal dossiers.</p>
-          </article>
-        </div>
-
-        <div class="channel-social">
-          <span class="channel-social-label">
-            <span class="material-symbols-outlined">public</span>
-            GLOBAL MEDIA &amp; CHANNELS
-          </span>
-          <div class="channel-social-links">
-            <a href="#"><span class="material-symbols-outlined">group</span>Facebook</a>
-          </div>
-        </div>
+        <p class="contact-hero-sub">
+          Reach the CJM Auto Garage desk by phone, WhatsApp or email, or visit the Batangas flagship pavilion. Reception answers during posted hours.
+        </p>
       </section>
 
-      <!-- ===== Location & hours (8026:507) ===== -->
+      <!-- ===== Concierge channels ===== -->
+      <section class="contact-channels">
+
+        <article class="channel-panel lg-glass">
+          <p class="channel-kicker"><span class="ph ph-storefront" aria-hidden="true"></span>Physical atelier</p>
+          <h2 class="channel-heading">CJM Auto Garage</h2>
+          <p class="channel-copy">Calayaan, Sta. Teresita, Batangas 4206, Philippines.</p>
+        </article>
+
+        <article class="channel-panel lg-glass">
+          <p class="channel-kicker"><span class="ph ph-phone" aria-hidden="true"></span>Concierge hotline</p>
+          <a class="channel-heading" href="tel:+638889282896">+63 (0) 888-KABUYO</a>
+          <p class="channel-copy">Mon &ndash; Sat, 8:30 AM to 8:00 PM PHT. VIP direct paging operational 24/7.</p>
+          <div class="channel-actions">
+            <a class="channel-btn" href="tel:+638889282896">
+              <span class="ph ph-phone" aria-hidden="true"></span>
+              <span>Call now</span>
+            </a>
+            <a class="channel-btn channel-btn--ghost" href="https://wa.me/639178882277">
+              <span class="ph ph-whatsapp-logo" aria-hidden="true"></span>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="channel-panel lg-glass">
+          <p class="channel-kicker"><span class="ph ph-envelope-simple" aria-hidden="true"></span>Digital correspondence</p>
+          <a class="channel-mail" href="mailto:concierge@kabuyo.ph">concierge@kabuyo.ph</a>
+          <a class="channel-mail" href="mailto:inquiries@kabuyo.ph">inquiries@kabuyo.ph</a>
+          <p class="channel-copy">Encrypted attachments supported for title audits and appraisal dossiers.</p>
+        </article>
+
+      </section>
+
+      <!-- ===== Social strip ===== -->
+      <div class="contact-social lg-glass">
+        <span class="channel-social-label">
+          <span class="ph ph-globe" aria-hidden="true"></span>
+          Global media &amp; channels
+        </span>
+        <div class="channel-social-links">
+          <a href="#"><span class="ph ph-facebook-logo" aria-hidden="true"></span>Facebook</a>
+        </div>
+      </div>
+
+      <!-- ===== Location & hours ===== -->
       <section class="location-section">
         <div class="location-head">
           <div>
-            <p class="contact-eyebrow">ATELIER &amp; FACILITIES</p>
+            <p class="contact-eyebrow"><span class="ph ph-buildings" aria-hidden="true"></span>Atelier &amp; facilities</p>
             <h2 class="location-title">Batangas flagship pavilion</h2>
           </div>
           <a class="location-directions" href="https://maps.google.com/?q=CJM+Auto+Garage+Sta+Teresita+Batangas" target="_blank" rel="noopener">
-            <span class="material-symbols-outlined">near_me</span>
+            <span class="ph ph-navigation-arrow" aria-hidden="true"></span>
             <span>Get directions</span>
           </a>
         </div>
 
         <div class="location-grid">
           <div class="map-card">
-            <img src="assets/contact-map.png" alt="Map showing CJM Auto Garage in Calayaan, Sta. Teresita, Batangas">
-            <div class="map-pill">
-              <span class="material-symbols-outlined">storefront</span>
-              <div>
-                <strong>CJM auto garage - atelier</strong>
-                <span>Calayaan, Sta. Teresita, Batangas</span>
+            <div class="map-stage">
+              <iframe
+                class="map-frame"
+                src="https://maps.google.com/maps?q=13.8690744,120.9709345&amp;hl=en&amp;z=17&amp;t=m&amp;output=embed"
+                title="Google map showing CJM Auto Garage in Calayaan, Sta. Teresita, Batangas"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen></iframe>
+            </div>
+
+            <div class="map-bar">
+              <div class="map-bar-id">
+                <span class="ph ph-map-pin" aria-hidden="true"></span>
+                <div>
+                  <strong>CJM Auto Garage &mdash; atelier</strong>
+                  <span>Calayaan, Sta. Teresita, Batangas</span>
+                </div>
               </div>
+              <a class="map-streetview" href="https://www.google.com/maps/@13.8690744,120.9709345,161a,75y,336.55h,80.88t/data=!3m7!1e1!3m5!1siwk9VRerBph9WAm3q62hhA!2e0" target="_blank" rel="noopener">
+                <span class="ph ph-cube" aria-hidden="true"></span>
+                <span>Street view</span>
+              </a>
             </div>
           </div>
 
-          <div class="hours-card">
+          <div class="hours-card lg-glass">
             <div class="hours-head">
               <span>Hours of reception</span>
               <span>PHT (UTC+8)</span>
@@ -135,73 +173,108 @@
             <div class="facility-head">Campus infrastructure</div>
             <ul class="facility-list">
               <li>
-                <strong>160-Point Diagnostic Inspection Bay</strong>
-                <span>Dyno systems, chassis alignment, and hydraulic lifts.</span>
+                <span class="ph ph-check-circle" aria-hidden="true"></span>
+                <div>
+                  <strong>160-Point Diagnostic Inspection Bay</strong>
+                  <span>Dyno systems, chassis alignment, and hydraulic lifts.</span>
+                </div>
               </li>
               <li>
-                <strong>Climate-Controlled Vehicle Vault</strong>
-                <span>HEPA-filtered, 24/7 monitored and humidity logged.</span>
+                <span class="ph ph-check-circle" aria-hidden="true"></span>
+                <div>
+                  <strong>Climate-Controlled Vehicle Vault</strong>
+                  <span>HEPA-filtered, 24/7 monitored and humidity logged.</span>
+                </div>
               </li>
               <li>
-                <strong>Dedicated Client Lounge &amp; Registry</strong>
-                <span>Private transaction suites with high-speed fiber uplink.</span>
+                <span class="ph ph-check-circle" aria-hidden="true"></span>
+                <div>
+                  <strong>Dedicated Client Lounge &amp; Registry</strong>
+                  <span>Private transaction suites with high-speed fiber uplink.</span>
+                </div>
               </li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- ===== FAQ (8026:582) ===== -->
+      <!-- ===== FAQ ===== -->
       <section class="faq-section">
-        <p class="contact-eyebrow">INTELLIGENCE &amp; PROTOCOLS</p>
-        <h2 class="faq-title">Frequently asked inquiries</h2>
-        <p class="faq-sub">Everything you need to know regarding acquisitions, reservations, dossier verification, and escrow-secured consignment.</p>
+        <div class="faq-head">
+          <p class="contact-eyebrow"><span class="ph ph-chat-circle-dots" aria-hidden="true"></span>Intelligence &amp; protocols</p>
+          <h2 class="faq-title">Frequently asked inquiries</h2>
+          <p class="faq-sub">Everything you need to know regarding acquisitions, reservations, dossier verification, and escrow-secured consignment.</p>
+
+          <div class="faq-contact lg-glass">
+            <p class="faq-contact-title">Still need a person?</p>
+            <p class="faq-contact-copy">A concierge specialist can answer anything the list below misses.</p>
+            <div class="faq-contact-actions">
+              <a class="channel-btn" href="mailto:concierge@kabuyo.ph">
+                <span class="ph ph-envelope-simple" aria-hidden="true"></span>
+                <span>Email us</span>
+              </a>
+              <a class="channel-btn channel-btn--ghost" href="tel:+638889282896">
+                <span class="ph ph-phone" aria-hidden="true"></span>
+                <span>Call</span>
+              </a>
+            </div>
+          </div>
+        </div>
 
         <div class="faq-list">
           <details class="faq-item">
-            <summary>How do I book an unhurried 60-minute test drive?<span class="material-symbols-outlined">expand_more</span></summary>
+            <summary>How do I book an unhurried 60-minute test drive?<span class="ph ph-caret-down" aria-hidden="true"></span></summary>
             <p>Open the vehicle you are interested in and choose <strong>Book VIP Private Test Drive</strong>. Pick a date and time, and a specialist confirms the slot with you within two hours during reception hours.</p>
           </details>
 
           <details class="faq-item">
-            <summary>What is required to reserve a vehicle with escrow protection?<span class="material-symbols-outlined">expand_more</span></summary>
+            <summary>What is required to reserve a vehicle with escrow protection?<span class="ph ph-caret-down" aria-hidden="true"></span></summary>
             <p>A verified account and a 2% holding deposit. The vehicle is withdrawn from the showroom for 48 hours and the deposit is recorded against the reservation reference on your receipt.</p>
           </details>
 
           <details class="faq-item">
-            <summary>Can I browse certified inventory without registering an account?<span class="material-symbols-outlined">expand_more</span></summary>
+            <summary>Can I browse certified inventory without registering an account?<span class="ph ph-caret-down" aria-hidden="true"></span></summary>
             <p>Yes. The full inventory, specifications, inspection summaries and reviews are public. An account is only needed to reserve, book a test drive, or submit a car for consignment.</p>
           </details>
 
           <details class="faq-item">
-            <summary>How does the consignment and &ldquo;Sell Your Car&rdquo; process work?<span class="material-symbols-outlined">expand_more</span></summary>
+            <summary>How does the consignment and &ldquo;Sell Your Car&rdquo; process work?<span class="ph ph-caret-down" aria-hidden="true"></span></summary>
             <p>Submit the vehicle details and the required photo angles. Our team reviews the dossier, schedules an appraisal, and quotes a 6.5% commission that is only charged when the car sells.</p>
           </details>
 
           <details class="faq-item">
-            <summary>What vehicle provenance and telemetry reports are provided?<span class="material-symbols-outlined">expand_more</span></summary>
+            <summary>What vehicle provenance and telemetry reports are provided?<span class="ph ph-caret-down" aria-hidden="true"></span></summary>
             <p>Each listing carries a 160-point inspection, a clean-title check, and a condition report covering mechanical, structural and electrical findings. Full dossiers are available on request before handover.</p>
           </details>
         </div>
       </section>
 
-      <!-- ===== CTA banner (8026:619) ===== -->
-      <section class="contact-cta">
+      <!-- ===== CTA banner ===== -->
+      <section class="contact-cta lg-glass">
         <div class="contact-cta-copy">
           <h2>Your next car could be waiting.</h2>
           <p>Explore our available vehicles and find the perfect car for your needs. Every specimen verified, authenticated, and ready for prompt white-glove handover.</p>
         </div>
         <div class="contact-cta-actions">
-          <a href="cars.html" class="cta-btn cta-btn--light">Browse available cars</a>
-          <a href="compare.html" class="cta-btn cta-btn--dark">Compare specs</a>
+          <a href="cars.html" class="cta-btn cta-btn--light">
+            <span class="ph ph-car-profile" aria-hidden="true"></span>
+            <span>Browse available cars</span>
+          </a>
+          <a href="compare.html" class="cta-btn cta-btn--dark">
+            <span class="ph ph-scales" aria-hidden="true"></span>
+            <span>Compare specs</span>
+          </a>
         </div>
       </section>
 
     </main>
 
     <!-- Footer -->
-    <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
-      <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+    <footer class="contact-footer">
+      <div class="contact-footer-inner">
+        <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+        <div>CJM Auto Garage &middot; Sta. Teresita, Batangas</div>
+      </div>
     </footer>
 
   </div>
@@ -211,6 +284,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/glass-interactions.js"></script>
   <script src="js/transitions.js"></script>
   <script src="js/motion.js"></script>
 </body>

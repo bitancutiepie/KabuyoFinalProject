@@ -1,0 +1,167 @@
+/* ==========================================================================
+   KaBuyo — Cross-document page transitions
+   ==========================================================================
+   Design language
+   ---------------
+   One continuous upward motion, shared by both pages:
+     - The OLD page stays fully opaque underneath and drifts up a few pixels.
+     - The NEW page rises from below on top of it, fading in while it moves.
+   Because the old page never fades, the dark backdrop is never exposed, so
+   there is no dip, flash or "pop" between pages. The old layer is simply
+   dropped at the end, hidden beneath the now fully opaque new page.
+   Brand: the logo is a shared element and holds still across pages.
+   Nav  : the active white pill is a shared element, so it physically travels
+          from "Home" to "Buy Cars" instead of blinking.
+
+   Performance / correctness rules baked in
+   ----------------------------------------
+   - transform + opacity only, no scale, no filters, no layout properties.
+   - Opacity and transform are animated by SEPARATE animations, each with its
+     own curve. Multi-stop keyframes restart the easing at every stop, which
+     causes speed changes mid-motion; this avoids that.
+   - No will-change on view-transition pseudos: they are already composited
+     layers, and extra hints only cost memory.
+   - Old and new layers use normal blending (the browser default adds them
+     together, which flashes brighter/darker when timings differ).
+   - The top bar is deliberately NOT a named element.
+
+   Native cross-document View Transitions (Chrome/Edge 126+, Safari 18.2+)
+   drive this. `html.kb-vt` is set by a tiny inline head script so the
+   fallback fade below never runs twice.
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  /* Strong ease-out (expo-like): fast start, long soft landing. */
+  --kb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Gentle ease-in-out, used for the outgoing drift so it starts softly. */
+  --kb-ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
+  /* Exit and enter share one duration so the layers live and end together. */
+  --kb-exit-duration: 380ms;
+  --kb-enter-duration: 380ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kb-exit-duration: 1ms;
+    --kb-enter-duration: 1ms;
+  }
+}
+
+/* Flat brand backdrop: guarantees no white flash if a snapshot is ever
+   briefly larger/smaller than the viewport. */
+::view-transition {
+  background-color: #0b0c0e;
+}
+
+/* Layered blending: new sits on top of old instead of being added to it. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+
+/* ---------- Keyframes (two-stop only, so easing is never restarted) ---------- */
+@keyframes kb-drift-up {
+  to { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes kb-rise-in {
+  from { transform: translate3d(0, 14px, 0); }
+}
+
+@keyframes kb-fade-in {
+  from { opacity: 0; }
+}
+
+/* ---------- Root choreography ---------- */
+::view-transition-group(root) {
+  animation-duration: var(--kb-enter-duration);
+  animation-timing-function: var(--kb-ease);
+}
+
+/* Old page: opaque the whole time, gently drifts up. No fade = no dark dip. */
+::view-transition-old(root) {
+  z-index: 1;
+  animation: kb-drift-up var(--kb-exit-duration) var(--kb-ease-soft) both;
+}
+
+/* New page: the fade finishes in ~60% of the time (so it is solid early),
+   while the rise keeps decelerating to the end. Same direction as the exit,
+   so it reads as one motion. */
+::view-transition-new(root) {
+  z-index: 2;
+  animation:
+    kb-fade-in calc(var(--kb-enter-duration) * 0.6) var(--kb-ease) both,
+    kb-rise-in var(--kb-enter-duration) var(--kb-ease) both;
+}
+
+/* ---------- Navbar: intentionally not animated as a shared element ----------
+   The navbar crossfades with the page like everything else.
+
+   The white pill is the active link's background, so its width follows the
+   label ("Home" is short, "Sell Your Car" is long). Naming it forced the
+   browser to interpolate that width and rescale the captured label, which read
+   as the pill "becoming large" — worst on the widest tab, "Sell Your Car" — and
+   on HiDPI it could spill across the rest of the nav. The logo was tried as a
+   second shared element; it lives inside a backdrop-filtered sticky bar, which
+   made it flicker.
+
+   Because the bar occupies the same slot on every page, letting it crossfade
+   with the root is visually identical to a morph, with none of the artefacts. */
+
+/* ---------- Navigation feedback ---------- */
+html[data-nav="pending"] {
+  cursor: progress;
+}
+
+html[data-nav="pending"] a,
+html[data-nav="pending"] button,
+html[data-nav="pending"] [role="button"] {
+  cursor: progress;
+}
+
+/* ---------- Fallback: no cross-document View Transitions ----------
+   Opacity only (a transform on <body> would become the containing block for
+   fixed/sticky children and make the top bar jump when it ends).
+   `backwards` fill so the animation does NOT keep controlling opacity after it
+   finishes; otherwise it would override the `.is-leaving` fade-out below. */
+@keyframes kb-fallback-in {
+  from { opacity: 0; }
+}
+
+html:not(.kb-vt) body {
+  animation: kb-fallback-in 280ms ease-out backwards;
+}
+
+html:not(.kb-vt) body.is-leaving {
+  opacity: 0;
+  transition: opacity 180ms ease-in;
+}
+
+/* ---------- Reduced motion: swap instantly ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.kb-vt) body,
+  html:not(.kb-vt) body.is-leaving {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
