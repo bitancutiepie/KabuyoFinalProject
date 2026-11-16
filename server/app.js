@@ -22,6 +22,13 @@ const { uploadDir } = require('./middleware/upload');
 const app = express();
 app.disable('x-powered-by');
 
+// Hosted platforms (Render, Fly, any managed proxy) terminate TLS in front of
+// the app and forward the client address in X-Forwarded-For. Without trusting
+// exactly one proxy hop, express-rate-limit refuses to parse that header and
+// every rate-limited route fails, and req.secure can never be true.
+// Locally nothing sets the header, so this is inert in development.
+app.set('trust proxy', 1);
+
 const publicDir = path.resolve(__dirname, '..', 'public');
 
 // ── security & parsing ───────────────────────────────────────────────────
@@ -113,7 +120,20 @@ app.use('/api', require('./routes/reviews.routes'));
 
 // ── static: uploaded files + the site itself ─────────────────────────────
 app.use('/uploads', express.static(uploadDir, { maxAge: '1h' }));
-app.use(express.static(publicDir, { extensions: ['html'] }));
+
+// Hashed-in-name assets (video, png, css, js) never change under a fixed name,
+// so they can be cached hard. public/ is ~39 MB with several MP4s; without
+// this, every cold visit re-downloads them and free-tier bandwidth (5 GB/mo)
+// evaporates in ~130 page views.
+app.use(
+  '/assets',
+  express.static(path.join(publicDir, 'assets'), {
+    maxAge: '30d',
+    immutable: true,
+    fallthrough: true,
+  })
+);
+app.use(express.static(publicDir, { extensions: ['html'], maxAge: '1h' }));
 
 // HTML 404 page for anything that is not an API call.
 app.use((req, res, next) => {
