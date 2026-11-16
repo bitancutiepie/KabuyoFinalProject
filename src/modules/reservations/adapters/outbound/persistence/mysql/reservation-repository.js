@@ -352,3 +352,6 @@ module.exports = {
   receipt,
   summary,
 };
+
+function createMysqlReservationRepository() { return module.exports; }
+module.exports.createMysqlReservationRepository = createMysqlReservationRepository;

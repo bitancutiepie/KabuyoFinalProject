@@ -29,7 +29,8 @@ if (process.env.DB_DRIVER === 'postgres') {
   reservationRepository = createPostgresReservationRepository(createPgPool());
 } else {
   const { createMysqlReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
-  reservationRepository = createMysqlReservationRepository();
+  const realModel = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
+  reservationRepository = createMysqlReservationRepository(realModel);
 }
 
 const { createReserveCar } = require('../../modules/reservations/application/use-cases/reserve-car.js');

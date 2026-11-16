@@ -13,6 +13,7 @@ const { AppError } = require('../../../../../shared/infrastructure/http/errors.j
 const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
 const { requireAuth } = require('../../../../../shared/infrastructure/auth/session.js');
 const reservations = require('../../outbound/persistence/mysql/reservation-repository.js');
+const { reserveCar, holdPolicy } = require('../../../../../bootstrap/dependency-injection/container.js');
 const users = require('../../../../users/adapters/outbound/persistence/mysql/user-repository.js');
 const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
@@ -73,30 +74,35 @@ router.post(
       });
     }
 
-    let reservation;
-    try {
-      reservation = await reservations.create({
-        carId,
-        userId: req.user.id,
-        buyerName,
-        buyerEmail,
-        buyerPhone,
+    const outcome = await reserveCar({
+      carId,
+      userId: req.user.id,
+      buyer: {
+        name: buyerName,
+        email: buyerEmail,
+        phone: buyerPhone,
         contactMethod: contactMethod || 'phone',
         notes,
-      });
-    } catch (err) {
-      // The database's own guard fired: another hold slipped in between our
-      // lock and our insert. Same answer as the application-level check.
-      if (err.code === 'ER_DUP_ENTRY' && /uq_reservations_active_car/.test(err.message || '')) {
+      },
+      policy: holdPolicy,
+    });
+
+    if (!outcome.ok) {
+      const code = outcome.code === 'CAR_NOT_FOUND' ? 'CAR_NOT_FOUND' : outcome.code;
+      if (code === 'CAR_ALREADY_HELD') {
         throw new AppError(
           'CAR_ALREADY_HELD',
           `Another buyer already holds this vehicle for the next ${config.business.reservationHours} hours.`,
           409
         );
       }
-      throw err;
+      if (code === 'CAR_UNAVAILABLE') {
+        throw new AppError('CAR_UNAVAILABLE', 'This vehicle is no longer available for reservation.', 409);
+      }
+      throw new AppError('CAR_NOT_FOUND', 'That vehicle does not exist.', 404);
     }
 
+    const reservation = outcome.reservation;
     await audit.log(req.user.id, 'reservation.create', 'reservations', reservation.id, reservation.ref);
     return ok(res, { reservation }, 201);
   })
