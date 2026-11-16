@@ -20,24 +20,9 @@ router.get(
       throw AppError.badRequest('Vehicle id must be a positive integer.');
     }
 
-    const rows = await db.query(
-      `SELECT id, author_name, rating, body, created_at
-         FROM reviews
-        WHERE car_id = ? AND status = 'published'
-        ORDER BY created_at DESC
-        LIMIT 20`,
-      [carId]
-    );
+    const items = await engagement.listPublishedForCar(carId);
 
-    return ok(res, {
-      items: rows.map((row) => ({
-        id: Number(row.id),
-        authorName: row.author_name,
-        rating: Number(row.rating),
-        body: row.body,
-        createdAt: row.created_at,
-      })),
-    });
+    return ok(res, { items });
   })
 );
 

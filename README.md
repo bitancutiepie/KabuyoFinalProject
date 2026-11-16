@@ -153,7 +153,7 @@ npm test         # runs both
 | `DEPOSIT_RATE` | No | Deposit as a fraction (default `0.02`) |
 | `COMMISSION_RATE` | No | Commission as a fraction (default `0.065`) |
 
-Business numbers belong in `server/config/env.js`, never hardcoded in a route or a page.
+Business numbers belong in `src/shared/infrastructure/config/env.js`, never hardcoded in a route or a page.
 
 ## Scripts
 

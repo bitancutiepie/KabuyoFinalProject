@@ -123,6 +123,24 @@ async function createReview(values, userId) {
   return { id: result.insertId, status: 'pending' };
 }
 
+async function listPublishedForCar(carId) {
+  const rows = await db.query(
+    `SELECT id, author_name, rating, body, created_at
+       FROM reviews
+      WHERE car_id = ? AND status = 'published'
+      ORDER BY created_at DESC
+      LIMIT 20`,
+    [carId]
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    authorName: row.author_name,
+    rating: Number(row.rating),
+    body: row.body,
+    createdAt: row.created_at,
+  }));
+}
+
 const TODAY = CURRENT_DATE;
 
-module.exports = { createInquiry, createTestDrive, createReview, TODAY };
+module.exports = { createInquiry, createTestDrive, createReview, listPublishedForCar, TODAY };
