@@ -57,7 +57,7 @@ in `domain` or `application` may require `express`, `mysql2`, `config/db` or
 | Who may claim a car | `domain/reservation/claim.js` → `canClaim` | Used live by the MySQL model; pure, so it is unit-tested. |
 | Atomicity contract | `application/ports/reservation-repository.js` | Documented as part of the port, not as a MySQL detail. |
 | Use case | `application/use-cases/reserve-car.js` | Depends on the port only. |
-| MySQL adapter | `adapters/persistence/mysql/reservation-repository.js` | Owns `?` placeholders, `insertId`, `NOW()`, transactions. |
+| Postgres adapter | `adapters/persistence/postgres/reservation-repository.js` | Same port, `pg` driver, env-selected via `DB_DRIVER=postgres`. Proven against TiDB PG. |
 | In-memory adapter | `adapters/persistence/memory/reservation-repository.js` | Lets the use case be tested with no database. |
 | Wiring | `infrastructure/composition.js` | The only file that names a concrete adapter. |
 
@@ -114,8 +114,9 @@ survives the port unchanged.
 
 ## Status
 
-Done: reservation slice (domain, port, both adapters, use case, tests),
-deployment topology (`docs/DEPLOY.md`).
+Done: reservation slice (domain, port, three adapters — mysql, postgres, memory —
+use case, tests), deployment topology (`docs/DEPLOY.md`), and the MySQL → Postgres
+swap demo (phase 3).
 
 Next, in order: route the live `/api/reservations` endpoint through
 `reserveCar`, extract the remaining features (cars, inquiries, consignments,
