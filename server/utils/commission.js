@@ -4,23 +4,15 @@
  * The sell page previews 6.5% in the browser for the user's benefit, but the
  * number stored and shown to the admin always comes from here, so a tampered
  * client can never change what the dealership earns.
+ *
+ * The arithmetic lives in the domain layer (server/domain/money.js); this file
+ * stays as the stable entry point the routes already import.
  */
 const { config } = require('../config/env');
-
-const round2 = (n) => Math.round(n * 100) / 100;
+const { commissionFor } = require('../domain/money');
 
 function computeCommission(askingPrice, rate = config.business.commissionRate) {
-  const price = Number(askingPrice);
-  if (!Number.isFinite(price) || price <= 0) {
-    throw new Error('computeCommission requires a positive asking price');
-  }
-  const amount = round2(price * rate);
-  return {
-    rate,
-    ratePercent: round2(rate * 100),
-    amount,
-    netPayout: round2(price - amount),
-  };
+  return commissionFor(askingPrice, rate);
 }
 
 module.exports = { computeCommission };

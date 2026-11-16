@@ -22,6 +22,8 @@ const db = require('../config/db');
 const { config } = require('../config/env');
 const { AppError } = require('../middleware/errors');
 const L = require('../utils/labels');
+const { depositFor } = require('../domain/money');
+const { canClaim } = require('../domain/reservation/claim');
 
 const SELECT = `
   SELECT r.*,
@@ -97,7 +99,11 @@ async function create({ carId, userId, buyerName, buyerEmail, buyerPhone, contac
     const car = carRows[0];
     if (!car) throw AppError.notFound('That vehicle does not exist.');
 
-    if (car.status === 'sold' || car.status === 'hidden') {
+    // Domain rule: a sold or hidden car is never claimable. The reason is
+    // decided in server/domain/reservation/claim.js so the HTTP route, the
+    // in-memory adapter and a future Postgres adapter cannot drift apart.
+    const verdict = canClaim({ carStatus: car.status });
+    if (!verdict.ok) {
       throw new AppError(
         'CAR_UNAVAILABLE',
         'This vehicle is no longer available for reservation.',
@@ -129,7 +135,7 @@ async function create({ carId, userId, buyerName, buyerEmail, buyerPhone, contac
     }
 
     const price = Number(car.price);
-    const deposit = Math.round(price * config.business.depositRate * 100) / 100;
+    const deposit = depositFor(price, config.business.depositRate);
 
     let reservationId = null;
     let ref = makeRef('KB-RES');

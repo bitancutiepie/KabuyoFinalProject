@@ -1,0 +1,71 @@
+/**
+ * Adapter conformance.
+ *
+ * Any ReservationRepository must expose the port's methods and translate the
+ * persistence layer's errors into the port's outcome shape — never into HTTP
+ * status codes. The MySQL adapter is exercised here against a fake model so
+ * the test stays database-free; `npm run smoke` covers the real SQL.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { PORT_METHODS } = require('../../server/application/ports/reservation-repository');
+const { createMemoryReservationRepository } = require('../../server/adapters/persistence/memory/reservation-repository');
+const { createMysqlReservationRepository } = require('../../server/adapters/persistence/mysql/reservation-repository');
+const { AppError } = require('../../server/middleware/errors');
+
+const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };
+
+test('both adapters implement every method on the port', () => {
+  const adapters = {
+    memory: createMemoryReservationRepository(),
+    mysql: createMysqlReservationRepository({
+      create: async () => ({}),
+      byId: async () => null,
+      listForUser: async () => [],
+    }),
+  };
+
+  for (const [name, adapter] of Object.entries(adapters)) {
+    for (const method of PORT_METHODS) {
+      assert.equal(typeof adapter[method], 'function', `${name} adapter is missing ${method}()`);
+    }
+  }
+});
+
+test('the MySQL adapter maps model errors onto port outcomes', async () => {
+  const adapter = createMysqlReservationRepository({
+    create: async () => {
+      throw new AppError('CAR_ALREADY_HELD', 'held', 409);
+    },
+    byId: async () => null,
+    listForUser: async () => [],
+  });
+
+  const outcome = await adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER });
+  assert.deepEqual(outcome, { ok: false, code: 'CAR_ALREADY_HELD' });
+});
+
+test('the MySQL adapter returns the reservation on success', async () => {
+  const adapter = createMysqlReservationRepository({
+    create: async (input) => ({ id: 7, ref: 'KB-RES-0007', status: 'active', carId: input.carId }),
+    byId: async (id) => ({ id }),
+    listForUser: async () => [],
+  });
+
+  const outcome = await adapter.placeHold({ carId: 3, userId: 5, buyer: BUYER });
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.reservation.ref, 'KB-RES-0007');
+});
+
+test('an unexpected adapter error is not swallowed', async () => {
+  const adapter = createMysqlReservationRepository({
+    create: async () => {
+      throw new Error('connection lost');
+    },
+    byId: async () => null,
+    listForUser: async () => [],
+  });
+
+  await assert.rejects(() => adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER }), /connection lost/);
+});
