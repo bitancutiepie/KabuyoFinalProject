@@ -30,3 +30,8 @@ Thumbs.db
 .agents/
 .claude/
 skills-lock.json
+
+# Local build/QA leftovers (never committed)
+dist/
+test-results/
+backups/
