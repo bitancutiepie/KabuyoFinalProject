@@ -12,7 +12,11 @@ const { config } = require('../config/env.js');
 const { AppError } = require('./errors.js');
 
 const uploadDir = path.resolve(__dirname, '..', '..', '..', '..', config.uploads.dir);
-fs.mkdirSync(uploadDir, { recursive: true });
+try {
+  fs.mkdirSync(uploadDir, { recursive: true });
+} catch (err) {
+  console.warn(`[upload] could not create ${uploadDir}: ${err.message} — uploads will fail until the directory exists`);
+}
 
 const EXT_BY_MIME = {
   'image/jpeg': '.jpg',
