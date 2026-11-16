@@ -8,9 +8,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createMemoryReservationRepository } = require('../../server/adapters/persistence/memory/reservation-repository');
-const { createReserveCar } = require('../../server/application/use-cases/reserve-car');
-const { createHoldPolicy } = require('../../server/domain/reservation/policy');
+const { createMemoryReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
+const { createReserveCar } = require('../../src/modules/reservations/application/use-cases/reserve-car.js');
+const { createHoldPolicy } = require('../../src/modules/reservations/domain/policy.js');
 
 const POLICY = createHoldPolicy({ reservationHours: 48, depositRate: 0.02, commissionRate: 0.065 });
 const START = new Date('2026-11-16T10:00:00.000Z');

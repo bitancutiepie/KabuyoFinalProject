@@ -5,9 +5,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { PORT_METHODS } = require('../../server/application/ports/reservation-repository');
-const { createPostgresReservationRepository } = require('../../server/adapters/persistence/postgres/reservation-repository');
-const { AppError } = require('../../server/middleware/errors');
+const { PORT_METHODS } = require('../../src/modules/reservations/application/ports/reservation-repository.js');
+const { createPostgresReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
+const { AppError } = require('../../src/shared/infrastructure/http/errors.js');
 
 const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };
 

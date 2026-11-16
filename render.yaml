@@ -62,7 +62,7 @@ services:
 
       # Uploads — ephemeral on the free plan, see docs/DEPLOY.md.
       - key: UPLOAD_DIR
-        value: server/uploads
+        value: src/uploads
       - key: MAX_UPLOAD_MB
         value: "5"
       - key: MAX_UPLOAD_FILES

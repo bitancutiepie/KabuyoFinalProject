@@ -13,12 +13,12 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # Runtime files only: no db/, scripts/, docs/ or tests/ inside the image.
-COPY --chown=node:node server ./server
+COPY --chown=node:node src ./src
 COPY --chown=node:node public ./public
 
 # Uploaded seller photos land here. This directory is EPHEMERAL on free hosting
 # tiers — see docs/DEPLOY.md for the storage-adapter remedy.
-RUN mkdir -p server/uploads && chown node:node server/uploads
+RUN mkdir -p src/uploads && chown node:node src/uploads
 
 USER node
 
@@ -26,4 +26,4 @@ USER node
 ENV PORT=4000
 EXPOSE 4000
 
-CMD ["node", "server/server.js"]
+CMD ["node", "src/server.js"]
