@@ -30,3 +30,6 @@ Thumbs.db
 .agents/
 .claude/
 skills-lock.json
+
+# Local pre-redesign snapshots (never shipped)
+backups/

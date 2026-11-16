@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/glass-core.css">
   <link rel="stylesheet" href="css/page-transitions.css">
   <link rel="stylesheet" href="css/landing-glassv2.css">
+  <link rel="stylesheet" href="css/landing-cinematic.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
@@ -84,10 +85,20 @@
       <!-- Section 1: Hero Section (Figma Node 7948:502) -->
       <section class="hero-section" id="hero">
         <div class="hero-video-container">
-          <video class="hero-bg-video" id="hero-bg-video" src="assets/landing_hero_bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-            <source src="assets/landing_hero_bg.mp4" type="video/mp4">
-          </video>
+          <!-- Scroll plane 1 — the cinematic plate. Overscaled at rest so the
+               parallax drift can never expose an edge inside the clip. -->
+          <div class="cine-plate">
+            <video class="hero-bg-video" id="hero-bg-video" src="assets/landing_hero_bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+              <source src="assets/landing_hero_bg.mp4" type="video/mp4">
+            </video>
+          </div>
+          <!-- The grade stays locked to the plate, so text contrast never
+               travels with the parallax. -->
           <div class="hero-vignette"></div>
+          <!-- Scroll plane 2 — showroom key light. -->
+          <span class="cine-atmosphere" aria-hidden="true"></span>
+          <!-- Motion-blur cue: one streak that peaks mid-scene and fades. -->
+          <span class="cine-speed" aria-hidden="true"></span>
         </div>
 
         <div class="lg-hero-stage">
@@ -147,6 +158,11 @@
           <span>Explore</span>
         </a>
       </div>
+
+        <!-- Horizon rule — draws with the hero's scroll progress. Anchored to
+             the section (not the stage) so it sits in the section's own bottom
+             padding, below the filter dock, like a ground line. -->
+        <span class="cine-rule" aria-hidden="true"></span>
 
         <!-- Hero Filter Bar (Figma Node 7948:528 & Components 7864:37, 7864:78, 7864:115) -->
         <div class="hero-filter-bar lg-glass lg-rise" id="hero-filter" style="--lg-i:4">
@@ -639,6 +655,7 @@
   <script src="js/motion.js"></script>
   <script src="js/glass-interactions.js"></script>
   <script src="js/landing-glass.js"></script>
+  <script src="js/landing-cinematic.js"></script>
 </body>
 
 </html>
