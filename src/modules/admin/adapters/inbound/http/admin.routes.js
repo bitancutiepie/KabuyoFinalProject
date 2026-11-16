@@ -23,40 +23,6 @@ router.use(requireRole('admin'));
 
 const idRule = [param('id').isInt({ min: 1 }).withMessage('Unknown record.')];
 
-// ── analytics ────────────────────────────────────────────────────────────
-router.get(
-  '/analytics/summary',
-  asyncHandler(async (req, res) => {
-    const [kpis, sales, brands, inventory, bands, funnel] = await Promise.all([
-      admin.kpis(),
-      admin.salesOverTime(),
-      admin.topBrands(),
-      admin.inventoryBreakdown(),
-      admin.priceBands(),
-      admin.funnel(),
-    ]);
-
-    return ok(res, {
-      kpis,
-      charts: { sales, topBrands: brands, inventory, priceBands: bands, funnel },
-      generatedAt: new Date().toISOString(),
-    });
-  })
-);
-
-router.get('/analytics/sales-over-time', asyncHandler(async (req, res) => ok(res, { items: await admin.salesOverTime() })));
-router.get('/analytics/top-brands', asyncHandler(async (req, res) => ok(res, { items: await admin.topBrands() })));
-router.get('/analytics/inventory', asyncHandler(async (req, res) => ok(res, { items: await admin.inventoryBreakdown() })));
-router.get('/analytics/price-bands', asyncHandler(async (req, res) => ok(res, { items: await admin.priceBands() })));
-router.get('/analytics/funnel', asyncHandler(async (req, res) => ok(res, await admin.funnel())));
-router.get(
-  '/analytics/conversion',
-  asyncHandler(async (req, res) => {
-    const funnel = await admin.funnel();
-    return ok(res, { sellThrough: funnel.sellThrough, steps: funnel.steps });
-  })
-);
-
 // ── inventory ────────────────────────────────────────────────────────────
 router.get(
   '/cars',

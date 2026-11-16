@@ -115,6 +115,7 @@ app.use('/api/reservations', require('./modules/reservations/adapters/inbound/ht
 app.use('/api/sell-submissions', require('./modules/consignments/adapters/inbound/http/sell.routes.js'));
 app.use('/api/inquiries', require('./modules/engagement/adapters/inbound/http/inquiries.routes.js'));
 app.use('/api/test-drives', require('./modules/engagement/adapters/inbound/http/testdrives.routes.js'));
+app.use('/api/admin/analytics', require('./modules/analytics/adapters/inbound/http/analytics.routes.js'));
 app.use('/api/admin', require('./modules/admin/adapters/inbound/http/admin.routes.js'));
 app.use('/api', require('./modules/engagement/adapters/inbound/http/reviews.routes.js'));
 

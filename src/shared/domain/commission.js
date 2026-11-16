@@ -8,10 +8,9 @@
  * The arithmetic lives in the domain layer (server/domain/money.js); this file
  * stays as the stable entry point the routes already import.
  */
-const { config } = require('../infrastructure/config/env.js');
 const { commissionFor } = require('./money.js');
 
-function computeCommission(askingPrice, rate = config.business.commissionRate) {
+function computeCommission(askingPrice, rate = 0.065) {
   return commissionFor(askingPrice, rate);
 }
 

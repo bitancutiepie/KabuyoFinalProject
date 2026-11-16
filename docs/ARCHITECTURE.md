@@ -42,11 +42,11 @@ in `domain` or `application` may require `express`, `mysql2`, `config/db` or
 
 | Layer | Path | Rule |
 | --- | --- | --- |
-| Domain | `server/domain/` | Pure functions and values. No I/O, no clock, no env. |
-| Application | `server/application/` | Use cases + port contracts. Orchestration only. |
-| Adapters | `server/adapters/` | Everything that touches the outside world: SQL, disk, HTTP. |
-| Infrastructure | `server/infrastructure/` | Composition root, config, connection pool. |
-| Legacy | `server/routes/`, `server/models/`, `server/utils/` | Still in place; models now delegate their decisions to `domain`. |
+| Domain | `src/shared/domain/`, `src/modules/*/domain/` | Pure functions and values. No I/O, no clock, no env. |
+| Application | `src/modules/*/application/` | Use cases + port contracts. Orchestration only. |
+| Adapters | `src/modules/*/adapters/` | Everything that touches the outside world: SQL, disk, HTTP. |
+| Infrastructure | `src/shared/infrastructure/`, `src/bootstrap/` | Composition root, config, connection pool. |
+| Shared presentation | `src/shared/presentation/` | Display labels and formatting. |
 
 ## Reference slice: reserving a car
 
