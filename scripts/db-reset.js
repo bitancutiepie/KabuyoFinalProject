@@ -6,7 +6,7 @@
  * This destroys every row in the shared database — teammates must never run
  * it. They get `npm run db:seed`, which is guarded and non-destructive.
  */
-const { config } = require('../server/config/env');
+const { config } = require('../src/shared/infrastructure/config/env.js');
 const { mysql, connectionOptions, runSqlFile } = require('./_shared');
 
 const DB = config.db.name;

@@ -7,7 +7,7 @@
  * Use `npm run db:seed -- --force` (owner only) to delete and reload the
  * demo rows — that still leaves the schema in place.
  */
-const { config } = require('../server/config/env');
+const { config } = require('../src/shared/infrastructure/config/env.js');
 const { mysql, connectionOptions, runSqlFile } = require('./_shared');
 
 const force = process.argv.includes('--force');

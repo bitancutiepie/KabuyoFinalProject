@@ -4,7 +4,7 @@
  * `npm run db:reset` would do this too, but it destroys the shared data. This
  * only replaces one view, which is safe to run against the live TiDB instance.
  */
-const db = require('../server/config/db');
+const db = require('../src/shared/infrastructure/persistence/mysql/pool.js');
 
 const SQL = `
 CREATE OR REPLACE VIEW v_sales_by_month AS

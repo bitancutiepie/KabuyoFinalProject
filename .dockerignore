@@ -1,0 +1,26 @@
+# Never ship local state or secrets into the image.
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+npm-debug.log
+
+# Not needed at runtime.
+backups
+dist
+test-results
+docs
+db
+scripts
+tests
+.vscode
+.agents
+.claude
+.codex
+.opencode
+skills-lock.json
+
+# Local scratch left behind by tooling.
+server/uploads
