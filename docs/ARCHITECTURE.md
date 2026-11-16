@@ -1,5 +1,8 @@
 # Architecture
 
+> Visual version: [`docs/diagrams/architecture-delta.html`](diagrams/architecture-delta.html)
+> — before/after topology, a layer stack and a changes ledger, ready to project.
+
 KaBuyo is a single-origin Express application with a vanilla HTML/CSS/JS front
 end. The backend is organised as **ports and adapters** (hexagonal), applied
 incrementally: the reservation feature — the only part with non-trivial
