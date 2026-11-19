@@ -52,8 +52,42 @@
     // is how a layer ends up fighting itself.
   }
 
+  /* 2. Hero video optimization (power & tab visibility management) */
+  function initHeroVideo() {
+    var video = document.getElementById('hero-bg-video');
+    if (!video) return;
+
+    if (reduceMotion) {
+      try { video.pause(); } catch (e) {}
+      return;
+    }
+
+    // Pause when tab is backgrounded to save GPU cycles and battery
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        try { video.pause(); } catch (e) {}
+      } else {
+        try {
+          var playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(function () {});
+          }
+        } catch (e) {}
+      }
+    });
+
+    // Ensure initial playback starts cleanly
+    try {
+      var p = video.play();
+      if (p !== undefined) {
+        p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   function start() {
     initParallax();
+    initHeroVideo();
   }
 
   if (document.readyState === 'loading') {
