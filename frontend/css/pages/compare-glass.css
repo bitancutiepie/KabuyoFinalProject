@@ -255,6 +255,82 @@
   font-weight: 400;
 }
 
+.compare-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compare-select-label {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #b6bdc4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.compare-empty-add-btn {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: var(--font-label);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.compare-empty-add-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+.compare-empty-add-btn i {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.compare-vehicle-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.compare-btn-remove {
+  background: transparent;
+  border: none;
+  color: #a2aab2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.compare-btn-remove:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.compare-btn-remove i {
+  font-size: 13px;
+}
+
 .compare-btn-reserve {
   display: inline-flex;
   align-items: center;
