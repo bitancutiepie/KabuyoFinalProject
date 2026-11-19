@@ -54,14 +54,16 @@
         </nav>
 
         <div class="header-actions">
+          <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
+            <span class="btn-pill-auth-text">Sign In</span>
+            <div class="btn-pill-auth-icon">
+              <i class="ph ph-user ph-light lg-icon"></i>
+            </div>
+          </a>
           <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
             <span class="glass-nav-toggle-bar"></span>
             <span class="glass-nav-toggle-bar"></span>
           </button>
-          <a href="index.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-            <span>My Account</span>
-            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
-          </a>
         </div>
       </div>
     </header>
@@ -72,14 +74,28 @@
       <div class="inventory-grid-layout" style="grid-template-columns: 320px 1fr; gap: 24px;">
 
         <!-- Left Filters Sidebar -->
-        <aside class="filters-sidebar">
-          <div class="filter-head" style="margin-bottom: 16px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="material-symbols-outlined" style="font-size: 18px; color: #fff;">tune</span>
-              <span class="filter-title" style="font-size: 14px;">Filters</span>
+        <aside class="filters-sidebar" id="filters-sidebar">
+          <!-- Mobile Filter Toggle (Visible only on mobile < 768px) -->
+          <button type="button" class="mobile-filter-toggle" id="mobile-filter-toggle" aria-expanded="false" aria-controls="filters-collapsible-body">
+            <span class="mobile-filter-toggle-main">
+              <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+              <span>Filters &amp; Refinements</span>
+            </span>
+            <span class="mobile-filter-toggle-meta">
+              <span class="mobile-filter-badge" id="mobile-filter-badge">Show</span>
+              <i class="ph ph-caret-down mobile-filter-caret" aria-hidden="true"></i>
+            </span>
+          </button>
+
+          <!-- Collapsible body on mobile, standard sidebar on desktop -->
+          <div class="filters-collapsible-body" id="filters-collapsible-body">
+            <div class="filter-head" style="margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="font-size: 18px; color: #fff;">tune</span>
+                <span class="filter-title" style="font-size: 14px;">Filters</span>
+              </div>
+              <a href="cars.html" class="filter-reset-link" style="color: #9ca3af; font-size: 11px; font-weight: 600;">Reset all</a>
             </div>
-            <a href="cars.html" class="filter-reset-link" style="color: #9ca3af; font-size: 11px; font-weight: 600;">Reset all</a>
-          </div>
 
           <!-- Active Filter Chips -->
            <div id="active-chips" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;"></div>
@@ -255,6 +271,7 @@
             </button>
           </div>
 
+          </div><!-- /.filters-collapsible-body -->
         </aside>
 
         <!-- Right Content: Inventory Toolbar + Grid + Pagination -->
@@ -356,6 +373,23 @@
   <script src="js/components/main.js"></script>
   <script src="js/components/glass-interactions.js"></script>
   <script src="js/pages/cars.js"></script>
+  <script>
+    (function () {
+      const toggle = document.getElementById('mobile-filter-toggle');
+      const sidebar = document.getElementById('filters-sidebar');
+      const badge = document.getElementById('mobile-filter-badge');
+      if (toggle && sidebar) {
+        toggle.addEventListener('click', function () {
+          const isOpen = sidebar.classList.toggle('is-mobile-open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          toggle.classList.toggle('is-active', isOpen);
+          if (badge) {
+            badge.textContent = isOpen ? 'Hide' : 'Show';
+          }
+        });
+      }
+    })();
+  </script>
   <script src="js/components/transitions.js"></script>
   <script src="js/components/motion.js"></script>
 </body>

@@ -402,11 +402,14 @@
 }
 
 /* Mobile menu trigger */
-.glass-nav-toggle {
+.glass-nav-toggle,
+.lg-nav-toggle {
   display: none;
   position: relative;
   width: 42px;
   height: 42px;
+  min-width: 42px;
+  min-height: 42px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
@@ -416,22 +419,28 @@
   justify-content: center;
   flex-direction: column;
   gap: 5px;
+  cursor: pointer;
+  z-index: 105;
+  padding: 0;
+  color: #ffffff;
 }
 
-.glass-nav-toggle-bar {
+.glass-nav-toggle-bar,
+.lg-nav-toggle-bar {
   display: block;
   width: 16px;
   height: 1.5px;
   border-radius: 2px;
   background: #ffffff;
   transition: transform 0.3s var(--lg-ease), opacity 0.3s ease;
+  pointer-events: none;
 }
 
-.glass-nav-toggle.is-open .glass-nav-toggle-bar:first-child {
+:is(.glass-nav-toggle, .lg-nav-toggle).is-open :is(.glass-nav-toggle-bar, .lg-nav-toggle-bar):first-child {
   transform: translateY(3.25px) rotate(45deg);
 }
 
-.glass-nav-toggle.is-open .glass-nav-toggle-bar:last-child {
+:is(.glass-nav-toggle, .lg-nav-toggle).is-open :is(.glass-nav-toggle-bar, .lg-nav-toggle-bar):last-child {
   transform: translateY(-3.25px) rotate(-45deg);
 }
 
@@ -686,11 +695,17 @@
    Responsive chrome
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .glass-nav-toggle {
+  .glass-nav-toggle,
+  .lg-nav-toggle {
     display: inline-flex;
   }
 
-  .site-nav {
+  .site-nav,
+  .compare-nav-links,
+  .bc-nav-links,
+  .td-nav-links,
+  .loan-nav-links,
+  .res-confirm-nav-links {
     position: absolute;
     top: calc(100% + 12px);
     left: 8px;
@@ -706,10 +721,16 @@
     -webkit-backdrop-filter: blur(26px) saturate(150%);
     backdrop-filter: blur(26px) saturate(150%);
     box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 1);
+    z-index: 1000;
   }
 
-  .site-nav.nav-open {
-    display: flex;
+  .site-nav.nav-open,
+  .compare-nav-links.nav-open,
+  .bc-nav-links.nav-open,
+  .td-nav-links.nav-open,
+  .loan-nav-links.nav-open,
+  .res-confirm-nav-links.nav-open {
+    display: flex !important;
   }
 
   .site-nav a {
@@ -1648,6 +1669,15 @@ body.filter-open .brand-strip-section {
 
 .btn-pill-auth-icon {
   transition: transform 0.55s var(--lg-spring), box-shadow 0.4s ease;
+}
+
+.btn-pill-auth-icon .ph {
+  font-size: 16px;
+  line-height: 1;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-pill-auth:hover .btn-pill-auth-icon {
