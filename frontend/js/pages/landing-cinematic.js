@@ -88,11 +88,11 @@
     }, function (context) {
       var conditions = context.conditions;
 
-      // Parallax intensity by screen size. This single multiplier scales every
-      // hero layer at once, so the desktop ratio between the layers (the thing
-      // that actually reads as depth) survives on a phone at reduced travel.
-      // A phone gets 30% — still layered, never enough to hurt scrolling.
-      var intensity = conditions.isDesktop ? 1 : conditions.isTablet ? 0.6 : 0.3;
+      // On mobile viewports, bypass continuous scroll-scrubbed calculations
+      // to guarantee zero-overhead, 60/120fps native touch scrolling.
+      if (conditions.isMobile) return;
+
+      var intensity = conditions.isDesktop ? 1 : 0.55;
 
       /* Hero scene ---------------------------------------------------- */
       if (hero) {
@@ -130,37 +130,12 @@
           .to(atmosphere, { opacity: 0.02, ease: 'none', duration: 0.58 });
       }
 
-      /* Page plate ---------------------------------------------------- */
-      if (bgCenter) {
-        ScrollTrigger.create({
-          trigger: bgCenter,
-          start: 'top bottom',
-          end: 'bottom bottom',
-          invalidateOnRefresh: true,
-          onUpdate: function (self) {
-            publish(bgCenter, '--cine-bg', (-58 * self.progress * intensity).toFixed(1) + 'px');
-          }
-        });
-      }
-
-      /* Sell panel ---------------------------------------------------- */
-      if (sellPanel) {
-        ScrollTrigger.create({
-          trigger: sellPanel,
-          start: 'top bottom',
-          end: 'center center',
-          invalidateOnRefresh: true,
-          onUpdate: function (self) {
-            publish(sellPanel, '--sp', self.progress.toFixed(4));
-          }
-        });
-      }
-
+      /* Sell phone asset — lightweight single-element GPU transform --- */
       if (sellPhone && sellSection) {
         gsap.fromTo(sellPhone,
-          { yPercent: 5 },
+          { yPercent: 4 },
           {
-            yPercent: -5,
+            yPercent: -4,
             ease: 'none',
             scrollTrigger: {
               trigger: sellSection,

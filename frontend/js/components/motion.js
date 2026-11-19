@@ -36,6 +36,14 @@
   function initLenis() {
     if (prefersReducedMotion || typeof window.Lenis === 'undefined') return;
 
+    // On touch devices (smartphones, tablets) or narrow viewports, bypass
+    // synthetic Lenis momentum scrolling to allow buttery-smooth native
+    // 60/120Hz compositor scrolling without input lag or gesture hijacking.
+    const isTouchDevice =
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches ||
+      window.innerWidth <= 1024;
+    if (isTouchDevice) return;
+
     // The landing page carries a scroll-scrubbed scene, so Lenis's long glide
     // reads as input lag there rather than as luxury: measured with a single
     // 240px wheel notch, the page reached 95% of its travel at 636ms and did
@@ -63,7 +71,7 @@
         window.gsap.ticker.add(function (time) {
           lenisInstance.raf(time * 1000);
         });
-        window.gsap.ticker.lagSmoothing(0);
+        // Retain default GSAP lag smoothing to absorb frame hitches gracefully
       } else {
         function raf(time) {
           lenisInstance.raf(time);
