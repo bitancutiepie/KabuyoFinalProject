@@ -152,7 +152,7 @@
     const r = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
     let stars = '';
     for (let i = 1; i <= 5; i++) {
-      stars += '<span class="material-symbols-outlined" style="font-size: 16px; color: ' + (i <= r ? '#f59e0b' : '#4b5563') + ';">star</span>';
+      stars += '<i class="' + (i <= r ? 'ph-fill' : 'ph') + ' ph-star" style="font-size: 16px; color: ' + (i <= r ? '#f59e0b' : '#4b5563') + ';"></i>';
     }
     return stars;
   }
@@ -167,7 +167,7 @@
         if (!items.length) {
           list.innerHTML =
             '<div style="grid-column: 1 / -1; padding: 36px 24px; background: #111317; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); text-align: center;">' +
-            '<span class="material-symbols-outlined" style="font-size: 32px; color: #6b7280; margin-bottom: 8px;">rate_review</span>' +
+            '<i class="ph ph-chat-teardrop-text" style="font-size: 32px; color: #6b7280; margin-bottom: 8px; display: inline-block;"></i>' +
             '<div style="font-weight: 600; color: #fff; font-size: 14px; margin-bottom: 4px;">No community reviews yet</div>' +
             '<div style="font-size: 12px; color: #9ca3af; max-width: 400px; margin: 0 auto 16px;">Have you test driven or inspected this vehicle? Share your thoughts to help other buyers.</div>' +
             '</div>';
@@ -188,7 +188,7 @@
             '</div>' +
             '</div>' +
             '<div class="detail-review-badge">' +
-            '<span class="material-symbols-outlined" style="font-size: 12px;">verified</span>' +
+            '<i class="ph ph-seal-check" style="font-size: 12px; vertical-align: -1px; margin-right: 4px;"></i>' +
             'Verified Inspector / Buyer' +
             '</div>' +
             '<p class="detail-review-body">' + esc(rev.body || 'Rated this vehicle without additional comments.') + '</p>' +
@@ -352,11 +352,176 @@
     renderSimilar(car.id);
     renderReviews(car.id);
     initReviewModal(car.id);
+    initVehicleDossierTabs();
 
     // Every reserve link carries the car it belongs to.
     document.querySelectorAll('a[href^="reserve.html"]').forEach((link) => {
       link.href = 'reserve.html?carId=' + encodeURIComponent(car.id);
     });
+  }
+
+  /**
+   * Accessible Unified Vehicle Dossier tablist and tabpanel controller.
+   * Conforms to modern-web-guidance tabs pattern with selection-follows-focus,
+   * roving tabindex, focusgroupstart syncing, and beforematch support for native Ctrl+F find-in-page.
+   */
+  function initVehicleDossierTabs() {
+    const dossierSection = $('vehicle-dossier') || document.querySelector('.vehicle-dossier');
+    const tablist = document.querySelector('.dossier-tabs, [focusgroup*="tablist"]');
+    const tabs = Array.from(document.querySelectorAll('.dossier-tab, #vehicle-dossier [role="tab"], .dossier-tabs [role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('#vehicle-dossier [role="tabpanel"], .vehicle-dossier [role="tabpanel"], .main-content-layout [role="tabpanel"]'));
+
+    if (!tabs.length || !panels.length) return;
+    if (tablist && tablist.__dossierTabsInitialized) return;
+    if (tablist) tablist.__dossierTabsInitialized = true;
+
+    function getPanel(tab) {
+      if (!tab) return null;
+      const controls = tab.getAttribute('aria-controls');
+      if (controls) {
+        const p = $(controls);
+        if (p) return p;
+      }
+      if (tab.id) {
+        const candidateId = tab.id.startsWith('tab-') ? 'panel-' + tab.id.slice(4) : 'panel-' + tab.id;
+        const p = $(candidateId);
+        if (p) return p;
+        const match = panels.find((pnl) => pnl.getAttribute('aria-labelledby') === tab.id);
+        if (match) return match;
+      }
+      const idx = tabs.indexOf(tab);
+      return idx >= 0 && idx < panels.length ? panels[idx] : null;
+    }
+
+    function getTab(panel) {
+      if (!panel) return null;
+      const labelledBy = panel.getAttribute('aria-labelledby');
+      if (labelledBy) {
+        const t = $(labelledBy);
+        if (t) return t;
+      }
+      if (panel.id) {
+        const candidateId = panel.id.startsWith('panel-') ? 'tab-' + panel.id.slice(6) : 'tab-' + panel.id;
+        const t = $(candidateId);
+        if (t) return t;
+        const match = tabs.find((tb) => tb.getAttribute('aria-controls') === panel.id);
+        if (match) return match;
+      }
+      const idx = panels.indexOf(panel);
+      return idx >= 0 && idx < tabs.length ? tabs[idx] : null;
+    }
+
+    function selectTab(selectedTab, shouldFocus) {
+      if (!selectedTab) return;
+
+      tabs.forEach((tab) => {
+        const isSelected = tab === selectedTab;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        tab.classList.toggle('is-active', isSelected);
+        tab.toggleAttribute('focusgroupstart', isSelected);
+        tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+
+        const panel = getPanel(tab);
+        if (panel) {
+          panel.classList.toggle('is-active', isSelected);
+          if (isSelected) {
+            panel.removeAttribute('hidden');
+            if (!panel.hasAttribute('tabindex')) {
+              panel.setAttribute('tabindex', '0');
+            }
+          } else {
+            // hidden="until-found" allows browser find-in-page to search and reveal hidden tabs
+            try {
+              panel.hidden = 'until-found';
+            } catch (_) {
+              panel.hidden = true;
+            }
+          }
+        }
+      });
+
+      if (shouldFocus) {
+        selectedTab.focus();
+      }
+
+      if (typeof selectedTab.scrollIntoView === 'function') {
+        try {
+          selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        } catch (_) {
+          selectedTab.scrollIntoView(false);
+        }
+      }
+    }
+
+    // Tab click
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectTab(tab, true);
+      });
+    });
+
+    // Keyboard navigation (selection follows focus)
+    const keyboardTarget = tablist || dossierSection || document;
+    keyboardTarget.addEventListener('keydown', (e) => {
+      const activeEl = document.activeElement;
+      const currentIndex = tabs.indexOf(activeEl);
+      if (currentIndex === -1) return;
+
+      let nextIndex = null;
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+          e.preventDefault();
+          nextIndex = (currentIndex + 1) % tabs.length;
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          e.preventDefault();
+          nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          break;
+        case 'Home':
+          e.preventDefault();
+          nextIndex = 0;
+          break;
+        case 'End':
+          e.preventDefault();
+          nextIndex = tabs.length - 1;
+          break;
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          selectTab(tabs[currentIndex], true);
+          return;
+      }
+
+      if (nextIndex !== null) {
+        selectTab(tabs[nextIndex], true);
+      }
+    });
+
+    // In-page search (Ctrl+F) support via browser beforematch event
+    document.addEventListener('beforematch', (e) => {
+      const targetPanel = e.target && e.target.closest ? e.target.closest('[role="tabpanel"]') : null;
+      if (targetPanel && panels.includes(targetPanel)) {
+        const correspondingTab = getTab(targetPanel);
+        if (correspondingTab) {
+          selectTab(correspondingTab, false);
+        }
+      }
+    });
+
+    // Initial state: sync aria-selected and hidden="until-found"
+    const initialSelected = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    if (initialSelected) {
+      selectTab(initialSelected, false);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVehicleDossierTabs);
+  } else {
+    initVehicleDossierTabs();
   }
 
   function fail(message) {
