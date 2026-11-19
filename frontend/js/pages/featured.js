@@ -39,15 +39,9 @@
     const color = car.color ? esc(car.color) : 'Curated Finish';
     const desc = car.description ? esc(car.description) : 'Hand-inspected, verified maintenance history, available for immediate handover.';
 
+    const displayVariant = variant && !(car.title || '').includes(car.variant);
+
     return '<div class="spotlight-media-wrap">' +
-      '<div class="spotlight-top-tags">' +
-      '<span class="spotlight-badge is-' + esc(status) + '">' +
-      '<i class="spotlight-badge-dot" aria-hidden="true"></i>' + esc(statusWord) +
-      '</span>' +
-      '<span class="spotlight-assurance-tag">' +
-      '<i class="ph ph-seal-check ph-light"></i>' + esc(assurance) +
-      '</span>' +
-      '</div>' +
       '<div class="spotlight-figure">' +
       '<img src="' + esc(image) + '" alt="' + esc(title) + '" class="spotlight-car-img" loading="eager">' +
       '</div>' +
@@ -60,10 +54,15 @@
       '<div class="spotlight-dossier">' +
       '<div class="spotlight-brand-row">' +
       '<span class="spotlight-make-pill">' + esc(car.brand) + '</span>' +
+      '<span class="spotlight-sep">·</span>' +
       '<span class="spotlight-year-pill">' + esc(car.year) + '</span>' +
+      '<span class="spotlight-sep">·</span>' +
+      '<span class="spotlight-assurance-pill"><i class="ph ph-seal-check ph-light"></i>' + esc(assurance) + '</span>' +
+      '<span class="spotlight-sep">·</span>' +
+      '<span class="spotlight-status-pill is-' + esc(status) + '"><i class="spotlight-status-dot" aria-hidden="true"></i>' + esc(statusWord) + '</span>' +
       '</div>' +
       '<h3 class="spotlight-title">' + esc(car.title || title) + '</h3>' +
-      (variant ? '<div class="spotlight-variant">' + variant + '</div>' : '') +
+      (displayVariant ? '<div class="spotlight-variant">' + variant + '</div>' : '') +
 
       '<div class="spotlight-pricing-row">' +
       '<div class="spotlight-price">' + esc(car.priceLabel || formatPeso(car.price)) + '</div>' +
@@ -115,7 +114,6 @@
 
     return '<article class="showroom-thumb-card glass-spotlight-target' + (isActive ? ' is-active' : '') + '" data-index="' + index + '" tabindex="0" role="button" aria-pressed="' + isActive + '" aria-label="Showcase ' + esc(title) + '">' +
       '<div class="thumb-media">' +
-      '<span class="thumb-active-pill"><i class="ph ph-check ph-bold"></i>Spotlight</span>' +
       '<img src="' + esc(image) + '" alt="' + esc(title) + '" class="thumb-car-img" loading="lazy">' +
       '</div>' +
       '<div class="thumb-meta">' +
