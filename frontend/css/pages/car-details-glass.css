@@ -2,6 +2,85 @@
    KaBuyo — Car details page · Glassmorphism 2.0
    ========================================================================== */
 
+/* Ambient aurora light field layer for rich optical refraction */
+.lg-ambient::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.08) 60deg,
+      rgba(143, 216, 255, 0.06) 130deg,
+      rgba(255, 255, 255, 0.05) 200deg,
+      rgba(183, 168, 255, 0.06) 270deg,
+      rgba(255, 255, 255, 0.04) 320deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: lg-aurora-rev 56s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes lg-aurora-rev {
+  to { transform: rotate(-360deg); }
+}
+
+/* Glass edge reflection on primary cards */
+:is(.detail-headline-inner,
+  .editorial-gallery-stage,
+  .detail-action-card,
+  .detail-specs,
+  .inspection-dossier-card,
+  .detail-calc,
+  .detail-condition,
+  .review-modal-card) {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 42%,
+      rgba(14, 16, 20, 0.65) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.06) !important;
+  backdrop-filter: blur(24px) saturate(160%) brightness(1.06) !important;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  :is(.detail-headline-inner,
+    .editorial-gallery-stage,
+    .detail-action-card,
+    .detail-specs,
+    .inspection-dossier-card,
+    .detail-calc,
+    .detail-condition,
+    .review-modal-card)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    background:
+      radial-gradient(240px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0) 65%),
+      var(--lg-edge);
+    transition: opacity 0.3s ease;
+  }
+}
+
 /* Headline banner */
 .detail-headline {
   padding: 32px var(--section-padding-x) 24px;
@@ -292,7 +371,28 @@
   backdrop-filter: blur(8px);
 }
 
-/* Responsive */
+/* --------------------------------------------------------------------------
+   Responsive hardening & typography (modern-web-guidance)
+   -------------------------------------------------------------------------- */
+body {
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3,
+.detail-title,
+.detail-specs-head h2 {
+  text-wrap: balance;
+}
+
+p, li,
+.detail-subtitle,
+.detail-price-note {
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Layout Breakpoints
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
   .detail-headline-inner {
     padding: 22px 24px;
@@ -300,20 +400,89 @@
 
   main.main-content-layout > div[style*="grid-template-columns: 1.35fr"] {
     grid-template-columns: 1fr !important;
+    gap: 28px !important;
   }
 
   .detail-inclusions > div:last-child > div[style*="grid-template-columns"] {
     grid-template-columns: repeat(2, 1fr) !important;
   }
+
+  .detail-action-card {
+    position: static !important;
+    margin-top: 24px;
+  }
 }
 
 @media (max-width: 768px) {
   .detail-headline {
-    padding: 20px 16px 16px;
+    padding: 16px var(--section-padding-x, 16px);
   }
 
   .detail-headline-inner {
-    padding: 18px 18px;
+    padding: 20px 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .detail-title {
+    font-size: clamp(22px, 6.5vw, 32px);
+    line-height: 1.15;
+  }
+
+  .detail-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .detail-price-value {
+    font-size: clamp(22px, 5.5vw, 30px);
+    line-height: 1.2;
+  }
+
+  .editorial-angle-bar {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .angle-selector-chip {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #cd-thumbs {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .detail-action-card {
+    padding: 22px 18px;
+  }
+
+  .detail-action-card a,
+  .detail-action-card button,
+  .detail-action-card .btn-reserve-action,
+  .detail-action-card .btn-test-drive-action,
+  .detail-action-card .btn-inquire-action {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
   }
 
   .detail-specs,
@@ -332,16 +501,107 @@
     grid-template-columns: 1fr !important;
   }
 
-  #cd-thumbs {
-    grid-template-columns: repeat(3, 1fr) !important;
-  }
-
   #cd-facts {
     grid-template-columns: 1fr !important;
   }
 
   .detail-calc > div[style*="grid-template-columns: repeat(3"] {
     grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content-layout {
+    padding: 10px var(--section-padding-x, 16px) 36px !important;
+  }
+
+  .editorial-stage-viewport {
+    min-block-size: 200px;
+  }
+
+  .detail-arrow {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .detail-calc {
+    padding: 20px 16px;
+  }
+
+  .detail-calc-tenure-btn {
+    min-height: 44px;
+  }
+
+  .detail-calc input[type="range"] {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --section-padding-x: 16px;
+  }
+
+  .detail-headline {
+    padding-left: max(16px, env(safe-area-inset-left, 16px));
+    padding-right: max(16px, env(safe-area-inset-right, 16px));
+  }
+
+  .main-content-layout {
+    padding-left: max(16px, env(safe-area-inset-left, 16px)) !important;
+    padding-right: max(16px, env(safe-area-inset-right, 16px)) !important;
+  }
+
+  #cd-thumbs {
+    overflow-x: auto;
+    display: flex !important;
+    scroll-snap-type: x mandatory;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #cd-thumbs > div,
+  #cd-thumbs img {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 54px;
+    scroll-snap-align: start;
+    object-fit: cover;
+  }
+
+  .detail-price-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .detail-price-actions button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .detail-headline-inner {
+    padding: 16px 12px;
+  }
+
+  .detail-price {
+    padding: 12px;
+  }
+
+  .detail-title {
+    font-size: clamp(20px, 6vw, 24px);
+  }
+
+  .detail-price-value {
+    font-size: clamp(20px, 5.5vw, 24px);
   }
 }
 
