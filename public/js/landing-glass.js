@@ -6,7 +6,10 @@
  *   2. Working mobile navigation
  *   3. Pointer-tracked glass refraction (spotlight)
  *   4. Scroll reveals for the new landing blocks
- *   5. Subtle ambient + hero parallax through GSAP when available
+ *   5. Pointer-tracked ambient drift through GSAP when available
+ *
+ * Scroll-scrubbed parallax is landing-cinematic.js. This file deliberately
+ * owns pointer motion only, so a layer never has two files moving it.
  *
  * Everything is gated on `html.lg-js`, so the page stays fully readable
  * without this file. prefers-reduced-motion disables all of the motion.
@@ -20,7 +23,7 @@
   // Gate hidden states on JS being alive.
   root.classList.add('lg-js');
 
-  /* 1. Parallax — ambient, hero stack (landing-specific) */
+  /* 1. Pointer parallax — ambient field only (landing-specific) */
   function initParallax() {
     if (reduceMotion) return;
     if (!window.gsap || !window.ScrollTrigger) return;
@@ -43,36 +46,10 @@
       }
     }
 
-    var heroStack = document.querySelector('.lg-hero-stack');
-    if (heroStack) {
-      gsap.to(heroStack, {
-        yPercent: 12,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero-section',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true
-        }
-      });
-    }
-
-    var sellPhone = document.querySelector('.sell-cta-phone');
-    if (sellPhone) {
-      gsap.fromTo(sellPhone,
-        { yPercent: 6 },
-        {
-          yPercent: -6,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.sell-cta',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true
-          }
-        }
-      );
-    }
+    // Scroll-scrubbed motion lives in landing-cinematic.js. Keeping it out of
+    // here means there is exactly one authority on where a parallax layer
+    // should be at any scroll position — two files tweening the same element
+    // is how a layer ends up fighting itself.
   }
 
   function start() {
