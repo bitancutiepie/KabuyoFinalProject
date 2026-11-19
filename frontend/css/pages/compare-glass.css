@@ -117,11 +117,11 @@
 .compare-board {
   border-radius: 24px;
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 55%),
     linear-gradient(170deg, #171b1e 0%, #101315 55%, #0b0d0f 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: var(--lg-shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
@@ -168,24 +168,87 @@
   color: #f5f5f7;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.compare-select-dropdown:focus {
-  border-color: rgba(255, 255, 255, 0.3);
-  outline: none;
+.compare-select-dropdown:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.compare-select-dropdown:focus-visible {
+  border-color: #ffffff;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .compare-vehicle-col {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.3s var(--lg-ease), border-color 0.3s ease, background 0.3s ease;
+  translate: 0px 0px;
+  scale: 1;
+  transition: translate 0.35s var(--lg-ease), scale 0.15s ease, transform 0.35s var(--lg-ease), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
 }
 
 .compare-vehicle-col:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.2);
+  translate: 0px -4px;
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.85),
+    0 0 36px -18px rgba(255, 255, 255, 0.2);
+}
+
+.compare-vehicle-photo-wrap {
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.compare-vehicle-photo {
+  scale: 1;
+  transform-origin: center center;
+  transition: scale 0.5s var(--lg-ease), transform 0.5s var(--lg-ease);
+}
+
+.compare-vehicle-col:hover .compare-vehicle-photo {
+  scale: 1.05;
+  transform: scale(1.05);
+}
+
+.compare-btn-reserve {
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s ease, background 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
+}
+
+.compare-btn-reserve:hover {
+  translate: 0px -1px;
+  transform: translateY(-1px);
+  background: #f0f2f5;
+  box-shadow: 0 6px 20px -4px rgba(255, 255, 255, 0.6);
+}
+
+.compare-btn-reserve:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.compare-btn-reserve:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.compare-btn-waitlist {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8c949d;
 }
 
 .compare-specs-scroll {
@@ -201,12 +264,27 @@
 .compare-btn-call,
 .compare-btn-specialist {
   border-radius: 999px;
-  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .compare-btn-call:hover,
 .compare-btn-specialist:hover {
+  translate: 0px -1px;
   transform: translateY(-1px);
+}
+
+.compare-btn-call:active,
+.compare-btn-specialist:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.compare-btn-call:focus-visible,
+.compare-btn-specialist:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .compare-btn-specialist {
@@ -250,9 +328,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .compare-vehicle-col,
+  .compare-vehicle-col:hover,
+  .compare-vehicle-photo,
+  .compare-vehicle-col:hover .compare-vehicle-photo,
+  .compare-btn-reserve,
   .compare-btn-call,
   .compare-btn-specialist {
     transition: none !important;
     transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 }
