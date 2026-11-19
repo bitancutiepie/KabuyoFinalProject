@@ -418,6 +418,9 @@
   .res-confirm-nav-links {
     display: none;
   }
+  .res-confirm-nav-links.nav-open {
+    display: flex !important;
+  }
   .res-confirm-title {
     font-size: 38px;
   }

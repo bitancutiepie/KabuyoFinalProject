@@ -42,7 +42,7 @@
         <span class="res-confirm-brand-name">KaBuyo</span>
       </a>
 
-      <nav class="res-confirm-nav-links" aria-label="Main Navigation">
+      <nav class="res-confirm-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
         <a href="index.html" class="res-confirm-nav-link">Home</a>
         <a href="cars.html" class="res-confirm-nav-link active">Buy Cars</a>
         <a href="sell.html" class="res-confirm-nav-link">Sell Your Car</a>
@@ -50,10 +50,16 @@
       </nav>
 
       <div class="res-confirm-nav-actions">
-        <a href="index.html" class="res-confirm-account-btn">
-          <i class="ph ph-user" aria-hidden="true" style="font-size: 16px; color: #000;"></i>
-          <span class="res-confirm-account-text">My Account</span>
+        <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
+          <span class="btn-pill-auth-text">Sign In</span>
+          <div class="btn-pill-auth-icon">
+            <i class="ph ph-user ph-light lg-icon"></i>
+          </div>
         </a>
+        <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="glass-nav-toggle-bar"></span>
+          <span class="glass-nav-toggle-bar"></span>
+        </button>
       </div>
     </div>
   </header>
