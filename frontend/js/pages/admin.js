@@ -82,9 +82,10 @@
   }
 
   function iconButton(icon, action, id, label) {
+    const phClass = icon.startsWith('ph-') ? icon : ('ph-' + icon);
     return '<button type="button" class="row-btn" data-action="' + action + '" data-id="' + esc(id) +
       '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
-      '<span class="material-symbols-outlined">' + icon + '</span></button>';
+      '<i class="ph ' + phClass + '" aria-hidden="true"></i></button>';
   }
 
   function textButton(label, action, id, primary) {
@@ -524,8 +525,8 @@
         '<td class="ta-right"><div class="row-actions">' +
         '<a class="row-btn" href="../car-details.html?carId=' + encodeURIComponent(car.id) +
         '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
-        '<span class="material-symbols-outlined">visibility</span></a>' +
-        iconButton('edit', 'car-edit', car.id, 'Edit this car') +
+        '<i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>' +
+        iconButton('pencil-simple', 'car-edit', car.id, 'Edit vehicle') +
         '</div></td></tr>').join('');
     }
 
