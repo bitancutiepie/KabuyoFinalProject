@@ -46,8 +46,7 @@ node -e "require('./server/config/db').ping().then(r=>console.log(r))"
 4. Open `https://<app>.onrender.com/api/health` — expect
    `{"ok":true,...,"database":{"reachable":true}}`.
 
-Deploys follow the `branch:` in `render.yaml` (`dev`). Switching releases to
-`main` is a one-line change once the flow settles.
+Deploys follow the `branch:` in `render.yaml` (`main`).
 
 ## 3. Verify after every deploy
 

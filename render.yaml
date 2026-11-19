@@ -11,7 +11,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: dev
+    branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
@@ -62,7 +62,7 @@ services:
 
       # Uploads — ephemeral on the free plan, see docs/DEPLOY.md.
       - key: UPLOAD_DIR
-        value: src/uploads
+        value: backend/src/uploads
       - key: MAX_UPLOAD_MB
         value: "5"
       - key: MAX_UPLOAD_FILES

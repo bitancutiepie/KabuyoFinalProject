@@ -80,7 +80,7 @@ const config = {
   },
 
   uploads: {
-    dir: str('UPLOAD_DIR', 'src/uploads'),
+    dir: str('UPLOAD_DIR', 'backend/src/uploads'),
     maxMb: num('MAX_UPLOAD_MB', 5),
     maxFiles: num('MAX_UPLOAD_FILES', 11),
   },
