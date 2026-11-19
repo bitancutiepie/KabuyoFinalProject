@@ -58,7 +58,7 @@
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
-  text-transform: uppercase;
+  text-transform: none;
   text-align: left;
   color: #c3cad1;
 }
@@ -135,7 +135,7 @@
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #aab2ba;
 }
 
@@ -249,7 +249,7 @@ a.channel-heading:hover {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #aab2ba;
 }
 
@@ -428,7 +428,7 @@ a.channel-heading:hover {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
   text-decoration: none;
   white-space: nowrap;
   color: #eef1f3;
@@ -467,7 +467,7 @@ a.channel-heading:hover {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #a2aab2;
 }
 
@@ -508,7 +508,7 @@ a.channel-heading:hover {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #a2aab2;
 }
 
@@ -593,7 +593,7 @@ a.channel-heading:hover {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #aab2ba;
 }
 
@@ -900,6 +900,140 @@ a.channel-heading:hover {
 }
 
 /* --------------------------------------------------------------------------
+   9b. Quick reach launcher (stacked glass, landing-style)
+   -------------------------------------------------------------------------- */
+.contact-launcher {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  padding: 8px 0 4px;
+}
+
+.glass-stack {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px;
+}
+
+.glass-card {
+  position: relative;
+  width: 170px;
+  height: 190px;
+  margin: 0 -42px;
+  border-radius: var(--lg-radius-md);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  color: #ffffff;
+  background:
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      rgba(255, 255, 255, 0.015) 62%,
+      rgba(255, 255, 255, 0.07) 100%);
+  border: 1px solid var(--lg-glass-edge);
+  box-shadow: var(--lg-shadow), var(--lg-highlight);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  transform: rotate(calc(var(--r, 0) * 1deg));
+  transition: transform 0.5s var(--lg-ease), margin 0.5s var(--lg-ease), box-shadow 0.35s ease, border-color 0.35s ease;
+  overflow: hidden;
+}
+
+.glass-card .ph {
+  font-size: 2.4em;
+  color: #ffffff;
+  transition: transform 0.4s var(--lg-ease);
+}
+
+.glass-card::before {
+  content: attr(data-text);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: none;
+  color: #dfe3e7;
+}
+
+.glass-card:hover,
+.glass-card:focus-visible {
+  transform: rotate(0deg) translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 44px 90px -46px rgba(0, 0, 0, 1), var(--lg-highlight);
+}
+
+.glass-card:hover .ph,
+.glass-card:focus-visible .ph {
+  transform: scale(1.08);
+}
+
+.glass-stack:hover .glass-card {
+  transform: rotate(0deg);
+  margin: 0 10px;
+}
+
+.glass-stack:hover .glass-card:hover {
+  transform: rotate(0deg) translateY(-6px);
+}
+
+/* touch: always fanned out */
+@media (hover: none) {
+  .glass-stack .glass-card {
+    transform: rotate(0deg);
+    margin: 0 8px;
+  }
+}
+
+/* edge ring on hover */
+.glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(from var(--lg-angle),
+      rgba(255, 255, 255, 0.2) 0deg,
+      rgba(255, 255, 255, 0.2) 230deg,
+      #8fd8ff 285deg,
+      #b7a8ff 315deg,
+      #ff9ec7 338deg,
+      #ffcf9a 352deg,
+      rgba(255, 255, 255, 0.2) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
+}
+
+.glass-card:hover::after,
+.glass-card:focus-visible::after {
+  opacity: 1;
+  animation: lg-spin 2.4s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
    10. Reduced motion / no backdrop-filter / print
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
@@ -908,8 +1042,16 @@ a.channel-heading:hover {
   .location-directions,
   .faq-item,
   .faq-item summary .ph,
-  .cta-btn {
+  .cta-btn,
+  .glass-card,
+  .glass-stack {
     transition: none !important;
+  }
+
+  .glass-card,
+  .glass-stack .glass-card {
+    transform: none !important;
+    margin: 0 8px !important;
   }
 
   .location-directions:hover,
@@ -926,7 +1068,8 @@ a.channel-heading:hover {
   .faq-contact,
   .contact-cta,
   .contact-social,
-  .contact-footer {
+  .contact-footer,
+  .glass-card {
     background-color: #14161a;
   }
 }

@@ -56,6 +56,19 @@
 
 .editorial-stage-viewport {
   background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  aspect-ratio: 16 / 9;
+  min-block-size: 240px;
+}
+
+/* Prevent long unbreakable strings (titles, specs) from overflowing their
+   grid/flex tracks on narrow viewports. */
+.detail-title,
+.detail-price-value,
+#cd-specs,
+#cd-facts,
+#cd-overview {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .editorial-stage-viewport img {

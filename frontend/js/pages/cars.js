@@ -17,11 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // One status word on the image, tinted so the state reads at a glance.
     const status = car.status || 'available';
     const badgeWord = car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
-    const badge = '<i class="car-badge-dot" aria-hidden="true"></i>' + escapeHtml(badgeWord);
+    const badge = '<span class="ph ph-check-circle" aria-hidden="true"></span>' + escapeHtml(badgeWord);
 
-    const specs = [car.year, car.mileageLabel, car.fuelLabel + ' ' + car.transmissionLabel]
+    const specs = [car.mileageLabel, car.transmissionLabel, car.fuelLabel]
       .filter(Boolean)
-      .join(' &bull; ');
+      .join(' • ');
 
     return `
       <div class="inventory-card"
@@ -38,27 +38,25 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="inv-media">
           <img src="${escapeHtml(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
           <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
-          <span class="inv-save material-symbols-outlined" aria-hidden="true">bookmark</span>
         </div>
 
         <div class="inv-body">
-          <div>
-            <div class="inv-brand">
-              <span>${escapeHtml(String(car.brand))}</span>
-              <span class="inv-hub">${escapeHtml(car.cityHub || car.bodyLabel)}</span>
-            </div>
+          <div class="inv-details">
+            <span class="inv-brand">${escapeHtml(String(car.brand))}</span>
             <h3 class="inv-title">${escapeHtml(car.title)}</h3>
             <p class="inv-meta">${specs}</p>
+            <p class="inv-location"><i class="ph ph-map-pin" aria-hidden="true"></i>${escapeHtml(car.cityHub || car.bodyLabel)}</p>
           </div>
 
-          <div>
+          <div class="inv-pricing">
+            <div class="inv-divider"></div>
             <div class="inv-fin">
-              <div>
-                <div class="inv-label">ALL-IN PRICE</div>
+              <div class="inv-fin-left">
+                <div class="inv-label">All-in price</div>
                 <div class="inv-price">${escapeHtml(car.priceLabel)}</div>
               </div>
               <div class="inv-fin-right">
-                <div class="inv-label">FINANCING</div>
+                <div class="inv-label">Financing</div>
                 <div class="inv-finance">Est. &#8369;${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo</div>
               </div>
             </div>
