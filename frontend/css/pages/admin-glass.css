@@ -43,15 +43,68 @@
   scrollbar-width: thin;
 }
 
+.adm-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+
 .adm-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px 18px;
+  padding: 8px 10px;
   text-decoration: none;
   color: var(--lg-ink);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  margin-bottom: 6px;
+}
+
+.adm-drawer-close {
+  display: none;
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.adm-drawer-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: scale(1.05);
+}
+
+/* Mobile backdrop overlay */
+.adm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.adm-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.adm-drawer-locked {
+  overflow: hidden !important;
+  touch-action: none;
 }
 
 .adm-brand img {
@@ -281,6 +334,40 @@
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.25);
   transform: scale(1.04);
+}
+
+.adm-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.adm-mobile-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.adm-mobile-brand span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.adm-mobile-brand small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--lg-dim);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .adm-back {
@@ -1550,12 +1637,16 @@
 @media (max-width: 768px) {
   .adm { grid-template-columns: 1fr; }
   .adm-menu-toggle { display: inline-flex; }
+  .adm-mobile-brand { display: inline-flex; }
+  .adm-drawer-close { display: inline-flex; }
   .adm-side {
     position: fixed;
     left: 0; top: 0; bottom: 0;
-    width: 280px;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
     transform: translateX(-100%);
-    transition: transform 0.35s var(--lg-ease);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 100;
     box-shadow: none;
     -webkit-backdrop-filter: blur(28px) saturate(170%);
@@ -1563,10 +1654,13 @@
   }
   .adm-side.is-open {
     transform: translateX(0);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 0 100vmax rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   }
-  .adm-top { padding: 12px 18px; }
-  .adm-views { padding: 20px 18px 40px; }
+  .adm-top {
+    padding: 10px 16px;
+    min-height: 58px;
+  }
+  .adm-views { padding: 20px 16px 40px; }
   .kpi-row { grid-template-columns: 1fr 1fr; gap: 12px; }
   .chart-grid { grid-template-columns: 1fr; gap: 16px; }
   .cal-day { min-height: 60px; padding: 4px; }
@@ -1574,18 +1668,44 @@
 
 @media (max-width: 600px) {
   .adm-top {
-    padding: 10px 14px;
+    padding: 8px 12px;
+    min-height: 54px;
+    gap: 8px;
+  }
+  .adm-top-left {
+    gap: 8px;
+  }
+  .adm-top-right {
+    gap: 8px;
+  }
+  .adm-menu-toggle {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
   }
   .adm-back span {
     display: none;
   }
   .adm-back {
-    padding: 0 12px;
-    min-height: 38px;
-    height: 38px;
+    padding: 0;
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+  }
+  .adm-back .ph {
+    font-size: 18px;
   }
   .adm-account #admin-who {
     display: none;
+  }
+  .adm-account-dot {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
   }
   .adm-views {
     padding: 16px 14px 40px;
@@ -1705,10 +1825,14 @@
   }
 }
 
+@media (max-width: 420px) {
+  .adm-demo-badge { display: none; }
+  .adm-mobile-brand small { display: none; }
+}
+
 @media (max-width: 380px) {
   .adm-top { padding: 8px 10px; }
   .adm-views { padding: 12px 8px 30px; }
-  .adm-demo-badge { display: none; }
   .kpi .value { font-size: 26px; }
 }
 

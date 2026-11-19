@@ -220,11 +220,11 @@
     // 2. Conversion Funnel (Horizontal bars)
     const steps = (charts.funnel && charts.funnel.steps) || [];
     const funnelColors = [
-      'rgba(255, 255, 255, 0.85)',
-      'rgba(255, 255, 255, 0.65)',
-      'rgba(251, 191, 36, 0.8)',
-      'rgba(147, 197, 253, 0.85)',
-      'rgba(52, 211, 153, 0.9)',
+      'rgba(255, 255, 255, 0.95)',
+      'rgba(255, 255, 255, 0.75)',
+      'rgba(255, 255, 255, 0.55)',
+      'rgba(255, 255, 255, 0.38)',
+      'rgba(255, 255, 255, 0.22)',
     ];
 
     drawChart('funnel', 'ov-funnel', {
@@ -235,6 +235,7 @@
           label: 'Count',
           data: steps.map((step) => step.value),
           backgroundColor: steps.map((_, i) => funnelColors[i % funnelColors.length]),
+          hoverBackgroundColor: '#ffffff',
           borderRadius: 6,
           borderSkipped: false,
         }],
@@ -272,10 +273,10 @@
     const invCanvas = $('ov-inventory');
     if (invCanvas && inv.length) {
       const statusMap = {
-        available: { label: 'Available', color: '#34d399' },
-        reserved: { label: 'Reserved', color: '#fbbf24' },
-        sold: { label: 'Sold', color: '#93c5fd' },
-        hidden: { label: 'Hidden', color: '#64748b' },
+        available: { label: 'Available', color: '#ffffff' },
+        reserved: { label: 'Reserved', color: 'rgba(255, 255, 255, 0.68)' },
+        sold: { label: 'Sold', color: 'rgba(255, 255, 255, 0.38)' },
+        hidden: { label: 'Hidden', color: 'rgba(255, 255, 255, 0.16)' },
       };
       drawChart('inventory', 'ov-inventory', {
         type: 'doughnut',
@@ -283,16 +284,16 @@
           labels: inv.map((row) => row.label || statusMap[row.status]?.label || row.status),
           datasets: [{
             data: inv.map((row) => row.listings),
-            backgroundColor: inv.map((row) => statusMap[row.status]?.color || '#a1a1aa'),
-            borderColor: '#0e1014',
-            borderWidth: 3,
+            backgroundColor: inv.map((row) => statusMap[row.status]?.color || 'rgba(255, 255, 255, 0.3)'),
+            borderColor: '#0b0c0e',
+            borderWidth: 2,
             hoverOffset: 4,
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '68%',
+          cutout: '70%',
           plugins: {
             legend: {
               position: 'bottom',
