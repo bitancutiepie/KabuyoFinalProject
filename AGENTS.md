@@ -39,7 +39,7 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 The whole site shares one glass language. It is not a free-for-all; these rules keep pages from drifting apart the way they did before the redesign.
 
 - `frontend/css/base/glass-core.css` holds the tokens and primitives (`--lg-*` variables, `.lg-glass`, `.lg-spotlight`, `.lg-ambient`, `.lg-orb`, header/nav chrome). **Never fork a token into a page file.** Change it here and every page follows.
-- A page's own look belongs in `frontend/css/pages/<page>-glass.css`. It is an overlay: it may re-group layout inside sections and restyle surfaces, but it must not delete or rewrite base rules from `<page>.css`. Existing files: `landing-glassv2`, `cars-glass`, `car-details-glass`, `compare-glass`, `sell-glass`, `contact-glass`, `admin-glass`.
+- A page's own look belongs in `frontend/css/pages/<page>-glass.css`. It is an overlay: it may re-group layout inside sections and restyle surfaces, but it must not delete or rewrite base rules from `<page>.css`. Existing files: `landing-glass`, `cars-glass`, `car-details-glass`, `compare-glass`, `sell-glass`, `contact-glass`, `admin-glass`.
 - Required `<head>` load order: `css/base/styles.css` → `css/pages/<page>.css` → `css/base/motion.css` → `css/base/glass-core.css` → `css/pages/<page>-glass.css` → `css/base/page-transitions.css`. Transition rules go last so they win.
 - Surfaces need light to refract. A page with glass but no `.lg-ambient` layer reads as flat grey — that was the sell page's original bug. Add the ambient block, not more blur.
 - Monochrome palette only: white and grey. No rainbow accents, no coloured status pills, no gradient text, no oversized glow. Light bleeds through rims, never over text.
