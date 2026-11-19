@@ -246,6 +246,23 @@
     return '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
   };
 
+  api.escapeHtml = function (value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
+  api.formatDate = function (iso, options) {
+    if (!iso) return '—';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
+    const opts = options || { day: '2-digit', month: 'short', year: 'numeric' };
+    return new Intl.DateTimeFormat('en-PH', opts).format(date);
+  };
+
   /** Paints field-level errors from a 400/409 onto the form. */
   api.showFieldErrors = function (form, error) {
     if (!form) return;

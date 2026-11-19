@@ -3,6 +3,7 @@
  */
 const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
 const L = require('../../../../../../shared/presentation/labels.js');
+const { toCar } = require('../../../../../cars/adapters/outbound/persistence/mysql/car-repository.js');
 
 /* ── inventory ─────────────────────────────────────────────────────────── */
 
@@ -12,35 +13,7 @@ const CAR_COLUMNS = `
   assurance, status, badge_text, description, created_at, updated_at
 `;
 
-function toAdminCar(row) {
-  return {
-    id: Number(row.id),
-    stockNo: row.stock_no,
-    brand: row.brand,
-    model: row.model,
-    variant: row.variant,
-    title: [row.model_year, row.model, row.variant].filter(Boolean).join(' '),
-    year: Number(row.model_year),
-    price: Number(row.price),
-    priceLabel: L.peso(row.price),
-    mileageKm: Number(row.mileage_km),
-    mileageLabel: L.mileage(row.mileage_km),
-    transmission: row.transmission,
-    transmissionLabel: L.TRANSMISSION[row.transmission] || row.transmission,
-    fuel: row.fuel,
-    fuelLabel: L.FUEL[row.fuel] || row.fuel,
-    bodyType: row.body_type,
-    bodyLabel: L.BODY[row.body_type] || row.body_type,
-    conditionType: row.condition_type,
-    color: row.color,
-    cityHub: row.city_hub,
-    assurance: row.assurance,
-    status: row.status,
-    statusLabel: L.STATUS[row.status] || row.status,
-    badgeText: row.badge_text,
-    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
-  };
-}
+const toAdminCar = toCar;
 
 async function listCars({ status, brand, q, limit = 100 } = {}) {
   const where = [];

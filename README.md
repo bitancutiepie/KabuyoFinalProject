@@ -153,7 +153,7 @@ npm test         # runs both
 | `DEPOSIT_RATE` | No | Deposit as a fraction (default `0.02`) |
 | `COMMISSION_RATE` | No | Commission as a fraction (default `0.065`) |
 
-Business numbers belong in `src/shared/infrastructure/config/env.js`, never hardcoded in a route or a page.
+Business numbers belong in `backend/src/shared/infrastructure/config/env.js`, never hardcoded in a route or a page.
 
 ## Scripts
 
@@ -162,8 +162,9 @@ Business numbers belong in `src/shared/infrastructure/config/env.js`, never hard
 | `npm run dev` | Start the API and site with nodemon on `PORT` |
 | `npm start` | Same, without the file watcher |
 | `npm run check` | Parse-check every shipped JS file |
+| `npm run test:unit` | Run fast, in-memory domain and port contract unit tests |
 | `npm run smoke` | End-to-end API test against a real database |
-| `npm test` | `check` then `smoke` |
+| `npm test` | `check` then `test:unit` then `smoke` |
 | `npm run db:seed` | Insert demo data (safe: only runs when `cars` is empty) |
 | `npm run db:seed:demo` | Alias of `db:seed`, kept for demo runs |
 | `npm run db:views` | Recreate the analytics views only |

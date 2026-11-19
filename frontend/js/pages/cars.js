@@ -11,14 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
      GET /api/cars with the same data-* attributes the filters below read, so
      adding a car in the admin console shows up here with no code change. */
 
-  function escapeHtml(value) {
-    return String(value === null || value === undefined ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const escapeHtml = KabuyoApi.escapeHtml;
 
   function cardMarkup(car) {
     // One status word on the image, tinted so the state reads at a glance.

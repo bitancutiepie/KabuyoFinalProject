@@ -20,7 +20,7 @@
     if (node) node.textContent = text;
   };
 
-  const peso = (value) => '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
+  const peso = KabuyoApi.formatPeso;
 
   const formatStamp = (iso) => {
     if (!iso) return '—';

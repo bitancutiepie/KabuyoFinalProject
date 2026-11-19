@@ -65,20 +65,8 @@
     return isNaN(stamp) ? null : stamp;
   }
 
-  function currency(amount) {
-    var value = Number(amount);
-    if (!isFinite(value)) return '₱0';
-    return '₱' + Math.round(value).toLocaleString('en-PH');
-  }
-
-  function escapeHtml(value) {
-    return String(value === null || value === undefined ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  var currency = KabuyoApi.formatPeso;
+  var escapeHtml = KabuyoApi.escapeHtml;
 
   function setText(node, text) {
     if (node && node.textContent !== text) node.textContent = text;

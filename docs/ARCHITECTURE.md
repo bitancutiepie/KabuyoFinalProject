@@ -42,24 +42,24 @@ in `domain` or `application` may require `express`, `mysql2`, `config/db` or
 
 | Layer | Path | Rule |
 | --- | --- | --- |
-| Domain | `src/shared/domain/`, `src/modules/*/domain/` | Pure functions and values. No I/O, no clock, no env. |
-| Application | `src/modules/*/application/` | Use cases + port contracts. Orchestration only. |
-| Adapters | `src/modules/*/adapters/` | Everything that touches the outside world: SQL, disk, HTTP. |
-| Infrastructure | `src/shared/infrastructure/`, `src/bootstrap/` | Composition root, config, connection pool. |
-| Shared presentation | `src/shared/presentation/` | Display labels and formatting. |
+| Domain | `backend/src/shared/domain/`, `backend/src/modules/*/domain/` | Pure functions and values. No I/O, no clock, no env. |
+| Application | `backend/src/modules/*/application/` | Use cases + port contracts. Orchestration only. |
+| Adapters | `backend/src/modules/*/adapters/` | Everything that touches the outside world: SQL, disk, HTTP. |
+| Infrastructure | `backend/src/shared/infrastructure/`, `backend/src/bootstrap/` | Composition root, config, connection pool. |
+| Shared presentation | `backend/src/shared/presentation/` | Display labels and formatting. |
 
 ## Reference slice: reserving a car
 
 | Concern | Where | Notes |
 | --- | --- | --- |
-| Deposit arithmetic (2%) | `domain/money.js` → `depositFor` | Used live by `models/reservation.model.js` and `utils/commission.js`. |
+| Deposit arithmetic (2%) | `domain/money.js` → `depositFor` | Pure function; unit tested. |
 | Hold window (48 h) | `domain/reservation/policy.js` | Numbers injected from `config.business`, never hardcoded. |
-| Who may claim a car | `domain/reservation/claim.js` → `canClaim` | Used live by the MySQL model; pure, so it is unit-tested. |
+| Who may claim a car | `domain/reservation/claim.js` → `canClaim` | Used live by the MySQL repository; pure, so it is unit-tested. |
 | Atomicity contract | `application/ports/reservation-repository.js` | Documented as part of the port, not as a MySQL detail. |
 | Use case | `application/use-cases/reserve-car.js` | Depends on the port only. |
-| Postgres adapter | `adapters/persistence/postgres/reservation-repository.js` | Same port, `pg` driver, env-selected via `DB_DRIVER=postgres`. Proven against TiDB PG. |
-| In-memory adapter | `adapters/persistence/memory/reservation-repository.js` | Lets the use case be tested with no database. |
-| Wiring | `infrastructure/composition.js` | The only file that names a concrete adapter. |
+| In-memory adapter | `adapters/outbound/persistence/memory/reservation-repository.js` | Lets the use case be tested with no database. |
+| MySQL adapter | `adapters/outbound/persistence/mysql/reservation-repository.js` | Production repository. |
+| Wiring | `bootstrap/dependency-injection/container.js` | Composition root. |
 
 Two invariants are deliberately *not* abstracted away, because they are
 guarantees of the database, not of the domain:
