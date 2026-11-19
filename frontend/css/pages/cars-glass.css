@@ -97,13 +97,26 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: transform 0.25s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
 }
 
 .body-arch-pill:hover {
+  translate: 0px -1px;
   transform: translateY(-1px);
   border-color: rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.08);
+}
+
+.body-arch-pill:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.body-arch-pill:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .body-arch-pill.selected {
@@ -163,22 +176,26 @@
   box-shadow: 0 26px 54px -30px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-  transition: transform 0.4s var(--lg-ease), border-color 0.3s ease, box-shadow 0.4s ease;
+  transition: translate 0.4s var(--lg-ease), transform 0.4s var(--lg-ease), border-color 0.3s ease, box-shadow 0.4s ease;
+  translate: 0px 0px;
+  scale: 1;
   position: relative;
   overflow: hidden;
 }
 
 .inventory-card:hover {
+  translate: 0px -5px;
   transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 40px 70px -32px rgba(0, 0, 0, 1),
-    0 0 50px -22px rgba(143, 216, 255, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 36px 70px -28px rgba(0, 0, 0, 1),
+    0 0 45px -20px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .inventory-card .inv-media {
   border-radius: 14px 14px 0 0;
   background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  overflow: hidden;
 }
 
 .inventory-card .inv-media::after {
@@ -190,11 +207,57 @@
 }
 
 .inventory-card .inv-media img {
-  transition: transform 0.45s var(--lg-ease);
+  scale: 1;
+  transform-origin: center center;
+  transition: scale 0.5s var(--lg-ease), transform 0.5s var(--lg-ease);
 }
 
 .inventory-card:hover .inv-media img {
-  transform: scale(1.04);
+  scale: 1.05;
+  transform: scale(1.05);
+}
+
+.inventory-card .btn-card-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #0b0c0e;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s ease, background 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
+}
+
+.inventory-card .btn-card-details:hover {
+  translate: 0px -1px;
+  transform: translateY(-1px);
+  background: #f0f2f5;
+  box-shadow: 0 6px 20px -4px rgba(255, 255, 255, 0.6);
+}
+
+.inventory-card .btn-card-details:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.inventory-card .btn-card-details:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.inventory-card .btn-card-details i {
+  font-size: 14px;
+  color: #0b0c0e;
 }
 
 .inventory-card .inv-body {
@@ -251,14 +314,27 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
 }
 
 .page-btn:hover:not(:disabled) {
+  translate: 0px -1px;
   transform: translateY(-1px);
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
+}
+
+.page-btn:active:not(:disabled) {
+  translate: 0px 0px;
+  scale: 0.96;
+}
+
+.page-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .page-btn.is-active {
@@ -273,14 +349,16 @@
    Docked compare drawer
    -------------------------------------------------------------------------- */
 .docked-compare-drawer {
-  border-radius: 18px;
+  border-radius: 20px;
   background:
-    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 1), var(--lg-highlight);
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(14, 16, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.95),
+    0 0 40px -20px rgba(255, 255, 255, 0.18),
+    var(--lg-highlight);
 }
 
 /* --------------------------------------------------------------------------
@@ -334,9 +412,17 @@
 @media (prefers-reduced-motion: reduce) {
   .inventory-card,
   .inventory-card:hover,
+  .inventory-card .inv-media img,
+  .inventory-card:hover .inv-media img,
+  .inventory-card .btn-card-details,
+  .inventory-card .btn-card-details:hover,
+  .body-arch-pill,
+  .body-arch-pill:hover,
   .page-btn,
   .page-btn:hover:not(:disabled) {
     transition: none !important;
     transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 }
