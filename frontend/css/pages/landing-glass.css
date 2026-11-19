@@ -1236,19 +1236,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 0;
+  padding: 24px 12px;
   flex: 1;
+  min-height: 280px;
+}
+
+.spotlight-figure::before {
+  content: "";
+  position: absolute;
+  bottom: 12%;
+  left: 8%;
+  right: 8%;
+  height: 28px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.3) 45%, transparent 75%);
+  filter: blur(8px);
+  pointer-events: none;
 }
 
 .spotlight-car-img {
-  max-width: 100%;
-  max-height: 290px;
-  width: auto;
+  width: 100%;
+  max-width: 520px;
+  max-height: 280px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 24px 34px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.9));
   transition: transform 0.6s var(--lg-ease);
   transform-origin: center center;
+  z-index: 1;
 }
 
 .showroom-spotlight:hover .spotlight-car-img {
@@ -1543,13 +1557,16 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 8px 6px;
 }
 
 .thumb-car-img {
-  max-width: 88%;
-  max-height: 80px;
+  max-width: 95%;
+  max-height: 82px;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85));
   transition: transform 0.4s var(--lg-ease);
 }
 
