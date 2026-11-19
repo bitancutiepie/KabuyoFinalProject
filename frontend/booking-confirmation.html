@@ -16,24 +16,34 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/booking-confirmation.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="booking-confirm-body">
 
+  <!-- Ambient light field (decorative) -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+    <span class="lg-grid-lines"></span>
+    <span class="lg-noise"></span>
+  </div>
+
   <!-- Master Top Navigation (Figma 7849:9110) -->
-  <header class="bc-header-nav">
+  <header class="bc-header-nav" id="site-header">
     <div class="bc-nav-inner">
       <a href="index.html" class="bc-brand">
         <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="bc-brand-logo">
         <span class="bc-brand-name">KaBuyo</span>
       </a>
 
-      <nav class="bc-nav-links" aria-label="Main Navigation">
+      <nav class="bc-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
         <a href="index.html" class="bc-nav-link">Home</a>
         <a href="cars.html" class="bc-nav-link active">Buy Cars</a>
         <a href="sell.html" class="bc-nav-link">Sell Your Car</a>
@@ -42,11 +52,13 @@
 
       <div class="bc-nav-actions">
         <a href="index.html" class="bc-account-btn">
+          <i class="ph ph-user ph-light" aria-hidden="true"></i>
           <span class="bc-account-text">My Account</span>
-          <div class="bc-account-avatar">
-            <span class="material-symbols-outlined">person</span>
-          </div>
         </a>
+        <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="lg-nav-toggle-bar"></span>
+          <span class="lg-nav-toggle-bar"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -54,7 +66,7 @@
   <!-- Hero Header (Figma 7849:9134) -->
   <section class="bc-hero">
     <div class="bc-pass-badge">
-      <span class="material-symbols-outlined" style="font-size: 32px; color: #ffffff;">check_circle</span>
+      <i class="ph ph-check-circle ph-light" style="font-size: 36px; color: #ffffff;"></i>
     </div>
     <h1 class="bc-hero-title">Your Test Drive Is Confirmed</h1>
     <p class="bc-hero-sub" id="bc-hero-message">
@@ -73,7 +85,7 @@
             <span class="bc-pass-eyebrow">ATELIER DYNAMIC PASS</span>
             <h2 class="bc-pass-number" id="bc-ref-number">PASS #KB-TD-90412</h2>
           </div>
-          <span class="material-symbols-outlined" style="font-size: 28px; color: #ffffff;">qr_code_2</span>
+          <i class="ph ph-qr-code ph-light" style="font-size: 32px; color: #ffffff;"></i>
         </div>
 
         <div class="bc-countdown-bar">
@@ -125,8 +137,14 @@
         </div>
 
         <div class="bc-btn-group">
-          <a href="cars.html" class="bc-btn-white">Explore More Fleet Cars</a>
-          <a href="index.html" class="bc-btn-dark">Return to Home</a>
+          <a href="cars.html" class="bc-btn-white">
+            <i class="ph ph-magnifying-glass ph-bold" style="font-size: 16px;"></i>
+            <span>Explore More Fleet Cars</span>
+          </a>
+          <a href="index.html" class="bc-btn-dark">
+            <i class="ph ph-house ph-light" style="font-size: 16px;"></i>
+            <span>Return to Home</span>
+          </a>
         </div>
       </div>
 

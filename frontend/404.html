@@ -16,13 +16,22 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/pages/auth.css">
   <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
-<body style="min-height: 100vh; background-color: #0b0c0e; background-image: url('assets/media/figma-radial-bg.png'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: space-between;">
+<body class="error-page site-revealed">
+
+  <!-- Ambient light field: gives the glass surfaces something to refract. -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+  </div>
 
   <!-- Header Navigation -->
   <header class="site-header">
@@ -40,97 +49,102 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="glass-nav-toggle-bar"></span>
+          <span class="glass-nav-toggle-bar"></span>
+        </button>
         <a href="index.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph ph-user" aria-hidden="true" style="font-size: 18px; color: #0b0c0e;"></i>
           <span>My Account</span>
-          <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Central 404 Hero (Node 7918:14) -->
-  <main style="text-align: center; padding: 60px 24px; position: relative;">
+  <!-- Central 404 Hero -->
+  <main class="error-main">
     
-    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-family: var(--font-label); font-size: 10px; font-weight: 600; color: #9ca3af;margin-bottom: 24px;">
+    <div class="error-badge">
+      <span class="ph ph-warning-circle" aria-hidden="true"></span>
       <span>ERROR 404 &middot; ROUTE TERMINATED</span>
     </div>
 
     <!-- Huge Embossed 404 -->
-    <div style="font-family: var(--font-heading); font-size: 140px; font-weight: 600; color: rgba(255,255,255,0.08); line-height: 1; margin-bottom: -40px; user-select: none;">
+    <div class="error-code" aria-hidden="true">
       404
     </div>
 
-    <h1 style="font-family: var(--font-heading); font-size: 42px; font-weight: 600; color: #ffffff; letter-spacing: -0.02em; margin-bottom: 12px; position: relative; z-index: 2;">
+    <h1 class="error-title">
       This road doesn't exist
     </h1>
 
-    <p style="font-family: var(--font-body); font-size: 14px; color: #9ca3af; max-width: 580px; margin: 0 auto 36px; line-height: 1.6; position: relative; z-index: 2;">
+    <p class="error-sub">
       The vehicle record or showroom sector you are looking for may have been transitioned, acquired, or decommissioned. Let's get your journey recalibrated.
     </p>
 
     <!-- Main Buttons -->
-    <div style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 48px; position: relative; z-index: 2;">
-      <a href="index.html" class="btn-auth-white" style="width: auto; padding: 12px 28px; text-decoration: none;">
-        <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
+    <div class="error-buttons">
+      <a href="index.html" class="btn-auth-white">
+        <span class="ph ph-house" aria-hidden="true"></span>
         <span>Back to Home</span>
       </a>
 
-      <a href="cars.html" style="padding: 12px 28px; border-radius: 9999px; background: #1c2026; border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: var(--font-label); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-        <span class="material-symbols-outlined" style="font-size: 16px;">directions_car</span>
+      <a href="cars.html" class="btn-auth-glass">
+        <span class="ph ph-car-profile" aria-hidden="true"></span>
         <span>Browse Inventory</span>
       </a>
     </div>
 
     <!-- 3 Direct Shortcut Cards -->
-    <div style="display: flex; justify-content: center; gap: 16px; max-width: 860px; margin: 0 auto 36px; flex-wrap: wrap;">
-      <a href="compare.html" style="flex: 1; min-width: 240px; background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <div style="width: 36px; height: 36px; border-radius: 8px; background: #1c2026; display: flex; align-items: center; justify-content: center; color: #fff;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+    <div class="error-shortcuts">
+      <a href="compare.html" class="error-card">
+        <div class="error-card-inner">
+          <div class="error-card-icon">
+            <span class="ph ph-scales" aria-hidden="true"></span>
           </div>
-          <div style="text-align: left;">
-            <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: #fff;">Compare Cars</div>
-            <div style="font-family: var(--font-label); font-size: 10px; color: #6b7280; font-weight: 600;">Side-by-side</div>
+          <div class="error-card-text">
+            <div class="error-card-title">Compare Cars</div>
+            <div class="error-card-sub">Side-by-side</div>
           </div>
         </div>
-        <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">arrow_forward</span>
+        <span class="ph ph-arrow-right error-card-arrow" aria-hidden="true"></span>
       </a>
 
-      <a href="loan-calculator.html" style="flex: 1; min-width: 240px; background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <div style="width: 36px; height: 36px; border-radius: 8px; background: #1c2026; display: flex; align-items: center; justify-content: center; color: #fff;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">calculate</span>
+      <a href="loan-calculator.html" class="error-card">
+        <div class="error-card-inner">
+          <div class="error-card-icon">
+            <span class="ph ph-calculator" aria-hidden="true"></span>
           </div>
-          <div style="text-align: left;">
-            <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: #fff;">Financing Model</div>
-            <div style="font-family: var(--font-label); font-size: 10px; color: #6b7280; font-weight: 600;">Loan appraisal</div>
+          <div class="error-card-text">
+            <div class="error-card-title">Financing Model</div>
+            <div class="error-card-sub">Loan appraisal</div>
           </div>
         </div>
-        <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">arrow_forward</span>
+        <span class="ph ph-arrow-right error-card-arrow" aria-hidden="true"></span>
       </a>
 
-      <a href="sell.html" style="flex: 1; min-width: 240px; background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <div style="width: 36px; height: 36px; border-radius: 8px; background: #1c2026; display: flex; align-items: center; justify-content: center; color: #fff;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">sell</span>
+      <a href="sell.html" class="error-card">
+        <div class="error-card-inner">
+          <div class="error-card-icon">
+            <span class="ph ph-tag" aria-hidden="true"></span>
           </div>
-          <div style="text-align: left;">
-            <div style="font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: #fff;">Consign Vehicle</div>
-            <div style="font-family: var(--font-label); font-size: 10px; color: #6b7280; font-weight: 600;">Instant valuation</div>
+          <div class="error-card-text">
+            <div class="error-card-title">Consign Vehicle</div>
+            <div class="error-card-sub">Instant valuation</div>
           </div>
         </div>
-        <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">arrow_forward</span>
+        <span class="ph ph-arrow-right error-card-arrow" aria-hidden="true"></span>
       </a>
     </div>
 
-    <div style="font-size: 12px; color: #6b7280;">
-      Still unable to locate the required destination? <a href="contact.html" style="color: #fff; text-decoration: underline;">Contact Concierge</a>
+    <div class="error-help">
+      Still unable to locate the required destination? <a href="contact.html">Contact Concierge</a>
     </div>
 
   </main>
 
   <!-- Footer -->
-  <footer style="padding: 32px var(--section-padding-x); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280; font-family: var(--font-label);">
+  <footer class="error-footer">
     <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
   </footer>
 

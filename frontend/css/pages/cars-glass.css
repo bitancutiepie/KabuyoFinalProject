@@ -41,7 +41,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #c3cad1;
 }
 
@@ -97,13 +97,26 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: transform 0.25s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
 }
 
 .body-arch-pill:hover {
+  translate: 0px -1px;
   transform: translateY(-1px);
   border-color: rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.08);
+}
+
+.body-arch-pill:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.body-arch-pill:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .body-arch-pill.selected {
@@ -163,22 +176,26 @@
   box-shadow: 0 26px 54px -30px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-  transition: transform 0.4s var(--lg-ease), border-color 0.3s ease, box-shadow 0.4s ease;
+  transition: translate 0.4s var(--lg-ease), transform 0.4s var(--lg-ease), border-color 0.3s ease, box-shadow 0.4s ease;
+  translate: 0px 0px;
+  scale: 1;
   position: relative;
   overflow: hidden;
 }
 
 .inventory-card:hover {
+  translate: 0px -5px;
   transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 40px 70px -32px rgba(0, 0, 0, 1),
-    0 0 50px -22px rgba(143, 216, 255, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 36px 70px -28px rgba(0, 0, 0, 1),
+    0 0 45px -20px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .inventory-card .inv-media {
   border-radius: 14px 14px 0 0;
   background: radial-gradient(circle at 50% 60%, #1b1e23 0%, #0b0c0e 75%);
+  overflow: hidden;
 }
 
 .inventory-card .inv-media::after {
@@ -190,15 +207,160 @@
 }
 
 .inventory-card .inv-media img {
-  transition: transform 0.45s var(--lg-ease);
+  scale: 1;
+  transform-origin: center center;
+  transition: scale 0.5s var(--lg-ease), transform 0.5s var(--lg-ease);
 }
 
 .inventory-card:hover .inv-media img {
-  transform: scale(1.04);
+  scale: 1.05;
+  transform: scale(1.05);
+}
+
+.inventory-card .btn-card-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #0b0c0e;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  position: relative;
+  overflow: hidden;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s var(--lg-ease), background 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
+}
+
+.inventory-card .btn-card-details::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transition: left 0.65s var(--lg-ease);
+  pointer-events: none;
+}
+
+.inventory-card .btn-card-details:hover {
+  translate: 0px -2px;
+  transform: translateY(-2px);
+  background: #f0f2f5;
+  box-shadow: 0 8px 24px -4px rgba(255, 255, 255, 0.6);
+}
+
+.inventory-card .btn-card-details:hover::after {
+  left: 135%;
+}
+
+.inventory-card .btn-card-details:active {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.inventory-card .btn-card-details:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.inventory-card .btn-card-details i {
+  font-size: 14px;
+  color: #0b0c0e;
+}
+
+/* Compare Toggle Pill on Card */
+.inventory-card .inv-compare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #b6bdc4;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  translate: 0px 0px;
+  scale: 1;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.inventory-card .inv-compare:focus-within {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
+
+.inventory-card .inv-compare:hover {
+  translate: 0px -1px;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.inventory-card .inv-compare.is-selected {
+  background: #ffffff;
+  color: #0b0c0e;
+  border-color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.inventory-card .inv-compare.is-selected i {
+  color: #0b0c0e;
+}
+
+/* Visually hide the native checkbox while keeping it focusable/accessible.
+   The pill label is the visual control; JS toggles `.is-selected`. */
+.inventory-card .inv-compare input[type="checkbox"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .inventory-card .inv-body {
   padding: 16px 18px 18px;
+  min-width: 0;
+}
+
+.inventory-card .inv-body > div {
+  min-width: 0;
+}
+
+.inventory-card .inv-fin {
+  min-width: 0;
+}
+
+.inventory-card .inv-title,
+.inventory-card .inv-meta,
+.inventory-card .inv-brand {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .inventory-card .inv-title {
@@ -251,14 +413,27 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  translate: 0px 0px;
+  scale: 1;
 }
 
 .page-btn:hover:not(:disabled) {
+  translate: 0px -1px;
   transform: translateY(-1px);
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
+}
+
+.page-btn:active:not(:disabled) {
+  translate: 0px 0px;
+  scale: 0.96;
+}
+
+.page-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .page-btn.is-active {
@@ -273,14 +448,119 @@
    Docked compare drawer
    -------------------------------------------------------------------------- */
 .docked-compare-drawer {
-  border-radius: 18px;
+  border-radius: 20px;
   background:
-    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 1), var(--lg-highlight);
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(14, 16, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.95),
+    0 0 40px -20px rgba(255, 255, 255, 0.18),
+    var(--lg-highlight);
+}
+
+.docked-compare-drawer .btn-compare-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  min-height: 42px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b0c0e;
+  border: 1px solid #ffffff;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+  translate: 0px 0px;
+  scale: 1;
+  box-shadow: 0 4px 16px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, box-shadow 0.25s var(--lg-ease), background 0.25s ease, opacity 0.25s ease;
+}
+
+.docked-compare-drawer .btn-compare-action::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transition: left 0.65s var(--lg-ease);
+  pointer-events: none;
+}
+
+.docked-compare-drawer .btn-compare-action:hover:not(.is-disabled) {
+  translate: 0px -2px;
+  background: #f0f2f5;
+  box-shadow: 0 10px 28px -6px rgba(255, 255, 255, 0.55);
+}
+
+.docked-compare-drawer .btn-compare-action:hover:not(.is-disabled)::after {
+  left: 135%;
+}
+
+.docked-compare-drawer .btn-compare-action:active:not(.is-disabled) {
+  translate: 0px 0px;
+  scale: 0.97;
+}
+
+.docked-compare-drawer .btn-compare-action.is-disabled {
+  opacity: 0.45;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #8c949d;
+  box-shadow: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.docked-compare-drawer .btn-compare-action i {
+  font-size: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive hardening (modern-web-guidance)
+   -------------------------------------------------------------------------- */
+body {
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a,
+code {
+  overflow-wrap: anywhere;
+}
+
+:where(nav, .toolbar, .filter-bar, .results-tools, .inv-actions) {
+  flex-wrap: wrap;
+}
+
+:where(.toolbar > :not(button, input, select, textarea, a, [role="button"], label),
+       .filter-bar > :not(button, input, select, textarea, a, [role="button"], label)) {
+  min-inline-size: 0;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
 }
 
 /* --------------------------------------------------------------------------
@@ -334,9 +614,17 @@
 @media (prefers-reduced-motion: reduce) {
   .inventory-card,
   .inventory-card:hover,
+  .inventory-card .inv-media img,
+  .inventory-card:hover .inv-media img,
+  .inventory-card .btn-card-details,
+  .inventory-card .btn-card-details:hover,
+  .body-arch-pill,
+  .body-arch-pill:hover,
   .page-btn,
   .page-btn:hover:not(:disabled) {
     transition: none !important;
     transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 }

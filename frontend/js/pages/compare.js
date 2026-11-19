@@ -8,12 +8,14 @@
 
   document.addEventListener('DOMContentLoaded', initComparePage);
 
-  let currentCarIds = [4, 1, 2]; // Defaults: Sportivo, Innova, Adventure
+  // Maintain fixed 3 slots: [carIdOrNull, carIdOrNull, carIdOrNull]
+  let currentSlots = [null, null, null];
   let inventoryList = [];
-  let loadedCars = [];
+  let loadedCars = [null, null, null];
 
   async function initComparePage() {
     initAccordionToggles();
+    initSlotActionDelegation();
     parseUrlParams();
     await loadInventory();
     await loadComparedCars();
@@ -27,11 +29,47 @@
         const group = btn.closest('.compare-accordion-group');
         if (!group) return;
         const isCollapsed = group.classList.toggle('is-collapsed');
+        btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
         const icon = btn.querySelector('.compare-accordion-icon');
         if (icon) {
           icon.textContent = isCollapsed ? '+' : '−';
         }
       });
+    });
+  }
+
+  function initSlotActionDelegation() {
+    // Handle "Select Vehicle" clicks on empty slots
+    const pinnedHeader = document.querySelector('.compare-pinned-header');
+    if (!pinnedHeader) return;
+
+    pinnedHeader.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('.compare-empty-add-btn');
+      if (addBtn) {
+        const slot = Number(addBtn.dataset.slot);
+        if (slot >= 1 && slot <= 3) {
+          const select = document.getElementById(`compare-select-${slot}`);
+          if (select) {
+            select.focus();
+            if (typeof select.showPicker === 'function') {
+              try {
+                select.showPicker();
+              } catch (_) {
+                // Ignore browser restrictions if showPicker fails
+              }
+            }
+          }
+        }
+        return;
+      }
+
+      const removeBtn = e.target.closest('.compare-btn-remove');
+      if (removeBtn) {
+        const slot = Number(removeBtn.dataset.slot);
+        if (slot >= 1 && slot <= 3) {
+          clearSlot(slot - 1);
+        }
+      }
     });
   }
 
@@ -43,24 +81,42 @@
         .split(',')
         .map((s) => Number(s.trim()))
         .filter((n) => Number.isInteger(n) && n > 0);
-      if (parsed.length >= 2) {
-        currentCarIds = parsed.slice(0, 3);
-      }
+      currentSlots[0] = parsed[0] || null;
+      currentSlots[1] = parsed[1] || null;
+      currentSlots[2] = parsed[2] || null;
     } else {
       const car1 = Number(params.get('car1'));
       const car2 = Number(params.get('car2'));
       const car3 = Number(params.get('car3') || params.get('carId'));
-      const custom = [car1, car2, car3].filter((n) => Number.isInteger(n) && n > 0);
-      if (custom.length >= 2) {
-        currentCarIds = custom;
-      }
+      currentSlots[0] = Number.isInteger(car1) && car1 > 0 ? car1 : null;
+      currentSlots[1] = Number.isInteger(car2) && car2 > 0 ? car2 : null;
+      currentSlots[2] = Number.isInteger(car3) && car3 > 0 ? car3 : null;
     }
+  }
+
+  function syncUrlParams() {
+    const activeIds = currentSlots.filter((id) => Number.isInteger(id) && id > 0);
+    const url = new URL(window.location.href);
+    if (activeIds.length) {
+      url.searchParams.set('ids', activeIds.join(','));
+      url.searchParams.delete('car1');
+      url.searchParams.delete('car2');
+      url.searchParams.delete('car3');
+      url.searchParams.delete('carId');
+    } else {
+      url.searchParams.delete('ids');
+      url.searchParams.delete('car1');
+      url.searchParams.delete('car2');
+      url.searchParams.delete('car3');
+      url.searchParams.delete('carId');
+    }
+    window.history.replaceState({}, '', url.toString());
   }
 
   async function loadInventory() {
     try {
       if (global.KabuyoApi && global.KabuyoApi.cars) {
-        const res = await global.KabuyoApi.cars.list({ limit: 20 });
+        const res = await global.KabuyoApi.cars.list({ limit: 40 });
         if (res && res.items) {
           inventoryList = res.items;
         }
@@ -71,102 +127,47 @@
   }
 
   async function loadComparedCars() {
+    const activeIds = currentSlots.filter((id) => Number.isInteger(id) && id > 0);
+    if (!activeIds.length) {
+      loadedCars = [null, null, null];
+      renderComparison();
+      return;
+    }
+
+    let itemsMap = new Map();
+
     try {
       if (global.KabuyoApi && global.KabuyoApi.cars && global.KabuyoApi.cars.compare) {
-        const res = await global.KabuyoApi.cars.compare(currentCarIds);
-        if (Array.isArray(res) && res.length) {
-          loadedCars = res;
-          renderComparison();
-          return;
-        }
+        const res = await global.KabuyoApi.cars.compare(activeIds);
+        const items = Array.isArray(res) ? res : (res && res.items ? res.items : []);
+        items.forEach((c) => {
+          if (c && c.id) itemsMap.set(c.id, c);
+        });
       }
     } catch (err) {
       console.warn('KabuyoApi.cars.compare error, falling back to individual car fetch:', err);
     }
 
-    // Fallback: try fetching each car individually
-    if (global.KabuyoApi && global.KabuyoApi.cars && global.KabuyoApi.cars.get) {
-      try {
-        const fetched = await Promise.all(
-          currentCarIds.map(async (id) => {
-            try {
-              return await global.KabuyoApi.cars.get(id);
-            } catch {
-              return null;
-            }
-          })
-        );
-        loadedCars = fetched.filter(Boolean);
-        if (loadedCars.length) {
-          renderComparison();
-          return;
-        }
-      } catch (e) {
-        console.warn('Fallback individual car fetch failed:', e);
-      }
+    // Fallback: check missing items
+    const missingIds = activeIds.filter((id) => !itemsMap.has(id));
+    if (missingIds.length && global.KabuyoApi && global.KabuyoApi.cars && global.KabuyoApi.cars.get) {
+      await Promise.all(
+        missingIds.map(async (id) => {
+          try {
+            const car = await global.KabuyoApi.cars.get(id);
+            if (car && car.id) itemsMap.set(car.id, car);
+          } catch (_) {}
+        })
+      );
     }
 
-    // Default static fallback matching Figma sample data
-    loadedCars = [
-      {
-        id: 4,
-        brand: 'ISUZU',
-        year: 2021,
-        model: 'Sportivo X',
-        variant: '2.5 Ddi',
-        title: '2021 Isuzu Sportivo X 2.5 Ddi',
-        price: 720000,
-        priceLabel: '₱720,000',
-        monthlyEstimate: '₱14,850',
-        mileageKm: 42000,
-        mileageLabel: '42,000 km',
-        transmissionLabel: 'Manual',
-        fuelLabel: 'Diesel',
-        bodyLabel: 'SUV',
-        primaryImage: 'assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png',
-        status: 'available',
-      },
-      {
-        id: 1,
-        brand: 'TOYOTA',
-        year: 2014,
-        model: 'Innova',
-        variant: '2.5 D-4D E',
-        title: '2014 Toyota Innova 2.5 D-4D E',
-        price: 680000,
-        priceLabel: '₱680,000',
-        monthlyEstimate: '₱13,920',
-        mileageKm: 68000,
-        mileageLabel: '68,000 km',
-        transmissionLabel: 'Manual',
-        fuelLabel: 'Diesel',
-        bodyLabel: 'MPV',
-        primaryImage: 'assets/cars/car_2014_Toyota_Innova_2_5_D_4D_E_.png',
-        status: 'available',
-      },
-      {
-        id: 2,
-        brand: 'MITSUBISHI',
-        year: 2015,
-        model: 'Adventure',
-        variant: 'Super Sport',
-        title: '2015 Mitsubishi Adventure Super Sport',
-        price: 520000,
-        priceLabel: '₱520,000',
-        monthlyEstimate: '₱10,750',
-        mileageKm: 85000,
-        mileageLabel: '85,000 km',
-        transmissionLabel: 'Manual',
-        fuelLabel: 'Diesel',
-        bodyLabel: 'AUV',
-        primaryImage: 'assets/cars/car_2015_Mitsubishi_Adventure_Supe.png',
-        status: 'reserved',
-      },
-    ];
+    loadedCars = currentSlots.map((id) => (id ? itemsMap.get(id) || null : null));
     renderComparison();
   }
 
-  const escapeHtml = KabuyoApi.escapeHtml;
+  const escapeHtml = (global.KabuyoApi && global.KabuyoApi.escapeHtml) || function (s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
 
   function renderComparison() {
     for (let i = 0; i < 3; i++) {
@@ -176,25 +177,38 @@
       if (!colEl) continue;
 
       if (!car) {
-        colEl.innerHTML = `<div style="padding: 40px 16px; text-align: center; color: #a7afb0;">No vehicle selected</div>`;
+        colEl.innerHTML = `
+          <div class="compare-empty-col">
+            <div class="compare-empty-icon"><i class="ph ph-plus-circle ph-light"></i></div>
+            <p class="compare-empty-title">Slot 0${colIndex}</p>
+            <p class="compare-empty-sub">Add a vehicle to compare</p>
+            <button type="button" class="compare-empty-add-btn" data-slot="${colIndex}"><i class="ph ph-plus ph-bold"></i><span>Select Vehicle</span></button>
+          </div>
+        `;
+        clearSpecColumn(colIndex);
         continue;
       }
 
       const img = car.primaryImage || 'assets/cars/car-innova.png';
       const yearBrand = `${car.year || ''} · ${escapeHtml(car.brand || '')}`;
-      const name = `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() || car.title;
+      const name = `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() || escapeHtml(car.title || '');
       const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
       const isReserved = car.status === 'reserved' || car.status === 'sold';
 
       const reserveCta = isReserved
         ? `<span class="compare-btn-waitlist">${car.status === 'sold' ? 'Sold' : 'Currently reserved'}</span>`
-        : `<a href="reserve.html?carId=${encodeURIComponent(car.id)}" class="compare-btn-reserve">Reserve this car</a>`;
+        : `<a href="car-details.html?carId=${encodeURIComponent(car.id)}" class="compare-btn-reserve"><i class="ph ph-arrow-right ph-light"></i><span>View Details</span></a>`;
 
       colEl.innerHTML = `
+        <div class="compare-vehicle-topbar">
+          <span class="compare-vehicle-year-brand">${yearBrand}</span>
+          <button type="button" class="compare-btn-remove" data-slot="${colIndex}" title="Remove vehicle from comparison" aria-label="Remove ${escapeHtml(name)} from comparison">
+            <i class="ph ph-x ph-bold"></i><span>Remove</span>
+          </button>
+        </div>
         <div class="compare-vehicle-photo-wrap">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="compare-vehicle-photo" onerror="this.src='assets/cars/car-innova.png'">
         </div>
-        <p class="compare-vehicle-year-brand">${yearBrand}</p>
         <h2 class="compare-vehicle-name" title="${escapeHtml(name)}">${name}</h2>
         <p class="compare-vehicle-price">${price}</p>
         ${reserveCta}
@@ -205,27 +219,43 @@
       const monthly = car.monthlyEstimate
         ? String(car.monthlyEstimate).includes('/ mo')
           ? car.monthlyEstimate
-          : `${car.monthlyEstimate} / mo`
+          : `₱${Number(car.monthlyEstimate).toLocaleString('en-PH')} / mo`
         : `₱${Math.round((car.price || 0) * 0.021).toLocaleString('en-PH')} / mo`;
       updateSpecValue(`val-monthly-${colIndex}`, monthly, 'compare-val-secondary');
-      updateSpecValue(`val-reg-${colIndex}`, '✓', 'compare-val-check');
+      updateSpecValue(`val-reg-${colIndex}`, '✓ Included', 'compare-val-check');
 
       // 02 Mechanical
-      updateSpecValue(`val-engine-${colIndex}`, car.engine || (car.fuelLabel === 'Diesel' ? '2.5L Turbo Diesel' : '1.5L Dual VVT-i'), 'compare-val-secondary');
-      updateSpecValue(`val-trans-${colIndex}`, car.transmissionLabel || 'Manual', 'compare-val-secondary');
-      updateSpecValue(`val-fuel-${colIndex}`, car.fuelLabel || 'Diesel', 'compare-val-secondary');
-      updateSpecValue(`val-drivetrain-${colIndex}`, car.drivetrain || 'Rear-Wheel Drive (4x2)', 'compare-val-secondary');
+      updateSpecValue(`val-engine-${colIndex}`, car.engine || (String(car.fuelLabel || '').toUpperCase() === 'DIESEL' ? '2.5L Turbo Diesel' : '1.5L Dual VVT-i'), 'compare-val-secondary');
+      updateSpecValue(`val-trans-${colIndex}`, car.transmissionLabel || 'Automatic', 'compare-val-secondary');
+      updateSpecValue(`val-fuel-${colIndex}`, car.fuelLabel || 'Gasoline', 'compare-val-secondary');
+      updateSpecValue(`val-drivetrain-${colIndex}`, car.drivetrain || 'Front-Wheel Drive', 'compare-val-secondary');
 
       // 03 Cabin
-      updateSpecValue(`val-seats-${colIndex}`, car.seatingCapacity || (car.bodyLabel === 'SUV' || car.bodyLabel === 'MPV' ? '7–8 Seats' : '5 Seats'), 'compare-val-secondary');
-      updateSpecValue(`val-body-${colIndex}`, car.bodyLabel || 'SUV', 'compare-val-secondary');
+      updateSpecValue(`val-seats-${colIndex}`, car.seatingCapacity || (car.bodyLabel === 'SUV' || car.bodyLabel === 'MPV' || String(car.bodyLabel || '').toLowerCase() === 'suv' ? '7–8 Seats' : '5 Seats'), 'compare-val-secondary');
+      updateSpecValue(`val-body-${colIndex}`, car.bodyLabel || 'Sedan', 'compare-val-secondary');
       updateSpecValue(`val-mileage-${colIndex}`, car.mileageLabel || `${(car.mileageKm || 0).toLocaleString()} km`, 'compare-val-secondary');
 
       // 04 Atelier
-      updateSpecValue(`val-inspect-${colIndex}`, '✓ 160-Point Certified', 'compare-val-check');
+      updateSpecValue(`val-inspect-${colIndex}`, car.assuranceLabel || '✓ 160-Point Certified', 'compare-val-check');
       updateSpecValue(`val-orcr-${colIndex}`, '✓ Clean LTO OR/CR', 'compare-val-check');
-      updateSpecValue(`val-guarantee-${colIndex}`, '✓ 48-Hour Guarantee', 'compare-val-check');
+      updateSpecValue(`val-guarantee-${colIndex}`, '✓ 48-Hour Hold Guarantee', 'compare-val-check');
     }
+  }
+
+  function clearSpecColumn(colIndex) {
+    const keys = [
+      'cash', 'monthly', 'reg',
+      'engine', 'trans', 'fuel', 'drivetrain',
+      'seats', 'body', 'mileage',
+      'inspect', 'orcr', 'guarantee'
+    ];
+    keys.forEach((k) => {
+      const el = document.getElementById(`val-${k}-${colIndex}`);
+      if (el) {
+        el.className = 'compare-val-empty';
+        el.textContent = '—';
+      }
+    });
   }
 
   function updateSpecValue(elementId, text, className) {
@@ -235,33 +265,36 @@
     el.textContent = text;
   }
 
+  async function clearSlot(slotIndex) {
+    currentSlots[slotIndex] = null;
+    syncUrlParams();
+    await loadComparedCars();
+    populateCarSelectors();
+  }
+
   function populateCarSelectors() {
     for (let i = 0; i < 3; i++) {
       const select = document.getElementById(`compare-select-${i + 1}`);
       if (!select) continue;
 
-      select.innerHTML = '<option value="">Change Vehicle…</option>';
+      select.innerHTML = `<option value="">Choose vehicle 0${i + 1}…</option>`;
       inventoryList.forEach((car) => {
         const opt = document.createElement('option');
         opt.value = car.id;
         opt.textContent = `${car.year} ${car.brand} ${car.model} (${car.priceLabel || '₱' + Number(car.price).toLocaleString()})`;
-        if (currentCarIds[i] === car.id) {
+        if (currentSlots[i] === car.id) {
           opt.selected = true;
         }
         select.appendChild(opt);
       });
 
-      select.addEventListener('change', async (e) => {
+      select.onchange = async (e) => {
         const newId = Number(e.target.value);
-        if (newId) {
-          currentCarIds[i] = newId;
-          const url = new URL(window.location.href);
-          url.searchParams.set('ids', currentCarIds.join(','));
-          window.history.replaceState({}, '', url.toString());
-          await loadComparedCars();
-        }
-      });
+        currentSlots[i] = newId > 0 ? newId : null;
+        syncUrlParams();
+        await loadComparedCars();
+        populateCarSelectors();
+      };
     }
   }
 })(window);
-

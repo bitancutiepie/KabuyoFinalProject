@@ -17,11 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // One status word on the image, tinted so the state reads at a glance.
     const status = car.status || 'available';
     const badgeWord = car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
-    const badge = '<i class="car-badge-dot" aria-hidden="true"></i>' + escapeHtml(badgeWord);
+    const badge = '<span class="ph ph-check-circle" aria-hidden="true"></span>' + escapeHtml(badgeWord);
 
-    const specs = [car.year, car.mileageLabel, car.fuelLabel + ' ' + car.transmissionLabel]
+    const specs = [car.mileageLabel, car.transmissionLabel, car.fuelLabel]
       .filter(Boolean)
-      .join(' &bull; ');
+      .join(' • ');
 
     return `
       <div class="inventory-card"
@@ -38,35 +38,34 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="inv-media">
           <img src="${escapeHtml(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
           <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
-          <span class="inv-save material-symbols-outlined" aria-hidden="true">bookmark</span>
         </div>
 
         <div class="inv-body">
-          <div>
-            <div class="inv-brand">
-              <span>${escapeHtml(String(car.brand))}</span>
-              <span class="inv-hub">${escapeHtml(car.cityHub || car.bodyLabel)}</span>
-            </div>
+          <div class="inv-details">
+            <span class="inv-brand">${escapeHtml(String(car.brand))}</span>
             <h3 class="inv-title">${escapeHtml(car.title)}</h3>
             <p class="inv-meta">${specs}</p>
+            <p class="inv-location"><i class="ph ph-map-pin" aria-hidden="true"></i>${escapeHtml(car.cityHub || car.bodyLabel)}</p>
           </div>
 
-          <div>
+          <div class="inv-pricing">
+            <div class="inv-divider"></div>
             <div class="inv-fin">
-              <div>
-                <div class="inv-label">ALL-IN PRICE</div>
+              <div class="inv-fin-left">
+                <div class="inv-label">All-in price</div>
                 <div class="inv-price">${escapeHtml(car.priceLabel)}</div>
               </div>
               <div class="inv-fin-right">
-                <div class="inv-label">FINANCING</div>
+                <div class="inv-label">Financing</div>
                 <div class="inv-finance">Est. &#8369;${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo</div>
               </div>
             </div>
 
             <div class="inv-actions">
-              <label class="inv-compare">
+              <label class="inv-compare" title="Add to comparison">
                 <input type="checkbox">
-                <span>COMPARE</span>
+                <i class="ph ph-scales ph-light"></i>
+                <span>Compare</span>
               </label>
               <a href="car-details.html?carId=${Number(car.id)}" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>
             </div>
@@ -130,8 +129,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function bindCompareCards() {
     if (!carGrid) return;
-    carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach((box) => {
-      box.addEventListener('change', updateCompareDrawer);
+    carGrid.querySelectorAll('[data-body]').forEach((card) => {
+      const box = card.querySelector('input[type="checkbox"]');
+      const label = card.querySelector('.inv-compare');
+      if (box) {
+        box.addEventListener('change', () => {
+          if (label) label.classList.toggle('is-selected', box.checked);
+          updateCompareDrawer();
+        });
+      }
     });
     updateCompareDrawer();
   }
@@ -503,6 +509,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawer = document.getElementById('compare-drawer-chips');
     const count = document.getElementById('compare-slot-count');
     const text = document.getElementById('compare-slot-text');
+    const actionLink = document.getElementById('btn-compare-action');
+    const actionText = document.getElementById('compare-action-text');
     if (!drawer || !carGrid) return;
 
     const selected = [];
@@ -511,7 +519,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cb && cb.checked) {
         const title = card.querySelector('h3')?.textContent?.trim() || 'Vehicle';
         const img = card.querySelector('img')?.getAttribute('src') || '';
-        selected.push({ card, cb, title, img });
+        const id = Number(card.dataset.carId);
+        selected.push({ card, cb, title, img, id });
       }
     });
 
@@ -520,6 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drawer.querySelectorAll('.compare-chip-x').forEach((x, i) => {
       x.addEventListener('click', () => {
         selected[i].cb.checked = false;
+        selected[i].card.querySelector('.inv-compare')?.classList.remove('is-selected');
         updateCompareDrawer();
       });
     });
@@ -527,16 +537,46 @@ document.addEventListener('DOMContentLoaded', () => {
     if (count) count.textContent = `${selected.length} / 4 Slots`;
     if (text) text.textContent = `${selected.length} of 4 Vehicles Selected for Parallel Audit`;
 
-    const actionText = document.getElementById('compare-action-text');
-    if (actionText) actionText.textContent = `COMPARE (${selected.length} VEHICLE${selected.length === 1 ? '' : 'S'})`;
+    if (actionLink && actionText) {
+      if (selected.length >= 2) {
+        const ids = selected.map(s => s.id).filter(Boolean).join(',');
+        actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
+        actionLink.classList.remove('is-disabled');
+        actionLink.removeAttribute('aria-disabled');
+        actionText.textContent = `Compare (${selected.length} Vehicles)`;
+      } else if (selected.length === 1) {
+        actionLink.href = 'compare.html?ids=' + selected[0].id;
+        actionLink.classList.add('is-disabled');
+        actionLink.setAttribute('aria-disabled', 'true');
+        actionText.textContent = 'Compare (Select 1 More)';
+      } else {
+        actionLink.href = 'compare.html';
+        actionLink.classList.add('is-disabled');
+        actionLink.setAttribute('aria-disabled', 'true');
+        actionText.textContent = 'Compare (Select 2 to 4)';
+      }
+    }
   }
 
   const clearAll = document.getElementById('compare-clear-all');
   if (clearAll && carGrid) {
     clearAll.addEventListener('click', (e) => {
       e.preventDefault();
-      carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach(cb => cb.checked = false);
+      carGrid.querySelectorAll('[data-body]').forEach(card => {
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = false;
+        card.querySelector('.inv-compare')?.classList.remove('is-selected');
+      });
       updateCompareDrawer();
+    });
+  }
+
+  const actionLink = document.getElementById('btn-compare-action');
+  if (actionLink) {
+    actionLink.addEventListener('click', (e) => {
+      if (actionLink.classList.contains('is-disabled')) {
+        e.preventDefault();
+      }
     });
   }
 

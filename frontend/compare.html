@@ -19,8 +19,8 @@
   <link rel="stylesheet" href="css/pages/compare.css">
   <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/compare-glass.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
@@ -37,14 +37,14 @@
   </div>
 
   <!-- Master Top Navigation (Figma 8029:785) -->
-  <header class="compare-header-nav">
+  <header class="compare-header-nav" id="site-header">
     <div class="compare-nav-inner">
       <a href="index.html" class="compare-brand">
         <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="compare-brand-logo">
         <span class="compare-brand-name">KaBuyo</span>
       </a>
 
-      <nav class="compare-nav-links" aria-label="Main Navigation">
+      <nav class="compare-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
         <a href="index.html" class="compare-nav-link">Home</a>
         <a href="cars.html" class="compare-nav-link active">Buy Cars</a>
         <a href="sell.html" class="compare-nav-link">Sell Your Car</a>
@@ -53,11 +53,13 @@
 
       <div class="compare-nav-actions">
         <a href="index.html" class="compare-account-btn">
+          <i class="ph ph-user ph-light" aria-hidden="true"></i>
           <span class="compare-account-text">My Account</span>
-          <div class="compare-account-avatar">
-            <span class="material-symbols-outlined">person</span>
-          </div>
         </a>
+        <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="lg-nav-toggle-bar"></span>
+          <span class="lg-nav-toggle-bar"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -80,49 +82,55 @@
           <div class="compare-shortlist-col">
             <span class="compare-shortlist-label">YOUR SHORTLIST</span>
             <div class="compare-selector-wrap">
-              <select id="compare-select-1" class="compare-select-dropdown" aria-label="Select Car 1">
-                <option value="">Vehicle 1</option>
-              </select>
-              <select id="compare-select-2" class="compare-select-dropdown" style="margin-top: 8px;" aria-label="Select Car 2">
-                <option value="">Vehicle 2</option>
-              </select>
-              <select id="compare-select-3" class="compare-select-dropdown" style="margin-top: 8px;" aria-label="Select Car 3">
-                <option value="">Vehicle 3</option>
-              </select>
+              <div class="compare-select-field">
+                <label for="compare-select-1" class="compare-select-label">Vehicle 01</label>
+                <select id="compare-select-1" class="compare-select-dropdown" aria-label="Select Car 1">
+                  <option value="">Choose vehicle…</option>
+                </select>
+              </div>
+              <div class="compare-select-field" style="margin-top: 10px;">
+                <label for="compare-select-2" class="compare-select-label">Vehicle 02</label>
+                <select id="compare-select-2" class="compare-select-dropdown" aria-label="Select Car 2">
+                  <option value="">Choose vehicle…</option>
+                </select>
+              </div>
+              <div class="compare-select-field" style="margin-top: 10px;">
+                <label for="compare-select-3" class="compare-select-label">Vehicle 03</label>
+                <select id="compare-select-3" class="compare-select-dropdown" aria-label="Select Car 3">
+                  <option value="">Choose vehicle…</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <!-- Vehicle Column 1 -->
           <div class="compare-vehicle-col" id="compare-vehicle-col-1">
-            <div class="compare-vehicle-photo-wrap">
-              <img src="assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Isuzu Sportivo X" class="compare-vehicle-photo">
+            <div class="compare-empty-col">
+              <div class="compare-empty-icon"><i class="ph ph-plus-circle ph-light"></i></div>
+              <p class="compare-empty-title">Slot 01</p>
+              <p class="compare-empty-sub">Add a vehicle to compare</p>
+              <button type="button" class="compare-empty-add-btn" data-slot="1"><i class="ph ph-plus ph-bold"></i><span>Select Vehicle</span></button>
             </div>
-            <p class="compare-vehicle-year-brand">2021 · ISUZU</p>
-            <h2 class="compare-vehicle-name">Sportivo X 2.5 Ddi</h2>
-            <p class="compare-vehicle-price">₱720,000</p>
-            <a href="reserve.html?carId=4" class="compare-btn-reserve"><i class="ph ph-calendar-check ph-light"></i><span>Reserve this car</span></a>
           </div>
 
           <!-- Vehicle Column 2 -->
           <div class="compare-vehicle-col" id="compare-vehicle-col-2">
-            <div class="compare-vehicle-photo-wrap">
-              <img src="assets/cars/car_2014_Toyota_Innova_2_5_D_4D_E_.png" alt="2014 Toyota Innova" class="compare-vehicle-photo">
+            <div class="compare-empty-col">
+              <div class="compare-empty-icon"><i class="ph ph-plus-circle ph-light"></i></div>
+              <p class="compare-empty-title">Slot 02</p>
+              <p class="compare-empty-sub">Add a vehicle to compare</p>
+              <button type="button" class="compare-empty-add-btn" data-slot="2"><i class="ph ph-plus ph-bold"></i><span>Select Vehicle</span></button>
             </div>
-            <p class="compare-vehicle-year-brand">2014 · TOYOTA</p>
-            <h2 class="compare-vehicle-name">Innova 2.5 D-4D E</h2>
-            <p class="compare-vehicle-price">₱680,000</p>
-            <a href="reserve.html?carId=1" class="compare-btn-reserve"><i class="ph ph-calendar-check ph-light"></i><span>Reserve this car</span></a>
           </div>
 
           <!-- Vehicle Column 3 -->
           <div class="compare-vehicle-col" id="compare-vehicle-col-3">
-            <div class="compare-vehicle-photo-wrap">
-              <img src="assets/cars/car_2015_Mitsubishi_Adventure_Supe.png" alt="2015 Mitsubishi Adventure" class="compare-vehicle-photo">
+            <div class="compare-empty-col">
+              <div class="compare-empty-icon"><i class="ph ph-plus-circle ph-light"></i></div>
+              <p class="compare-empty-title">Slot 03</p>
+              <p class="compare-empty-sub">Add a vehicle to compare</p>
+              <button type="button" class="compare-empty-add-btn" data-slot="3"><i class="ph ph-plus ph-bold"></i><span>Select Vehicle</span></button>
             </div>
-            <p class="compare-vehicle-year-brand">2015 · MITSUBISHI</p>
-            <h2 class="compare-vehicle-name">Adventure SS</h2>
-            <p class="compare-vehicle-price">₱520,000</p>
-            <span class="compare-btn-waitlist">Currently reserved</span>
           </div>
 
         </div>
@@ -147,14 +155,13 @@
                 <span class="compare-spec-label">Cash price</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-primary" id="val-cash-1">₱720,000</span>
+                <span class="compare-val-empty" id="val-cash-1">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-primary" id="val-cash-2">₱680,000</span>
+                <span class="compare-val-empty" id="val-cash-2">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-primary" id="val-cash-3">₱520,000</span>
-                <span class="compare-info-tip" title="Lowest cash listing price of these three vehicles.">i</span>
+                <span class="compare-val-empty" id="val-cash-3">—</span>
               </div>
             </div>
 
@@ -165,14 +172,13 @@
                 <span class="compare-info-tip" title="Estimated monthly loan amortization over 36 months.">i</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-secondary" id="val-monthly-1">₱14,850 / mo</span>
+                <span class="compare-val-empty" id="val-monthly-1">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-secondary" id="val-monthly-2">₱13,920 / mo</span>
+                <span class="compare-val-empty" id="val-monthly-2">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-secondary" id="val-monthly-3">₱10,750 / mo</span>
-                <span class="compare-info-tip" title="Lowest estimated monthly amortization.">i</span>
+                <span class="compare-val-empty" id="val-monthly-3">—</span>
               </div>
             </div>
 
@@ -183,13 +189,13 @@
                 <span class="compare-info-tip" title="Included: LTO registration and ownership transfer.">i</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-check" id="val-reg-1">✓</span>
+                <span class="compare-val-empty" id="val-reg-1">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-check" id="val-reg-2">✓</span>
+                <span class="compare-val-empty" id="val-reg-2">—</span>
               </div>
               <div class="compare-spec-val-col">
-                <span class="compare-val-check" id="val-reg-3">✓</span>
+                <span class="compare-val-empty" id="val-reg-3">—</span>
               </div>
             </div>
           </div>
@@ -207,27 +213,27 @@
           <div class="compare-accordion-content">
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Engine</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-1">2.5L Turbo Diesel</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-2">2.5L D-4D Diesel</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-3">2.5L 4D56 Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-engine-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-engine-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-engine-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Transmission</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-1">5-Speed Manual</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-2">5-Speed Manual</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-3">5-Speed Manual</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-trans-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-trans-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-trans-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Fuel Type</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-1">Diesel</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-2">Diesel</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-3">Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-fuel-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-fuel-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-fuel-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Drivetrain</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-1">Rear-Wheel Drive (4x2)</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-2">Rear-Wheel Drive (4x2)</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-3">Rear-Wheel Drive (4x2)</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-drivetrain-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-drivetrain-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-drivetrain-3">—</span></div>
             </div>
           </div>
         </div>
@@ -244,21 +250,21 @@
           <div class="compare-accordion-content">
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Seating Capacity</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-1">7–8 Passengers</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-2">8 Passengers</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-3">7–8 Passengers</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-seats-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-seats-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-seats-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Body Classification</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-1">SUV / Crosswind Variant</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-2">Compact MPV</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-3">Compact AUV</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-body-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-body-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-body-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Mileage Reading</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-1">42,000 km</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-2">68,000 km</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-3">85,000 km</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-mileage-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-mileage-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-mileage-3">—</span></div>
             </div>
           </div>
         </div>
@@ -275,21 +281,21 @@
           <div class="compare-accordion-content">
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Multi-Point Diagnostic</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-1">✓ 160-Point Certified</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-2">✓ 160-Point Certified</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-3">✓ 160-Point Certified</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-inspect-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-inspect-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-inspect-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">LTO OR/CR Status</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-1">✓ Original Clean Docs</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-2">✓ Original Clean Docs</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-3">✓ Original Clean Docs</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-orcr-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-orcr-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-orcr-3">—</span></div>
             </div>
             <div class="compare-spec-row">
               <div class="compare-spec-label-col"><span class="compare-spec-label">Assurance Warranty</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-1">✓ 48-Hour Money-Back</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-2">✓ 48-Hour Money-Back</span></div>
-              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-3">✓ 48-Hour Money-Back</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-guarantee-1">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-guarantee-2">—</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-empty" id="val-guarantee-3">—</span></div>
             </div>
           </div>
         </div>

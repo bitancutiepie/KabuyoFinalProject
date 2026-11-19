@@ -13,6 +13,139 @@
   background-position: center top;
 }
 
+/* Ambient aurora light field layer for rich optical refraction */
+.lg-ambient::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.08) 60deg,
+      rgba(143, 216, 255, 0.06) 130deg,
+      rgba(255, 255, 255, 0.05) 200deg,
+      rgba(183, 168, 255, 0.06) 270deg,
+      rgba(255, 255, 255, 0.04) 320deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: lg-aurora-rev 56s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes lg-aurora-rev {
+  to { transform: rotate(-360deg); }
+}
+
+/* Typography text-wrap */
+h1, h2, h3,
+.reservations-title,
+.reservations-empty-title,
+.card-heading {
+  text-wrap: balance;
+}
+
+p, li,
+.reservations-lede,
+.reservations-empty-text {
+  text-wrap: pretty;
+}
+
+/* Glassmorphism 2.0 surfaces */
+:is(.kpi-card,
+  .reservation-card,
+  .reservations-empty,
+  .card-countdown) {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 42%,
+      rgba(14, 16, 20, 0.72) 100%) !important;
+  border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.14)) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
+  backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  :is(.kpi-card,
+    .reservation-card,
+    .reservations-empty)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    background:
+      radial-gradient(280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0) 65%),
+      var(--lg-edge, linear-gradient(145deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.18) 20%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.16) 76%, rgba(255, 255, 255, 0.42) 100%));
+    transition: opacity 0.3s ease;
+  }
+}
+
+/* Glass Pill Buttons with Specular Sweep */
+.reservations-hero-btn,
+.card-action-primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%) !important;
+  color: #0b0c0e !important;
+  font-weight: 600 !important;
+  min-height: 44px;
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5), inset 0 1px 0 #ffffff !important;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease !important;
+}
+
+.reservations-hero-btn:hover,
+.card-action-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48), inset 0 1px 0 #ffffff !important;
+}
+
+.reservations-hero-btn::after,
+.card-action-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.14), transparent);
+  transition: left 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.reservations-hero-btn:hover::after,
+.card-action-primary:hover::after {
+  left: 130%;
+}
+
+.tab-btn,
+.card-action,
+.btn-ghost {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Author-level `display` rules beat the browser's [hidden] default, so the
    grid and empty state need this to actually disappear when JS hides them. */
 .reservations-body [hidden] {
@@ -650,7 +783,13 @@
 
 @media (max-width: 768px) {
   .reservations-page {
-    padding: 28px 20px 80px;
+    padding: 28px max(16px, env(safe-area-inset-left, 16px)) max(80px, calc(40px + env(safe-area-inset-bottom, 16px))) max(16px, env(safe-area-inset-right, 16px));
+  }
+
+  .reservations-subheader,
+  .site-header .header-container {
+    padding-left: max(16px, env(safe-area-inset-left, 16px));
+    padding-right: max(16px, env(safe-area-inset-right, 16px));
   }
 
   .reservation-grid {

@@ -50,23 +50,13 @@
      ------------------------------------------------------------------------ */
 
   /* Scroll plane 1 — the cinematic plate.
-     The crop is fixed at 1.12 and only the translate is animated. Animating
-     the scale meant re-scaling a live video texture every frame and measured
-     59.5 → 73.4 fps at 1440×900 for a crop change of 4%. A fixed 1.12 keeps
-     the framing identical at rest and leaves 4.8% of bleed on each edge, so
-     the 3% drift still can never expose an edge inside the container's clip.
-
-     No `will-change`: this element is written to from JS once per frame (a
-     style change, not a declarative animation), so promotion bought nothing
-     and cost a real 23 fps — 59.5 → 82.8 when the four layer hints were
-     dropped. The browser is left to promote what it actually needs. */
+     The background video stays firmly anchored in GPU coordinates without
+     per-frame translation or scaling so the hardware video decoder can stream
+     directly into its layer buffer without continuous re-rasterization. */
   .cine-plate {
     position: absolute;
     inset: 0;
     z-index: 0;
-    transform-origin: 50% 56%;
-    translate: 0 calc(var(--cine-p, 0) * 3%);
-    scale: 1.12;
   }
 
   /* Scroll plane 2 — showroom key light.
@@ -187,14 +177,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     Scene 2 — Page plate
-     The section-scoped texture behind Featured → Sell drifts at roughly a
-     tenth of the copy speed. The ::before is inset by -90px so the 58px of
-     travel always has bleed to spare; .page-bg-center clips it (above).
+     Scene 2 — Offscreen hero optimization
+     When the hero is scrolled past the viewport, pause floating keyframe
+     animations to instantly reclaim GPU cycles for the inventory grid below.
      ------------------------------------------------------------------------ */
-  .landing-page .page-bg-center::before {
-    inset: -90px 0;
-    translate: 0 var(--cine-bg, 0px);
+  #hero.is-offscreen .lg-hero-card--main,
+  #hero.is-offscreen .lg-hero-card--float-a,
+  #hero.is-offscreen .lg-hero-card--float-b {
+    animation-play-state: paused !important;
   }
 
   /* ------------------------------------------------------------------------
@@ -273,15 +263,7 @@
     clip-path: inset(-60px 0 -60px 0);
   }
 
-  /* ------------------------------------------------------------------------
-     Scene 5 — Sell panel
-     Presents itself as it enters: 98.7% → 100%. `scale` again, so the
-     panel's own .lg-reveal transform transition keeps working untouched.
-     The phone inside is parallaxed from JS (it owns no other transform).
-     ------------------------------------------------------------------------ */
-  .landing-page .lg-sell-panel {
-    scale: calc(0.987 + var(--sp, 0) * 0.013);
-  }
+  /* Scene 5 — Sell phone asset is translated via GSAP (see landing-cinematic.js) */
 }
 
 /* --------------------------------------------------------------------------

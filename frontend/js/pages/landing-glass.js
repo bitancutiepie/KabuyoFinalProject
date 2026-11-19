@@ -52,9 +52,10 @@
     // is how a layer ends up fighting itself.
   }
 
-  /* 2. Hero video optimization (power & tab visibility management) */
+  /* 2. Hero video & animation optimization (power, tab visibility & scroll viewport management) */
   function initHeroVideo() {
     var video = document.getElementById('hero-bg-video');
+    var hero = document.getElementById('hero');
     if (!video) return;
 
     if (reduceMotion) {
@@ -62,27 +63,45 @@
       return;
     }
 
+    var isTabVisible = !document.hidden;
+    var isHeroVisible = true;
+
+    function syncPlayback() {
+      if (isTabVisible && isHeroVisible) {
+        try {
+          var p = video.play();
+          if (p !== undefined) p.catch(function () {});
+        } catch (e) {}
+      } else {
+        try { video.pause(); } catch (e) {}
+      }
+    }
+
     // Pause when tab is backgrounded to save GPU cycles and battery
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        try { video.pause(); } catch (e) {}
-      } else {
-        try {
-          var playPromise = video.play();
-          if (playPromise !== undefined) {
-            playPromise.catch(function () {});
-          }
-        } catch (e) {}
-      }
+      isTabVisible = !document.hidden;
+      syncPlayback();
     });
 
-    // Ensure initial playback starts cleanly
-    try {
-      var p = video.play();
-      if (p !== undefined) {
-        p.catch(function () {});
-      }
-    } catch (e) {}
+    // Pause when hero is scrolled out of view, and pause card animations
+    if ('IntersectionObserver' in window && hero) {
+      var heroObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          isHeroVisible = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            hero.classList.remove('is-offscreen');
+          } else {
+            hero.classList.add('is-offscreen');
+          }
+          syncPlayback();
+        });
+      }, { rootMargin: '60px 0px 60px 0px', threshold: 0 });
+
+      heroObserver.observe(hero);
+    }
+
+    // Initial playback start
+    syncPlayback();
   }
 
   function start() {

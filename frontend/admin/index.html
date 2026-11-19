@@ -18,10 +18,10 @@
   <link rel="stylesheet" href="../css/pages/admin.css">
   <link rel="stylesheet" href="../css/base/motion.css">
   <link rel="stylesheet" href="../css/base/glass-core.css">
-  <link rel="stylesheet" href="../css/base/page-transitions.css">
   <link rel="stylesheet" href="../css/pages/admin-glass.css">
+  <link rel="stylesheet" href="../css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+  <script>if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="admin-body">
@@ -37,10 +37,15 @@
 
     <!-- Left rail -->
     <aside class="adm-side" id="adm-side">
-      <a class="adm-brand" href="../index.html">
-        <img src="../assets/ui/logo.png" alt="KaBuyo Logo">
-        <span>KaBuyo</span>
-      </a>
+      <div class="adm-side-head">
+        <a class="adm-brand" href="../index.html">
+          <img src="../assets/ui/logo.png" alt="KaBuyo Logo">
+          <span>KaBuyo</span>
+        </a>
+        <button type="button" class="adm-drawer-close" id="adm-drawer-close" aria-label="Close navigation menu">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
 
       <p class="adm-side-label">Main</p>
 
@@ -78,31 +83,48 @@
         </a>
       </nav>
 
-      <div class="adm-sidebar-account">
-        <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
-        <div>
-          <div class="adm-account-name" id="admin-who-side">Admin</div>
-          <div class="adm-account-role">Administrator</div>
+      <div class="adm-side-foot">
+        <div class="adm-sidebar-account">
+          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+          <div class="adm-account-meta">
+            <div class="adm-account-name" id="admin-who-side">Admin</div>
+            <div class="adm-account-role">Administrator</div>
+          </div>
         </div>
-      </div>
 
-      <button type="button" class="adm-signout" id="admin-signout">
-        <i class="ph ph-sign-out ph-light"></i>Sign out
-      </button>
+        <button type="button" class="adm-signout" id="admin-signout">
+          <i class="ph ph-sign-out ph-light"></i>Sign out
+        </button>
+      </div>
     </aside>
+
+    <!-- Mobile backdrop overlay -->
+    <div class="adm-backdrop" id="adm-backdrop" aria-hidden="true"></div>
 
     <!-- Right side -->
     <div class="adm-main">
 
       <header class="adm-top">
-        <a class="adm-back" href="../index.html">
-          <i class="ph ph-arrow-left ph-light"></i>Back to the website
-        </a>
-        <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
-        <span class="adm-account">
-          <span id="admin-who">Admin</span>
-          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
-        </span>
+        <div class="adm-top-left">
+          <button type="button" class="adm-menu-toggle" id="adm-menu-toggle" aria-label="Toggle navigation menu"
+            aria-expanded="false" aria-controls="adm-side">
+            <i class="ph ph-list ph-bold"></i>
+          </button>
+          <a class="adm-mobile-brand" href="../index.html" aria-label="KaBuyo Admin">
+            <img src="../assets/ui/logo.png" alt="KaBuyo Logo">
+            <span>KaBuyo <small>Admin</small></span>
+          </a>
+          <a class="adm-back" href="../index.html" aria-label="Back to the website" title="Back to the website">
+            <i class="ph ph-arrow-left ph-light"></i><span>Back to the website</span>
+          </a>
+        </div>
+        <div class="adm-top-right">
+          <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
+          <span class="adm-account">
+            <span id="admin-who">Admin</span>
+            <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+          </span>
+        </div>
       </header>
 
       <div class="adm-loading" id="admin-loading">Loading&hellip;</div>
@@ -114,11 +136,11 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Overview</h1>
-              <p>What needs you today, and how the lot is doing.</p>
+              <p>Executive performance summary, financial velocity, and pending operational tasks.</p>
             </div>
             <div class="view-actions">
               <button type="button" class="btn-soft" id="overview-export">
-                <i class="ph ph-download-simple ph-light"></i>Download car list
+                <i class="ph ph-download-simple ph-light"></i>Export inventory
               </button>
             </div>
           </header>
@@ -127,20 +149,36 @@
 
           <section class="todo-card">
             <header>
-              <h2>Waiting on you</h2>
-              <span>Click a line to open it</span>
+              <h2>Action queue</h2>
+              <span>Operational tasks requiring verification or review</span>
             </header>
             <div class="todo-list" id="ov-todo"></div>
           </section>
 
           <section class="chart-grid">
             <article class="chart-card">
-              <header><h2>Sales by month</h2><span>Money from finished deals</span></header>
+              <header>
+                <h2>Sales velocity</h2><span>Monthly closed deal volume</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-sales" aria-label="Sales by month"></canvas></div>
             </article>
             <article class="chart-card">
-              <header><h2>Where people drop off</h2><span>From listing to sale</span></header>
+              <header>
+                <h2>Conversion funnel</h2><span>From listing to completed sale</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-funnel" aria-label="From listing to sale"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <header>
+                <h2>Inventory distribution</h2><span>Live status & holding breakdown</span>
+              </header>
+              <div class="canvas-wrap"><canvas id="ov-inventory" aria-label="Inventory distribution"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <header>
+                <h2>Top brand share</h2><span>Listing volume by automotive make</span>
+              </header>
+              <div class="canvas-wrap"><canvas id="ov-brands" aria-label="Top brands by listings"></canvas></div>
             </article>
           </section>
         </section>
@@ -150,11 +188,11 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Inventory</h1>
-              <p>Every car on the lot. Search it, change a price, add a new one.</p>
+              <p>Active vehicle lot ledger, pricing controls, and availability management.</p>
             </div>
             <div class="view-actions">
               <button type="button" class="btn-soft" id="inv-export">
-                <i class="ph ph-download-simple ph-light"></i>Download list
+                <i class="ph ph-download-simple ph-light"></i>Export list
               </button>
               <button type="button" class="btn-solid" id="inv-add">
                 <i class="ph ph-plus ph-light"></i>Add a car
@@ -167,7 +205,8 @@
           <div class="filter-bar">
             <label class="f-search">
               <i class="ph ph-magnifying-glass ph-light"></i>
-              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number" autocomplete="off">
+              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number"
+                autocomplete="off">
             </label>
             <label class="f-select">
               <span>Show</span>
@@ -226,7 +265,7 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Reservations</h1>
-              <p>A car is held for 48 hours once the deposit is in. Finish the sale or release the car.</p>
+              <p>48-hour customer hold queue, deposit verifications, and transaction completions.</p>
             </div>
           </header>
 
@@ -294,7 +333,7 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Test drives</h1>
-              <p>People who asked to drive a car. Confirm the slot, mark it done, or cancel.</p>
+              <p>Showroom appointment scheduling, customer slot confirmations, and test outcomes.</p>
             </div>
           </header>
 
@@ -367,7 +406,7 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Seller requests</h1>
-              <p>People who want to sell us a car, and what we would earn on it.</p>
+              <p>Consignment vehicle acquisition proposals, trade-in valuations, and commission margins.</p>
             </div>
           </header>
           <div class="table-wrap">
@@ -393,7 +432,7 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Messages</h1>
-              <p>Questions sent from the website.</p>
+              <p>Customer inquiries, financing queries, and vehicle requests submitted via web storefront.</p>
             </div>
           </header>
           <div class="table-wrap">
@@ -419,7 +458,7 @@
           <header class="view-head">
             <div class="view-head-text">
               <h1>Reviews</h1>
-              <p>Nothing shows on the website until you approve it here.</p>
+              <p>Customer testimonials and rating submissions awaiting moderation prior to publication.</p>
             </div>
           </header>
           <div class="table-wrap">
@@ -511,6 +550,74 @@
   <script src="../js/core/api.js"></script>
   <script src="../js/components/glass-interactions.js"></script>
   <script src="../js/pages/admin.js"></script>
+  <script src="../js/components/transitions.js"></script>
+  <script src="../js/components/motion.js"></script>
+  <script>
+    (function () {
+      var toggle = document.getElementById('adm-menu-toggle');
+      var side = document.getElementById('adm-side');
+      var backdrop = document.getElementById('adm-backdrop');
+      var closeBtn = document.getElementById('adm-drawer-close');
+
+      function closeDrawer() {
+        if (!side) return;
+        side.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('adm-drawer-locked');
+      }
+
+      function openDrawer() {
+        if (!side) return;
+        side.classList.add('is-open');
+        if (backdrop) backdrop.classList.add('is-open');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('adm-drawer-locked');
+      }
+
+      if (toggle && side) {
+        toggle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (side.classList.contains('is-open')) {
+            closeDrawer();
+          } else {
+            openDrawer();
+          }
+        });
+
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeDrawer();
+          });
+        }
+
+        if (backdrop) {
+          backdrop.addEventListener('click', function () {
+            closeDrawer();
+          });
+        }
+
+        side.addEventListener('click', function (e) {
+          if (e.target.closest('.adm-nav-item') && window.innerWidth <= 768) {
+            closeDrawer();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && side.classList.contains('is-open')) {
+            closeDrawer();
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 768 && side.classList.contains('is-open')) {
+            closeDrawer();
+          }
+        });
+      }
+    })();
+  </script>
 
 </body>
 

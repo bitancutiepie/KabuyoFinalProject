@@ -337,9 +337,10 @@
       <!-- Actions -->
       <div style="display: flex; align-items: center; gap: 16px;">
         <a id="compare-clear-all" href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #9ca3af; text-decoration: none;">Clear all</a>
-        <a href="compare.html" class="btn-auth-white" style="padding: 10px 20px; font-size: 12px; text-decoration: none; width: auto;">
-          <span id="compare-action-text">Compare (0 vehicles)</span>
-          <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+        <a href="compare.html" class="btn-auth-white btn-compare-action is-disabled" id="btn-compare-action" aria-disabled="true" style="text-decoration: none; width: auto;">
+          <i class="ph ph-scales ph-bold" style="font-size: 16px;"></i>
+          <span id="compare-action-text">Compare (Select 2 to 4)</span>
+          <i class="ph ph-arrow-right ph-bold" style="font-size: 14px;"></i>
         </a>
       </div>
     </div>
