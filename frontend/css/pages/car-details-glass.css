@@ -37,8 +37,7 @@
    Master Glassmorphic Surfaces (Specular Rims & Deep Optical Blur)
    Unified container architecture: eliminates individual boxy SaaS card sprawl
    -------------------------------------------------------------------------- */
-:is(.detail-headline-inner,
-  .editorial-gallery-stage,
+:is(.editorial-gallery-stage,
   .detail-action-card,
   .vehicle-dossier,
   .review-modal-card) {
@@ -56,8 +55,7 @@
 }
 
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  :is(.detail-headline-inner,
-    .editorial-gallery-stage,
+  :is(.editorial-gallery-stage,
     .detail-action-card,
     .vehicle-dossier,
     .review-modal-card)::before {
@@ -81,58 +79,145 @@
 }
 
 /* --------------------------------------------------------------------------
-   Vehicle Headline Banner
+   Vehicle Headline Banner (Unslop pass: Open Architectural Horizon)
    -------------------------------------------------------------------------- */
 .detail-headline {
-  padding: 32px var(--section-padding-x) 20px;
+  padding: 32px var(--section-padding-x) 16px;
 }
 
 .detail-headline-inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 28px 36px;
-  border-radius: 24px;
+  padding: 0 0 24px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.detail-headline-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-provenance-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.detail-provenance-tag i {
+  font-size: 13px;
+  color: #34d399;
 }
 
 .detail-title {
   font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  background: linear-gradient(105deg, #ffffff 0%, #dfe3e8 60%, #9aa1a9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.detail-subtitle {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
 }
 
 .detail-price {
-  padding: 16px 22px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
-.detail-price-actions button {
-  width: 38px;
-  height: 38px;
+.detail-price-label {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8e959e;
+}
+
+.detail-price-value {
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.detail-price-note {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.detail-price-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.detail-price-actions button,
+.btn-headline-action {
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: #cbd5e1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.25s ease, transform 0.2s var(--lg-ease), border-color 0.25s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
 }
 
-.detail-price-actions button:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.25);
+.detail-price-actions button:hover,
+.btn-headline-action:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -978,27 +1063,30 @@ p, li,
   }
 
   .detail-headline-inner {
-    padding: 20px 18px;
+    padding: 0 0 18px 0 !important;
     flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
+    align-items: flex-start;
+    gap: 14px;
   }
 
   .detail-title {
-    font-size: clamp(24px, 6.5vw, 34px);
+    font-size: clamp(24px, 6.5vw, 32px);
     line-height: 1.15;
   }
 
   .detail-price {
+    width: 100%;
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 8px;
+    padding: 0 !important;
   }
 
   .detail-price-value {
-    font-size: clamp(24px, 5.5vw, 32px);
+    font-size: clamp(24px, 5.5vw, 30px);
     line-height: 1.2;
   }
 
@@ -1187,11 +1275,11 @@ p, li,
 
 @media (max-width: 360px) {
   .detail-headline-inner {
-    padding: 16px 12px;
+    padding: 0 0 14px 0 !important;
   }
 
   .detail-price {
-    padding: 12px;
+    padding: 0 !important;
   }
 
   .detail-title {
