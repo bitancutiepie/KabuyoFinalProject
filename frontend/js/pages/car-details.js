@@ -308,7 +308,7 @@
           '<a class="detail-similar-card" href="car-details.html?carId=' + encodeURIComponent(car.id) + '"' +
           ' style="text-decoration: none; display: block;">' +
           '<div style="position: relative; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 14px;">' +
-          '<img src="' + esc(car.primaryImage || 'assets/car-innova.png') + '" alt="' + esc(car.title) + '"' +
+          '<img src="' + esc(car.primaryImage || 'assets/cars/car-innova.png') + '" alt="' + esc(car.title) + '"' +
           ' style="width: 100%; height: 100%; object-fit: cover;">' +
           '<span style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6);' +
           ' padding: 2px 6px; border-radius: 4px; font-size: 9px; color: #fff;">' + esc(car.mileageLabel) + '</span>' +

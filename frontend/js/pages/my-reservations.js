@@ -108,7 +108,7 @@
       name: car.title || 'Reserved vehicle',
       brand: car.brand || '',
       year: car.year || null,
-      image: car.image || 'assets/car_CAR_LISTINGS.png',
+      image: car.image || 'assets/cars/car_CAR_LISTINGS.png',
       price: Number(car.price) || 0,
       deposit: Number(item.deposit) || 0,
       dealer: DEALER,

@@ -3,7 +3,7 @@
    ==========================================================================
    Turns the existing hero plate into a layered automotive showcase and ties
    the page's depth to scroll progress instead of triggering everything at
-   once. Loaded last by index.html, so it layers on top of landing-glassv2.css
+   once. Loaded last by index.html, so it layers on top of landing-glass.css
    without rewriting a single rule from the glass base.
 
    Contract

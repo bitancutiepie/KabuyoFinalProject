@@ -5,6 +5,7 @@
  * cookies first-party and removes CORS from the day-to-day workflow.
  */
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -134,6 +135,19 @@ app.use(
     fallthrough: true,
   })
 );
+
+// Fallback for legacy flat asset URLs (e.g. /assets/car-innova.png -> /assets/cars/car-innova.png)
+const ASSET_SUBDIRS = ['cars', 'details', 'media', 'testimonials', 'ui', 'logos'];
+app.use('/assets/:file', (req, res, next) => {
+  const filename = req.params.file;
+  for (const sub of ASSET_SUBDIRS) {
+    const candidate = path.join(frontendDir, 'assets', sub, filename);
+    if (fs.existsSync(candidate)) {
+      return res.sendFile(candidate);
+    }
+  }
+  next();
+});
 app.use(express.static(frontendDir, { extensions: ['html'], maxAge: '1h' }));
 
 // HTML 404 page for anything that is not an API call.

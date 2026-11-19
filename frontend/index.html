@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
   <link rel="stylesheet" href="css/base/page-transitions.css">
-  <link rel="stylesheet" href="css/pages/landing-glassv2.css">
+  <link rel="stylesheet" href="css/pages/landing-glass.css">
   <link rel="stylesheet" href="css/pages/landing-cinematic.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
@@ -31,7 +31,7 @@
   <!-- Fullscreen Video Intro -->
   <div id="loading-screen" class="video-loader">
     <video id="intro-video" class="video-loader__video" autoplay muted playsinline>
-      <source src="assets/FinalBackground.mp4" type="video/mp4">
+      <source src="assets/media/FinalBackground.mp4" type="video/mp4">
     </video>
     <div class="video-loader__fade"></div>
   </div>
@@ -54,7 +54,7 @@
     <header class="site-header" id="site-header">
       <div class="header-container">
         <a href="index.html" class="brand-logo" id="header-logo">
-          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <img src="assets/ui/logo.png" alt="KaBuyo Logo">
           <span class="brand-name">KaBuyo</span>
         </a>
 
@@ -88,8 +88,8 @@
           <!-- Scroll plane 1 — the cinematic plate. Overscaled at rest so the
                parallax drift can never expose an edge inside the clip. -->
           <div class="cine-plate">
-            <video class="hero-bg-video" id="hero-bg-video" src="assets/landing_hero_bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-              <source src="assets/landing_hero_bg.mp4" type="video/mp4">
+            <video class="hero-bg-video" id="hero-bg-video" poster="assets/media/black_car_cinematic.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+              <source src="assets/media/hero-automotive.mp4" type="video/mp4">
             </video>
           </div>
           <!-- The grade stays locked to the plate, so text contrast never
@@ -559,7 +559,7 @@
           </div>
 
           <div class="sell-cta-phone">
-            <img src="assets/phone-mockup-figma.png" alt="KaBuyo consignment application" loading="lazy">
+            <img src="assets/ui/phone-mockup-figma.png" alt="KaBuyo consignment application" loading="lazy">
           </div>
         </div>
       </section>
