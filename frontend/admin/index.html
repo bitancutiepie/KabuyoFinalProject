@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../css/pages/admin-glass.css">
   <link rel="stylesheet" href="../css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+  <script>if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="admin-body">
@@ -83,17 +83,19 @@
         </a>
       </nav>
 
-      <div class="adm-sidebar-account">
-        <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
-        <div>
-          <div class="adm-account-name" id="admin-who-side">Admin</div>
-          <div class="adm-account-role">Administrator</div>
+      <div class="adm-side-foot">
+        <div class="adm-sidebar-account">
+          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+          <div class="adm-account-meta">
+            <div class="adm-account-name" id="admin-who-side">Admin</div>
+            <div class="adm-account-role">Administrator</div>
+          </div>
         </div>
-      </div>
 
-      <button type="button" class="adm-signout" id="admin-signout">
-        <i class="ph ph-sign-out ph-light"></i>Sign out
-      </button>
+        <button type="button" class="adm-signout" id="admin-signout">
+          <i class="ph ph-sign-out ph-light"></i>Sign out
+        </button>
+      </div>
     </aside>
 
     <!-- Mobile backdrop overlay -->
@@ -104,7 +106,8 @@
 
       <header class="adm-top">
         <div class="adm-top-left">
-          <button type="button" class="adm-menu-toggle" id="adm-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="adm-side">
+          <button type="button" class="adm-menu-toggle" id="adm-menu-toggle" aria-label="Toggle navigation menu"
+            aria-expanded="false" aria-controls="adm-side">
             <i class="ph ph-list ph-bold"></i>
           </button>
           <a class="adm-mobile-brand" href="../index.html" aria-label="KaBuyo Admin">
@@ -154,19 +157,27 @@
 
           <section class="chart-grid">
             <article class="chart-card">
-              <header><h2>Sales velocity</h2><span>Monthly closed deal volume</span></header>
+              <header>
+                <h2>Sales velocity</h2><span>Monthly closed deal volume</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-sales" aria-label="Sales by month"></canvas></div>
             </article>
             <article class="chart-card">
-              <header><h2>Conversion funnel</h2><span>From listing to completed sale</span></header>
+              <header>
+                <h2>Conversion funnel</h2><span>From listing to completed sale</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-funnel" aria-label="From listing to sale"></canvas></div>
             </article>
             <article class="chart-card">
-              <header><h2>Inventory distribution</h2><span>Live status & holding breakdown</span></header>
+              <header>
+                <h2>Inventory distribution</h2><span>Live status & holding breakdown</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-inventory" aria-label="Inventory distribution"></canvas></div>
             </article>
             <article class="chart-card">
-              <header><h2>Top brand share</h2><span>Listing volume by automotive make</span></header>
+              <header>
+                <h2>Top brand share</h2><span>Listing volume by automotive make</span>
+              </header>
               <div class="canvas-wrap"><canvas id="ov-brands" aria-label="Top brands by listings"></canvas></div>
             </article>
           </section>
@@ -194,7 +205,8 @@
           <div class="filter-bar">
             <label class="f-search">
               <i class="ph ph-magnifying-glass ph-light"></i>
-              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number" autocomplete="off">
+              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number"
+                autocomplete="off">
             </label>
             <label class="f-select">
               <span>Show</span>

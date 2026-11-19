@@ -98,12 +98,12 @@
     const badgeHtml = card.badge ? '<span class="kpi-trend-pill ' + esc(card.badgeTone || 'is-neutral') + '">' + esc(card.badge) + '</span>' : '';
     return '<article class="kpi">' +
       '<div class="kpi-head">' +
-        '<span class="label">' + esc(card.label) + '</span>' +
-        iconHtml +
+      '<span class="label">' + esc(card.label) + '</span>' +
+      iconHtml +
       '</div>' +
       '<div class="kpi-body">' +
-        '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
-        badgeHtml +
+      '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
+      badgeHtml +
       '</div>' +
       (card.hint ? '<span class="hint">' + esc(card.hint) + '</span>' : '') +
       '</article>';
@@ -461,7 +461,7 @@
       '<a class="todo-item" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
       '<div class="todo-priority ' + esc(row.priority) + '"></div>' +
       '<div class="todo-text">' +
-        '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
+      '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
       '</div>' +
       '<span class="todo-action-badge">Review <i class="ph ph-arrow-right"></i></span></a>').join('');
   }
