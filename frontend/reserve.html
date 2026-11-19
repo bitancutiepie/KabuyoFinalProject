@@ -16,9 +16,10 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/reserve.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
@@ -26,6 +27,13 @@
 <body style="background-color: #0b0c0e; background-image: url('assets/media/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
 
   <div class="main-site-content site-revealed">
+
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
 
     <!-- Header Navigation -->
     <header class="site-header">
@@ -43,9 +51,13 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
           <a href="index.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="ph ph-user" aria-hidden="true" style="font-size: 18px; color: #0b0c0e;"></i>
             <span>My Account</span>
-            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
           </a>
         </div>
       </div>
@@ -126,13 +138,13 @@
                     <legend class="form-label">Preferred contact method</legend>
                     <div class="contact-choice-row">
                       <input type="radio" id="contact-phone" name="contactMethod" value="phone" checked>
-                      <label for="contact-phone"><span class="material-symbols-outlined">call</span>Phone</label>
+                      <label for="contact-phone"><span class="ph ph-phone" aria-hidden="true"></span><span>Phone</span></label>
 
                       <input type="radio" id="contact-whatsapp" name="contactMethod" value="whatsapp">
-                      <label for="contact-whatsapp"><span class="material-symbols-outlined">chat</span>WhatsApp</label>
+                      <label for="contact-whatsapp"><span class="ph ph-whatsapp-logo" aria-hidden="true"></span><span>WhatsApp</span></label>
 
                       <input type="radio" id="contact-email" name="contactMethod" value="email">
-                      <label for="contact-email"><span class="material-symbols-outlined">mail</span>Email</label>
+                      <label for="contact-email"><span class="ph ph-envelope-simple" aria-hidden="true"></span><span>Email</span></label>
                     </div>
                   </fieldset>
                 </div>
@@ -153,7 +165,7 @@
           <div class="reserve-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <h2 style="font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: #fff;">2. Simulated holding deposit</h2>
-              <span class="compare-badge-pill tier-tag" style="font-size: 9px;">Simulated - No Real Payment Processed</span>
+              <span class="compare-badge-pill tier-tag" style="font-size: 10px;">Simulated - No Real Payment Processed</span>
             </div>
             <p class="reserve-sub" style="margin-bottom: 24px;">Locks the vehicle exclusively in your name for 48 hours.</p>
 
@@ -171,11 +183,11 @@
 
             <div class="reserve-micro-strong" style="margin-bottom: 12px;">Select simulated payment channel</div>
             
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;">
+            <div class="channel-card-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;">
               <div class="channel-card is-selected">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #fff;">credit_card</span>
-                  <span class="material-symbols-outlined" style="font-size: 14px; color: #fff;">radio_button_checked</span>
+                  <span class="ph ph-credit-card" style="font-size: 20px; color: #fff;" aria-hidden="true"></span>
+                  <span class="ph ph-radio-button" style="font-size: 16px; color: #fff;" aria-hidden="true"></span>
                 </div>
                 <div class="channel-title" style="margin-bottom: 2px;">Credit / Debit Card</div>
                 <div class="channel-sub">Visa, Mastercard, JCB</div>
@@ -183,8 +195,8 @@
 
               <div class="channel-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #9ca3af;">account_balance_wallet</span>
-                  <span class="material-symbols-outlined" style="font-size: 14px; color: #6b7280;">radio_button_unchecked</span>
+                  <span class="ph ph-wallet" style="font-size: 20px; color: #b6bdc4;" aria-hidden="true"></span>
+                  <span class="ph ph-circle" style="font-size: 16px; color: #7b828a;" aria-hidden="true"></span>
                 </div>
                 <div class="channel-title" style="margin-bottom: 2px;">Philippine E-Wallet</div>
                 <div class="channel-sub">GCash, Maya QR Ph</div>
@@ -192,16 +204,16 @@
 
               <div class="channel-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <span class="material-symbols-outlined" style="font-size: 20px; color: #9ca3af;">account_balance</span>
-                  <span class="material-symbols-outlined" style="font-size: 14px; color: #6b7280;">radio_button_unchecked</span>
+                  <span class="ph ph-bank" style="font-size: 20px; color: #b6bdc4;" aria-hidden="true"></span>
+                  <span class="ph ph-circle" style="font-size: 16px; color: #7b828a;" aria-hidden="true"></span>
                 </div>
                 <div class="channel-title" style="margin-bottom: 2px;">Direct Bank Wire</div>
                 <div class="channel-sub">BDO, BPI, Metrobank</div>
               </div>
             </div>
 
-            <div class="reserve-footnote" style="margin-bottom: 24px; display: flex; align-items: center; gap: 6px;">
-              <span class="material-symbols-outlined" style="font-size: 14px;">lock</span>
+            <div class="reserve-footnote" style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <span class="ph ph-lock-key" style="font-size: 15px; color: #b6bdc4;" aria-hidden="true"></span>
               <span>Test environment active; no card or electronic money will be debited during this simulated transaction.</span>
             </div>
 
@@ -214,14 +226,15 @@
 
             <p id="reserve-alert" class="reserve-alert" role="alert"></p>
 
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="reserve-actions-row" style="display: flex; justify-content: space-between; align-items: center; gap: 14px;">
               <a href="car-details.html" class="reserve-back">
-                &larr; BACK TO CAR
+                <span class="ph ph-arrow-left" aria-hidden="true"></span>
+                <span>Back to car</span>
               </a>
 
               <button type="button" id="confirm-reservation" class="btn-auth-white" style="cursor: pointer;">
+                <span class="ph ph-shield-check" aria-hidden="true"></span>
                 <span>Confirm Reservation</span>
-                <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
               </button>
             </div>
 
@@ -232,69 +245,69 @@
         <!-- Right Allocation Summary Column -->
         <div class="reserve-summary-col">
           
-          <div style="background: #ffffff; border-radius: 16px; overflow: hidden; color: #111827; box-shadow: 0 30px 80px rgba(0,0,0,0.8); margin-bottom: 16px;">
-            <div style="padding: 24px 28px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6;">
+          <div class="reserve-summary-card">
+            <div class="reserve-summary-head">
               <span class="summary-kicker">Allocation summary</span>
-              <span class="stock-tag" style="padding: 4px 10px; background: #111827; color: #fff; border-radius: 9999px;">Stock #<span id="summary-stock">KB-8921</span></span>
+              <span class="stock-tag">Stock #<span id="summary-stock">KB-8921</span></span>
             </div>
 
             <!-- Car Photo -->
-            <div style="position: relative; height: 180px;">
-              <img id="summary-image" src="assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X" style="width: 100%; height: 100%; object-fit: cover;">
-              <div style="position: absolute; bottom: 10px; left: 10px;">
+            <div class="reserve-summary-photo-wrap">
+              <img id="summary-image" src="assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Sportivo X">
+              <div class="reserve-photo-badge-pos">
                 <span id="summary-assurance" class="summary-photo-badge">160-POINT PASS &middot; CERTIFIED CLEAN TITLE</span>
               </div>
             </div>
 
             <div class="summary-body">
-              <div id="summary-category" style="font-family: var(--font-label); font-size: 10px; font-weight: 600; color: #6b7280;margin-bottom: 4px;">SUV / AUV &middot; PEWTER BRONZE</div>
-              <h3 id="summary-title" style="font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 16px;">2021 Isuzu Sportivo X 2.5 Ddi</h3>
+              <div id="summary-category" class="summary-category">SUV / AUV &middot; PEWTER BRONZE</div>
+              <h3 id="summary-title" class="summary-title">2021 Isuzu Sportivo X 2.5 Ddi</h3>
 
               <!-- 3 Specs Pills -->
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;">
-                <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
-                  <div style="font-size: 9px; opacity: 0.7;">Year</div>
-                  <div style="font-size: 12px; font-weight: 600;" id="summary-year">2021</div>
+              <div class="summary-specs-grid">
+                <div class="summary-spec-pill">
+                  <div class="spec-pill-label">Year</div>
+                  <div class="spec-pill-value" id="summary-year">2021</div>
                 </div>
-                <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
-                  <div style="font-size: 9px; opacity: 0.7;">Mileage</div>
-                  <div style="font-size: 12px; font-weight: 600;" id="summary-mileage">34,812 KM</div>
+                <div class="summary-spec-pill">
+                  <div class="spec-pill-label">Mileage</div>
+                  <div class="spec-pill-value" id="summary-mileage">34,812 KM</div>
                 </div>
-                <div style="background: #374151; color: #fff; border-radius: 8px; padding: 8px; text-align: center;">
-                  <div style="font-size: 9px; opacity: 0.7;">Gearbox</div>
-                  <div style="font-size: 12px; font-weight: 600;" id="summary-gearbox">Automatic</div>
+                <div class="summary-spec-pill">
+                  <div class="spec-pill-label">Gearbox</div>
+                  <div class="spec-pill-value" id="summary-gearbox">Automatic</div>
                 </div>
               </div>
 
               <!-- Financial breakdown table -->
-              <div class="summary-row" style="display: flex; flex-direction: column; gap: 10px;">
-                <div style="display: flex; justify-content: space-between;">
+              <div class="summary-row">
+                <div class="summary-money-row">
                   <span>Agreed Vehicle Price:</span>
-                  <strong style="color: #111827;" id="summary-price">&#8369;720,000</strong>
+                  <strong id="summary-price">&#8369;720,000</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between;">
+                <div class="summary-money-row">
                   <span>Reservation Down Payment (2%):</span>
-                  <strong style="color: #111827;" id="summary-deposit">- &#8369;14,400</strong>
+                  <strong id="summary-deposit">- &#8369;14,400</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between;">
+                <div class="summary-money-row">
                   <span>LTO Transfer &amp; Processing Fee:</span>
-                  <strong style="color: #111827;">&#8369;0 (Included)</strong>
+                  <strong>&#8369;0 (Included)</strong>
                 </div>
-                <div style="height: 1px; background: #e5e7eb; margin: 4px 0;"></div>
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+                <div class="summary-divider"></div>
+                <div class="summary-money-row summary-balance-row">
                   <strong class="summary-balance-label">Remaining balance:</strong>
-                  <span style="font-family: var(--font-heading); font-size: 20px; font-weight: 600; color: #111827;" id="summary-balance">&#8369;705,600</span>
+                  <span class="summary-balance-figure" id="summary-balance">&#8369;705,600</span>
                 </div>
               </div>
 
             </div>
 
             <!-- Lower Dark Hold Box -->
-            <div style="background: #111317; color: #fff; padding: 20px 28px; display: flex; align-items: flex-start; gap: 14px;">
-              <span class="material-symbols-outlined" style="font-size: 22px; color: #fff; flex-shrink: 0; margin-top: 2px;">timer</span>
+            <div class="reserve-hold-box">
+              <span class="ph ph-timer" aria-hidden="true"></span>
               <div>
                 <div class="summary-hold-title">48-Hour reservation hold</div>
-                <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Upon confirmation, this vehicle is taken off the market and stored in our climate-controlled vault. You will have exactly <strong>48:00:00</strong> to inspect or settle the unit.</div>
+                <div class="summary-hold-copy">Upon confirmation, this vehicle is taken off the market and stored in our climate-controlled vault. You will have exactly <strong>48:00:00</strong> to inspect or settle the unit.</div>
               </div>
             </div>
 
@@ -302,12 +315,12 @@
 
           <!-- Escrow Assurance Guarantee Card -->
           <div class="reserve-escrow">
-            <div style="width: 36px; height: 36px; border-radius: 50%; background: #181b20; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff;">
-              <span class="material-symbols-outlined" style="font-size: 18px;">verified_user</span>
+            <div class="reserve-escrow-icon">
+              <span class="ph ph-shield-check" aria-hidden="true"></span>
             </div>
             <div>
               <div class="summary-escrow-title">Escrow Assurance Guarantee</div>
-              <div style="font-size: 11px; color: #9ca3af; line-height: 1.4;">100% money-back refund guarantee if physical condition deviates from the 180-point inspection report.</div>
+              <div class="summary-escrow-copy">100% money-back refund guarantee if physical condition deviates from the 160-point inspection report.</div>
             </div>
           </div>
 

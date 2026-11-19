@@ -16,24 +16,34 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/test-drive.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="td-page-body">
 
+  <!-- Ambient light field (decorative) -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+    <span class="lg-grid-lines"></span>
+    <span class="lg-noise"></span>
+  </div>
+
   <!-- Master Top Navigation (Figma 7849:8448) -->
-  <header class="td-header-nav">
+  <header class="td-header-nav" id="site-header">
     <div class="td-nav-inner">
       <a href="index.html" class="td-brand">
         <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="td-brand-logo">
         <span class="td-brand-name">KaBuyo</span>
       </a>
 
-      <nav class="td-nav-links" aria-label="Main Navigation">
+      <nav class="td-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
         <a href="index.html" class="td-nav-link">Home</a>
         <a href="cars.html" class="td-nav-link active">Buy Cars</a>
         <a href="sell.html" class="td-nav-link">Sell Your Car</a>
@@ -42,11 +52,13 @@
 
       <div class="td-nav-actions">
         <a href="index.html" class="td-account-btn">
+          <i class="ph ph-user ph-light" aria-hidden="true"></i>
           <span class="td-account-text">My Account</span>
-          <div class="td-account-avatar">
-            <span class="material-symbols-outlined">person</span>
-          </div>
         </a>
+        <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="lg-nav-toggle-bar"></span>
+          <span class="lg-nav-toggle-bar"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -54,7 +66,7 @@
   <!-- Hero Header (Figma 7849:8469) -->
   <section class="td-hero">
     <div class="td-protocol-badge">
-      <span class="material-symbols-outlined" style="font-size: 14px;">speed</span>
+      <i class="ph ph-gauge ph-light" style="font-size: 14px;"></i>
       <span>CONCIERGE TRIAL PROTOCOL &bull; 60-MINUTE UNHURRIED DRIVE</span>
     </div>
     <h1 class="td-hero-title">Schedule Your Private Test Drive</h1>
@@ -101,11 +113,11 @@
           </div>
 
           <div class="td-location-box">
-            <span class="material-symbols-outlined" style="font-size: 18px; color: #111;">pin_drop</span>
+            <i class="ph ph-map-pin ph-light" style="font-size: 20px; color: #ffffff; flex-shrink: 0;"></i>
             <div>
               <div class="td-location-title">Batangas Flagship Pavilion</div>
               <div class="td-location-address">Calayaan, Sta. Teresita, Batangas</div>
-              <div style="font-size: 10px; color: #555; margin-top: 2px;">Or VIP Doorstep Delivery in Metro Manila</div>
+              <div style="font-size: 11px; color: #a2aab2; margin-top: 2px;">Or VIP Doorstep Delivery in Metro Manila</div>
             </div>
           </div>
         </div>
@@ -116,7 +128,7 @@
 
           <div class="td-protocol-item">
             <div class="td-protocol-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 16px;">timer</span>
+              <i class="ph ph-timer ph-light" style="font-size: 18px;"></i>
             </div>
             <div>
               <h4 class="td-protocol-item-title">DURATION</h4>
@@ -126,7 +138,7 @@
 
           <div class="td-protocol-item">
             <div class="td-protocol-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 16px;">badge</span>
+              <i class="ph ph-identification-card ph-light" style="font-size: 18px;"></i>
             </div>
             <div>
               <h4 class="td-protocol-item-title">WHAT TO BRING</h4>
@@ -220,7 +232,7 @@
           </div>
 
           <button type="submit" id="td-submit-btn" class="td-btn-submit">
-            <span class="material-symbols-outlined" style="font-size: 18px;">event_available</span>
+            <i class="ph ph-calendar-check ph-bold" style="font-size: 18px;"></i>
             <span>Confirm Concierge Trial</span>
           </button>
         </form>

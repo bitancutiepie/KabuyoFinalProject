@@ -16,9 +16,10 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/pages/my-reservations.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
   <link rel="stylesheet" href="css/base/page-transitions.css">
-  <link rel="stylesheet" href="css/pages/my-reservations.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
@@ -27,26 +28,37 @@
 
   <div class="main-site-content site-revealed">
 
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
+
     <!-- Header Navigation -->
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="header-container">
         <a href="index.html" class="brand-logo" id="header-logo">
           <img src="assets/ui/logo.png" alt="KaBuyo Logo">
           <span class="brand-name">KaBuyo</span>
         </a>
 
-        <nav class="site-nav" aria-label="Main Navigation">
-          <a href="index.html" class="active">Home</a>
+        <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
           <a href="cars.html">Buy Cars</a>
           <a href="sell.html">Sell Your Car</a>
           <a href="contact.html">Contact Us</a>
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
           <a href="index.html" class="btn-sign-in"
             style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span class="ph ph-user-circle" style="font-size: 18px; color: #0b0c0e;" aria-hidden="true"></span>
             <span>My Account</span>
-            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
           </a>
         </div>
       </div>
@@ -87,8 +99,8 @@
 
         <div class="reservations-hero-actions">
           <a href="cars.html" class="btn-auth-white reservations-hero-btn">
+            <span class="ph ph-magnifying-glass" aria-hidden="true"></span>
             <span>Browse inventory</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
       </section>
@@ -156,7 +168,7 @@
 
       <!-- Empty state -->
       <section class="reservations-empty" id="empty-state" hidden>
-        <span class="material-symbols-outlined reservations-empty-icon" aria-hidden="true">event_available</span>
+        <span class="ph ph-calendar-check reservations-empty-icon" style="font-size: 48px; color: #ffffff;" aria-hidden="true"></span>
         <h2 class="reservations-empty-title">No holds on record</h2>
         <p class="reservations-empty-text">
           When you reserve a vehicle, it appears here with a live countdown and a summary of the deposit you placed.
@@ -164,6 +176,7 @@
         </p>
         <div class="reservations-empty-actions">
           <a href="cars.html" class="btn-auth-white reservations-hero-btn">
+            <span class="ph ph-magnifying-glass" aria-hidden="true"></span>
             <span>Browse inventory</span>
           </a>
         </div>

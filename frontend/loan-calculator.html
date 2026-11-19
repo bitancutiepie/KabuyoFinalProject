@@ -16,40 +16,52 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/pages/loan-calculator.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
   <link rel="stylesheet" href="css/base/page-transitions.css">
-  <link rel="stylesheet" href="css/pages/loan-calculator.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
 <body class="loan-page-body">
 
-  <!-- Master Header (Figma 100:1712) -->
-  <header class="loan-header-nav">
-    <div class="loan-nav-inner">
-      <a href="index.html" class="loan-brand">
-        <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="loan-brand-logo">
-        <span class="loan-brand-name">KaBuyo</span>
-      </a>
+  <div class="main-site-content site-revealed">
 
-      <nav class="loan-nav-links" aria-label="Main Navigation">
-        <a href="index.html" class="loan-nav-link">Home</a>
-        <a href="cars.html" class="loan-nav-link active">Buy Cars</a>
-        <a href="sell.html" class="loan-nav-link">Sell Your Car</a>
-        <a href="contact.html" class="loan-nav-link">Contact Us</a>
-      </nav>
-
-      <div class="loan-nav-actions">
-        <a href="index.html" class="loan-account-btn">
-          <span class="loan-account-text">My Account</span>
-          <div class="loan-account-avatar">
-            <span class="material-symbols-outlined">person</span>
-          </div>
-        </a>
-      </div>
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
     </div>
-  </header>
+
+    <!-- Master Header -->
+    <header class="site-header loan-header-nav" id="site-header">
+      <div class="loan-nav-inner header-container">
+        <a href="index.html" class="loan-brand brand-logo" id="header-logo">
+          <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="loan-brand-logo">
+          <span class="loan-brand-name brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="loan-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
+          <a href="index.html" class="loan-nav-link">Home</a>
+          <a href="cars.html" class="loan-nav-link active">Buy Cars</a>
+          <a href="sell.html" class="loan-nav-link">Sell Your Car</a>
+          <a href="contact.html" class="loan-nav-link">Contact Us</a>
+        </nav>
+
+        <div class="loan-nav-actions header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
+          <a href="index.html" class="loan-account-btn btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span class="ph ph-user-circle" style="font-size: 18px; color: #0b0c0e;" aria-hidden="true"></span>
+            <span class="loan-account-text" style="color: #0b0c0e;">My Account</span>
+          </a>
+        </div>
+      </div>
+    </header>
 
   <!-- Hero & Page Titles (Figma 100:1717) -->
   <section class="loan-hero">
@@ -60,7 +72,7 @@
       </p>
       <div class="loan-assurance-tag">
         <div class="loan-assurance-icon">
-          <span class="material-symbols-outlined">verified_user</span>
+          <span class="ph ph-shield-check" style="font-size: 22px; color: #ffffff;" aria-hidden="true"></span>
         </div>
         <div class="loan-assurance-texts">
           <span class="loan-assurance-eyebrow">ACCREDITATION</span>
@@ -222,11 +234,16 @@
           </div>
         </div>
 
-        <a href="reserve.html" class="loan-btn-apply">Apply for Pre-Approval</a>
+        <a href="reserve.html" class="loan-btn-apply">
+          <span class="ph ph-check-circle" style="font-size: 18px;" aria-hidden="true"></span>
+          <span>Apply for Pre-Approval</span>
+        </a>
       </aside>
 
     </div>
   </main>
+
+  </div>
 
   <script src="js/core/api.js"></script>
   <script src="js/components/main.js"></script>

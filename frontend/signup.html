@@ -14,14 +14,22 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/auth.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
-<body class="auth-body">
+<body class="auth-body site-revealed">
+
+  <!-- Ambient light field: gives the glass surfaces something to refract. -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+  </div>
 
   <!-- Top bar -->
   <header class="auth-topbar">
@@ -31,7 +39,7 @@
     </a>
 
     <a class="auth-return" href="index.html">
-      <span class="material-symbols-outlined">undo</span>
+      <span class="ph ph-arrow-left" aria-hidden="true"></span>
       <span>Return to home</span>
     </a>
 
@@ -88,7 +96,7 @@
               <div class="auth-input-wrap">
                 <input type="password" id="signup-password" name="password" class="auth-input" placeholder="Create master security pass" autocomplete="new-password" required>
                 <button type="button" class="auth-toggle" data-toggle="signup-password" aria-label="Show password">
-                  <span class="material-symbols-outlined">visibility</span>
+                  <span class="ph ph-eye" aria-hidden="true"></span>
                 </button>
               </div>
               <p class="form-error" data-error="password"></p>
@@ -101,7 +109,7 @@
               <div class="auth-input-wrap">
                 <input type="password" id="signup-confirm" name="confirmPassword" class="auth-input" placeholder="Re-enter master pass" autocomplete="new-password" required>
                 <button type="button" class="auth-toggle" data-toggle="signup-confirm" aria-label="Show confirm password">
-                  <span class="material-symbols-outlined">visibility</span>
+                  <span class="ph ph-eye" aria-hidden="true"></span>
                 </button>
               </div>
               <p class="form-error" data-error="confirmPassword"></p>
@@ -114,8 +122,8 @@
             <p class="form-error" data-error="terms"></p>
 
             <button type="submit" class="auth-submit">
+              <span class="ph ph-user-plus" aria-hidden="true"></span>
               <span>Complete registration</span>
-              <span class="material-symbols-outlined">arrow_forward</span>
             </button>
           </form>
 
@@ -131,7 +139,7 @@
 
   <footer class="auth-footer">
     <span class="auth-footer-left">
-      <span class="material-symbols-outlined">lock</span>
+      <span class="ph ph-lock-key" aria-hidden="true"></span>
       256-Bit encrypted client protocol
     </span>
     <span>&copy; 2025 KABUYO AUTOMOTIVE ARCHITECTURE. STRICTLY CONFIDENTIAL.</span>

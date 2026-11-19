@@ -26,18 +26,27 @@
 
 <body class="buyer-dash-body">
 
+  <div class="main-site-content site-revealed">
+
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
+
   <!-- Top Navigation (Figma 7958:1430) -->
-  <header class="bd-header">
-    <div class="bd-header-inner">
+  <header class="bd-header site-header" id="site-header">
+    <div class="bd-header-inner header-container">
       <a href="index.html" class="bd-back-link">
-        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+        <span class="ph ph-arrow-left" style="font-size: 18px;" aria-hidden="true"></span>
         <span>Back to Home</span>
       </a>
 
       <div class="bd-account-btn">
         <span class="bd-account-text" id="bd-user-email">buyer@kabuyo.ph</span>
         <div class="bd-account-avatar">
-          <span class="material-symbols-outlined">person</span>
+          <span class="ph ph-user-circle" style="font-size: 18px;" aria-hidden="true"></span>
         </div>
       </div>
     </div>
@@ -51,7 +60,7 @@
       <div>
         <div class="bd-client-id-pill">
           <div class="bd-client-avatar">
-            <span class="material-symbols-outlined" style="font-size: 24px;">verified_user</span>
+            <span class="ph ph-shield-check" style="font-size: 24px;" aria-hidden="true"></span>
           </div>
           <div>
             <h2 class="bd-client-name" id="bd-user-name">Client Account</h2>
@@ -59,25 +68,25 @@
           </div>
         </div>
 
-        <nav class="bd-nav-menu" aria-label="Buyer Navigation">
+        <nav class="bd-nav-menu" id="primary-nav" aria-label="Buyer Navigation">
           <a href="buyer-dashboard.html" class="bd-nav-item is-active">
-            <span class="material-symbols-outlined">dashboard</span>
+            <span class="ph ph-squares-four" aria-hidden="true"></span>
             <span>Account Overview</span>
           </a>
           <a href="my-reservations.html" class="bd-nav-item">
-            <span class="material-symbols-outlined">lock_clock</span>
+            <span class="ph ph-lock-key" aria-hidden="true"></span>
             <span>My Reservations</span>
           </a>
           <a href="test-drive.html" class="bd-nav-item">
-            <span class="material-symbols-outlined">directions_car</span>
+            <span class="ph ph-steering-wheel" aria-hidden="true"></span>
             <span>My Test Drives</span>
           </a>
           <a href="cars.html" class="bd-nav-item">
-            <span class="material-symbols-outlined">directions_car</span>
+            <span class="ph ph-car" aria-hidden="true"></span>
             <span>Browse Fleet</span>
           </a>
           <a href="sell.html" class="bd-nav-item">
-            <span class="material-symbols-outlined">sell</span>
+            <span class="ph ph-tag" aria-hidden="true"></span>
             <span>Sell a Car</span>
           </a>
         </nav>
@@ -85,7 +94,7 @@
 
       <div class="bd-sidebar-footer">
         <button type="button" class="bd-signout-btn" id="bd-signout-btn">
-          <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+          <span class="ph ph-sign-out" style="font-size: 18px;" aria-hidden="true"></span>
           <span>Sign Out</span>
         </button>
       </div>
@@ -124,22 +133,30 @@
             <div style="font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 22px; color: #ffffff;" id="bd-spotlight-price">₱720,000</div>
           </div>
           <div>
-            <a href="my-reservations.html" id="bd-spotlight-receipt-btn" class="bd-hold-btn-receipt">View Hold Receipt</a>
+            <a href="my-reservations.html" id="bd-spotlight-receipt-btn" class="bd-hold-btn-receipt btn-auth-white">
+              <span class="ph ph-receipt" style="font-size: 17px;" aria-hidden="true"></span>
+              <span>View Hold Receipt</span>
+            </a>
           </div>
         </div>
       </section>
 
       <!-- Quick Concierge Banner -->
-      <section style="background: #141518; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <section class="bd-concierge-card">
         <div>
-          <h3 style="font-family: 'Manrope', sans-serif; font-size: 18px; color: #ffffff; margin: 0 0 4px 0;">Need immediate vehicle transfer or financing assistance?</h3>
-          <p style="font-family: 'Inter', sans-serif; font-size: 13px; color: #a7afb0; margin: 0;">Our dedicated specialist desk is available 7 days a week.</p>
+          <h3 class="bd-concierge-title">Need immediate vehicle transfer or financing assistance?</h3>
+          <p class="bd-concierge-sub">Our dedicated specialist desk is available 7 days a week.</p>
         </div>
         <div style="display: flex; gap: 12px;">
-          <a href="contact.html" style="padding: 10px 20px; border-radius: 8px; background: #ffffff; color: #111; font-family: 'Lexend', sans-serif; font-size: 12px; font-weight: 600; text-decoration: none;">Contact Specialist</a>
+          <a href="contact.html" class="bd-concierge-btn btn-auth-white">
+            <span class="ph ph-chats-circle" style="font-size: 17px;" aria-hidden="true"></span>
+            <span>Contact Specialist</span>
+          </a>
         </div>
       </section>
     </main>
+  </div>
+
   </div>
 
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
