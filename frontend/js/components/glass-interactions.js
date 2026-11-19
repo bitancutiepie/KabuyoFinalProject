@@ -19,13 +19,21 @@
   root.classList.add('lg-js');
   if (reduceMotion) root.classList.add('lg-reduced');
 
-  /* 1. Header condense */
+  /* 1. Header condense (with hysteresis deadband to prevent scroll-jitter loops) */
   function initHeader() {
     var header = document.getElementById('site-header');
     if (!header) return;
     var ticking = false;
+    var isScrolled = false;
     function update() {
-      header.classList.toggle('is-scrolled', window.scrollY > 24);
+      var y = window.scrollY;
+      if (!isScrolled && y > 48) {
+        isScrolled = true;
+        header.classList.add('is-scrolled');
+      } else if (isScrolled && y < 16) {
+        isScrolled = false;
+        header.classList.remove('is-scrolled');
+      }
       ticking = false;
     }
     window.addEventListener('scroll', function () {
@@ -38,8 +46,11 @@
 
   /* 2. Mobile navigation */
   function initMobileNav() {
-    var toggle = document.getElementById('glass-nav-toggle') || document.getElementById('lg-nav-toggle');
-    var nav = document.getElementById('primary-nav');
+    var toggle = document.getElementById('glass-nav-toggle') ||
+                 document.getElementById('lg-nav-toggle') ||
+                 document.querySelector('.glass-nav-toggle, .lg-nav-toggle');
+    var nav = document.getElementById('primary-nav') ||
+              document.querySelector('.site-nav, .compare-nav-links, .bc-nav-links, .td-nav-links, .loan-nav-links, .res-confirm-nav-links');
     if (!toggle || !nav) return;
 
     function setOpen(open) {
@@ -49,7 +60,8 @@
       nav.classList.toggle('nav-open', open);
     }
 
-    toggle.addEventListener('click', function () {
+    toggle.addEventListener('click', function (event) {
+      event.stopPropagation();
       setOpen(!nav.classList.contains('nav-open'));
     });
     nav.addEventListener('click', function (event) {

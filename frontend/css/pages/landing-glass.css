@@ -48,6 +48,7 @@
 }
 
 .landing-page {
+  overflow-wrap: break-word;
   --lg-ink: #f6f7f8;
   --lg-muted: #a8afb7;
   --lg-dim: #7b828a;
@@ -862,12 +863,10 @@
 }
 
 .landing-page .filter-dropdown-menu {
-  background: rgba(16, 18, 22, 0.94);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #14161a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
-  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .landing-page .btn-search-inventory {
@@ -1629,6 +1628,7 @@
   }
   .spotlight-title {
     font-size: 22px;
+    text-wrap: balance;
   }
   .spotlight-price {
     font-size: 24px;
@@ -1644,6 +1644,7 @@
   .btn-spotlight-primary, .btn-spotlight-secondary {
     width: 100%;
     justify-content: center;
+    min-height: 44px;
   }
   .showroom-carousel {
     display: flex;
@@ -1657,6 +1658,51 @@
     min-width: 180px;
     scroll-snap-align: start;
     flex-shrink: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .showroom-spotlight {
+    padding: 14px 12px;
+    gap: 16px;
+  }
+  .spotlight-media-wrap {
+    min-height: 210px;
+    padding: 12px;
+  }
+  .spotlight-car-img {
+    max-height: 170px;
+  }
+  .spotlight-title {
+    font-size: clamp(1.2rem, 5.5vw, 1.35rem);
+    text-wrap: balance;
+  }
+  .spotlight-price {
+    font-size: clamp(1.3rem, 6vw, 1.5rem);
+  }
+  .spotlight-pricing-row {
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+  }
+  .spotlight-specs-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .spotlight-spec-capsule {
+    padding: 8px 10px;
+    min-inline-size: 0;
+  }
+  .spotlight-spec-capsule .spec-val {
+    font-size: 12px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 360px) {
+  .spotlight-specs-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2034,13 +2080,13 @@
 }
 
 .landing-page .filter-dropdown-menu {
-  background:
-    linear-gradient(115deg, transparent calc(var(--lg-sheen) - 22%), rgba(255, 255, 255, 0.12) var(--lg-sheen), transparent calc(var(--lg-sheen) + 22%)),
-    linear-gradient(160deg, rgba(34, 38, 46, 0.9) 0%, rgba(14, 16, 20, 0.94) 100%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1), var(--lg-highlight);
-  z-index: 1000;
+  background: #14161a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  max-height: 280px;
+  padding: 6px;
+  z-index: 100;
 }
 
 .landing-page .custom-filter-dropdown {
@@ -2049,45 +2095,36 @@
 }
 
 .landing-page .custom-filter-dropdown.is-open {
-  z-index: 100;
-}
-
-/* Compact dropdown menu so it doesn't sprawl over the content below. */
-.landing-page .filter-dropdown-menu {
-  max-height: 220px;
-  padding: 4px;
+  z-index: 50;
 }
 
 .landing-page .filter-dropdown-item {
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  min-height: 44px;
+  border-radius: 8px;
 }
 
-/* Glass backdrop shown while a dropdown is open. */
-.filter-dropdown-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(8, 9, 11, 0.25);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s var(--lg-ease);
-}
-
+/* Dimming backdrop disabled completely */
+.filter-dropdown-backdrop,
 body.filter-open .filter-dropdown-backdrop {
-  opacity: 1;
-  pointer-events: auto;
+  display: none !important;
+  pointer-events: none !important;
 }
 
-/* Push the brand strip down while a dropdown is open so the menu
-   doesn't overlap the car-brand tags. */
+/* Keep brand strip stable when dropdown opens; overlay floats above */
 body.filter-open .brand-strip-section {
-  margin-top: 230px;
-  transition: margin-top 0.25s var(--lg-ease);
+  margin-top: 0;
 }
 
-.brand-strip-section {
-  transition: margin-top 0.25s var(--lg-ease);
+.landing-page .hero-section {
+  position: relative;
+  z-index: 20;
+}
+
+.landing-page .hero-filter-bar {
+  position: relative;
+  z-index: 40;
 }
 
 /* Cards */
@@ -2411,6 +2448,10 @@ body.filter-open .brand-strip-section {
 @media (max-width: 900px) {
   .lg-nav-toggle {
     display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
   }
 
   .landing-page .site-nav {
@@ -2423,12 +2464,16 @@ body.filter-open .brand-strip-section {
     align-items: stretch;
     gap: 4px;
     padding: 12px;
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 22px;
     background: linear-gradient(160deg, rgba(22, 24, 29, 0.985) 0%, rgba(11, 12, 16, 0.985) 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
     -webkit-backdrop-filter: blur(26px) saturate(150%);
     backdrop-filter: blur(26px) saturate(150%);
     box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 1);
+    z-index: 100;
   }
 
   .landing-page .site-nav.nav-open {
@@ -2438,6 +2483,9 @@ body.filter-open .brand-strip-section {
   .landing-page .site-nav a {
     padding: 13px 16px;
     border-radius: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .landing-page .site-nav a.active {
@@ -2463,6 +2511,7 @@ body.filter-open .brand-strip-section {
 
   .landing-page .btn-pill-auth {
     height: 38px;
+    min-height: 38px;
     padding-left: 14px;
   }
 
@@ -2480,15 +2529,21 @@ body.filter-open .brand-strip-section {
   }
 
   .landing-page .hero-title {
-    font-size: clamp(36px, 9.6vw, 52px);
+    font-size: clamp(1.85rem, 8vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
 
   .landing-page .hero-description {
     font-size: 15px;
+    line-height: 1.6;
+    text-wrap: pretty;
   }
 
   .landing-page .hero-buttons {
     flex-wrap: wrap;
+    gap: 12px;
   }
 
   .lg-scroll-cue {
@@ -2507,7 +2562,13 @@ body.filter-open .brand-strip-section {
   }
 
   .landing-page .section-title {
-    font-size: 40px;
+    font-size: clamp(1.75rem, 6.5vw, 2.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .landing-page .section-desc {
+    text-wrap: pretty;
   }
 
   .landing-page .process-section {
@@ -2517,6 +2578,17 @@ body.filter-open .brand-strip-section {
 
   .landing-page .process-copy {
     padding: 30px 24px;
+  }
+
+  .landing-page .process-copy .headline-hollow,
+  .landing-page .process-copy .headline-solid {
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .landing-page .process-copy p {
+    text-wrap: pretty;
   }
 
   .landing-page .lg-sell-panel {
@@ -2533,34 +2605,231 @@ body.filter-open .brand-strip-section {
     padding-bottom: 80px;
   }
 
+  .landing-page .sell-cta-title {
+    font-size: clamp(1.65rem, 7vw, 2.5rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .landing-page .sell-cta-desc {
+    text-wrap: pretty;
+  }
+
+  .landing-page .sell-cta-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
   .landing-page .testimonials-header .section-title {
-    font-size: 36px;
+    font-size: clamp(1.75rem, 6.5vw, 2.25rem);
     line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .landing-page .testimonials-header .section-desc {
+    text-wrap: pretty;
   }
 }
 
 @media (max-width: 600px) {
   .landing-page .hero-filter-bar {
     grid-template-columns: 1fr;
+    padding: 10px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+
+  .landing-page .filter-dropdown-trigger {
+    min-height: 52px;
+  }
+
+  .landing-page .filter-dropdown-menu {
+    max-height: min(280px, 45dvh);
+    overscroll-behavior: contain;
+  }
+
+  .landing-page .filter-dropdown-item {
+    min-height: 44px;
+    padding: 12px 14px;
   }
 
   .landing-page .hero-filter-bar .btn-search-inventory {
     grid-column: span 1;
-  }
-
-  .landing-page .hero-filter-bar {
-    padding: 8px;
-    border-radius: 18px;
+    height: 52px;
+    min-height: 48px;
   }
 
   .landing-page .brand-strip-container {
-    justify-content: flex-start;
-    padding-left: 24px;
-    padding-right: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    padding-left: var(--section-padding-x, 16px);
+    padding-right: var(--section-padding-x, 16px);
+  }
+
+  .landing-page .brand-tag {
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+  }
+
+  .landing-page .process-copy .headline-hollow,
+  .landing-page .process-copy .headline-solid {
+    font-size: clamp(1.4rem, 6vw, 2rem);
+    line-height: 1.08;
+  }
+
+  .landing-page .process-copy {
+    padding: 24px 18px;
+  }
+
+  .landing-page .process-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .landing-page .process-card {
+    min-height: auto;
+    padding: 18px 16px;
+  }
+
+  .landing-page .process-card .process-num {
+    font-size: 36px;
   }
 
   .landing-page .testimonial-card {
-    min-height: 320px;
+    min-height: auto;
+  }
+
+  .landing-page .testimonial-content {
+    padding: 22px 18px;
+  }
+
+  .landing-page .testimonial-quote {
+    font-size: 14.5px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-page {
+    --section-padding-x: 16px;
+  }
+
+  .landing-page .site-header {
+    padding: 10px 10px 0;
+  }
+
+  .landing-page .header-container {
+    height: 56px;
+    padding: 0 6px 0 12px;
+  }
+
+  .landing-page .brand-logo img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .landing-page .brand-name {
+    font-size: 16px;
+  }
+
+  .landing-page .btn-pill-auth {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 4px 0 10px;
+    gap: 6px;
+  }
+
+  .landing-page .btn-pill-auth-text {
+    font-size: 12px;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .landing-page .btn-pill-auth-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .landing-page .hero-section {
+    padding-top: 44px;
+    padding-bottom: 28px;
+    padding-left: max(16px, env(safe-area-inset-left, 16px));
+    padding-right: max(16px, env(safe-area-inset-right, 16px));
+  }
+
+  .landing-page .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .landing-page .btn-browse,
+  .landing-page .btn-dashboard {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    min-height: 48px;
+    padding: 14px 20px;
+  }
+
+  .landing-page .featured-section,
+  .landing-page .process-section,
+  .landing-page .testimonials-section,
+  .landing-page .sell-cta {
+    padding-left: max(16px, env(safe-area-inset-left, 16px));
+    padding-right: max(16px, env(safe-area-inset-right, 16px));
+  }
+
+  .landing-page .featured-section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .landing-page .process-section {
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+
+  .landing-page .testimonials-section {
+    padding-top: 32px;
+    padding-bottom: 60px;
+  }
+
+  .landing-page .sell-cta {
+    padding-top: 10px;
+    padding-bottom: 60px;
+  }
+
+  .landing-page .lg-sell-panel {
+    padding: 26px 16px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .landing-page .brand-name {
+    display: none;
+  }
+
+  .landing-page .brand-strip-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (hover: none) {
+  .landing-page .brand-logo-popover {
+    display: none !important;
   }
 }
 /* --------------------------------------------------------------------------
