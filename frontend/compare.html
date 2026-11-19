@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Vehicles | KaBuyo Certified Automotive</title>
+  <meta name="description"
+    content="Compare verified specs, pricing, and diagnostics side-by-side for certified vehicles on KaBuyo.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/pages/compare.css">
+  <link rel="stylesheet" href="css/base/motion.css">
+  <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
+  <link rel="stylesheet" href="css/pages/compare-glass.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+</head>
+
+<body class="compare-page-body">
+
+  <!-- Ambient light field (decorative) -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+    <span class="lg-grid-lines"></span>
+    <span class="lg-noise"></span>
+  </div>
+
+  <!-- Master Top Navigation (Figma 8029:785) -->
+  <header class="compare-header-nav">
+    <div class="compare-nav-inner">
+      <a href="index.html" class="compare-brand">
+        <img src="assets/logo.png" alt="KaBuyo Logo" class="compare-brand-logo">
+        <span class="compare-brand-name">KaBuyo</span>
+      </a>
+
+      <nav class="compare-nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="compare-nav-link">Home</a>
+        <a href="cars.html" class="compare-nav-link active">Buy Cars</a>
+        <a href="sell.html" class="compare-nav-link">Sell Your Car</a>
+        <a href="contact.html" class="compare-nav-link">Contact Us</a>
+      </nav>
+
+      <div class="compare-nav-actions">
+        <a href="index.html" class="compare-account-btn">
+          <span class="compare-account-text">My Account</span>
+          <div class="compare-account-avatar">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section (Figma 8032:43) -->
+  <section class="compare-hero">
+    <h1 class="compare-hero-title">COMPARE VEHICLES</h1>
+    <p class="compare-hero-subtitle">Compare verified specs, pricing, and diagnostics side-by-side.</p>
+  </section>
+
+  <!-- Master Comparison Table Card (Figma 8032:48) -->
+  <main class="compare-board-container">
+    <div class="compare-board">
+
+      <!-- Pinned Vehicle Header (Figma 8032:50) -->
+      <div class="compare-pinned-header">
+        <div class="compare-pinned-grid">
+
+          <!-- Left Summary Column -->
+          <div class="compare-shortlist-col">
+            <span class="compare-shortlist-label">YOUR SHORTLIST</span>
+            <div class="compare-selector-wrap">
+              <select id="compare-select-1" class="compare-select-dropdown" aria-label="Select Car 1">
+                <option value="">Vehicle 1</option>
+              </select>
+              <select id="compare-select-2" class="compare-select-dropdown" style="margin-top: 8px;" aria-label="Select Car 2">
+                <option value="">Vehicle 2</option>
+              </select>
+              <select id="compare-select-3" class="compare-select-dropdown" style="margin-top: 8px;" aria-label="Select Car 3">
+                <option value="">Vehicle 3</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Vehicle Column 1 -->
+          <div class="compare-vehicle-col" id="compare-vehicle-col-1">
+            <div class="compare-vehicle-photo-wrap">
+              <img src="assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png" alt="2021 Isuzu Sportivo X" class="compare-vehicle-photo">
+            </div>
+            <p class="compare-vehicle-year-brand">2021 · ISUZU</p>
+            <h2 class="compare-vehicle-name">Sportivo X 2.5 Ddi</h2>
+            <p class="compare-vehicle-price">₱720,000</p>
+            <a href="reserve.html?carId=4" class="compare-btn-reserve"><i class="ph ph-calendar-check ph-light"></i><span>Reserve this car</span></a>
+          </div>
+
+          <!-- Vehicle Column 2 -->
+          <div class="compare-vehicle-col" id="compare-vehicle-col-2">
+            <div class="compare-vehicle-photo-wrap">
+              <img src="assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png" alt="2014 Toyota Innova" class="compare-vehicle-photo">
+            </div>
+            <p class="compare-vehicle-year-brand">2014 · TOYOTA</p>
+            <h2 class="compare-vehicle-name">Innova 2.5 D-4D E</h2>
+            <p class="compare-vehicle-price">₱680,000</p>
+            <a href="reserve.html?carId=1" class="compare-btn-reserve"><i class="ph ph-calendar-check ph-light"></i><span>Reserve this car</span></a>
+          </div>
+
+          <!-- Vehicle Column 3 -->
+          <div class="compare-vehicle-col" id="compare-vehicle-col-3">
+            <div class="compare-vehicle-photo-wrap">
+              <img src="assets/car_2015_Mitsubishi_Adventure_Supe.png" alt="2015 Mitsubishi Adventure" class="compare-vehicle-photo">
+            </div>
+            <p class="compare-vehicle-year-brand">2015 · MITSUBISHI</p>
+            <h2 class="compare-vehicle-name">Adventure SS</h2>
+            <p class="compare-vehicle-price">₱520,000</p>
+            <span class="compare-btn-waitlist">Currently reserved</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Accordion Specifications (Figma 8032:49) -->
+      <div class="compare-specs-scroll">
+
+        <!-- 01 Core Valuation (Expanded by default) -->
+        <div class="compare-accordion-group" id="group-core-valuation">
+          <button type="button" class="compare-accordion-header" aria-expanded="true">
+            <div class="compare-accordion-title-wrap">
+              <span class="compare-accordion-num">01</span>
+              <span class="compare-accordion-label">Core Valuation</span>
+            </div>
+            <span class="compare-accordion-icon">−</span>
+          </button>
+          <div class="compare-accordion-content">
+            <!-- Row: Cash price -->
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col">
+                <span class="compare-spec-label">Cash price</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-primary" id="val-cash-1">₱720,000</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-primary" id="val-cash-2">₱680,000</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-primary" id="val-cash-3">₱520,000</span>
+                <span class="compare-info-tip" title="Lowest cash listing price of these three vehicles.">i</span>
+              </div>
+            </div>
+
+            <!-- Row: Monthly estimate -->
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col">
+                <span class="compare-spec-label">Monthly estimate</span>
+                <span class="compare-info-tip" title="Estimated monthly loan amortization over 36 months.">i</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-secondary" id="val-monthly-1">₱14,850 / mo</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-secondary" id="val-monthly-2">₱13,920 / mo</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-secondary" id="val-monthly-3">₱10,750 / mo</span>
+                <span class="compare-info-tip" title="Lowest estimated monthly amortization.">i</span>
+              </div>
+            </div>
+
+            <!-- Row: Registration -->
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col">
+                <span class="compare-spec-label">Registration</span>
+                <span class="compare-info-tip" title="Included: LTO registration and ownership transfer.">i</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-check" id="val-reg-1">✓</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-check" id="val-reg-2">✓</span>
+              </div>
+              <div class="compare-spec-val-col">
+                <span class="compare-val-check" id="val-reg-3">✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Mechanical & Powertrain (Collapsed by default in Figma) -->
+        <div class="compare-accordion-group is-collapsed" id="group-mechanical">
+          <button type="button" class="compare-accordion-header" aria-expanded="false">
+            <div class="compare-accordion-title-wrap">
+              <span class="compare-accordion-num">02</span>
+              <span class="compare-accordion-label">Mechanical &amp; Powertrain</span>
+            </div>
+            <span class="compare-accordion-icon">+</span>
+          </button>
+          <div class="compare-accordion-content">
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Engine</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-1">2.5L Turbo Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-2">2.5L D-4D Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-engine-3">2.5L 4D56 Diesel</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Transmission</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-1">5-Speed Manual</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-2">5-Speed Manual</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-trans-3">5-Speed Manual</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Fuel Type</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-1">Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-2">Diesel</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-fuel-3">Diesel</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Drivetrain</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-1">Rear-Wheel Drive (4x2)</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-2">Rear-Wheel Drive (4x2)</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-drivetrain-3">Rear-Wheel Drive (4x2)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Cabin Architecture (Collapsed by default in Figma) -->
+        <div class="compare-accordion-group is-collapsed" id="group-cabin">
+          <button type="button" class="compare-accordion-header" aria-expanded="false">
+            <div class="compare-accordion-title-wrap">
+              <span class="compare-accordion-num">03</span>
+              <span class="compare-accordion-label">Cabin Architecture</span>
+            </div>
+            <span class="compare-accordion-icon">+</span>
+          </button>
+          <div class="compare-accordion-content">
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Seating Capacity</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-1">7–8 Passengers</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-2">8 Passengers</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-seats-3">7–8 Passengers</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Body Classification</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-1">SUV / Crosswind Variant</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-2">Compact MPV</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-body-3">Compact AUV</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Mileage Reading</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-1">42,000 km</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-2">68,000 km</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-secondary" id="val-mileage-3">85,000 km</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 Atelier Verification (Collapsed by default in Figma) -->
+        <div class="compare-accordion-group is-collapsed" id="group-atelier">
+          <button type="button" class="compare-accordion-header" aria-expanded="false">
+            <div class="compare-accordion-title-wrap">
+              <span class="compare-accordion-num">04</span>
+              <span class="compare-accordion-label">Atelier Verification</span>
+            </div>
+            <span class="compare-accordion-icon">+</span>
+          </button>
+          <div class="compare-accordion-content">
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Multi-Point Diagnostic</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-1">✓ 160-Point Certified</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-2">✓ 160-Point Certified</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-inspect-3">✓ 160-Point Certified</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">LTO OR/CR Status</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-1">✓ Original Clean Docs</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-2">✓ Original Clean Docs</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-orcr-3">✓ Original Clean Docs</span></div>
+            </div>
+            <div class="compare-spec-row">
+              <div class="compare-spec-label-col"><span class="compare-spec-label">Assurance Warranty</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-1">✓ 48-Hour Money-Back</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-2">✓ 48-Hour Money-Back</span></div>
+              <div class="compare-spec-val-col"><span class="compare-val-check" id="val-guarantee-3">✓ 48-Hour Money-Back</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclosure Hint (Figma 8032:390) -->
+        <div class="compare-disclosure-hint">
+          <span>Select a category to explore its verified details.</span>
+          <span>i &nbsp; Hover for context</span>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Concierge Card (Figma 8032:393) -->
+  <section class="compare-concierge-wrap">
+    <div class="compare-concierge-card">
+      <div class="compare-concierge-icon-box">
+        <img src="assets/icon-headset.svg" alt="Headset">
+      </div>
+      <h2 class="compare-concierge-heading">Unsure which vehicle fits?</h2>
+      <div class="compare-concierge-actions">
+        <a href="tel:+63437238888" class="compare-btn-call"><i class="ph ph-phone ph-light"></i><span>Call concierge</span></a>
+        <a href="contact.html" class="compare-btn-specialist"><i class="ph ph-chat-circle ph-light"></i><span>Speak with a specialist</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Master Footer (Figma 8032:400) -->
+  <footer class="lg-footer">
+    <div class="figma-footer-container">
+      <p>© 2026 KaBuyO Automotive Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/main.js"></script>
+  <script src="js/components/glass-interactions.js"></script>
+  <script src="js/pages/compare.js"></script>
+  <script src="js/components/transitions.js"></script>
+  <script src="js/components/motion.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle | KaBuyo</title>
+  <meta name="description"
+    content="Vehicle details from the KaBuyo showroom.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/pages/car-details.css">
+  <link rel="stylesheet" href="css/base/motion.css">
+  <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
+  <link rel="stylesheet" href="css/pages/car-details-glass.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+</head>
+
+<body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
+
+  <div class="main-site-content site-revealed">
+
+    <!-- Ambient light field (decorative) -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+      <span class="lg-grid-lines"></span>
+      <span class="lg-noise"></span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="site-header" id="site-header">
+      <div class="header-container">
+        <a href="index.html" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
+          <a href="cars.html" class="active">Buy Cars</a>
+          <a href="sell.html">Sell Your Car</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
+          <a href="index.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span>My Account</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Vehicle Headline & Key Metric Banner (Node 88:92) -->
+    <div class="detail-headline">
+      <div class="detail-headline-inner">
+        <div class="detail-headline-copy">
+          <h1 class="detail-title" id="cd-title">&nbsp;</h1>
+          <p class="detail-subtitle" id="cd-subtitle">&nbsp;</p>
+        </div>
+
+        <div class="detail-price">
+          <div class="detail-price-label">Cash price guarantee</div>
+          <div class="detail-price-value" id="cd-price">&nbsp;</div>
+          <div class="detail-price-note" id="cd-note">&nbsp;</div>
+          <div class="detail-price-actions">
+            <button type="button" aria-label="Save this vehicle">
+              <span class="material-symbols-outlined" style="font-size: 18px;">bookmark</span>
+            </button>
+            <button type="button" aria-label="Share this vehicle">
+              <span class="material-symbols-outlined" style="font-size: 18px;">share</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Layout: Gallery & Specs + Sticky Driveaway Action Card -->
+    <main class="page-wrapper main-content-layout" style="padding-top: 10px;">
+      
+      <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 36px; align-items: start;">
+
+        <!-- Left Column: Gallery Stage + Specs Grid -->
+        <div>
+          
+          <!-- Editorial Vehicle Gallery Stage -->
+          <div class="editorial-gallery-stage" id="vehicle-editorial-gallery">
+            <div class="editorial-stage-viewport">
+              <img id="cd-hero" src="assets/car-innova.png" alt="Vehicle Showcase Display">
+
+              <!-- Stage Navigation Arrows -->
+              <button type="button" class="detail-arrow detail-arrow--prev" aria-label="Previous view">
+                <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+              </button>
+              <button type="button" class="detail-arrow detail-arrow--next" aria-label="Next view">
+                <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+              </button>
+
+              <!-- Counter Badge -->
+              <div class="detail-counter" id="cd-counter">01 / 01</div>
+            </div>
+
+            <!-- Angle Selector Bar -->
+            <div class="editorial-angle-bar" id="editorial-angle-bar">
+              <button type="button" class="angle-selector-chip is-active" data-angle="0">
+                <span class="material-symbols-outlined" style="font-size: 14px;">view_in_ar</span>
+                Front 3/4
+              </button>
+              <button type="button" class="angle-selector-chip" data-angle="1">
+                <span class="material-symbols-outlined" style="font-size: 14px;">directions_car</span>
+                Side Profile
+              </button>
+              <button type="button" class="angle-selector-chip" data-angle="2">
+                <span class="material-symbols-outlined" style="font-size: 14px;">airline_seat_recline_extra</span>
+                Cabin Interior
+              </button>
+              <button type="button" class="angle-selector-chip" data-angle="3">
+                <span class="material-symbols-outlined" style="font-size: 14px;">settings</span>
+                Engine Bay
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Gallery Thumbnails -->
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 36px;" id="cd-thumbs">
+          </div>
+        </div>
+
+        <!-- Right column: reserve card -->
+        <div>
+          <div class="detail-action-card">
+            <span class="detail-price-label">All-inclusive driveaway price</span>
+            <div class="detail-price-value" id="cd-allin">&nbsp;</div>
+            <p class="detail-price-note">A 2% deposit holds this car for 48 hours.</p>
+            <a href="reserve.html" id="cd-reserve" class="btn-auth-white"
+              style="display: block; text-align: center; margin-top: 16px; text-decoration: none;">Reserve this car</a>
+          </div>
+
+          <div class="detail-showroom-card">
+            <div class="detail-showroom-label">Showroom viewing</div>
+            <p style="margin: 0; font-size: 12px; line-height: 1.7; color: #9ca3af;">
+              Monday to Saturday, 9am to 6pm. Call ahead and we will have the car cleaned and ready for you.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle Specifications (88:163) -->
+      <section class="detail-specs">
+        <div class="detail-specs-head">
+          <h2>Vehicle specifications</h2>
+          <span>Verified provenance data</span>
+        </div>
+
+        <div class="detail-specs-grid" id="cd-specs">
+          </div>
+      </section>
+
+      <!-- Section: Certified 160-Point Mechanical Inspection Dossier -->
+      <section class="inspection-dossier-card">
+        <div class="inspection-dossier-header">
+          <div>
+            <h2 class="inspection-dossier-title">
+              <span class="material-symbols-outlined" style="font-size: 24px; color: #ffffff;">fact_check</span>
+              160-Point Mechanical Inspection Dossier
+            </h2>
+            <p style="font-family: var(--font-body); font-size: 12px; color: #8b949e; margin: 4px 0 0 0;">
+              Inspected on-site at CJM Auto Garage, Sta. Teresita, Batangas. Fully road-tested with zero structural compromises.
+            </p>
+          </div>
+          <span class="inspection-verified-tag">
+            <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+            100% Passed
+          </span>
+        </div>
+
+        <div class="inspection-checklist-grid">
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">Powertrain &amp; Compression</div>
+              <div class="inspection-item-desc">Engine block verified leak-free, clean cold-start compression test, OEM manifold intact.</div>
+            </div>
+          </div>
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">Transmission &amp; Drivetrain</div>
+              <div class="inspection-item-desc">Clean gear engagement, clutch/torque converter lockup verified, differential fluids fresh.</div>
+            </div>
+          </div>
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">Braking &amp; Hydraulic System</div>
+              <div class="inspection-item-desc">Minimum 80% brake pad life remaining, ABS sensor diagnostics clean, rotors surfaced.</div>
+            </div>
+          </div>
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">Chassis &amp; Structural Rails</div>
+              <div class="inspection-item-desc">Zero frame distortion or flood markers. Factory weld integrity and crossmembers certified.</div>
+            </div>
+          </div>
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">Cabin &amp; Electrical Electronics</div>
+              <div class="inspection-item-desc">Dual air-conditioning calibrated to factory spec, full instrument cluster OBD-II diagnostics clear.</div>
+            </div>
+          </div>
+          <div class="inspection-item">
+            <span class="material-symbols-outlined inspection-item-icon">check_circle</span>
+            <div>
+              <div class="inspection-item-label">LTO Provenance &amp; Clean Title</div>
+              <div class="inspection-item-desc">Original OR/CR verified against the LTO registry. Clean title guarantee with zero police alarm.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Direct Bank Term Planner -->
+      <div class="detail-calc">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px;">
+          <div>
+            <div class="detail-calc-eyebrow">Financing estimator</div>
+            <div class="detail-calc-title">Direct bank term planner</div>
+          </div>
+          <div style="font-size: 11px; color: #9ca3af;">Prime Bank Rates (BDO, BPI, Security Bank)</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+              <span class="detail-calc-label">Down payment</span>
+              <strong style="color: #fff;" id="cd-dp-label">&#8369;144,000 (20%)</strong>
+            </div>
+            <input type="range" min="15" max="50" value="20" id="cd-dp" style="width: 100%; accent-color: #fff;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-top: 4px;">
+              <span>15%</span><span>30%</span><span>50%</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+              <span class="detail-calc-label">Term horizon</span>
+              <strong style="color: #fff;" id="cd-term-label">36 Months</strong>
+            </div>
+            <input type="range" min="12" max="60" step="12" value="36" id="cd-term" style="width: 100%; accent-color: #fff;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-top: 4px;">
+              <span>12 Mo</span><span>36 Mo</span><span>60 Mo</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+              <span class="detail-calc-label">Annual add-on</span>
+              <strong style="color: #fff;" id="cd-rate-label">6.5% p.a.</strong>
+            </div>
+            <input type="range" min="5" max="9" step="0.5" value="6.5" id="cd-rate" style="width: 100%; accent-color: #fff;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-top: 4px;">
+              <span>5.0%</span><span>7.0%</span><span>9.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-calc-results">
+          <div>
+            <div class="detail-calc-kicker">Estimated monthly installment</div>
+            <div style="font-family: var(--font-heading); font-size: 32px; font-weight: 600; color: #fff;" id="cd-monthly">&#8369;0 <span style="font-size: 14px; font-weight: 400; color: #9ca3af;">/ month</span></div>
+          </div>
+
+          <div>
+            <div class="detail-calc-kicker">Financed principal</div>
+            <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: #fff;" id="cd-principal">&#8369;0</div>
+          </div>
+
+          <div>
+            <div class="detail-calc-kicker">Fast-track loan approval</div>
+            <div style="font-size: 13px; font-weight: 600; color: #2ecc71;">48 Hours Notice</div>
+          </div>
+
+          <a href="loan-calculator.html" class="btn-auth-white" style="width: auto; padding: 10px 22px; text-decoration: none; font-size: 11px;">
+            Apply for Loan
+          </a>
+        </div>
+      </div>
+
+      <!-- Section: Certified Inclusions & Factory Equipment (8 Grid Cards) -->
+      <div class="detail-inclusions">
+        <div class="detail-section-head">
+          <div class="detail-eyebrow">PROVENANCE ASSURANCE &amp; FEATURES</div>
+          <h2 class="detail-section-title">CERTIFIED INCLUSIONS &amp; FACTORY EQUIPMENT</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_150_Point_Multi_Point_Diagnost.png" alt="Diagnostic Pass" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">150-Point Multi-Point Diagnostic Pass</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Full OBD-II scan without pending fault codes; alternator and battery health 96%.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Full_Leather_Upholstery_with_3.png" alt="Leather Upholstery" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Full Leather Upholstery with 3-Row Seating</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Supple taupe leather with folding rear bench for modular luggage versatility.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Touchscreen_Infotainment___Rev.png" alt="Touchscreen" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Touchscreen Infotainment &amp; Reverse Camera</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Bluetooth hands-free audio, USB inputs, with high-definition park assist sensors.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Dual_High_Output_Manual_Air_Co.png" alt="Air Conditioning" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Dual High-Output Manual Air Conditioning</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Rear ceiling-mounted individual rotary louvers for second and third rows.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Factory_Alloy_Wheels_with_85__.png" alt="Alloy Wheels" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Factory Alloy Wheels with 85% Tread Tires</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">15-inch multi-spoke OEM alloys wrapped in all-terrain Bridgestone Duelers.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Dual_Front_SRS_Airbags___Antil.png" alt="Airbags" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Dual Front SRS Airbags &amp; Antilock Braking</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Rigid side-impact door beams with factory high-tensile safety passenger cell.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_Complete_Original_LTO_OR_CR___.png" alt="Documents" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">Complete Original LTO OR/CR &amp; 2 Keys</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Unencumbered Philippine documentation ready for instantaneous PNP-HPG clearance.</div>
+            </div>
+          </div>
+
+          <div style="background: #111317; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;">
+            <div style="height: 130px;"><img src="assets/det_48_Hour_Money_Back_Guarantee.png" alt="Guarantee" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div style="padding: 16px;">
+              <div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 6px;">48-Hour Money-Back Guarantee</div>
+              <div style="font-size: 11px; color: #9ca3af; line-height: 1.5;">Complete peace of mind return assurance if condition falls below threshold.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Vehicle Overview & Condition Report -->
+      <div class="detail-condition">
+        <div class="detail-eyebrow">INSPECTION DOSSIER &middot; CONDITION ASSESSMENT</div>
+        <h2 class="detail-section-title">VEHICLE OVERVIEW &amp; CONDITION REPORT</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 13px; color: #9ca3af; line-height: 1.7; margin-bottom: 32px;" id="cd-overview">
+          <div id="cd-description" style="grid-column: 1 / -1;"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;" id="cd-facts">
+        </div>
+      </div>
+
+      <!-- Section: Verified Buyer Reviews & Feedback -->
+      <div class="detail-reviews-section" style="margin-top: 60px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div class="detail-eyebrow">COMMUNITY &amp; BUYER EXPERIENCES</div>
+            <h2 class="detail-section-title">VERIFIED REVIEWS &amp; OWNER RATINGS</h2>
+          </div>
+          <button type="button" id="btn-open-review-modal" class="btn-auth-white" style="width: auto; padding: 10px 20px; font-size: 12px; cursor: pointer; text-decoration: none;">
+            Write a Review
+          </button>
+        </div>
+
+        <!-- Reviews List or Empty State -->
+        <div id="cd-reviews-list" class="detail-reviews-grid">
+          <div style="font-size: 13px; color: #9ca3af; grid-column: 1 / -1; padding: 24px; background: #111317; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); text-align: center;">
+            Loading verified reviews...
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Similar Curated Philippine Inventory -->
+      <div style="margin-top: 60px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px;">
+          <div>
+            <div class="detail-eyebrow">Peer comparisons</div>
+            <h2 class="detail-section-title">Similar curated Philippine inventory</h2>
+          </div>
+          <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #9ca3af; text-decoration: none;">Explore All Family MPVs &rarr;</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;" id="cd-similar">
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="lg-footer">
+      <div class="figma-footer-container">
+        <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <!-- Review Submission Modal -->
+    <div id="review-modal-backdrop" class="modal-backdrop-hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+      <div class="review-modal-card" style="background: #111317; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; width: 100%; max-width: 520px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <span style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #a1a4aa; text-transform: uppercase; letter-spacing: 0.5px;">Vehicle Feedback</span>
+            <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 600; color: #fff; margin: 4px 0 0;">Share Your Experience</h3>
+          </div>
+          <button type="button" id="btn-close-review-modal" style="background: transparent; border: none; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <form id="car-review-form" novalidate>
+          <div style="margin-bottom: 18px;">
+            <label style="display: block; font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #a1a4aa; text-transform: uppercase; margin-bottom: 8px;">Rating</label>
+            <div id="review-star-picker" style="display: flex; gap: 8px; cursor: pointer;">
+              <span class="material-symbols-outlined review-star" data-val="1" style="font-size: 28px; color: #f59e0b;">star</span>
+              <span class="material-symbols-outlined review-star" data-val="2" style="font-size: 28px; color: #f59e0b;">star</span>
+              <span class="material-symbols-outlined review-star" data-val="3" style="font-size: 28px; color: #f59e0b;">star</span>
+              <span class="material-symbols-outlined review-star" data-val="4" style="font-size: 28px; color: #f59e0b;">star</span>
+              <span class="material-symbols-outlined review-star" data-val="5" style="font-size: 28px; color: #f59e0b;">star</span>
+            </div>
+            <input type="hidden" name="rating" id="review-rating-val" value="5">
+          </div>
+
+          <div style="margin-bottom: 18px;">
+            <label for="review-author" style="display: block; font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #a1a4aa; text-transform: uppercase; margin-bottom: 8px;">Your Name / Screen Name</label>
+            <input type="text" id="review-author" name="authorName" placeholder="e.g. Maria Santos" required style="width: 100%; background: #16191f; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 14px; color: #fff; font-family: var(--font-body); font-size: 13px; outline: none; box-sizing: border-box;">
+          </div>
+
+          <div style="margin-bottom: 22px;">
+            <label for="review-body" style="display: block; font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #a1a4aa; text-transform: uppercase; margin-bottom: 8px;">Comments &amp; Driving Experience</label>
+            <textarea id="review-body" name="body" rows="4" placeholder="Describe the vehicle's driving dynamics, fuel efficiency, cabin comfort, or condition..." style="width: 100%; background: #16191f; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 14px; color: #fff; font-family: var(--font-body); font-size: 13px; outline: none; resize: vertical; box-sizing: border-box;"></textarea>
+          </div>
+
+          <div id="review-feedback" style="display: none; padding: 12px; border-radius: 8px; font-size: 12px; margin-bottom: 16px;"></div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button type="button" id="btn-cancel-review" class="btn-auth-cancel" style="padding: 10px 18px; font-size: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; cursor: pointer;">Cancel</button>
+            <button type="submit" id="btn-submit-review" class="btn-auth-white" style="padding: 10px 22px; font-size: 12px; border: none; cursor: pointer;">Submit Review</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/main.js"></script>
+  <script src="js/components/glass-interactions.js"></script>
+  <script src="js/pages/car-details.js"></script>
+  <script src="js/components/transitions.js"></script>
+  <script src="js/components/motion.js"></script>
+</body>
+
+</html>

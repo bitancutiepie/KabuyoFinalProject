@@ -1,0 +1,73 @@
+# Render Blueprint — free tier.
+#
+# One web service, one origin. The database is TiDB Cloud Starter (MySQL
+# compatible), created by hand once; its credentials are prompted for on first
+# deploy because `sync: false` values are never stored in the repo.
+#
+# Deploy: Render Dashboard → New → Blueprint → pick this repo → Apply.
+services:
+  - type: web
+    name: kabuyo
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Runtime. Render injects PORT itself; do not set it here.
+      - key: NODE_ENV
+        value: production
+
+      # Database — TiDB Cloud Starter, TLS required.
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: kabuyo
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_VERIFY
+        value: "false"
+      - key: DB_POOL
+        value: "5"
+      - key: DB_IDLE_MS
+        value: "60000"
+
+      # Auth — generate with:
+      # node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: COOKIE_NAME
+        value: kabuyo_token
+
+      # Business rules — must match the numbers printed on the pages.
+      - key: RESERVATION_HOURS
+        value: "48"
+      - key: DEPOSIT_RATE
+        value: "0.02"
+      - key: COMMISSION_RATE
+        value: "0.065"
+      - key: EXPIRY_SWEEP_SECONDS
+        value: "60"
+
+      # Uploads — ephemeral on the free plan, see docs/DEPLOY.md.
+      - key: UPLOAD_DIR
+        value: backend/src/uploads
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: MAX_UPLOAD_FILES
+        value: "11"
+
+      # Set to the public URL Render assigns, e.g. https://kabuyo.onrender.com
+      - key: CORS_ORIGIN
+        sync: false

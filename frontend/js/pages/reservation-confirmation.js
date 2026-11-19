@@ -1,0 +1,186 @@
+/**
+ * Reservation receipt.
+ *
+ * The page used to be a hand-written mock: a fixed reference (#KB-RES-89211),
+ * a ₱10,000 deposit that contradicted the 2% the reserve page charges, and a
+ * countdown frozen at 47:59:11 forever. It now renders whatever the API knows
+ * for `?ref=` and counts down from the real `expiresAt`, so a screenshot of
+ * this page is a statement about the database rather than about the designer's
+ * intentions.
+ */
+(function () {
+  'use strict';
+
+  const params = new URLSearchParams(location.search);
+  const ref = params.get('ref');
+
+  const el = (id) => document.getElementById(id);
+  const setText = (id, text) => {
+    const node = el(id);
+    if (node) node.textContent = text;
+  };
+
+  const peso = KabuyoApi.formatPeso;
+
+  const formatStamp = (iso) => {
+    if (!iso) return '—';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
+    return new Intl.DateTimeFormat('en-PH', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    }).format(date);
+  };
+
+  const pad2 = (n) => (n < 10 ? '0' + n : String(n));
+
+  function chip(text) {
+    const span = document.createElement('span');
+    span.style.cssText =
+      'padding: 2px 8px; background: #f3f4f6; border-radius: 4px; font-size: 10px; font-weight: 600; color: #4b5563;';
+    span.textContent = text;
+    return span;
+  }
+
+  /** "Not found / not signed in / no reference" all end up here. */
+  function showProblem(message) {
+    const heading = document.querySelector('h1');
+    if (heading) heading.textContent = 'We could not load that reservation';
+
+    const intro = document.querySelector('h1 + p');
+    if (intro) intro.textContent = message;
+
+    document.querySelectorAll('[id^="cd-"], #hold-percent, #expires-at, #created-at').forEach((node) => {
+      if (node.tagName === 'DIV' && node.style.fontSize === '48px') node.textContent = '--';
+    });
+
+    const actions = document.querySelector('.btn-auth-white');
+    if (actions) {
+      actions.href = 'my-reservations.html';
+      const label = actions.querySelector('span');
+      if (label) label.textContent = 'GO TO MY RESERVATIONS';
+    }
+  }
+
+  function render(receipt) {
+    const car = receipt.car || {};
+    const expiresAt = receipt.expiresAt ? new Date(receipt.expiresAt).getTime() : null;
+
+    document.title = 'Reservation ' + receipt.ref + ' | KaBuyo';
+    setText('reservation-ref', '#' + receipt.ref);
+    setText('receipt-title', car.title || 'Reserved vehicle');
+    setText('receipt-price', peso(car.price));
+    setText('receipt-deposit', peso(receipt.deposit));
+    setText('receipt-balance', peso(receipt.balance));
+    setText('created-at', formatStamp(receipt.createdAt));
+    setText('expires-at', formatStamp(receipt.expiresAt));
+
+    const image = el('receipt-image');
+    if (image && car.image) {
+      image.src = car.image;
+      image.alt = car.title || 'Reserved vehicle';
+    }
+
+    const chips = el('receipt-chips');
+    if (chips) {
+      chips.innerHTML = '';
+      [car.year ? String(car.year) : null, car.brand, car.cityHub ? 'Hub: ' + car.cityHub : null]
+        .filter(Boolean)
+        .forEach((text) => chips.appendChild(chip(text)));
+    }
+
+    // The deposit line on the receipt is the amount the server actually charged,
+    // not the 2% the form previewed.
+    if (receipt.payment) {
+      const note = document.querySelector('#receipt-deposit + div');
+      if (note) note.textContent = receipt.payment.status === 'void' ? '(Deposit void)' : '(Simulated Deposit)';
+    }
+
+    if (receipt.status !== 'active') {
+      const label = document.querySelector('#hold-percent');
+      if (label) label.textContent = 'Hold ' + receipt.status;
+      const intro = document.querySelector('h1 + p');
+      if (intro) {
+        intro.textContent =
+          receipt.status === 'completed'
+            ? 'This reservation was completed. The vehicle is no longer on the public showroom floor.'
+            : 'This hold is no longer active, so the vehicle has returned to the public showroom.';
+      }
+    }
+
+    if (expiresAt) startCountdown(expiresAt, receipt.status);
+  }
+
+  function startCountdown(expiresAt, status) {
+    const hours = el('cd-hours');
+    const minutes = el('cd-minutes');
+    const seconds = el('cd-seconds');
+    const percent = el('hold-percent');
+    const bar = el('hold-bar');
+    const HOLD_MS = 48 * 60 * 60 * 1000;
+    let handle = null;
+
+    function tick() {
+      const remaining = Math.max(0, expiresAt - Date.now());
+      const total = Math.floor(remaining / 1000);
+
+      if (hours) hours.textContent = pad2(Math.floor(total / 3600));
+      if (minutes) minutes.textContent = pad2(Math.floor((total % 3600) / 60));
+      if (seconds) seconds.textContent = pad2(total % 60);
+
+      const share = Math.min(100, Math.round((remaining / HOLD_MS) * 100));
+      if (percent && status === 'active') percent.textContent = share + '% Remaining';
+      if (bar) bar.style.width = (status === 'active' ? share : 0) + '%';
+
+      if (remaining <= 0 && handle !== null) {
+        window.clearInterval(handle);
+        if (percent) percent.textContent = 'Hold window closed';
+      }
+    }
+
+    tick();
+    handle = window.setInterval(tick, 1000);
+  }
+
+  async function init() {
+    const copyButton = document.querySelector('[id="reservation-ref"] + span');
+    if (copyButton) {
+      copyButton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(ref || '');
+          copyButton.textContent = 'COPIED';
+        } catch {
+          copyButton.textContent = 'COPY FAILED';
+        }
+      });
+    }
+
+    if (!ref) {
+      showProblem('This page needs a reservation reference. Open it from My Reservations.');
+      return;
+    }
+
+    if (!window.KabuyoApi) {
+      showProblem('The site could not reach the KaBuyo service. Refresh the page to try again.');
+      return;
+    }
+
+    try {
+      const data = await window.KabuyoApi.reservations.receipt(ref);
+      render(data.receipt);
+    } catch (error) {
+      showProblem(
+        error.status === 401
+          ? 'Sign in with the account that placed this reservation to view the receipt.'
+          : 'We could not find a reservation with that reference.'
+      );
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

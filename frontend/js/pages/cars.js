@@ -1,0 +1,547 @@
+document.addEventListener('DOMContentLoaded', () => {
+  // Cars page: filter aside, active chips and compare drawer.
+
+  const carGrid = document.getElementById('car-grid');
+  const budgetRange = document.getElementById('budget-range');
+  const budgetValue = document.getElementById('budget-value');
+  const selectedBodyTypes = new Set();
+
+  /* ── Card rendering ─────────────────────────────────────────────────────
+     The grid used to be six hand-written cards. It is now built from
+     GET /api/cars with the same data-* attributes the filters below read, so
+     adding a car in the admin console shows up here with no code change. */
+
+  const escapeHtml = KabuyoApi.escapeHtml;
+
+  function cardMarkup(car) {
+    // One status word on the image, tinted so the state reads at a glance.
+    const status = car.status || 'available';
+    const badgeWord = car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+    const badge = '<i class="car-badge-dot" aria-hidden="true"></i>' + escapeHtml(badgeWord);
+
+    const specs = [car.year, car.mileageLabel, car.fuelLabel + ' ' + car.transmissionLabel]
+      .filter(Boolean)
+      .join(' &bull; ');
+
+    return `
+      <div class="inventory-card"
+           data-body="${escapeHtml(car.bodyLabel)}"
+           data-price="${Number(car.price)}"
+           data-year="${Number(car.year)}"
+           data-mileage="${Number(car.mileageKm) || 0}"
+           data-trans="${escapeHtml(car.transmissionLabel)}"
+           data-fuel="${escapeHtml(String(car.fuelLabel))}"
+           data-mfr="${escapeHtml(car.brand)}"
+           data-assurance="${escapeHtml(car.assuranceLabel)}"
+           data-car-id="${Number(car.id)}">
+
+        <div class="inv-media">
+          <img src="${escapeHtml(car.primaryImage || 'assets/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
+          <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
+          <span class="inv-save material-symbols-outlined" aria-hidden="true">bookmark</span>
+        </div>
+
+        <div class="inv-body">
+          <div>
+            <div class="inv-brand">
+              <span>${escapeHtml(String(car.brand))}</span>
+              <span class="inv-hub">${escapeHtml(car.cityHub || car.bodyLabel)}</span>
+            </div>
+            <h3 class="inv-title">${escapeHtml(car.title)}</h3>
+            <p class="inv-meta">${specs}</p>
+          </div>
+
+          <div>
+            <div class="inv-fin">
+              <div>
+                <div class="inv-label">ALL-IN PRICE</div>
+                <div class="inv-price">${escapeHtml(car.priceLabel)}</div>
+              </div>
+              <div class="inv-fin-right">
+                <div class="inv-label">FINANCING</div>
+                <div class="inv-finance">Est. &#8369;${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo</div>
+              </div>
+            </div>
+
+            <div class="inv-actions">
+              <label class="inv-compare">
+                <input type="checkbox">
+                <span>COMPARE</span>
+              </label>
+              <a href="car-details.html?carId=${Number(car.id)}" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /** Pre-selects the sidebar controls that index.html's search forwarded. */
+  function applyUrlFilters() {
+    const params = new URLSearchParams(window.location.search);
+    const make = params.get('make');
+    const body = params.get('bodyType');
+    const budget = Number(params.get('budget'));
+
+    if (make) {
+      document.querySelectorAll('input[name="mfr"]').forEach((input) => {
+        input.checked = input.value.toLowerCase() === make.toLowerCase();
+      });
+    }
+
+    if (body && budgetRange) {
+      document.querySelectorAll('.body-arch-pill').forEach((pill) => {
+        if (pill.dataset.body === body) {
+          pill.classList.add('selected');
+          selectedBodyTypes.add(pill.dataset.body);
+        }
+      });
+    }
+
+    if (budget && budgetRange) {
+      const max = Number(budgetRange.max);
+      if (budget < max) {
+        budgetRange.value = budget;
+        if (budgetValue) budgetValue.value = budget;
+      }
+    }
+  }
+
+  async function loadCars() {
+    if (!carGrid) return;
+
+    if (!window.KabuyoApi) {
+      carGrid.innerHTML =
+        '<p style="color:#9ca3af;font-size:13px;">The inventory could not be reached. Refresh the page to try again.</p>';
+      return;
+    }
+
+    try {
+      const data = await window.KabuyoApi.cars.list({ limit: 60 });
+      carGrid.innerHTML = (data.items || []).map(cardMarkup).join('');
+    } catch (error) {
+      carGrid.innerHTML =
+        '<p style="color:#9ca3af;font-size:13px;">The inventory could not be loaded. Refresh the page to try again.</p>';
+      return;
+    }
+
+    bindCompareCards();
+    applyFilters();
+  }
+
+  function bindCompareCards() {
+    if (!carGrid) return;
+    carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach((box) => {
+      box.addEventListener('change', updateCompareDrawer);
+    });
+    updateCompareDrawer();
+  }
+
+  // Budget range: the slider is the only control now that the frame shows two
+  // figures instead of a typed amount.
+  const budgetMinInput = document.getElementById('budget-range-min');
+  if (budgetRange && budgetMinInput) {
+    const onBudget = (event) => {
+      const input = event && event.currentTarget;
+      const track = input && input.parentElement;
+      if (track) {
+        const car = track.querySelector(input.id === 'budget-range-min' ? '.budget-car--min' : '.budget-car--max');
+        if (car) {
+          car.classList.add('is-moving');
+          window.clearTimeout(car._bobTimer);
+          car._bobTimer = window.setTimeout(() => car.classList.remove('is-moving'), 400);
+        }
+      }
+      syncBudget(budgetMinInput, budgetRange);
+      applyFilters();
+    };
+    budgetRange.addEventListener('input', onBudget);
+    budgetMinInput.addEventListener('input', onBudget);
+    syncBudget(budgetMinInput, budgetRange);
+
+    // Typing an amount: clamp into range, push it into the slider, then filter.
+    const minValue = document.getElementById('budget-min-value');
+    const maxValue = document.getElementById('budget-max-value');
+
+    const commitTyped = (field, input, fallback) => {
+      const value = readTypedBudget(field, fallback);
+      const floor = Number(input.min);
+      const ceiling = Number(input.max);
+      const clamped = Math.max(floor, Math.min(ceiling, value));
+      field.classList.toggle('has-error', clamped !== value);
+      input.value = String(clamped);
+      syncBudget(budgetMinInput, budgetRange);
+      applyFilters();
+      window.setTimeout(() => field.classList.remove('has-error'), 1200);
+    };
+
+    if (minValue) {
+      minValue.addEventListener('focus', () => minValue.select());
+      minValue.addEventListener('change', () =>
+        commitTyped(minValue, budgetMinInput, Number(budgetMinInput.value))
+      );
+      minValue.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); minValue.blur(); }
+      });
+    }
+
+    if (maxValue) {
+      maxValue.addEventListener('focus', () => maxValue.select());
+      maxValue.addEventListener('change', () =>
+        commitTyped(maxValue, budgetRange, Number(budgetRange.value))
+      );
+      maxValue.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); maxValue.blur(); }
+      });
+    }
+  }
+
+  // A filter only applies when something is selected.
+  // Nothing selected means "no filter", never "match nothing".
+  const PAGE_SIZE = 6;
+  let currentPage = 1;
+  let lastSig = '';
+
+  function sortCards(cards, mode) {
+    const key = {
+      newest: (c) => -Number(c.dataset.carId),
+      'price-asc': (c) => Number(c.dataset.price),
+      'price-desc': (c) => -Number(c.dataset.price),
+      'year-desc': (c) => -Number(c.dataset.year),
+      'mileage-asc': (c) => Number(c.dataset.mileage || 0),
+    }[mode];
+    if (!key) return cards;
+    return [...cards].sort((a, b) => key(a) - key(b));
+  }
+
+  function renderPagination(totalPages) {
+    const host = document.getElementById('pagination-pages');
+    if (!host) return;
+
+    if (totalPages <= 1) {
+      host.innerHTML = '';
+      return;
+    }
+
+    const arrow = (label, page, disabled, chipClass) =>
+      `<button type="button" class="page-arrow${chipClass ? ' is-chip' : ''}" data-page="${page}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+    const numbers = [];
+    for (let p = 1; p <= totalPages; p += 1) {
+      numbers.push(
+        `<button type="button" class="page-num${p === currentPage ? ' is-active' : ''}" data-page="${p}">${p}</button>`
+      );
+    }
+
+    host.innerHTML =
+      arrow('&lt; PREVIOUS', currentPage - 1, currentPage === 1, true) +
+      numbers.join('') +
+      arrow('NEXT &gt;', currentPage + 1, currentPage === totalPages, false);
+
+    host.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const page = Number(btn.dataset.page);
+        if (!page) return;
+        currentPage = page;
+        applyFilters();
+        document.getElementById('car-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+/** Repaints the road fill and the live hints; also keeps min below max. */
+  function syncBudget(minInput, maxInput) {
+    if (!minInput || !maxInput) return;
+
+    const floor = Number(minInput.min);
+    const ceiling = Number(maxInput.max);
+    const step = Number(minInput.step) || 1;
+    let lo = Number(minInput.value);
+    let hi = Number(maxInput.value);
+
+    // Thumbs cannot cross: whichever one the reader is dragging wins.
+    if (lo > hi - step) {
+      if (document.activeElement === minInput) lo = hi - step;
+      else hi = lo + step;
+    }
+    minInput.value = String(Math.max(floor, Math.min(lo, ceiling)));
+    maxInput.value = String(Math.max(floor, Math.min(hi, ceiling)));
+
+    lo = Number(minInput.value);
+    hi = Number(maxInput.value);
+
+    const fill = document.getElementById('budget-fill');
+    if (fill) {
+      const span = ceiling - floor || 1;
+      fill.style.left = ((lo - floor) / span) * 100 + '%';
+      fill.style.width = ((hi - lo) / span) * 100 + '%';
+    }
+
+    // Car markers follow their thumbs.
+    const track = fill ? fill.parentElement : null;
+    if (track) {
+      const span = ceiling - floor || 1;
+      track.style.setProperty('--min-p', String((lo - floor) / span));
+      track.style.setProperty('--max-p', String((hi - floor) / span));
+    }
+
+    const minHint = document.getElementById('budget-min-hint');
+    const maxHint = document.getElementById('budget-max-hint');
+    const short = (v) => '\u20B1' + (v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0', '') + 'M' : v / 1000 + 'K');
+    if (minHint) minHint.textContent = 'Min: ' + short(lo);
+    if (maxHint) maxHint.textContent = 'Max: ' + short(hi);
+  }
+
+  /** Writes the formatted amounts into the editable fields. */
+  function paintBudgetValues(minInput, maxInput) {
+    const pairs = [
+      [document.getElementById('budget-min-value'), minInput],
+      [document.getElementById('budget-max-value'), maxInput],
+    ];
+    pairs.forEach(function (pair) {
+      const field = pair[0];
+      const source = pair[1];
+      if (!field || !source) return;
+      if (document.activeElement === field) return; // don't fight the typist
+      field.value = '\u20B1' + Number(source.value).toLocaleString('en-PH');
+    });
+  }
+
+  /** A typed amount is only a filter once it is a real number. */
+  function readTypedBudget(field, fallback) {
+    const digits = String(field.value).replace(/[^\d]/g, '');
+    if (!digits) return fallback;
+    return Number(digits);
+  }
+
+  function applyFilters() {
+    if (!carGrid) return;
+
+    const cards = [...carGrid.querySelectorAll('[data-body]')];
+    const budgetMinEl = document.getElementById('budget-range-min');
+    const budgetMin = budgetMinEl ? Number(budgetMinEl.value) : 0;
+    const budgetMax = budgetRange ? Number(budgetRange.max) : Infinity;
+    const budgetPicked = budgetRange ? Number(budgetRange.value) : budgetMax;
+    const maxBudget = budgetPicked < budgetMax ? budgetPicked : Infinity;
+    const yearFrom = Number(document.getElementById('year-from')?.value || 0);
+    const yearTo = Number(document.getElementById('year-to')?.value || 9999);
+    const transRaw = document.querySelector('input[name="trans"]:checked')?.nextElementSibling?.textContent?.trim() || '';
+    const fuelRaw = document.querySelector('input[name="fuel"]:checked')?.nextElementSibling?.textContent?.trim() || '';
+    // "Any" means the person is not filtering on it.
+    const transSelected = transRaw === 'Any' ? '' : transRaw;
+    const fuelSelected = fuelRaw === 'Any' ? '' : fuelRaw;
+    const selectedMfrs = new Set([...document.querySelectorAll('input[name="mfr"]:checked')].map(i => i.value));
+    const selectedAssurance = new Set([...document.querySelectorAll('input[name="assurance"]:checked')].map(i => i.value));
+    const sortMode = document.getElementById('sort-select')?.value || 'newest';
+
+    const matches = cards.filter(card => {
+      const body = card.dataset.body;
+      const price = Number(card.dataset.price);
+      const year = Number(card.dataset.year);
+      const trans = card.dataset.trans;
+      const fuel = card.dataset.fuel;
+      const mfr = card.dataset.mfr;
+      const assurance = card.dataset.assurance;
+
+      const bodyOk = selectedBodyTypes.size === 0 || selectedBodyTypes.has(body);
+      const priceOk = price >= budgetMin && price <= maxBudget;
+      const yearOk = year >= yearFrom && year <= yearTo;
+      const transOk = !transSelected || trans === (transSelected === 'Automatic' ? 'AT' : 'MT');
+      const fuelOk = !fuelSelected || fuel === fuelSelected.toUpperCase();
+      const mfrOk = selectedMfrs.size === 0 || selectedMfrs.has(mfr);
+      const assuranceOk = selectedAssurance.size === 0 || selectedAssurance.has(assurance);
+
+      return bodyOk && priceOk && yearOk && transOk && fuelOk && mfrOk && assuranceOk;
+    });
+
+    const ordered = sortCards(matches, sortMode);
+    ordered.forEach(card => carGrid.appendChild(card));
+
+    // Any change to the controls sends the reader back to the first page.
+    const sig = JSON.stringify([
+      [...selectedBodyTypes].sort(),
+      budgetPicked,
+      yearFrom,
+      yearTo,
+      transSelected,
+      fuelSelected,
+      [...selectedMfrs].sort(),
+      [...selectedAssurance].sort(),
+      sortMode,
+    ]);
+    if (sig !== lastSig) {
+      currentPage = 1;
+      lastSig = sig;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageCards = new Set(ordered.slice(start, start + PAGE_SIZE));
+
+    cards.forEach(card => {
+      card.style.display = pageCards.has(card) ? '' : 'none';
+    });
+
+    const shown = ordered.length;
+    const noResults = document.getElementById('no-results');
+    if (noResults) noResults.style.display = shown === 0 ? 'block' : 'none';
+
+    const resultsBar = document.getElementById('results-bar');
+    if (resultsBar) resultsBar.style.display = shown === 0 ? 'none' : '';
+
+    const paginationBar = document.getElementById('pagination-bar');
+    if (paginationBar) paginationBar.style.display = shown === 0 ? 'none' : '';
+
+    const resultsCount = document.getElementById('results-count');
+    if (resultsCount) {
+      const first = shown === 0 ? 0 : start + 1;
+      const last = Math.min(start + PAGE_SIZE, shown);
+      resultsCount.textContent = `DISPLAYING ${first}-${last} OF ${shown} FILTERED UNITS`;
+    }
+
+    const resultsHeadline = document.getElementById('results-headline');
+    if (resultsHeadline) {
+      resultsHeadline.innerHTML = `Showing <strong>${shown}</strong> of ${cards.length} Certified Vehicles`;
+    }
+
+    paintBudgetValues(budgetMinEl, budgetRange);
+
+    renderPagination(totalPages);
+    renderActiveChips();
+  }
+
+  function removeFilter(type, value) {
+    if (type === 'body') {
+      selectedBodyTypes.delete(value);
+      document.querySelectorAll('.body-arch-pill').forEach(p => { if (p.dataset.body === value) p.classList.remove('selected'); });
+    } else if (type === 'mfr') {
+      document.querySelectorAll(`input[name="mfr"][value="${value}"]`).forEach(i => i.checked = false);
+    } else if (type === 'assurance') {
+      document.querySelectorAll(`input[name="assurance"][value="${value}"]`).forEach(i => i.checked = false);
+    } else if (type === 'trans') {
+      document.querySelectorAll('input[name="trans"]').forEach(i => { i.checked = false; });
+    } else if (type === 'fuel') {
+      document.querySelectorAll('input[name="fuel"]').forEach(i => { i.checked = false; });
+    } else if (type === 'budget') {
+      // Clearing the budget chip means "no price cap", not the strictest cap.
+      const max = budgetRange ? budgetRange.max : '';
+      if (budgetRange) budgetRange.value = max;
+    syncBudget(document.getElementById('budget-range-min'), budgetRange);
+      if (budgetValue) budgetValue.value = max;
+    }
+    applyFilters();
+  }
+
+  function renderActiveChips() {
+    const container = document.getElementById('active-chips');
+    if (!container) return;
+
+    const items = [];
+    selectedBodyTypes.forEach(b => items.push({ type: 'body', value: b, label: b }));
+    document.querySelectorAll('input[name="mfr"]:checked').forEach(i => items.push({ type: 'mfr', value: i.value, label: i.value }));
+    document.querySelectorAll('input[name="assurance"]:checked').forEach(i => items.push({ type: 'assurance', value: i.value, label: i.value }));
+
+    const trans = document.querySelector('input[name="trans"]:checked')?.nextElementSibling?.textContent?.trim();
+    if (trans && trans !== 'Any') items.push({ type: 'trans', value: trans, label: trans });
+
+    const fuel = document.querySelector('input[name="fuel"]:checked')?.nextElementSibling?.textContent?.trim();
+    if (fuel && fuel !== 'Any') items.push({ type: 'fuel', value: fuel, label: fuel });
+
+    // Only show the budget chip once the person actually moved the cap.
+    if (budgetRange && Number(budgetRange.value) < Number(budgetRange.max)) {
+      items.push({ type: 'budget', value: 'budget', label: '₱' + Number(budgetRange.value).toLocaleString('en-PH') });
+    }
+
+    container.innerHTML = items.map(it => `<span data-type="${it.type}" data-value="${it.value}" style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;"><span>${it.label}</span><span class="chip-x" style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span></span>`).join('');
+
+    container.querySelectorAll('.chip-x').forEach(x => {
+      x.addEventListener('click', (e) => {
+        const chip = e.target.closest('span[data-type]');
+        removeFilter(chip.dataset.type, chip.dataset.value);
+      });
+    });
+  }
+
+  // Body Architecture filter selection
+  document.querySelectorAll('.body-arch-pill').forEach(pill => {
+    if (pill.classList.contains('selected')) {
+      selectedBodyTypes.add(pill.dataset.body);
+    }
+    pill.addEventListener('click', () => {
+      pill.classList.toggle('selected');
+      if (pill.classList.contains('selected')) {
+        selectedBodyTypes.add(pill.dataset.body);
+      } else {
+        selectedBodyTypes.delete(pill.dataset.body);
+      }
+      applyFilters();
+    });
+  });
+
+  // Keep chips in sync with filter controls
+  document.querySelectorAll('input[name="mfr"], input[name="assurance"], input[name="trans"], input[name="fuel"]').forEach(input => {
+    input.addEventListener('change', applyFilters);
+  });
+  ['year-from', 'year-to'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', applyFilters);
+  });
+
+  // Refine Spec Matrix
+  const refineBtn = document.getElementById('refine-btn');
+  if (refineBtn) {
+    refineBtn.addEventListener('click', applyFilters);
+  }
+
+  const sortSelect = document.getElementById('sort-select');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', applyFilters);
+  }
+
+  // Compare drawer
+  function updateCompareDrawer() {
+    const drawer = document.getElementById('compare-drawer-chips');
+    const count = document.getElementById('compare-slot-count');
+    const text = document.getElementById('compare-slot-text');
+    if (!drawer || !carGrid) return;
+
+    const selected = [];
+    carGrid.querySelectorAll('[data-body]').forEach(card => {
+      const cb = card.querySelector('input[type="checkbox"]');
+      if (cb && cb.checked) {
+        const title = card.querySelector('h3')?.textContent?.trim() || 'Vehicle';
+        const img = card.querySelector('img')?.getAttribute('src') || '';
+        selected.push({ card, cb, title, img });
+      }
+    });
+
+    drawer.innerHTML = selected.map(s => `<div class="docked-compare-chip"><img src="${s.img}" alt="${s.title}"><span>${s.title}</span><span class="compare-chip-x" style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span></div>`).join('');
+
+    drawer.querySelectorAll('.compare-chip-x').forEach((x, i) => {
+      x.addEventListener('click', () => {
+        selected[i].cb.checked = false;
+        updateCompareDrawer();
+      });
+    });
+
+    if (count) count.textContent = `${selected.length} / 4 Slots`;
+    if (text) text.textContent = `${selected.length} of 4 Vehicles Selected for Parallel Audit`;
+
+    const actionText = document.getElementById('compare-action-text');
+    if (actionText) actionText.textContent = `COMPARE (${selected.length} VEHICLE${selected.length === 1 ? '' : 'S'})`;
+  }
+
+  const clearAll = document.getElementById('compare-clear-all');
+  if (clearAll && carGrid) {
+    clearAll.addEventListener('click', (e) => {
+      e.preventDefault();
+      carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach(cb => cb.checked = false);
+      updateCompareDrawer();
+    });
+  }
+
+  // Draw the grid from the database, then put the filter controls in their real
+  // state, so the chips and the cards never disagree.
+  applyUrlFilters();
+  loadCars();
+});

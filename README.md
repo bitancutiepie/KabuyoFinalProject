@@ -1,7 +1,7 @@
 <!-- prettier-ignore -->
 <div align="center">
 
-<img src="./public/assets/logo.png" alt="KaBuyo Logo" height="72" />
+<img src="./frontend/assets/logo.png" alt="KaBuyo Logo" height="72" />
 
 # KaBuyo
 
@@ -26,23 +26,23 @@ The frontend is plain HTML, CSS and classic JavaScript — no bundler, no framew
 
 ## Overview
 
-There is one process. `server/server.js` pings the database, starts Express, and then starts the reservation-expiry sweeper. That same Express app is what serves `public/` — there is no separate frontend server.
+There is one process. `backend/src/server.js` pings the database, starts Express, and then starts the reservation-expiry sweeper. That same Express app is what serves `frontend/` — there is no separate frontend server.
 
 ```text
-browser ──► Express (server/app.js)
-             ├── /api/*      routes → models → mysql2 pool
+browser ──► Express (backend/src/app.js)
+             ├── /api/*      routes → models/persistence → mysql2 pool
              ├── /uploads/*  uploaded consignment photos and documents
-             └── /*          static files from public/
+             └── /*          static files from frontend/
 ```
 
-A request travels `server/routes/` → `server/models/` → `server/config/db.js`. Responses always use one envelope:
+A request travels inbound HTTP adapters → domain/application → persistence. Responses always use one envelope:
 
 ```jsonc
 { "ok": true,  "data": { /* … */ } }
 { "ok": false, "error": { "code": "VALIDATION_FAILED", "message": "…", "fields": { "email": "…" } } }
 ```
 
-Auth is a JWT stored in an httpOnly `kabuyo_token` cookie — not a Bearer header — so every page is same-origin by design and `public/js/api.js` never has to attach a token.
+Auth is a JWT stored in an httpOnly `kabuyo_token` cookie — not a Bearer header — so every page is same-origin by design and `frontend/js/core/api.js` never has to attach a token.
 
 ## Screenshots
 
@@ -113,7 +113,7 @@ npm run dev
 Open **<http://localhost:5000/index.html>**.
 
 > [!IMPORTANT]
-> Always open the site through Express, not VS Code Live Server or a `file://` path. `public/js/api.js` calls a relative `/api`, and sessions rely on same-origin cookies — both break under any other server.
+> Always open the site through Express, not VS Code Live Server or a `file://` path. `frontend/js/core/api.js` calls a relative `/api`, and sessions rely on same-origin cookies — both break under any other server.
 
 > [!TIP]
 > The port comes from `PORT` in `.env`. The code default is `5000` while `.env.example` uses `4000`, so read the boot log rather than assuming. A second `npm run dev` on the same port fails with `EADDRINUSE`.
@@ -153,7 +153,7 @@ npm test         # runs both
 | `DEPOSIT_RATE` | No | Deposit as a fraction (default `0.02`) |
 | `COMMISSION_RATE` | No | Commission as a fraction (default `0.065`) |
 
-Business numbers belong in `server/config/env.js`, never hardcoded in a route or a page.
+Business numbers belong in `backend/src/shared/infrastructure/config/env.js`, never hardcoded in a route or a page.
 
 ## Scripts
 
@@ -162,8 +162,9 @@ Business numbers belong in `server/config/env.js`, never hardcoded in a route or
 | `npm run dev` | Start the API and site with nodemon on `PORT` |
 | `npm start` | Same, without the file watcher |
 | `npm run check` | Parse-check every shipped JS file |
+| `npm run test:unit` | Run fast, in-memory domain and port contract unit tests |
 | `npm run smoke` | End-to-end API test against a real database |
-| `npm test` | `check` then `smoke` |
+| `npm test` | `check` then `test:unit` then `smoke` |
 | `npm run db:seed` | Insert demo data (safe: only runs when `cars` is empty) |
 | `npm run db:seed:demo` | Alias of `db:seed`, kept for demo runs |
 | `npm run db:views` | Recreate the analytics views only |
@@ -173,24 +174,30 @@ Business numbers belong in `server/config/env.js`, never hardcoded in a route or
 
 ```text
 KabuyoFinalProject/
-├── server/
-│   ├── app.js              # Express app (exported so the smoke suite can import it)
-│   ├── server.js           # DB ping → listen → expiry sweeper
-│   ├── config/             # env parsing, business numbers, mysql2 pool
-│   ├── middleware/         # auth guards, error envelope, validation
-│   ├── models/             # SQL queries
-│   ├── routes/             # cars, auth, reservations, sell, inquiries, reviews, test drives, admin
-│   └── uploads/            # consignment files (gitignored)
-├── db/
-│   ├── schema.sql          # 11 tables + 5 analytics views
-│   └── seed.sql            # 6 demo cars, 3 accounts, sample records
-├── scripts/                # check, smoke, seed, reset, views, CI helpers
-├── public/
-│   ├── *.html              # 17 pages, one per screen
-│   ├── admin/              # analytics dashboard
-│   ├── css/                # styles.css, glass-core.css, per-page and per-page glass files
-│   ├── js/                 # api.js wrapper, per-page scripts, transitions, motion
-│   └── assets/             # vehicle photography, logos, backgrounds
+├── backend/
+│   └── src/
+│       ├── app.js              # Express app (exported so the smoke suite can import it)
+│       ├── server.js           # DB ping → listen → expiry sweeper
+│       ├── modules/            # domain features (auth, cars, reservations, admin, etc.)
+│       ├── shared/             # domain money/rules, infrastructure (db, config, http)
+│       └── bootstrap/          # dependency injection container
+├── database/
+│   ├── schema/
+│   │   └── schema.sql          # 11 tables + 5 analytics views
+│   └── seeds/
+│       └── seed.sql            # 6 demo cars, 3 accounts, sample records
+├── scripts/                    # check, smoke, seed, reset, views, CI helpers
+├── frontend/
+│   ├── *.html                  # 18 pages, flat at web root
+│   ├── admin/                  # analytics dashboard HTML
+│   ├── css/
+│   │   ├── base/               # styles.css, glass-core.css, motion.css, page-transitions.css
+│   │   └── pages/              # per-page and per-page glass files
+│   ├── js/
+│   │   ├── core/               # api.js client wrapper
+│   │   ├── components/         # main.js, glass-interactions.js, transitions.js, motion.js
+│   │   └── pages/              # per-page scripts (cars.js, sell.js, admin.js, etc.)
+│   └── assets/                 # vehicle photography, logos, backgrounds
 ├── docs/
 │   ├── screenshots/        # UI screenshots of the live application
 │   ├── API.md              # REST contract
@@ -203,8 +210,8 @@ KabuyoFinalProject/
 
 Two frontend conventions matter more than they look:
 
-- **Forms and pages never call `fetch('/api/…')` directly.** They call `KabuyoApi.*` from `public/js/api.js` so error handling and the response envelope stay in one place.
-- **Page styling goes in its own file.** Each page loads `styles.css`, then `css/<page>.css`, then its glass overlay, then `page-transitions.css`. The shared `styles.css` and `main.js` stay stable.
+- **Forms and pages never call `fetch('/api/…')` directly.** They call `KabuyoApi.*` from `frontend/js/core/api.js` so error handling and the response envelope stay in one place.
+- **Page styling goes in its own file.** Each page loads `css/base/styles.css`, then `css/pages/<page>.css`, then its glass overlay, then `css/base/page-transitions.css`. The shared base styles and component JS stay stable.
 
 ## Design system
 
@@ -212,13 +219,12 @@ The interface uses a glass language built on layered surfaces: a shared ambient 
 
 | File | Role |
 |---|---|
-| `public/css/glass-core.css` | Tokens and primitives shared by every page |
-| `public/css/<page>-glass.css` | Per-page overlay: layout re-grouping and local overrides only |
-| `public/css/page-transitions.css` | Native cross-document View Transitions plus a CSS fallback |
-| `public/js/transitions.js` | Transition orchestration, link prefetch, double-navigation guard |
-| `public/js/motion.js` | Scroll reveals, gated on transition arrival |
-| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |\n\n## Screenshots\n\nDrop captures into `docs/screenshots/` (suggested names below). They are referenced, not bundled, so the README renders once the files exist.\n\n| File | Page |\n|---|---|\n| `docs/screenshots/landing.png` | Landing page with the ambient field |\n| `docs/screenshots/cars.png` | Catalog with filters and comparison drawer |\n| `docs/screenshots/car-details.png` | Vehicle detail showroom |\n| `docs/screenshots/compare.png` | Comparison matrix |\n| `docs/screenshots/sell.png` | Consignment dossier |\n| `docs/screenshots/contact.png` | Concierge contact page with the map |\n| `docs/screenshots/admin.png` | Admin analytics dashboard |\n\n```markdown\n![Landing](docs/screenshots/landing.png)\n```","oldString">
-| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |","path":"D:\\KabuyoFinalProject\\README.md
+| `frontend/css/base/glass-core.css` | Tokens and primitives shared by every page |
+| `frontend/css/pages/<page>-glass.css` | Per-page overlay: layout re-grouping and local overrides only |
+| `frontend/css/base/page-transitions.css` | Native cross-document View Transitions plus a CSS fallback |
+| `frontend/js/components/transitions.js` | Transition orchestration, link prefetch, double-navigation guard |
+| `frontend/js/components/motion.js` | Scroll reveals, gated on transition arrival |
+| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |
 
 > [!TIP]
 > To build a new screen, start from `glass-core.css` primitives and add one `<page>-glass.css` overlay. Never fork the shared tokens into a page file — that is how the pages drifted apart before the redesign.
@@ -229,10 +235,10 @@ The interface uses a glass language built on layered surfaces: a shared ambient 
 |---|---|
 | [`DESIGN.md`](DESIGN.md) | Glassmorphism 2.0: tokens, recipes, motion, accessibility |
 | [`docs/API.md`](docs/API.md) | The endpoint contract — update it before changing a request or response |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Clean architecture reference for modules, adapters, and domain rules |
 | [`docs/TEAM.md`](docs/TEAM.md) | Who owns which files, and the branch rules |
 | [`docs/SETUP.md`](docs/SETUP.md) | One-time setup for the `/git` helper |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation mode and demo data |
-| [`BACKEND_PROGRESS.md`](BACKEND_PROGRESS.md) | Build log and known gaps |
 | [`AGENTS.md`](AGENTS.md) | Working rules, architecture notes, run and verify steps |
 
 ## Team

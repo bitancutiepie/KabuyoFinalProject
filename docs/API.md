@@ -75,7 +75,7 @@ cookie in its jar and reuses it, so the rest of the collection just works.
 **Sessions.** Login sets an `httpOnly` cookie. You never touch a token in JS —
 just call the API from the same origin and the browser attaches it.
 
-**Every request carries `X-Requested-With: fetch`.** `public/js/api.js` already
+**Every request carries `X-Requested-With: fetch`.** `frontend/js/core/api.js` already
 does this. If you hand-roll a `fetch`, include it.
 
 ---
@@ -146,7 +146,7 @@ Filters are forgiving: labels and enum values both work, and an unknown value
 is ignored rather than erroring.
 
 ```js
-// public/js/cars.js
+// frontend/js/pages/cars.js
 const { items, total, totalPages } = await KabuyoApi.cars.list({
   brand: state.brand, body: state.body, maxPrice: state.maxPrice, sort: 'price-asc',
 });
@@ -438,7 +438,7 @@ All three return `201` with a reference (`KB-INQ-…`, `KB-TD-…`).
 ## 10. Admin — **live**
 
 All of `/api/admin/*` requires `role = admin`; anything else gets `401`/`403`.
-The dashboard is `public/admin/index.html`.
+The dashboard is `frontend/admin/index.html`.
 
 | Endpoint | Feeds |
 |---|---|
@@ -484,8 +484,8 @@ Management:
 ## 12. Rules for teammates
 
 - Touch **your page** plus **its own** `.js` / `.css`. Never `server/**`,
-  `db/**`, `package.json`, `public/js/api.js`, `public/css/styles.css`,
-  `public/js/main.js`, `docs/**`.
+  `database/**`, `package.json`, `frontend/js/core/api.js`, `frontend/css/base/styles.css`,
+  `frontend/js/components/main.js`, `docs/**`.
 - Need a new endpoint or a field? Ask Joshua — do not invent one.
 - If a response shape here is wrong for your page, say so. The contract changes
   before your code, never after.

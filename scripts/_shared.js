@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
-const { config } = require('../server/config/env');
+const { config } = require('../backend/src/shared/infrastructure/config/env.js');
 
 const ROOT = path.resolve(__dirname, '..');
 

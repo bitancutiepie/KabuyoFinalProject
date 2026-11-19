@@ -7,7 +7,7 @@
  * Use `npm run db:seed -- --force` (owner only) to delete and reload the
  * demo rows — that still leaves the schema in place.
  */
-const { config } = require('../server/config/env');
+const { config } = require('../backend/src/shared/infrastructure/config/env.js');
 const { mysql, connectionOptions, runSqlFile } = require('./_shared');
 
 const force = process.argv.includes('--force');
@@ -37,7 +37,7 @@ const force = process.argv.includes('--force');
     await conn.query('ALTER TABLE cars AUTO_INCREMENT = 1');
   }
 
-  const count = await runSqlFile(conn, 'db/seed.sql');
+  const count = await runSqlFile(conn, 'database/seeds/seed.sql');
   const [[cars]] = await conn.query('SELECT COUNT(*) AS n FROM cars');
   console.log(`✔  seeded — ${count} statements, ${cars.n} cars`);
   await conn.end();

@@ -25,7 +25,7 @@ Group of 4. Confirmed allowed for this project.
 1. **`main` and `dev` are read-only for everyone except the owner.** You never push to them. You work on your own branch and send it back as a pull request.
 2. **One task = one branch = one pull request.** When the owner gives you a feature, you start a branch. When it works, you send it. Then you stop and wait.
 3. **You touch only the files the task lists.** If you think another file needs changing, say so — do not edit it.
-4. **New styling or scripting for a feature goes in its own new file**, named after the page: `public/css/reserve.css`, `public/js/reserve.js`. The big shared `styles.css` and `main.js` stay with the owner.
+4. **New styling or scripting for a feature goes in its own new file**, named after the page: `frontend/css/pages/reserve.css`, `frontend/js/pages/reserve.js`. The big shared `styles.css` and `main.js` stay with the owner.
 5. **Push your branch the same day you create it.** Work that only exists on your laptop is invisible to the owner, cannot be reviewed, and cannot be recovered if your machine breaks. `/git-start` points you at this already — but if you ever work outside the helper, push first, ask questions later.
 
 Why rule 4 matters: the shared files are the only place two people can overwrite each other's work. Separate files make that impossible.
@@ -72,23 +72,15 @@ owner: bitancutiepie
 
 owner_only:
   - server/app.js
-  - server/server.js
-  - server/config/**
-  - server/middleware/**
-  - server/routes/**
-  - server/models/**
-  - server/utils/**
-  - server/uploads/**
-  - db/**
+  - backend/src/**
+  - database/**
   - scripts/**
-  - public/js/api.js
-  - BACKEND_PROGRESS.md
+  - frontend/js/core/api.js
   - package.json
   - package-lock.json
-  - public/css/styles.css
-  - public/js/main.js
+  - frontend/css/base/styles.css
+  - frontend/js/components/main.js
   - AGENTS.md
-  - CLAUDE.md
   - README.md
   - docs/**
   - .github/**
@@ -96,10 +88,10 @@ owner_only:
   - "**/.env*"
 
 # Per-page files follow the page, not the owner:
-# `public/css/<page>.css` and `public/js/<page>.js` belong to whoever owns
-# `public/<page>.html`. Example: public/cars.html + public/css/cars.css +
-# public/js/cars.js are one task for the same person. The shared styles.css
-# and main.js above stay with the owner.
+# `frontend/css/pages/<page>.css` and `frontend/js/pages/<page>.js` belong to whoever owns
+# `frontend/<page>.html`. Example: frontend/cars.html + frontend/css/pages/cars.css +
+# frontend/js/pages/cars.js are one task for the same person. The shared base styles
+# and components above stay with the owner.
 
 members:
   - login: bitancutiepie

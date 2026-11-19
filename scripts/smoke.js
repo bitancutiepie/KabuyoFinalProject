@@ -8,8 +8,8 @@ process.env.NODE_ENV = 'test';
 
 const fs = require('fs');
 const path = require('path');
-const app = require('../server/app');
-const db = require('../server/config/db');
+const app = require('../backend/src/app.js');
+const db = require('../backend/src/shared/infrastructure/persistence/mysql/pool.js');
 
 let passed = 0;
 const failures = [];
@@ -603,7 +603,7 @@ async function main() {
       [smokeUser.id]
     );
     uploads.forEach((row) => {
-      const file = path.join(__dirname, '..', 'server', 'uploads', path.basename(row.file_path));
+      const file = path.join(__dirname, '..', 'src', 'uploads', path.basename(row.file_path));
       try {
         fs.unlinkSync(file);
       } catch {
