@@ -41,7 +41,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #c3cad1;
 }
 
@@ -283,23 +283,31 @@
 .inventory-card .inv-compare {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 34px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #b6bdc4;
   font-family: var(--font-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   position: relative;
-  overflow: hidden;
   user-select: none;
   translate: 0px 0px;
   scale: 1;
   transition: translate 0.25s var(--lg-ease), scale 0.15s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.inventory-card .inv-compare:focus-within {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
 }
 
 .inventory-card .inv-compare:hover {
@@ -320,16 +328,39 @@
   color: #0b0c0e;
 }
 
+/* Visually hide the native checkbox while keeping it focusable/accessible.
+   The pill label is the visual control; JS toggles `.is-selected`. */
 .inventory-card .inv-compare input[type="checkbox"] {
-  accent-color: #ffffff;
-  cursor: pointer;
-  width: 13px;
-  height: 13px;
-  margin: 0;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .inventory-card .inv-body {
   padding: 16px 18px 18px;
+  min-width: 0;
+}
+
+.inventory-card .inv-body > div {
+  min-width: 0;
+}
+
+.inventory-card .inv-fin {
+  min-width: 0;
+}
+
+.inventory-card .inv-title,
+.inventory-card .inv-meta,
+.inventory-card .inv-brand {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .inventory-card .inv-title {
@@ -432,17 +463,21 @@
 .docked-compare-drawer .btn-compare-action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 22px;
+  padding: 12px 24px;
+  min-height: 42px;
   border-radius: 999px;
   background: #ffffff;
   color: #0b0c0e;
   border: 1px solid #ffffff;
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
   position: relative;
   overflow: hidden;
   translate: 0px 0px;
@@ -491,6 +526,41 @@
 
 .docked-compare-drawer .btn-compare-action i {
   font-size: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive hardening (modern-web-guidance)
+   -------------------------------------------------------------------------- */
+body {
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a,
+code {
+  overflow-wrap: anywhere;
+}
+
+:where(nav, .toolbar, .filter-bar, .results-tools, .inv-actions) {
+  flex-wrap: wrap;
+}
+
+:where(.toolbar > :not(button, input, select, textarea, a, [role="button"], label),
+       .filter-bar > :not(button, input, select, textarea, a, [role="button"], label)) {
+  min-inline-size: 0;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
 }
 
 /* --------------------------------------------------------------------------
