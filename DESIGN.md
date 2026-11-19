@@ -1,7 +1,7 @@
 # KaBuyo — Glassmorphism 2.0 Design System
 
 A portable reference for reimplementing the KaBuyo glass aesthetic on any page or project.
-Source of truth: `public/css/landing-glassv2.css` + `public/css/glass-core.css`.
+Source of truth: `frontend/css/pages/landing-glass.css` + `frontend/css/base/glass-core.css`.
 
 ## 1. Design Language
 
@@ -219,7 +219,7 @@ Library: **Phosphor** (`@phosphor-icons/web`, loaded from unpkg in each page `<h
 | `public/css/styles.css` | Base tokens, layout primitives, shared components |
 | `public/css/glass-core.css` | Shared 2.0 tokens + primitives (every page) |
 | `public/css/motion.css` | Reveal/entrance motion shared across pages |
-| `public/css/landing-glassv2.css` | Landing layout, hero, ambient twist |
+| `frontend/css/pages/landing-glass.css` | Landing layout, hero, ambient twist |
 | `public/css/cars-glass.css` | Catalog: filter sidebar, card grid |
 | `public/css/car-details-glass.css` | Detail showroom layout |
 | `public/css/compare-glass.css` | Comparison board |
