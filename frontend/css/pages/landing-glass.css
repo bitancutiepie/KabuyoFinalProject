@@ -642,6 +642,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
     var(--lg-glass-tint);
@@ -680,11 +681,9 @@
 @keyframes lg-float-main {
   0%, 100% {
     transform: translateY(0);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
   }
   50% {
     transform: translateY(-8px);
-    box-shadow: 0 30px 64px rgba(0, 0, 0, 0.65);
   }
 }
 
