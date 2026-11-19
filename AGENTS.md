@@ -80,6 +80,7 @@ The whole site shares one glass language. It is not a free-for-all; these rules 
 - New page styling or scripting goes in a new per-page file (`frontend/css/pages/<page>.css`, `frontend/js/pages/<page>.js`), never in the shared files.
 - In a merge conflict, only resolve files you own. Otherwise stop and report it.
 
-### The `/git` helper is pre-approved
+### The `/git` helper and `gh` CLI are pre-approved
 
-The `team-git` skill (run as `/git`) may run its normal non-destructive steps without asking each time: status, fetch, `pull --ff-only`, switch, create branch, add explicit paths, commit, rebase your own branch, and push your own branch. It must still ask before anything destructive (force push, reset, clean, deleting branches or remote refs).
+- The `team-git` skill (run as `/git`) may run its normal non-destructive steps without asking each time: status, fetch, `pull --ff-only`, switch, create branch, add explicit paths, commit, rebase your own branch, and push your own branch. It must still ask before anything destructive (force push, reset, clean, deleting branches or remote refs).
+- You are authorized to use the GitHub CLI (`gh`) for creating, viewing, watching checks, and merging pull requests (`gh pr create`, `gh pr view`, `gh pr checks`, `gh pr merge`, `gh auth status`).

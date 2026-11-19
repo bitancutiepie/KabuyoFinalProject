@@ -13,7 +13,7 @@
     "db:reset": "node scripts/db-reset.js",
     "db:seed": "node scripts/db-seed.js",
     "smoke": "node scripts/smoke.js",
-    "test": "npm run check && npm run smoke",
+    "test": "npm run check && npm run test:unit && npm run smoke",
     "test:unit": "cd tests/unit && node --test",
     "db:views": "node scripts/db-views.js",
     "check": "node scripts/check.js",
@@ -38,8 +38,7 @@
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
-    "mysql2": "^3.24.6",
-    "pg": "^8.23.1"
+    "mysql2": "^3.24.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

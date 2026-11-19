@@ -1,4 +1,4 @@
-const { AppError } = require('../../../../../../shared/infrastructure/http/errors.js');
+const { AppError } = require('../../../../../../shared/domain/errors.js');
 const { depositFor } = require('../../../../../../shared/domain/money.js');
 const { makeRef } = require('../../../../../../shared/infrastructure/ids/ref.js');
 const L = require('../../../../../../shared/presentation/labels.js');

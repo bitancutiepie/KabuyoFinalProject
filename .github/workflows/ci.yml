@@ -27,6 +27,7 @@ jobs:
 
       - run: npm ci
       - run: npm run check
+      - run: npm run test:unit
 
   # Only runs when the repository has a database configured. The suite talks to
   # the real TiDB instance (the project's whole point is a shared database), so
