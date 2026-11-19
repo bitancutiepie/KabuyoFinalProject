@@ -93,11 +93,18 @@
   }
 
   function kpiCard(card) {
+    const iconHtml = card.icon ? '<div class="kpi-icon-wrap"><i class="ph ' + esc(card.icon) + '"></i></div>' : '';
+    const badgeHtml = card.badge ? '<span class="kpi-trend-pill ' + esc(card.badgeTone || 'is-neutral') + '">' + esc(card.badge) + '</span>' : '';
     return '<article class="kpi">' +
-      '<span class="label">' + esc(card.label) + '</span>' +
-      '<span class="value">' + esc(card.value) +
-      (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
-      '<span class="hint">' + esc(card.hint) + '</span>' +
+      '<div class="kpi-head">' +
+        '<span class="label">' + esc(card.label) + '</span>' +
+        iconHtml +
+      '</div>' +
+      '<div class="kpi-body">' +
+        '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
+        badgeHtml +
+      '</div>' +
+      (card.hint ? '<span class="hint">' + esc(card.hint) + '</span>' : '') +
       '</article>';
   }
 
@@ -110,16 +117,30 @@
 
   const AXIS = {
     x: {
-      grid: { color: 'rgba(255,255,255,0.05)' },
-      ticks: { color: '#6b7280', font: { size: 10 } },
+      grid: { color: 'rgba(255,255,255,0.04)', drawTicks: false },
+      ticks: { color: '#8e959e', font: { family: 'Inter', size: 10 } },
       border: { display: false },
     },
     y: {
       beginAtZero: true,
-      grid: { color: 'rgba(255,255,255,0.05)' },
-      ticks: { color: '#6b7280', font: { size: 10 } },
+      grid: { color: 'rgba(255,255,255,0.04)', drawTicks: false },
+      ticks: { color: '#8e959e', font: { family: 'Inter', size: 10 } },
       border: { display: false },
     },
+  };
+
+  const GLASS_TOOLTIP = {
+    backgroundColor: 'rgba(12, 14, 18, 0.94)',
+    titleColor: '#ffffff',
+    titleFont: { family: 'Manrope', size: 12, weight: '700' },
+    bodyColor: '#cbd5e1',
+    bodyFont: { family: 'Inter', size: 11 },
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: 1,
+    padding: 10,
+    boxPadding: 6,
+    cornerRadius: 8,
+    displayColors: true,
   };
 
   function drawChart(key, canvasId, config) {
@@ -131,36 +152,216 @@
   }
 
   function renderOverviewCharts(charts) {
+    if (typeof Chart === 'undefined') return;
+
+    // 1. Sales Velocity (Area line chart)
     const sales = charts.sales || [];
+    const salesCanvas = $('ov-sales');
+    let salesFill = 'rgba(255,255,255,0.06)';
+    if (salesCanvas) {
+      const ctx = salesCanvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
+      grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      salesFill = grad;
+    }
+
     drawChart('sales', 'ov-sales', {
       type: 'line',
       data: {
-        labels: sales.length ? sales.map((row) => monthName(row.month)) : ['No sales yet'],
+        labels: sales.length ? sales.map((row) => monthName(row.month)) : ['No sales recorded'],
         datasets: [{
-          label: 'Sales',
+          label: 'Revenue',
           data: sales.map((row) => row.revenue),
           borderColor: '#ffffff',
-          backgroundColor: 'rgba(255,255,255,0.10)',
+          borderWidth: 2,
+          backgroundColor: salesFill,
           fill: true,
-          tension: 0.35,
-          pointRadius: 2,
+          tension: 0.38,
+          pointRadius: 3,
+          pointBackgroundColor: '#ffffff',
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#ffffff',
+          pointHoverBorderColor: '#0a0b0e',
+          pointHoverBorderWidth: 2,
         }],
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: AXIS },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...GLASS_TOOLTIP,
+            callbacks: {
+              label: (ctx) => ' Revenue: ' + peso(ctx.parsed.y) + ' (' + (sales[ctx.dataIndex]?.deals || 0) + ' deals)',
+            },
+          },
+        },
+        scales: {
+          x: AXIS.x,
+          y: {
+            ...AXIS.y,
+            ticks: {
+              ...AXIS.y.ticks,
+              callback: (val) => {
+                if (val >= 1000000) return '₱' + (val / 1000000).toFixed(1) + 'M';
+                if (val >= 1000) return '₱' + (val / 1000).toFixed(0) + 'k';
+                return '₱' + val;
+              },
+            },
+          },
+        },
+      },
     });
 
+    // 2. Conversion Funnel (Horizontal bars)
     const steps = (charts.funnel && charts.funnel.steps) || [];
+    const funnelColors = [
+      'rgba(255, 255, 255, 0.85)',
+      'rgba(255, 255, 255, 0.65)',
+      'rgba(251, 191, 36, 0.8)',
+      'rgba(147, 197, 253, 0.85)',
+      'rgba(52, 211, 153, 0.9)',
+    ];
+
     drawChart('funnel', 'ov-funnel', {
       type: 'bar',
       data: {
-        labels: steps.length ? steps.map((step) => step.label) : ['No data yet'],
-        datasets: [{ data: steps.map((step) => step.value), backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 4 }],
+        labels: steps.length ? steps.map((step) => step.label) : ['No activity yet'],
+        datasets: [{
+          label: 'Count',
+          data: steps.map((step) => step.value),
+          backgroundColor: steps.map((_, i) => funnelColors[i % funnelColors.length]),
+          borderRadius: 6,
+          borderSkipped: false,
+        }],
       },
       options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } }, scales: AXIS,
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...GLASS_TOOLTIP,
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.parsed.x;
+                const top = steps[0]?.value || 1;
+                const pct = Math.round((val / top) * 100);
+                return ' ' + val + ' units (' + pct + '% of listings)';
+              },
+            },
+          },
+        },
+        scales: {
+          x: AXIS.x,
+          y: {
+            ...AXIS.y,
+            ticks: { color: '#cbd5e1', font: { family: 'Inter', size: 11, weight: '500' } },
+          },
+        },
       },
     });
+
+    // 3. Inventory Distribution (Donut Chart)
+    const inv = charts.inventory || [];
+    const invCanvas = $('ov-inventory');
+    if (invCanvas && inv.length) {
+      const statusMap = {
+        available: { label: 'Available', color: '#34d399' },
+        reserved: { label: 'Reserved', color: '#fbbf24' },
+        sold: { label: 'Sold', color: '#93c5fd' },
+        hidden: { label: 'Hidden', color: '#64748b' },
+      };
+      drawChart('inventory', 'ov-inventory', {
+        type: 'doughnut',
+        data: {
+          labels: inv.map((row) => row.label || statusMap[row.status]?.label || row.status),
+          datasets: [{
+            data: inv.map((row) => row.listings),
+            backgroundColor: inv.map((row) => statusMap[row.status]?.color || '#a1a1aa'),
+            borderColor: '#0e1014',
+            borderWidth: 3,
+            hoverOffset: 4,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#94a3b8',
+                font: { family: 'Inter', size: 11 },
+                boxWidth: 10,
+                boxHeight: 10,
+                borderRadius: 5,
+                useBorderRadius: true,
+                padding: 14,
+              },
+            },
+            tooltip: {
+              ...GLASS_TOOLTIP,
+              callbacks: {
+                label: (ctx) => {
+                  const row = inv[ctx.dataIndex];
+                  return ' ' + ctx.label + ': ' + ctx.parsed + ' units (' + (row?.stockValueLabel || peso(row?.stockValue || 0)) + ')';
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // 4. Top Brands (Horizontal Bar Chart)
+    const topBrands = (charts.topBrands || []).slice(0, 5);
+    const brandsCanvas = $('ov-brands');
+    if (brandsCanvas && topBrands.length) {
+      drawChart('brands', 'ov-brands', {
+        type: 'bar',
+        data: {
+          labels: topBrands.map((b) => b.brand),
+          datasets: [{
+            label: 'Listings',
+            data: topBrands.map((b) => b.listings),
+            backgroundColor: 'rgba(255, 255, 255, 0.45)',
+            hoverBackgroundColor: '#ffffff',
+            borderRadius: 6,
+            borderSkipped: false,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...GLASS_TOOLTIP,
+              callbacks: {
+                label: (ctx) => {
+                  const b = topBrands[ctx.dataIndex];
+                  return ' ' + ctx.parsed.x + ' listings · Avg: ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0));
+                },
+              },
+            },
+          },
+          scales: {
+            x: AXIS.x,
+            y: {
+              ...AXIS.y,
+              ticks: { color: '#cbd5e1', font: { family: 'Inter', size: 11, weight: '500' } },
+            },
+          },
+        },
+      });
+    }
   }
 
   /* ── data ────────────────────────────────────────────────────────────── */
@@ -171,23 +372,51 @@
     state.charts = data.charts;
 
     renderKpis('ov-kpis', [
-      { label: 'Cars listed', value: data.kpis.listed, hint: data.kpis.available + ' ready to sell' },
-      { label: 'Cars on hold', value: data.kpis.activeHolds, hint: peso(data.kpis.depositsHeld) + ' in deposits' },
-      { label: 'Sales', value: data.kpis.completedSales, hint: peso(data.kpis.revenue) + ' collected' },
-      { label: 'Waiting on you', value: data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews, hint: 'Bookings, sellers, messages and reviews' },
+      {
+        label: 'Active lot inventory',
+        value: data.kpis.listed,
+        hint: (data.kpis.available || 0) + ' cars ready to retail · ' + (data.kpis.availableValueLabel || peso(data.kpis.availableValue || 0)) + ' value',
+        icon: 'ph-car',
+        badge: data.kpis.available + ' available',
+        badgeTone: 'is-good',
+      },
+      {
+        label: 'Active holds',
+        value: data.kpis.activeHolds,
+        hint: peso(data.kpis.depositsHeld) + ' secured in customer escrow',
+        icon: 'ph-hourglass-high',
+        badge: '48h Hold',
+        badgeTone: data.kpis.activeHolds > 0 ? 'is-warn' : 'is-neutral',
+      },
+      {
+        label: 'Realized sales',
+        value: data.kpis.completedSales,
+        hint: peso(data.kpis.revenue) + ' gross revenue closed',
+        icon: 'ph-trend-up',
+        badge: peso(data.kpis.revenue),
+        badgeTone: 'is-good',
+      },
+      {
+        label: 'Action queue',
+        value: data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews,
+        hint: 'Test drives, consignments, inquiries and reviews',
+        icon: 'ph-bell-ringing',
+        badge: (data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews > 0 ? 'Action required' : 'All clear'),
+        badgeTone: (data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews > 0 ? 'is-warn' : 'is-good'),
+      },
     ]);
 
     renderKpis('inv-kpis', [
-      { label: 'All cars', value: data.kpis.listed, hint: 'In the system right now' },
-      { label: 'Ready to sell', value: data.kpis.available, hint: 'On the website' },
-      { label: 'On hold', value: data.kpis.reserved, hint: 'Deposit paid, 48 hours' },
-      { label: 'Sold', value: data.kpis.sold, hint: 'Handed over' },
+      { label: 'All cars', value: data.kpis.listed, hint: 'In the system right now', icon: 'ph-car' },
+      { label: 'Ready to sell', value: data.kpis.available, hint: 'On the website', icon: 'ph-check-circle', badge: 'Retail', badgeTone: 'is-good' },
+      { label: 'On hold', value: data.kpis.reserved, hint: 'Deposit paid, 48 hours', icon: 'ph-hourglass-high', badge: 'Reserved', badgeTone: 'is-warn' },
+      { label: 'Sold', value: data.kpis.sold, hint: 'Handed over', icon: 'ph-check-square-offset', badge: 'Sold', badgeTone: 'is-info' },
     ]);
 
     renderKpis('res-kpis', [
-      { label: 'All reservations', value: data.kpis.activeHolds + data.kpis.completedSales, hint: 'Holding or finished' },
-      { label: 'Holding now', value: data.kpis.activeHolds, hint: '48-hour clock running' },
-      { label: 'Deposits held', value: peso(data.kpis.depositsHeld), hint: 'Money we are sitting on' },
+      { label: 'All reservations', value: data.kpis.activeHolds + data.kpis.completedSales, hint: 'Holding or finished', icon: 'ph-calendar-check' },
+      { label: 'Holding now', value: data.kpis.activeHolds, hint: '48-hour clock running', icon: 'ph-hourglass-high', badge: '48h Active', badgeTone: 'is-warn' },
+      { label: 'Deposits held', value: peso(data.kpis.depositsHeld), hint: 'Customer security in custody', icon: 'ph-shield-check', badge: 'Escrow', badgeTone: 'is-good' },
     ]);
 
     renderTodo(data.kpis);
@@ -212,24 +441,27 @@
 
   function renderTodo(kpis) {
     const rows = [
-      { count: kpis.newTestDrives, label: 'test drive requests waiting for a yes', view: 'testdrives' },
-      { count: kpis.pendingConsignments, label: 'cars offered to us, not looked at yet', view: 'sellers' },
-      { count: kpis.newInquiries, label: 'messages with no reply', view: 'messages' },
-      { count: kpis.pendingReviews, label: 'reviews to check', view: 'reviews' },
+      { count: kpis.newTestDrives, label: 'Test drive requests waiting for review and confirmation', view: 'testdrives', icon: 'ph-calendar-check', priority: 'high' },
+      { count: kpis.pendingConsignments, label: 'Consignment vehicle proposals awaiting valuation', view: 'sellers', icon: 'ph-tag', priority: 'high' },
+      { count: kpis.newInquiries, label: 'Customer inquiries awaiting specialist response', view: 'messages', icon: 'ph-chat-circle', priority: 'medium' },
+      { count: kpis.pendingReviews, label: 'Client testimonials and vehicle reviews to moderate', view: 'reviews', icon: 'ph-star', priority: 'low' },
     ];
 
     const open = rows.filter((row) => row.count > 0);
     const node = $('ov-todo');
 
     if (!open.length) {
-      node.innerHTML = '<div class="todo-row is-clear">Nothing is waiting. Everything is up to date.</div>';
+      node.innerHTML = '<div class="todo-item is-clear"><i class="ph ph-check-circle" style="color: #34d399; font-size: 18px;"></i><span style="color: #94a3b8; font-size: 13px;">Nothing is waiting. All action queues are completely up to date.</span></div>';
       return;
     }
 
     node.innerHTML = open.map((row) =>
-      '<a class="todo-row" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
-      '<strong>' + esc(row.count) + '</strong>' + esc(row.label) +
-      '<span class="hint">Open</span></a>').join('');
+      '<a class="todo-item" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
+      '<div class="todo-priority ' + esc(row.priority) + '"></div>' +
+      '<div class="todo-text">' +
+        '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
+      '</div>' +
+      '<span class="todo-action-badge">Review <i class="ph ph-arrow-right"></i></span></a>').join('');
   }
 
   async function loadImages() {
