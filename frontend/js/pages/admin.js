@@ -82,9 +82,10 @@
   }
 
   function iconButton(icon, action, id, label) {
+    const phClass = icon.startsWith('ph-') ? icon : ('ph-' + icon);
     return '<button type="button" class="row-btn" data-action="' + action + '" data-id="' + esc(id) +
       '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
-      '<span class="material-symbols-outlined">' + icon + '</span></button>';
+      '<i class="ph ' + phClass + '" aria-hidden="true"></i></button>';
   }
 
   function textButton(label, action, id, primary) {
@@ -97,12 +98,12 @@
     const badgeHtml = card.badge ? '<span class="kpi-trend-pill ' + esc(card.badgeTone || 'is-neutral') + '">' + esc(card.badge) + '</span>' : '';
     return '<article class="kpi">' +
       '<div class="kpi-head">' +
-        '<span class="label">' + esc(card.label) + '</span>' +
-        iconHtml +
+      '<span class="label">' + esc(card.label) + '</span>' +
+      iconHtml +
       '</div>' +
       '<div class="kpi-body">' +
-        '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
-        badgeHtml +
+      '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
+      badgeHtml +
       '</div>' +
       (card.hint ? '<span class="hint">' + esc(card.hint) + '</span>' : '') +
       '</article>';
@@ -219,11 +220,11 @@
     // 2. Conversion Funnel (Horizontal bars)
     const steps = (charts.funnel && charts.funnel.steps) || [];
     const funnelColors = [
-      'rgba(255, 255, 255, 0.85)',
-      'rgba(255, 255, 255, 0.65)',
-      'rgba(251, 191, 36, 0.8)',
-      'rgba(147, 197, 253, 0.85)',
-      'rgba(52, 211, 153, 0.9)',
+      'rgba(255, 255, 255, 0.95)',
+      'rgba(255, 255, 255, 0.75)',
+      'rgba(255, 255, 255, 0.55)',
+      'rgba(255, 255, 255, 0.38)',
+      'rgba(255, 255, 255, 0.22)',
     ];
 
     drawChart('funnel', 'ov-funnel', {
@@ -234,6 +235,7 @@
           label: 'Count',
           data: steps.map((step) => step.value),
           backgroundColor: steps.map((_, i) => funnelColors[i % funnelColors.length]),
+          hoverBackgroundColor: '#ffffff',
           borderRadius: 6,
           borderSkipped: false,
         }],
@@ -271,10 +273,10 @@
     const invCanvas = $('ov-inventory');
     if (invCanvas && inv.length) {
       const statusMap = {
-        available: { label: 'Available', color: '#34d399' },
-        reserved: { label: 'Reserved', color: '#fbbf24' },
-        sold: { label: 'Sold', color: '#93c5fd' },
-        hidden: { label: 'Hidden', color: '#64748b' },
+        available: { label: 'Available', color: '#ffffff' },
+        reserved: { label: 'Reserved', color: 'rgba(255, 255, 255, 0.68)' },
+        sold: { label: 'Sold', color: 'rgba(255, 255, 255, 0.38)' },
+        hidden: { label: 'Hidden', color: 'rgba(255, 255, 255, 0.16)' },
       };
       drawChart('inventory', 'ov-inventory', {
         type: 'doughnut',
@@ -282,16 +284,16 @@
           labels: inv.map((row) => row.label || statusMap[row.status]?.label || row.status),
           datasets: [{
             data: inv.map((row) => row.listings),
-            backgroundColor: inv.map((row) => statusMap[row.status]?.color || '#a1a1aa'),
-            borderColor: '#0e1014',
-            borderWidth: 3,
+            backgroundColor: inv.map((row) => statusMap[row.status]?.color || 'rgba(255, 255, 255, 0.3)'),
+            borderColor: '#0b0c0e',
+            borderWidth: 2,
             hoverOffset: 4,
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '68%',
+          cutout: '70%',
           plugins: {
             legend: {
               position: 'bottom',
@@ -459,7 +461,7 @@
       '<a class="todo-item" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
       '<div class="todo-priority ' + esc(row.priority) + '"></div>' +
       '<div class="todo-text">' +
-        '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
+      '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
       '</div>' +
       '<span class="todo-action-badge">Review <i class="ph ph-arrow-right"></i></span></a>').join('');
   }
@@ -524,8 +526,8 @@
         '<td class="ta-right"><div class="row-actions">' +
         '<a class="row-btn" href="../car-details.html?carId=' + encodeURIComponent(car.id) +
         '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
-        '<span class="material-symbols-outlined">visibility</span></a>' +
-        iconButton('edit', 'car-edit', car.id, 'Edit this car') +
+        '<i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>' +
+        iconButton('pencil-simple', 'car-edit', car.id, 'Edit vehicle') +
         '</div></td></tr>').join('');
     }
 
