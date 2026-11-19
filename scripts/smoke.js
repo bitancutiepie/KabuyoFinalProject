@@ -8,8 +8,8 @@ process.env.NODE_ENV = 'test';
 
 const fs = require('fs');
 const path = require('path');
-const app = require('../src/app.js');
-const db = require('../src/shared/infrastructure/persistence/mysql/pool.js');
+const app = require('../backend/src/app.js');
+const db = require('../backend/src/shared/infrastructure/persistence/mysql/pool.js');
 
 let passed = 0;
 const failures = [];

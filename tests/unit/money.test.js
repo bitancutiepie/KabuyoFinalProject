@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { round2, depositFor, balanceFor, commissionFor } = require('../../src/shared/domain/money.js');
+const { round2, depositFor, balanceFor, commissionFor } = require('../../backend/src/shared/domain/money.js');
 
 test('round2 keeps two decimals', () => {
   assert.equal(round2(19.99998), 20);

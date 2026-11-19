@@ -16,10 +16,10 @@ yarn-error.log
 .github/hooks/
 
 # Uploaded seller photos / documents (server-side, never committed)
-src/uploads/
+backend/src/uploads/
 
 # Unused duplicate hero asset — the site uses landing_hero_bg.mp4 (0.45 MB) instead
-public/assets/landing_hero_bg.gif
+frontend/assets/landing_hero_bg.gif
 
 # OS files
 .DS_Store

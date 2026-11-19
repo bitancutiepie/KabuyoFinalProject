@@ -88,7 +88,7 @@ test('Postgres integration: setup', { skip }, async () => {
 });
 
 test('Postgres integration: first buyer gets the hold', { skip }, async () => {
-  const { createPostgresReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
+  const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
   const pool = new Pool({
     host: PG_HOST,
     port: Number(process.env.PG_PORT || 5432),
@@ -106,7 +106,7 @@ test('Postgres integration: first buyer gets the hold', { skip }, async () => {
 });
 
 test('Postgres integration: second buyer is blocked', { skip }, async () => {
-  const { createPostgresReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
+  const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
   const pool = new Pool({
     host: PG_HOST,
     port: Number(process.env.PG_PORT || 5432),
@@ -123,7 +123,7 @@ test('Postgres integration: second buyer is blocked', { skip }, async () => {
 });
 
 test('Postgres integration: sold car is refused', { skip }, async () => {
-  const { createPostgresReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
+  const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
   const pool = new Pool({
     host: PG_HOST,
     port: Number(process.env.PG_PORT || 5432),
@@ -140,7 +140,7 @@ test('Postgres integration: sold car is refused', { skip }, async () => {
 });
 
 test('Postgres integration: findById and listForUser work', { skip }, async () => {
-  const { createPostgresReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
+  const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
   const pool = new Pool({
     host: PG_HOST,
     port: Number(process.env.PG_PORT || 5432),

@@ -12,9 +12,9 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 ## Run, Verify, Database
 
 - Requires Node >= 20 and npm (`package-lock.json` is committed). `npm install` once.
-- `npm run dev` starts the API **and** the site from one origin. Entrypoint is `src/server.js`.
+- `npm run dev` starts the API **and** the site from one origin. Entrypoint is `backend/src/server.js`.
 - Port comes from `.env` (`PORT`); code default is `5000`, `.env.example` uses `4000`. Check the boot log rather than assuming.
-- Open the site through Express (`http://localhost:<PORT>/index.html`), not VS Code Live Server. `public/js/api.js` calls relative `/api`, and sessions are same-origin cookies.
+- Open the site through Express (`http://localhost:<PORT>/index.html`), not VS Code Live Server. `frontend/js/core/api.js` calls relative `/api`, and sessions are same-origin cookies.
 - Verification order: `npm run check` → `npm run smoke` (or just `npm test`, which runs both).
 - There is no linter, formatter, typecheck, or unit-test framework. `check` runs `node --check` on every shipped JS file and needs no database.
 - `npm run smoke` needs a reachable database and the standard seed (6 cars; `admin@kabuyo.ph / Admin123!`, `buyer@kabuyo.ph / Buyer123!`). It boots its own app on an ephemeral port (do not start `npm run dev` first), writes and cleans up its own rows, and will fail against arbitrary data. Use a scratch database, not the shared one.
@@ -24,13 +24,13 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 
 ## Architecture
 
-- CommonJS, no build/bundler/transpile step. `src/app.js` exports the Express app (the smoke suite imports it); `src/server.js` pings the DB, listens, then starts the expiry sweeper. Express also serves `public/` and uploaded files at `/uploads`.
-- Request path: `src/modules/*/adapters/inbound/http/` → `src/modules/*/adapters/outbound/persistence/` → `src/shared/infrastructure/persistence/mysql/pool.js`. Use `ok()` / `fail()` or throw `AppError` inside `asyncHandler`; do not hand-roll `res.json` envelopes.
+- CommonJS, no build/bundler/transpile step. `backend/src/app.js` exports the Express app (the smoke suite imports it); `backend/src/server.js` pings the DB, listens, then starts the expiry sweeper. Express also serves `frontend/` and uploaded files at `/uploads`.
+- Request path: `backend/src/modules/*/adapters/inbound/http/` → `backend/src/modules/*/adapters/outbound/persistence/` → `backend/src/shared/infrastructure/persistence/mysql/pool.js`. Use `ok()` / `fail()` or throw `AppError` inside `asyncHandler`; do not hand-roll `res.json` envelopes.
 - API envelope is `{ ok: true, data }` or `{ ok: false, error: { code, message, fields? } }`. Validation errors put per-field messages in `fields`.
 - Auth is a JWT in the httpOnly `kabuyo_token` cookie, not a Bearer header. `attachUser` runs on every request; use `requireAuth` / `requireRole('admin')`. The cookie is `secure` only when `NODE_ENV=production`.
-- Business numbers live in `src/shared/infrastructure/config/env.js` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in routes or pages. `src/modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js` is the only authority on hold expiry.
-- Database is MySQL 8 / TiDB. `db/schema.sql` has 11 tables + 5 analytics views; `db/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
-- Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/styles.css`, then its own `css/<page>.css` — see the full stylesheet order under Frontend Design System. Page scripts load `js/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
+- Business numbers live in `backend/src/shared/infrastructure/config/env.js` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in routes or pages. `backend/src/modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js` is the only authority on hold expiry.
+- Database is MySQL 8 / TiDB. `database/schema/schema.sql` has 11 tables + 5 analytics views; `database/seeds/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
+- Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/base/styles.css`, then its own `css/pages/<page>.css` — see the full stylesheet order under Frontend Design System. Page scripts load `js/core/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
 - Page context comes from query strings (`?carId=`, `?ref=`). Reservations are server-owned, not kept in `localStorage` (only the sell form caches a draft there).
 - `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `DESIGN.md` is the visual contract (glass tokens, recipes, fallbacks). `BACKEND_PROGRESS.md` tracks progress/gaps but can lag the working tree. `README.md` covers install, run, scripts and structure.
 
@@ -38,9 +38,9 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 
 The whole site shares one glass language. It is not a free-for-all; these rules keep pages from drifting apart the way they did before the redesign.
 
-- `public/css/glass-core.css` holds the tokens and primitives (`--lg-*` variables, `.lg-glass`, `.lg-spotlight`, `.lg-ambient`, `.lg-orb`, header/nav chrome). **Never fork a token into a page file.** Change it here and every page follows.
-- A page's own look belongs in `public/css/<page>-glass.css`. It is an overlay: it may re-group layout inside sections and restyle surfaces, but it must not delete or rewrite base rules from `<page>.css`. Existing files: `landing-glassv2`, `cars-glass`, `car-details-glass`, `compare-glass`, `sell-glass`, `contact-glass`, `admin-glass`.
-- Required `<head>` load order: `styles.css` → `<page>.css` → `motion.css` → `glass-core.css` → `<page>-glass.css` → `page-transitions.css`. Transition rules go last so they win.
+- `frontend/css/base/glass-core.css` holds the tokens and primitives (`--lg-*` variables, `.lg-glass`, `.lg-spotlight`, `.lg-ambient`, `.lg-orb`, header/nav chrome). **Never fork a token into a page file.** Change it here and every page follows.
+- A page's own look belongs in `frontend/css/pages/<page>-glass.css`. It is an overlay: it may re-group layout inside sections and restyle surfaces, but it must not delete or rewrite base rules from `<page>.css`. Existing files: `landing-glassv2`, `cars-glass`, `car-details-glass`, `compare-glass`, `sell-glass`, `contact-glass`, `admin-glass`.
+- Required `<head>` load order: `css/base/styles.css` → `css/pages/<page>.css` → `css/base/motion.css` → `css/base/glass-core.css` → `css/pages/<page>-glass.css` → `css/base/page-transitions.css`. Transition rules go last so they win.
 - Surfaces need light to refract. A page with glass but no `.lg-ambient` layer reads as flat grey — that was the sell page's original bug. Add the ambient block, not more blur.
 - Monochrome palette only: white and grey. No rainbow accents, no coloured status pills, no gradient text, no oversized glow. Light bleeds through rims, never over text.
 - Every clickable control gets a Phosphor icon **left of** its label, and the icon must contrast with that button's background (dark icon on white buttons, white icon on glass). Material Symbols is legacy — do not add new ones.
@@ -49,7 +49,7 @@ The whole site shares one glass language. It is not a free-for-all; these rules 
 ### Page transitions
 
 - Driven by native cross-document View Transitions (`@view-transition { navigation: auto }`) in `page-transitions.css`, with a CSS fade fallback. An inline head script adds `html.kb-vt` so CSS can feature-detect; `document.documentElement.classList.contains('kb-vt')` must be `true` in Chrome for the native path.
-- `public/js/transitions.js` orchestrates, prefetches, and guards against double navigation. `public/js/motion.js` gates scroll reveals on arrival.
+- `frontend/js/components/transitions.js` orchestrates, prefetches, and guards against double navigation. `frontend/js/components/motion.js` gates scroll reveals on arrival.
 - **The navbar has no `view-transition-name`.** Shared nav elements were removed on purpose: rescaling the pill between pages blew it up and bled it across the header. The nav crossfades with the root instead and looks static because it occupies the same slot.
 - Animate only GPU-friendly properties (opacity, transform). Respect `prefers-reduced-motion`. Preserve URLs and history: never replace navigation with JS.
 - The transition is one continuous upward motion — old page drifts up opaque, new page fades and rises — over a `#0b0c0e` view-transition backdrop.
@@ -76,8 +76,8 @@ The whole site shares one glass language. It is not a free-for-all; these rules 
 - Never run `git push --force`, `git reset --hard`, `git clean -fd`, `git branch -D`, or `git add .`.
 - Never commit `.env*`, `node_modules/`, logs, build output, or any file over 5 MB.
 - One task = one branch = one pull request. Do not bundle unrelated work.
-- Only touch the files listed in the task. Shared files (`src/app.js`, `src/shared/**`, `package.json`, `public/css/styles.css`, `public/js/main.js`, `docs/**`, `.github/**`) belong to the owner - ask first.
-- New page styling or scripting goes in a new per-page file (`public/css/<page>.css`, `public/js/<page>.js`), never in the shared files.
+- Only touch the files listed in the task. Shared files (`backend/src/app.js`, `backend/src/shared/**`, `package.json`, `frontend/css/base/styles.css`, `frontend/js/components/main.js`, `docs/**`, `.github/**`) belong to the owner - ask first.
+- New page styling or scripting goes in a new per-page file (`frontend/css/pages/<page>.css`, `frontend/js/pages/<page>.js`), never in the shared files.
 - In a merge conflict, only resolve files you own. Otherwise stop and report it.
 
 ### The `/git` helper is pre-approved

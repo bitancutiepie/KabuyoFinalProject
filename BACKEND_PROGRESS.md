@@ -15,14 +15,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] `package.json` + 114 npm packages installed
 - [x] `.env` + `.env.example` (TiDB Cloud, TLS, gitignored)
 - [x] `.gitignore` → `server/uploads/`
-- [x] `db/schema.sql` — 11 tables + 5 analytics views
-- [x] `db/seed.sql` — 6 real cars from `cars.html`, 3 accounts, demo records
+- [x] `database/schema/schema.sql` — 11 tables + 5 analytics views
+- [x] `database/seeds/seed.sql` — 6 real cars from `cars.html`, 3 accounts, demo records
 - [x] `scripts/db-reset.js` · `scripts/db-seed.js` · `scripts/smoke.js`
-- [x] `server/` skeleton — config, middleware, routers, error envelope
+- [x] `backend/src/` skeleton — config, middleware, routers, error envelope
 - [x] `GET /api/health` live against TiDB (111 ms round trip)
 - [x] `GET /api/cars` + `/facets` + `/:id` + `/compare` — real data
 - [x] Stub routes: auth, reservations, sell, inquiries, test-drives, admin
-- [x] `public/js/api.js` — shared fetch wrapper
+- [x] `frontend/js/core/api.js` — shared fetch wrapper
 - [x] `docs/API.md` — the contract teammates code against
 - [x] PRD wording updated (4 files)
 - [x] **Smoke test: 25/25 passing**

@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "description": "KaBuyo — automotive marketplace. Node.js + Express REST API for inventory, reservations, consignment and admin analytics.",
-  "main": "src/server.js",
+  "main": "backend/src/server.js",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "nodemon backend/src/server.js",
+    "start": "node backend/src/server.js",
     "db:reset": "node scripts/db-reset.js",
     "db:seed": "node scripts/db-seed.js",
     "smoke": "node scripts/smoke.js",
