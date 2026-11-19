@@ -59,12 +59,12 @@ VALUES
 
 -- ── car_images ───────────────────────────────────────────────────────────
 INSERT INTO car_images (car_id, url, sort_order, is_primary) VALUES
-  (1, 'assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png', 0, 1),
-  (2, 'assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png', 0, 1),
-  (3, 'assets/car_2015_Mitsubishi_Adventure_Supe.png', 0, 1),
-  (4, 'assets/car_2023_Toyota_Fortuner_2_8_GR_S_.png', 0, 1),
-  (5, 'assets/car_2020_Mitsubishi_Montero_Sport_.png', 0, 1),
-  (6, 'assets/car_2022_Toyota_Vios_1_5_G_Philipp.png', 0, 1);
+  (1, 'assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png', 0, 1),
+  (2, 'assets/cars/car_2014_Toyota_Innova_2_5_D_4D_E_.png', 0, 1),
+  (3, 'assets/cars/car_2015_Mitsubishi_Adventure_Supe.png', 0, 1),
+  (4, 'assets/cars/car_2023_Toyota_Fortuner_2_8_GR_S_.png', 0, 1),
+  (5, 'assets/cars/car_2020_Mitsubishi_Montero_Sport_.png', 0, 1),
+  (6, 'assets/cars/car_2022_Toyota_Vios_1_5_G_Philipp.png', 0, 1);
 
 -- ── a live 48-hour hold on the Fortuner (car 4) ──────────────────────────
 INSERT INTO reservations

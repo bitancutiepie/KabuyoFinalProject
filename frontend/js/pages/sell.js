@@ -196,7 +196,7 @@ function buildAngleGuide() {
     <div class="angle-guide-body">
       <div class="angle-guide-stage">
         <div class="angle-guide-frame">
-          <img src="assets/sell-angle-guide.png" alt="Top-down view of a car showing where to stand for each required photo">
+          <img src="assets/ui/sell-angle-guide.png" alt="Top-down view of a car showing where to stand for each required photo">
           ${markers}
         </div>
       </div>

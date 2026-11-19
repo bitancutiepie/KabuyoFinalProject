@@ -123,7 +123,7 @@
         transmissionLabel: 'Manual',
         fuelLabel: 'Diesel',
         bodyLabel: 'SUV',
-        primaryImage: 'assets/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png',
+        primaryImage: 'assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png',
         status: 'available',
       },
       {
@@ -141,7 +141,7 @@
         transmissionLabel: 'Manual',
         fuelLabel: 'Diesel',
         bodyLabel: 'MPV',
-        primaryImage: 'assets/car_2014_Toyota_Innova_2_5_D_4D_E_.png',
+        primaryImage: 'assets/cars/car_2014_Toyota_Innova_2_5_D_4D_E_.png',
         status: 'available',
       },
       {
@@ -159,7 +159,7 @@
         transmissionLabel: 'Manual',
         fuelLabel: 'Diesel',
         bodyLabel: 'AUV',
-        primaryImage: 'assets/car_2015_Mitsubishi_Adventure_Supe.png',
+        primaryImage: 'assets/cars/car_2015_Mitsubishi_Adventure_Supe.png',
         status: 'reserved',
       },
     ];
@@ -180,7 +180,7 @@
         continue;
       }
 
-      const img = car.primaryImage || 'assets/car-innova.png';
+      const img = car.primaryImage || 'assets/cars/car-innova.png';
       const yearBrand = `${car.year || ''} · ${escapeHtml(car.brand || '')}`;
       const name = `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() || car.title;
       const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
@@ -192,7 +192,7 @@
 
       colEl.innerHTML = `
         <div class="compare-vehicle-photo-wrap">
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="compare-vehicle-photo" onerror="this.src='assets/car-innova.png'">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="compare-vehicle-photo" onerror="this.src='assets/cars/car-innova.png'">
         </div>
         <p class="compare-vehicle-year-brand">${yearBrand}</p>
         <h2 class="compare-vehicle-name" title="${escapeHtml(name)}">${name}</h2>

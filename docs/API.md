@@ -180,7 +180,7 @@ Each item:
   "statusLabel": "Reserved",
   "badgeText": "RESERVED · 34H LEFT",
   "cityHub": "NCR Vault · Alabang",
-  "primaryImage": "assets/car_2023_Toyota_Fortuner_2_8_GR_S_.png",
+  "primaryImage": "assets/cars/car_2023_Toyota_Fortuner_2_8_GR_S_.png",
   "description": "…",
   "hold": { "expiresAt": "2026-11-13T06:12:00.000Z", "hoursLeft": 34 }
 }

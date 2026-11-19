@@ -20,7 +20,7 @@
   const card = (car) => {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
     const variant = car.variant ? '(' + esc(car.variant) + ')' : '';
-    const image = car.primaryImage || 'assets/car-innova.png';
+    const image = car.primaryImage || 'assets/cars/car-innova.png';
     const status = car.status || 'available';
     const statusWord = car.statusLabel || status.charAt(0).toUpperCase() + status.slice(1);
 

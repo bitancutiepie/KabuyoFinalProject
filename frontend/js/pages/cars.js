@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
            data-car-id="${Number(car.id)}">
 
         <div class="inv-media">
-          <img src="${escapeHtml(car.primaryImage || 'assets/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
+          <img src="${escapeHtml(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
           <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
           <span class="inv-save material-symbols-outlined" aria-hidden="true">bookmark</span>
         </div>

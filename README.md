@@ -1,7 +1,7 @@
 <!-- prettier-ignore -->
 <div align="center">
 
-<img src="./frontend/assets/logo.png" alt="KaBuyo Logo" height="72" />
+<img src="./frontend/assets/ui/logo.png" alt="KaBuyo Logo" height="72" />
 
 # KaBuyo
 
