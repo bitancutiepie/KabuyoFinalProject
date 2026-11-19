@@ -150,21 +150,42 @@
             <span class="detail-price-label">All-inclusive driveaway price</span>
             <div class="detail-price-value" id="cd-allin">&nbsp;</div>
             <p class="detail-price-note">A 2% deposit holds this car for 48 hours.</p>
-            <a href="reserve.html" id="cd-reserve" class="btn-auth-white"
-              style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; text-align: center; margin-top: 16px; text-decoration: none;">
-              <i class="ph ph-shield-check" style="font-size: 18px;"></i>
-              <span>Reserve this car</span>
-            </a>
-          </div>
 
-          <div class="detail-showroom-card">
-            <div class="detail-showroom-label" style="display: flex; align-items: center; gap: 6px;">
-              <i class="ph ph-buildings" style="font-size: 15px;"></i>
-              <span>Showroom viewing</span>
+            <div class="cockpit-primary-actions" style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+              <a href="reserve.html" id="cd-reserve" class="btn-auth-white"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none;">
+                <i class="ph ph-lock-key" style="font-size: 18px;"></i>
+                <span>Reserve this vehicle</span>
+              </a>
+              <a href="test-drive.html" class="btn-ghost"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; padding: 12px 20px; border-radius: 9999px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #ffffff; font-size: 13px; font-weight: 500;">
+                <i class="ph ph-steering-wheel" style="font-size: 18px;"></i>
+                <span>Book a Test Drive</span>
+              </a>
             </div>
-            <p style="margin: 0; font-size: 12px; line-height: 1.7; color: #9ca3af;">
-              Monday to Saturday, 9am to 6pm. Call ahead and we will have the car cleaned and ready for you.
-            </p>
+
+            <div class="cockpit-concierge-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <a href="https://wa.me/639171234567" target="_blank" rel="noopener noreferrer"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1; font-size: 11.5px; text-decoration: none;">
+                <i class="ph ph-whatsapp-logo" style="font-size: 14px; color: #34d399;"></i>
+                <span>WhatsApp</span>
+              </a>
+              <a href="tel:+639171234567"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1; font-size: 11.5px; text-decoration: none;">
+                <i class="ph ph-phone" style="font-size: 14px;"></i>
+                <span>Call Specialist</span>
+              </a>
+            </div>
+
+            <div class="detail-showroom-info" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #8e959e; margin-bottom: 6px;">
+                <i class="ph ph-map-pin" style="font-size: 14px;"></i>
+                <span>Showroom viewing</span>
+              </div>
+              <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #94a3b8;">
+                Monday to Saturday, 9am to 6pm at CJM Auto Garage, Sta. Teresita, Batangas. Call ahead and we will have the car detailed and ready.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -194,8 +215,10 @@
         <!-- Tab Panel 1: Specifications, Overview & Provenance Data -->
         <div class="dossier-panel" id="panel-specs" role="tabpanel" aria-labelledby="tab-specs">
           <div class="detail-condition">
-            <div class="detail-eyebrow">INSPECTION DOSSIER &middot; CONDITION ASSESSMENT</div>
-            <h2 class="detail-section-title">VEHICLE OVERVIEW &amp; CONDITION REPORT</h2>
+            <div class="dossier-badge-row">
+              <span class="dossier-badge"><i class="ph ph-file-text"></i> Curator Provenance</span>
+            </div>
+            <h2 class="detail-section-title">Vehicle overview &amp; condition report</h2>
 
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 13px; color: #9ca3af; line-height: 1.7; margin-bottom: 32px;" id="cd-overview">
               <div id="cd-description" style="grid-column: 1 / -1;"></div>
@@ -284,8 +307,10 @@
         <div class="dossier-panel" id="panel-features" role="tabpanel" aria-labelledby="tab-features" hidden="until-found">
           <div class="detail-inclusions">
             <div class="detail-section-head">
-              <div class="detail-eyebrow">PROVENANCE ASSURANCE &amp; FEATURES</div>
-              <h2 class="detail-section-title">CERTIFIED INCLUSIONS &amp; FACTORY EQUIPMENT</h2>
+              <div class="dossier-badge-row">
+                <span class="dossier-badge"><i class="ph ph-star"></i> Factory Equipment</span>
+              </div>
+              <h2 class="detail-section-title">Certified inclusions &amp; factory equipment</h2>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
@@ -361,8 +386,10 @@
           <div class="detail-calc">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px; flex-wrap: wrap; gap: 12px;">
               <div>
-                <div class="detail-calc-eyebrow">FINANCING ESTIMATOR</div>
-                <div class="detail-calc-title">Direct Bank Term Planner</div>
+                <div class="dossier-badge-row" style="margin-bottom: 4px;">
+                  <span class="dossier-badge"><i class="ph ph-bank"></i> Prime Philippine Bank Rates</span>
+                </div>
+                <h2 class="detail-section-title" style="margin: 0; font-size: 20px;">Direct bank term estimator</h2>
               </div>
               <div style="font-size: 11px; color: #9ca3af;">Prime Bank Rates (BDO, BPI, Security Bank)</div>
             </div>
@@ -434,8 +461,10 @@
       <div class="detail-reviews-section" style="margin-top: 60px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
           <div>
-            <div class="detail-eyebrow">COMMUNITY &amp; BUYER EXPERIENCES</div>
-            <h2 class="detail-section-title">VERIFIED REVIEWS &amp; OWNER RATINGS</h2>
+            <div class="dossier-badge-row" style="margin-bottom: 4px;">
+              <span class="dossier-badge"><i class="ph ph-seal-check"></i> Verified Community</span>
+            </div>
+            <h2 class="detail-section-title">Verified reviews &amp; owner ratings</h2>
           </div>
           <button type="button" id="btn-open-review-modal" class="btn-auth-white" style="width: auto; padding: 10px 20px; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <i class="ph ph-pencil-simple" style="font-size: 14px;"></i>

@@ -23,6 +23,32 @@
   let images = [];
   let active = 0;
 
+  function renderAngleBar() {
+    const bar = $('editorial-angle-bar');
+    if (!bar) return;
+    if (images.length <= 1) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    const angleConfigs = [
+      { label: 'Front 3/4', icon: 'ph-cube' },
+      { label: 'Side Profile', icon: 'ph-car' },
+      { label: 'Cabin Interior', icon: 'ph-armchair' },
+      { label: 'Engine Bay', icon: 'ph-engine' },
+      { label: 'Rear 3/4', icon: 'ph-camera' },
+      { label: 'Details', icon: 'ph-magnifying-glass' }
+    ];
+    bar.innerHTML = images.map((url, idx) => {
+      const config = angleConfigs[idx] || { label: 'Angle ' + (idx + 1), icon: 'ph-image' };
+      const isActive = idx === active;
+      return '<button type="button" class="angle-selector-chip' + (isActive ? ' is-active' : '') + '" data-angle="' + idx + '" aria-label="' + esc(config.label) + '">' +
+        '<i class="ph ' + config.icon + '" aria-hidden="true"></i> ' +
+        '<span>' + esc(config.label) + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
   function paint() {
     const hero = $('cd-hero');
     if (!hero) return;
@@ -51,21 +77,38 @@
     }
 
     const counter = $('cd-counter');
-    if (counter) counter.textContent = String(active + 1).padStart(2, '0') + ' / ' +
-      String(Math.max(1, images.length)).padStart(2, '0');
+    if (counter) {
+      if (images.length <= 1) {
+        counter.style.display = 'none';
+      } else {
+        counter.style.display = 'block';
+        counter.textContent = String(active + 1).padStart(2, '0') + ' / ' +
+          String(Math.max(1, images.length)).padStart(2, '0');
+      }
+    }
 
-    const angleBtns = document.querySelectorAll('.angle-selector-chip');
-    angleBtns.forEach(function (btn, idx) {
-      btn.classList.toggle('is-active', idx === active);
-    });
+    const prev = document.querySelector('.detail-arrow--prev');
+    const next = document.querySelector('.detail-arrow--next');
+    if (prev && next) {
+      const showArrows = images.length > 1;
+      prev.style.display = showArrows ? 'flex' : 'none';
+      next.style.display = showArrows ? 'flex' : 'none';
+    }
+
+    renderAngleBar();
 
     const thumbs = $('cd-thumbs');
     if (thumbs) {
-      thumbs.innerHTML = images.slice(0, 5).map((url, index) =>
-        '<div data-shot="' + index + '" style="height: 68px; border-radius: 10px; overflow: hidden; cursor: pointer;' +
-        ' border: ' + (index === active ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)') + ';' +
-        ' opacity: ' + (index === active ? '1' : '0.6') + ';">' +
-        '<img src="' + esc(url) + '" alt="" style="width: 100%; height: 100%; object-fit: cover;"></div>').join('');
+      if (images.length <= 1) {
+        thumbs.style.display = 'none';
+      } else {
+        thumbs.style.display = 'grid';
+        thumbs.innerHTML = images.slice(0, 5).map((url, index) =>
+          '<div data-shot="' + index + '" style="height: 68px; border-radius: 10px; overflow: hidden; cursor: pointer;' +
+          ' border: ' + (index === active ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)') + ';' +
+          ' opacity: ' + (index === active ? '1' : '0.6') + ';">' +
+          '<img src="' + esc(url) + '" alt="" style="width: 100%; height: 100%; object-fit: cover;"></div>').join('');
+      }
     }
   }
 
@@ -548,8 +591,8 @@
     const angleBtn = event.target.closest('.angle-selector-chip');
     if (angleBtn) {
       const angle = Number(angleBtn.getAttribute('data-angle')) || 0;
-      if (images.length) {
-        active = angle % images.length;
+      if (images.length && angle >= 0 && angle < images.length) {
+        active = angle;
         paint();
       }
     }
