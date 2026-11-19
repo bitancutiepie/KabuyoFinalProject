@@ -218,20 +218,89 @@
   transform: scale(1.05);
 }
 
+.compare-empty-col {
+  padding: 36px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #8c949d;
+  min-height: 220px;
+}
+
+.compare-empty-icon {
+  font-size: 32px;
+  color: #b6bdc4;
+  margin-bottom: 12px;
+}
+
+.compare-empty-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+}
+
+.compare-empty-sub {
+  font-size: 11.5px;
+  color: #8c949d;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.compare-val-empty {
+  color: rgba(255, 255, 255, 0.25);
+  font-weight: 400;
+}
+
 .compare-btn-reserve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
   border-radius: 999px;
   border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #0b0c0e;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
   box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s ease, background 0.25s ease;
+  transition: translate 0.25s var(--lg-ease), scale 0.15s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s var(--lg-ease), background 0.25s ease;
   translate: 0px 0px;
   scale: 1;
 }
 
+.compare-btn-reserve::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transition: left 0.65s var(--lg-ease);
+  pointer-events: none;
+}
+
 .compare-btn-reserve:hover {
-  translate: 0px -1px;
-  transform: translateY(-1px);
+  translate: 0px -2px;
+  transform: translateY(-2px);
   background: #f0f2f5;
-  box-shadow: 0 6px 20px -4px rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 28px -6px rgba(255, 255, 255, 0.6);
+}
+
+.compare-btn-reserve:hover::after {
+  left: 135%;
 }
 
 .compare-btn-reserve:active {
