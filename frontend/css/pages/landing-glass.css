@@ -1180,67 +1180,17 @@
   overflow: hidden;
 }
 
-/* Subtle dark vignette overlay so tags and location stay 100% legible */
+/* Subtle bottom scrim so location and color caption stay 100% legible without dimming the vehicle */
 .spotlight-media-wrap::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, 
-    rgba(11, 12, 14, 0.65) 0%, 
-    rgba(11, 12, 14, 0.15) 28%, 
-    transparent 45%, 
-    rgba(11, 12, 14, 0.3) 70%, 
+    transparent 65%, 
+    rgba(11, 12, 14, 0.35) 82%, 
     rgba(11, 12, 14, 0.85) 100%);
   pointer-events: none;
   z-index: 2;
-}
-
-.spotlight-top-tags {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  z-index: 3;
-  position: relative;
-}
-
-.spotlight-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #ffffff;
-  background: rgba(11, 12, 14, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-}
-
-.spotlight-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 8px #ffffff;
-}
-
-.spotlight-assurance-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background: rgba(11, 12, 14, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 4px 10px;
-  border-radius: 999px;
-  backdrop-filter: blur(8px);
 }
 
 .spotlight-figure {
@@ -1297,25 +1247,64 @@
 .spotlight-brand-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8c949d;
 }
 
 .spotlight-make-pill {
-  font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  color: #ffffff;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #b6bdc4;
 }
 
 .spotlight-year-pill {
-  font-size: 11px;
   font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  color: #b6bdc4;
+}
+
+.spotlight-sep {
+  color: rgba(255, 255, 255, 0.2);
+  user-select: none;
+}
+
+.spotlight-assurance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  color: #b6bdc4;
+}
+
+.spotlight-assurance-pill i {
+  font-size: 13px;
   color: #ffffff;
+}
+
+.spotlight-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.spotlight-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  display: inline-block;
+}
+
+.spotlight-status-pill.is-reserved .spotlight-status-dot {
+  background: #a2aab2;
+  box-shadow: none;
 }
 
 .spotlight-title {
@@ -1569,27 +1558,6 @@
   transform: scale(1.06);
 }
 
-.thumb-active-pill {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 2;
-  display: none;
-  align-items: center;
-  gap: 4px;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #ffffff;
-  color: #0b0c0e;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-}
-
-.showroom-thumb-card.is-active .thumb-active-pill {
-  display: inline-flex;
-}
 
 .thumb-meta {
   display: flex;
