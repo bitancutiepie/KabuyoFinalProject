@@ -1539,7 +1539,7 @@
   transform: scale(1.1);
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Responsive Hardening ---------- */
 @media (max-width: 1024px) {
   .adm { grid-template-columns: 200px 1fr; }
   .split { grid-template-columns: 1fr; }
@@ -1565,26 +1565,151 @@
     transform: translateX(0);
     box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 0 100vmax rgba(0, 0, 0, 0.65);
   }
-  .adm-top { padding: 12px 16px; }
-  .adm-views { padding: 20px 16px 40px; }
-  .kpi-row { grid-template-columns: 1fr 1fr; }
-  .chart-grid { grid-template-columns: 1fr; }
+  .adm-top { padding: 12px 18px; }
+  .adm-views { padding: 20px 18px 40px; }
+  .kpi-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .chart-grid { grid-template-columns: 1fr; gap: 16px; }
+  .cal-day { min-height: 60px; padding: 4px; }
 }
 
 @media (max-width: 600px) {
-  .kpi-row { grid-template-columns: 1fr; }
-  .filter-bar { flex-direction: column; align-items: stretch; }
-  .f-search { min-width: 0; }
-  .view-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .view-actions { width: 100%; flex-direction: column; }
+  .adm-top {
+    padding: 10px 14px;
+  }
+  .adm-back span {
+    display: none;
+  }
+  .adm-back {
+    padding: 0 12px;
+    min-height: 38px;
+    height: 38px;
+  }
+  .adm-account #admin-who {
+    display: none;
+  }
+  .adm-views {
+    padding: 16px 14px 40px;
+  }
+  .kpi-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .kpi {
+    padding: 16px 18px 14px;
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 10px;
+  }
+  .f-search { min-width: 0; width: 100%; }
+  .f-select { width: 100%; justify-content: space-between; }
+  .f-select select { flex: 1; text-align: right; }
+  .view-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .view-actions {
+    width: 100%;
+    flex-direction: column;
+  }
   .view-actions .btn-solid,
-  .view-actions .btn-soft { width: 100%; justify-content: center; }
+  .view-actions .btn-soft {
+    width: 100%;
+    justify-content: center;
+  }
+  .todo-item {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+  .todo-item .todo-text {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .todo-action-badge {
+    margin-left: auto;
+    order: 2;
+  }
+  .table-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    text-align: center;
+  }
+  .table-foot .per-page {
+    justify-content: center;
+  }
+  .table-foot .pager {
+    justify-content: center;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .toolbar-tabs {
+    width: 100%;
+    display: flex;
+  }
+  .toolbar-tabs a {
+    flex: 1;
+    justify-content: center;
+  }
+  .toolbar-chips {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    display: flex;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .month-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .month-bar strong {
+    min-width: auto;
+    font-size: 14px;
+  }
+  .calendar {
+    padding: 10px;
+  }
+  .calendar-grid {
+    gap: 2px;
+  }
+  .cal-day {
+    min-height: 48px;
+    padding: 3px;
+    font-size: 10px;
+  }
+  .cal-col-label {
+    font-size: 8px;
+    padding: 0 0 2px 2px;
+  }
+  .adm-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 24px);
+  }
+  .dialog-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .chart-card {
+    padding: 16px 14px;
+  }
+  .canvas-wrap {
+    height: 220px;
+  }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .adm-top { padding: 8px 10px; }
-  .adm-views { padding: 14px 8px 32px; }
+  .adm-views { padding: 12px 8px 30px; }
   .adm-demo-badge { display: none; }
+  .kpi .value { font-size: 26px; }
 }
 
 /* ---------- Glass scrollbars ---------- */
