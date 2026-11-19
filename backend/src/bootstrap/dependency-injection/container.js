@@ -13,6 +13,9 @@
  */
 const { config } = require('../../shared/infrastructure/config/env.js');
 const { createHoldPolicy } = require('../../modules/reservations/domain/policy.js');
+const { createMysqlReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
+const realModel = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
+const { createReserveCar } = require('../../modules/reservations/application/use-cases/reserve-car.js');
 
 const holdPolicy = createHoldPolicy({
   reservationHours: config.business.reservationHours,
@@ -20,20 +23,7 @@ const holdPolicy = createHoldPolicy({
   commissionRate: config.business.commissionRate,
 });
 
-// Adapter selection: set DB_DRIVER=postgres to use the Postgres adapter.
-// Default is MySQL (the production deploy path).
-let reservationRepository;
-if (process.env.DB_DRIVER === 'postgres') {
-  const { createPgPool } = require('../../shared/infrastructure/persistence/postgres/pool.js');
-  const { createPostgresReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
-  reservationRepository = createPostgresReservationRepository(createPgPool());
-} else {
-  const { createMysqlReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
-  const realModel = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
-  reservationRepository = createMysqlReservationRepository(realModel);
-}
-
-const { createReserveCar } = require('../../modules/reservations/application/use-cases/reserve-car.js');
+const reservationRepository = createMysqlReservationRepository(realModel);
 const reserveCar = createReserveCar({ repository: reservationRepository });
 
 module.exports = { holdPolicy, reservationRepository, reserveCar };

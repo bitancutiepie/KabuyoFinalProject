@@ -10,7 +10,7 @@
 
   const alertBox = document.getElementById('signup-alert');
   const button = form.querySelector('button[type="submit"]');
-  const next = new URLSearchParams(location.search).get('next') || 'index-signed-in.html';
+  const next = new URLSearchParams(location.search).get('next') || 'index.html';
 
   function showAlert(message) {
     if (!alertBox) return;

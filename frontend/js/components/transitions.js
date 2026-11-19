@@ -93,7 +93,7 @@
   }
 
   function isIntroPage(url) {
-    return /\/(index|index-signed-in)\.html(\?|#|$)/i.test(url);
+    return /\/index\.html(\?|#|$)/i.test(url);
   }
 
   function rememberIntroSkip(nextUrl) {
