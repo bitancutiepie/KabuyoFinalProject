@@ -28,7 +28,8 @@
   function renderSpotlight(car) {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
     const variant = car.variant ? esc(car.variant) : '';
-    const image = car.primaryImage || 'assets/cars/car-innova.png';
+    const rawImage = car.primaryImage || 'assets/cars/car-innova.png';
+    const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
     const status = car.status || 'available';
     const statusWord = car.statusLabel || (status.charAt(0).toUpperCase() + status.slice(1));
     const assurance = car.assuranceLabel || '160-Point Certified';
@@ -108,7 +109,8 @@
 
   function renderThumb(car, index) {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
-    const image = car.primaryImage || 'assets/cars/car-innova.png';
+    const rawImage = car.primaryImage || 'assets/cars/car-innova.png';
+    const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
     const isActive = index === activeIndex;
 
     return '<article class="showroom-thumb-card glass-spotlight-target' + (isActive ? ' is-active' : '') + '" data-index="' + index + '" tabindex="0" role="button" aria-pressed="' + isActive + '" aria-label="Showcase ' + esc(title) + '">' +
