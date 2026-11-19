@@ -1426,13 +1426,13 @@ img[src$=".svg"] {
 }
 
 .testimonial-card.card-1::before {
-  background-image: url('../../assets/testimonial-1.png');
+  background-image: url('../../assets/testimonials/testimonial-1.png');
 }
 .testimonial-card.card-2::before {
-  background-image: url('../../assets/testimonial-2.png');
+  background-image: url('../../assets/testimonials/testimonial-2.png');
 }
 .testimonial-card.card-3::before {
-  background-image: url('../../assets/testimonial-3.png');
+  background-image: url('../../assets/testimonials/testimonial-3.png');
 }
 
 .testimonial-content {
@@ -2374,7 +2374,7 @@ img[src$=".svg"] {
 }
 
 .auth-ambient-side {
-  background: linear-gradient(135deg, rgba(14, 14, 18, 0.95), rgba(8, 8, 10, 0.98)), url('../../assets/black_car_cinematic.jpg');
+  background: linear-gradient(135deg, rgba(14, 14, 18, 0.95), rgba(8, 8, 10, 0.98)), url('../../assets/media/black_car_cinematic.jpg');
   background-size: cover;
   background-position: center;
   padding: 80px;
@@ -2553,7 +2553,7 @@ img[src$=".svg"] {
 
 .auth-card-vignette {
   position: relative;
-  background: #090a0d url('../../assets/auth-car-vignette.png') center center/cover no-repeat;
+  background: #090a0d url('../../assets/media/auth-car-vignette.png') center center/cover no-repeat;
   padding: 56px 48px;
   display: flex;
   flex-direction: column;

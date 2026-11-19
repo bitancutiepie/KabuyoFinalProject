@@ -244,7 +244,7 @@
     }
   }
 
-  const thumbFor = (carId) => state.images[carId] || '../assets/car-innova.png';
+  const thumbFor = (carId) => state.images[carId] || '../assets/cars/car-innova.png';
 
   /* ── inventory ───────────────────────────────────────────────────────── */
 

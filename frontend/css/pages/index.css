@@ -26,7 +26,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url('../../assets/bg-center.png');
+  background-image: url('../../assets/media/bg-center.png');
   background-position: center top;
   background-size: cover;
   background-repeat: no-repeat;
@@ -721,15 +721,15 @@
    ========================================================================== */
 
 .testimonial-card.card-1::before {
-  background-image: url("../../assets/testimonial-1.png");
+  background-image: url("../../assets/testimonials/testimonial-1.png");
 }
 
 .testimonial-card.card-2::before {
-  background-image: url("../../assets/testimonial-2.png");
+  background-image: url("../../assets/testimonials/testimonial-2.png");
 }
 
 .testimonial-card.card-3::before {
-  background-image: url("../../assets/testimonial-3.png");
+  background-image: url("../../assets/testimonials/testimonial-3.png");
 }
 
 .testimonial-card.card-1::before,
