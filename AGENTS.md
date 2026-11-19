@@ -32,7 +32,7 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 - Database is MySQL 8 / TiDB. `database/schema/schema.sql` has 11 tables + 5 analytics views; `database/seeds/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
 - Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/base/styles.css`, then its own `css/pages/<page>.css` — see the full stylesheet order under Frontend Design System. Page scripts load `js/core/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
 - Page context comes from query strings (`?carId=`, `?ref=`). Reservations are server-owned, not kept in `localStorage` (only the sell form caches a draft there).
-- `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `DESIGN.md` is the visual contract (glass tokens, recipes, fallbacks). `BACKEND_PROGRESS.md` tracks progress/gaps but can lag the working tree. `README.md` covers install, run, scripts and structure.
+- `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `DESIGN.md` is the visual contract (glass tokens, recipes, fallbacks). `README.md` covers install, run, scripts and structure.
 
 ## Frontend Design System (Glassmorphism 2.0)
 
