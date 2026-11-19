@@ -2,11 +2,11 @@
 /**
  * OWNER ONLY.  npm run db:reset
  *
- * Drops the database, recreates it, applies db/schema.sql, then db/seed.sql.
+ * Drops the database, recreates it, applies database/schema/schema.sql, then database/seeds/seed.sql.
  * This destroys every row in the shared database — teammates must never run
  * it. They get `npm run db:seed`, which is guarded and non-destructive.
  */
-const { config } = require('../src/shared/infrastructure/config/env.js');
+const { config } = require('../backend/src/shared/infrastructure/config/env.js');
 const { mysql, connectionOptions, runSqlFile } = require('./_shared');
 
 const DB = config.db.name;
@@ -28,9 +28,9 @@ const DB = config.db.name;
   await admin.end();
 
   const conn = await mysql.createConnection(connectionOptions({ database: DB }));
-  const tables = await runSqlFile(conn, 'db/schema.sql');
+  const tables = await runSqlFile(conn, 'database/schema/schema.sql');
   console.log(`→ schema applied (${tables} statements)`);
-  const seeded = await runSqlFile(conn, 'db/seed.sql');
+  const seeded = await runSqlFile(conn, 'database/seeds/seed.sql');
   console.log(`→ seed applied (${seeded} statements)`);
 
   const [[cars]] = await conn.query('SELECT COUNT(*) AS n FROM cars');

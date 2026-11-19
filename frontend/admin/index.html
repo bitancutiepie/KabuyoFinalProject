@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview | KaBuyo Admin</title>
+  <meta name="description" content="KaBuyo admin: cars for sale, reservations, test drives and seller requests.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base/styles.css">
+  <link rel="stylesheet" href="../css/pages/admin.css">
+  <link rel="stylesheet" href="../css/base/motion.css">
+  <link rel="stylesheet" href="../css/base/glass-core.css">
+  <link rel="stylesheet" href="../css/base/page-transitions.css">
+  <link rel="stylesheet" href="../css/pages/admin-glass.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+</head>
+
+<body class="admin-body">
+
+  <!-- Ambient light field -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+  </div>
+
+  <div class="adm">
+
+    <!-- Left rail -->
+    <aside class="adm-side" id="adm-side">
+      <a class="adm-brand" href="../index.html">
+        <img src="../assets/logo.png" alt="KaBuyo Logo">
+        <span>KaBuyo</span>
+      </a>
+
+      <p class="adm-side-label">Main</p>
+
+      <nav class="adm-nav" id="adm-nav" aria-label="Admin sections">
+        <a class="adm-nav-item" href="#overview" data-view="overview">
+          <i class="ph ph-squares-four ph-light"></i>Overview
+        </a>
+        <a class="adm-nav-item" href="#inventory" data-view="inventory">
+          <i class="ph ph-car ph-light"></i>Inventory
+        </a>
+        <a class="adm-nav-item" href="#reservations" data-view="reservations">
+          <i class="ph ph-calendar-check ph-light"></i>Reservations
+          <span class="adm-count" id="count-reservations">0</span>
+        </a>
+        <a class="adm-nav-item" href="#testdrives" data-view="testdrives">
+          <i class="ph ph-calendar ph-light"></i>Test drives
+          <span class="adm-count" id="count-testdrives">0</span>
+        </a>
+        <a class="adm-nav-item" href="#sellers" data-view="sellers">
+          <i class="ph ph-tag ph-light"></i>Seller requests
+          <span class="adm-count" id="count-sellers">0</span>
+        </a>
+      </nav>
+
+      <p class="adm-side-label">Mailbox</p>
+
+      <nav class="adm-nav" aria-label="Mailbox">
+        <a class="adm-nav-item" href="#messages" data-view="messages">
+          <i class="ph ph-chat-circle ph-light"></i>Messages
+          <span class="adm-count" id="count-messages">0</span>
+        </a>
+        <a class="adm-nav-item" href="#reviews" data-view="reviews">
+          <i class="ph ph-star ph-light"></i>Reviews
+          <span class="adm-count" id="count-reviews">0</span>
+        </a>
+      </nav>
+
+      <div class="adm-sidebar-account">
+        <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+        <div>
+          <div class="adm-account-name" id="admin-who-side">Admin</div>
+          <div class="adm-account-role">Administrator</div>
+        </div>
+      </div>
+
+      <button type="button" class="adm-signout" id="admin-signout">
+        <i class="ph ph-sign-out ph-light"></i>Sign out
+      </button>
+    </aside>
+
+    <!-- Right side -->
+    <div class="adm-main">
+
+      <header class="adm-top">
+        <a class="adm-back" href="../index.html">
+          <i class="ph ph-arrow-left ph-light"></i>Back to the website
+        </a>
+        <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
+        <span class="adm-account">
+          <span id="admin-who">Admin</span>
+          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+        </span>
+      </header>
+
+      <div class="adm-loading" id="admin-loading">Loading&hellip;</div>
+
+      <main class="adm-views" id="admin-content" hidden>
+
+        <!-- Overview -->
+        <section class="adm-view" data-view-panel="overview" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Overview</h1>
+              <p>What needs you today, and how the lot is doing.</p>
+            </div>
+            <div class="view-actions">
+              <button type="button" class="btn-soft" id="overview-export">
+                <i class="ph ph-download-simple ph-light"></i>Download car list
+              </button>
+            </div>
+          </header>
+
+          <section class="kpi-row" id="ov-kpis" aria-label="Key numbers"></section>
+
+          <section class="todo-card">
+            <header>
+              <h2>Waiting on you</h2>
+              <span>Click a line to open it</span>
+            </header>
+            <div class="todo-list" id="ov-todo"></div>
+          </section>
+
+          <section class="chart-grid">
+            <article class="chart-card">
+              <header><h2>Sales by month</h2><span>Money from finished deals</span></header>
+              <div class="canvas-wrap"><canvas id="ov-sales" aria-label="Sales by month"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <header><h2>Where people drop off</h2><span>From listing to sale</span></header>
+              <div class="canvas-wrap"><canvas id="ov-funnel" aria-label="From listing to sale"></canvas></div>
+            </article>
+          </section>
+        </section>
+
+        <!-- Inventory -->
+        <section class="adm-view" data-view-panel="inventory" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Inventory</h1>
+              <p>Every car on the lot. Search it, change a price, add a new one.</p>
+            </div>
+            <div class="view-actions">
+              <button type="button" class="btn-soft" id="inv-export">
+                <i class="ph ph-download-simple ph-light"></i>Download list
+              </button>
+              <button type="button" class="btn-solid" id="inv-add">
+                <i class="ph ph-plus ph-light"></i>Add a car
+              </button>
+            </div>
+          </header>
+
+          <section class="kpi-row" id="inv-kpis" aria-label="Inventory numbers"></section>
+
+          <div class="filter-bar">
+            <label class="f-search">
+              <i class="ph ph-magnifying-glass ph-light"></i>
+              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number" autocomplete="off">
+            </label>
+            <label class="f-select">
+              <span>Show</span>
+              <select id="inv-status">
+                <option value="">All cars</option>
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="sold">Sold</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </label>
+            <button type="button" class="btn-ghost" id="inv-reset">
+              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
+            </button>
+          </div>
+
+          <div class="query-strip">
+            <span id="inv-query">Showing all cars</span>
+            <span id="inv-count"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Car</th>
+                  <th>Stock #</th>
+                  <th>Year</th>
+                  <th>Price</th>
+                  <th>Gearbox</th>
+                  <th>Mileage</th>
+                  <th>Status</th>
+                  <th>Added</th>
+                  <th class="ta-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inv-body"></tbody>
+            </table>
+          </div>
+
+          <footer class="table-foot">
+            <label class="per-page">Rows per page
+              <select id="inv-perpage">
+                <option value="8">8</option>
+                <option value="16">16</option>
+                <option value="32">32</option>
+              </select>
+            </label>
+            <span id="inv-range" class="foot-range"></span>
+            <nav class="pager" id="inv-pager" aria-label="Inventory pages"></nav>
+          </footer>
+        </section>
+
+        <!-- Reservations -->
+        <section class="adm-view" data-view-panel="reservations" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Reservations</h1>
+              <p>A car is held for 48 hours once the deposit is in. Finish the sale or release the car.</p>
+            </div>
+          </header>
+
+          <section class="kpi-row" id="res-kpis" aria-label="Reservation numbers"></section>
+
+          <div class="filter-bar">
+            <label class="f-search">
+              <i class="ph ph-magnifying-glass ph-light"></i>
+              <input type="search" id="res-search" placeholder="Search a name, car or reference" autocomplete="off">
+            </label>
+            <label class="f-select">
+              <span>Show</span>
+              <select id="res-status">
+                <option value="">All reservations</option>
+                <option value="active">Holding now</option>
+                <option value="completed">Finished</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="expired">Expired</option>
+              </select>
+            </label>
+            <button type="button" class="btn-ghost" id="res-reset">
+              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
+            </button>
+          </div>
+
+          <div class="split">
+            <div class="split-main">
+              <div class="table-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Customer</th>
+                      <th>Car</th>
+                      <th>Booked</th>
+                      <th>Status</th>
+                      <th class="ta-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="res-body"></tbody>
+                </table>
+              </div>
+              <footer class="table-foot">
+                <span id="res-range" class="foot-range"></span>
+                <nav class="pager" id="res-pager" aria-label="Reservation pages"></nav>
+              </footer>
+            </div>
+
+            <aside class="dossier" id="res-dossier" hidden>
+              <header class="dossier-head">
+                <h2>Booking details</h2>
+                <span class="pill" id="res-dossier-status">&mdash;</span>
+              </header>
+              <div id="res-dossier-body"></div>
+              <div class="dossier-actions">
+                <button type="button" class="btn-solid" id="res-approve">Finish the sale</button>
+                <button type="button" class="btn-ghost is-danger" id="res-cancel">Release the car</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Test drives -->
+        <section class="adm-view" data-view-panel="testdrives" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Test drives</h1>
+              <p>People who asked to drive a car. Confirm the slot, mark it done, or cancel.</p>
+            </div>
+          </header>
+
+          <section class="kpi-row" id="td-kpis" aria-label="Test drive numbers"></section>
+
+          <div class="toolbar">
+            <div class="toolbar-tabs" id="td-tabs">
+              <a class="is-active" href="#testdrives" data-td-view="calendar">
+                <i class="ph ph-calendar ph-light"></i>Calendar
+              </a>
+              <a href="#testdrives" data-td-view="list">
+                <i class="ph ph-list ph-light"></i>List
+              </a>
+            </div>
+            <div class="toolbar-chips" id="td-chips">
+              <button type="button" class="chip is-active" data-td-filter="">All</button>
+              <button type="button" class="chip" data-td-filter="requested">Waiting</button>
+              <button type="button" class="chip" data-td-filter="confirmed">Confirmed</button>
+              <button type="button" class="chip" data-td-filter="completed">Done</button>
+              <button type="button" class="chip" data-td-filter="cancelled">Cancelled</button>
+            </div>
+          </div>
+
+          <div class="month-bar">
+            <button type="button" class="icon-btn" id="td-prev" aria-label="Previous month">
+              <i class="ph ph-caret-left ph-light"></i>
+            </button>
+            <strong id="td-month">Month</strong>
+            <button type="button" class="icon-btn" id="td-next" aria-label="Next month">
+              <i class="ph ph-caret-right ph-light"></i>
+            </button>
+            <button type="button" class="btn-ghost btn-today" id="td-today">This month</button>
+          </div>
+
+          <div class="split">
+            <div class="split-main">
+              <div class="calendar" id="td-calendar">
+                <div class="calendar-head">
+                  <span>Month at a glance</span>
+                  <span class="legend">
+                    <i class="dot is-confirmed"></i>Confirmed
+                    <i class="dot is-requested"></i>Waiting
+                    <i class="dot is-completed"></i>Done
+                  </span>
+                </div>
+                <div class="calendar-grid" id="td-grid"></div>
+              </div>
+
+              <h3 class="appt-title" id="td-appt-title">Appointments</h3>
+              <div class="appt-list" id="td-list"></div>
+            </div>
+
+            <aside class="dossier" id="td-dossier" hidden>
+              <header class="dossier-head">
+                <h2>Appointment</h2>
+                <span class="pill" id="td-dossier-status">&mdash;</span>
+              </header>
+              <div id="td-dossier-body"></div>
+              <div class="dossier-actions">
+                <button type="button" class="btn-solid" id="td-confirm">Confirm</button>
+                <button type="button" class="btn-ghost" id="td-complete">Mark as done</button>
+                <button type="button" class="btn-ghost is-danger" id="td-cancel">Cancel</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Seller requests -->
+        <section class="adm-view" data-view-panel="sellers" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Seller requests</h1>
+              <p>People who want to sell us a car, and what we would earn on it.</p>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Car offered</th>
+                  <th>Asking price</th>
+                  <th>Our cut</th>
+                  <th>Seller</th>
+                  <th>Status</th>
+                  <th class="ta-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sell-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Messages -->
+        <section class="adm-view" data-view-panel="messages" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Messages</h1>
+              <p>Questions sent from the website.</p>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>From</th>
+                  <th>Car</th>
+                  <th>About</th>
+                  <th>Received</th>
+                  <th>Status</th>
+                  <th class="ta-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inq-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Reviews -->
+        <section class="adm-view" data-view-panel="reviews" hidden>
+          <header class="view-head">
+            <div class="view-head-text">
+              <h1>Reviews</h1>
+              <p>Nothing shows on the website until you approve it here.</p>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Car</th>
+                  <th>Stars</th>
+                  <th>Written</th>
+                  <th>Status</th>
+                  <th class="ta-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rev-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Add / edit car -->
+  <dialog class="adm-dialog" id="car-dialog">
+    <form id="car-form" method="dialog">
+      <header>
+        <h2 id="car-dialog-title">Add a car</h2>
+        <button type="button" class="icon-btn" id="car-dialog-close" aria-label="Close">
+          <i class="ph ph-x ph-light"></i>
+        </button>
+      </header>
+
+      <div class="dialog-grid">
+        <label>Stock number<input name="stockNo" required maxlength="24"></label>
+        <label>Brand<input name="brand" required maxlength="40"></label>
+        <label>Model<input name="model" required maxlength="60"></label>
+        <label>Variant<input name="variant" maxlength="60"></label>
+        <label>Year<input name="year" type="number" min="1980" max="2030" required></label>
+        <label>Price (₱)<input name="price" type="number" min="1" step="1000" required></label>
+        <label>Mileage (km)<input name="mileageKm" type="number" min="0" step="1" value="0"></label>
+        <label>Body type
+          <select name="bodyType" required>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Pickup">Pickup</option>
+            <option value="MPV">MPV</option>
+            <option value="Van">Van</option>
+          </select>
+        </label>
+        <label>Gearbox
+          <select name="transmission">
+            <option value="automatic">Automatic</option>
+            <option value="manual">Manual</option>
+          </select>
+        </label>
+        <label>Fuel
+          <select name="fuel">
+            <option value="gasoline">Gasoline</option>
+            <option value="diesel">Diesel</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="electric">Electric</option>
+            <option value="lpg">LPG</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="available">Available</option>
+            <option value="reserved">Reserved</option>
+            <option value="sold">Sold</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="dialog-error" id="car-error" role="alert"></p>
+
+      <footer>
+        <button type="button" class="btn-ghost" id="car-cancel">Cancel</button>
+        <button type="submit" class="btn-solid" id="car-submit">Save car</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/core/api.js"></script>
+  <script src="../js/components/glass-interactions.js"></script>
+  <script src="../js/pages/admin.js"></script>
+
+</body>
+
+</html>

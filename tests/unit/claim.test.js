@@ -4,8 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { isHoldExpired, canClaim } = require('../../src/modules/reservations/domain/claim.js');
-const { createHoldPolicy } = require('../../src/modules/reservations/domain/policy.js');
+const { isHoldExpired, canClaim } = require('../../backend/src/modules/reservations/domain/claim.js');
+const { createHoldPolicy } = require('../../backend/src/modules/reservations/domain/policy.js');
 
 const NOW = new Date('2026-11-16T10:00:00.000Z');
 const hoursLater = (n) => new Date(NOW.getTime() + n * 60 * 60 * 1000);

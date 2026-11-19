@@ -9,10 +9,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { PORT_METHODS } = require('../../src/modules/reservations/application/ports/reservation-repository.js');
-const { createMemoryReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
-const { createMysqlReservationRepository } = require('../../src/modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
-const { AppError } = require('../../src/shared/infrastructure/http/errors.js');
+const { PORT_METHODS } = require('../../backend/src/modules/reservations/application/ports/reservation-repository.js');
+const { createMemoryReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
+const { createMysqlReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
+const { AppError } = require('../../backend/src/shared/infrastructure/http/errors.js');
 
 const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };
 

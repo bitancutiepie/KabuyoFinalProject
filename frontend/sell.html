@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Your Car With Confidence | KaBuyo Consignment</title>
+  <meta name="description"
+    content="Submit your vehicle details to CJM Auto Garage. We will review your request and guide you through the next steps.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/pages/sell.css">
+  <link rel="stylesheet" href="css/base/motion.css">
+  <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/pages/sell-glass.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+</head>
+
+<body style="background-color: #0b0c0e; background-image: url('assets/figma-radial-bg.png'); background-size: cover; background-attachment: fixed; background-position: center top;">
+
+  <div class="main-site-content site-revealed">
+
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="index.html" class="brand-logo" id="header-logo">
+          <img src="assets/logo.png" alt="KaBuyo Logo">
+          <span class="brand-name">KaBuyo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="index.html">Home</a>
+          <a href="cars.html">Buy Cars</a>
+          <a href="sell.html" class="active">Sell Your Car</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+            <span class="glass-nav-toggle-bar"></span>
+            <span class="glass-nav-toggle-bar"></span>
+          </button>
+          <a href="index-signed-in.html" class="btn-sign-in" style="background: #ffffff; color: #0b0c0e; font-weight: 600; border-radius: 9999px; padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <span>My Account</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Hero: copy left, process rail right -->
+    <div class="sell-hero">
+      <div class="sell-hero-copy">
+        <p class="sell-hero-eyebrow"><span class="ph ph-car" aria-hidden="true"></span>KaBuyo consignment</p>
+
+        <h1 class="sell-hero-title">
+          Sell your car<br>With confidence
+        </h1>
+        <p class="sell-hero-sub">
+          Submit your vehicle details to CJM Auto Garage. We will review your request and guide you through the next steps.
+        </p>
+
+        <ul class="sell-hero-meta">
+          <li><span class="ph ph-clock" aria-hidden="true"></span>Reviewed within one business day</li>
+          <li><span class="ph ph-camera" aria-hidden="true"></span>Ten guided photos</li>
+          <li><span class="ph ph-chat-circle-dots" aria-hidden="true"></span>Guidance at every step</li>
+        </ul>
+      </div>
+
+      <div class="sell-process lg-glass">
+        <p class="sell-process-eyebrow">How it works</p>
+        <ol class="sell-steps">
+          <li class="sell-step-card">
+            <span class="sell-step-num">01</span>
+            <div>
+              <strong>Share Your Car</strong>
+              <p>Enter vehicle details and upload photos.</p>
+            </div>
+          </li>
+          <li class="sell-step-card">
+            <span class="sell-step-num">02</span>
+            <div>
+              <strong>Dealership Review</strong>
+              <p>Our team checks your submission.</p>
+            </div>
+          </li>
+          <li class="sell-step-card">
+            <span class="sell-step-num">03</span>
+            <div>
+              <strong>Discuss Next Steps</strong>
+              <p>Receive guidance about next consignment.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Seller Submission — single widget -->
+    <main class="page-wrapper main-content-layout sell-page" style="padding-top: 10px; padding-bottom: 80px;">
+
+      <div class="sell-intro">
+        <div class="sell-eyebrow">Seller submission</div>
+        <h2 class="sell-title">Tell us about your vehicle</h2>
+        <p class="sell-subtitle">Provide the following details so our team can assess and approve your listing.</p>
+      </div>
+
+      <div class="sell-shell">
+
+        <!-- Progress rail: reflects the card you are reading. -->
+        <aside class="sell-rail" aria-label="Application progress">
+          <div class="sell-rail-card lg-glass">
+            <p class="sell-rail-eyebrow">Application</p>
+            <ol class="sell-rail-steps">
+              <li><a href="#section-vehicle" data-step="section-vehicle"><span class="sell-rail-num">01</span><span class="sell-rail-label">Vehicle</span></a></li>
+              <li><a href="#section-photos" data-step="section-photos"><span class="sell-rail-num">02</span><span class="sell-rail-label">Photos</span></a></li>
+              <li><a href="#section-seller" data-step="section-seller"><span class="sell-rail-num">03</span><span class="sell-rail-label">Seller</span></a></li>
+              <li><a href="#section-review" data-step="section-review"><span class="sell-rail-num">04</span><span class="sell-rail-label">Review</span></a></li>
+            </ol>
+          </div>
+
+          <div class="sell-rail-card lg-glass sell-rail-card--need">
+            <p class="sell-rail-eyebrow">What you'll need</p>
+            <ul class="sell-rail-needs">
+              <li><span class="ph ph-car" aria-hidden="true"></span>Year, mileage and transmission</li>
+              <li><span class="ph ph-camera" aria-hidden="true"></span>Ten angle photos</li>
+              <li><span class="ph ph-phone" aria-hidden="true"></span>A number we can reach you on</li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="sell-shell-main">
+          <div class="sell-layout sell-layout--single">
+            <form id="sell-form" class="sell-widget" novalidate>
+
+          <!-- Success panel (hidden until submitted) -->
+          <section id="sell-success" class="sell-success" hidden>
+            <div class="sell-success-icon"><span class="ph ph-check-circle" aria-hidden="true"></span></div>
+            <h3>Submission received</h3>
+            <p id="success-message">Your vehicle dossier is on file. Our acquisition team reviews new consignments within one business day.</p>
+            <div class="sell-success-ref">Reference <strong id="success-ref">&mdash;</strong></div>
+            <p id="success-payout" class="sell-success-payout"></p>
+            <div class="sell-actions">
+              <button type="button" class="btn-auth-white" id="success-download">
+                <span class="ph ph-printer" aria-hidden="true"></span>
+                <span>Print / save as PDF</span>
+              </button>
+              <button type="button" class="btn-ghost" id="success-again">
+                <span class="ph ph-arrow-counter-clockwise" aria-hidden="true"></span>
+                <span>Start another submission</span>
+              </button>
+            </div>
+          </section>
+
+          <div id="sell-form-body">
+
+            <p id="sell-alert" class="sell-alert" role="alert"></p>
+
+            <!-- VEHICLE INFORMATION -->
+            <section class="sell-section" id="section-vehicle">
+              <header class="sell-section-head">
+                <span class="sell-step">Step 01 of 04</span><h3>Vehicle information</h3>
+                <p>Start with the basic details of the car you want to sell.</p>
+              </header>
+
+              <!-- Identity -->
+              <div class="sell-subblock">
+                <p class="sell-subblock-title"><span class="ph ph-identification-card" aria-hidden="true"></span>Identity</p>
+
+                <div class="sell-grid">
+                  <div class="field">
+                    <label class="form-label" for="car-brand">Car brand</label>
+                    <select id="car-brand" name="brand" class="auth-input-dark" required>
+                      <option value="">Select brand</option>
+                    </select>
+                    <input id="car-brand-other" name="brandOther" type="text" class="auth-input-dark field-other" placeholder="Type the car brand" hidden>
+                  </div>
+                  <div class="field">
+                    <label class="form-label" for="car-model">Car model</label>
+                    <select id="car-model" name="model" class="auth-input-dark" required disabled>
+                      <option value="">Select brand first</option>
+                    </select>
+                    <input id="car-model-other" name="modelOther" type="text" class="auth-input-dark field-other" placeholder="Type the car model" hidden>
+                  </div>
+                </div>
+
+                <div class="sell-grid">
+                  <div class="field">
+                    <label class="form-label" for="car-year">Model year</label>
+                    <input id="car-year" name="year" type="number" min="1950" max="2026" step="1" class="auth-input-dark" placeholder="e.g. 2021" required>
+                  </div>
+                  <div class="field">
+                    <label class="form-label" for="car-mileage">Mileage (km)</label>
+                    <input id="car-mileage" name="mileage" type="text" inputmode="numeric" class="auth-input-dark" placeholder="e.g. 35,000" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Powertrain -->
+              <div class="sell-subblock">
+                <p class="sell-subblock-title"><span class="ph ph-engine" aria-hidden="true"></span>Powertrain</p>
+
+                <div class="sell-grid">
+                  <div class="field">
+                    <label class="form-label" for="car-transmission">Transmission</label>
+                    <select id="car-transmission" name="transmission" class="auth-input-dark" required>
+                      <option value="">Select transmission</option>
+                      <option>Automatic</option>
+                      <option>Manual</option>
+                      <option>CVT</option>
+                      <option value="__other">Other (not listed)</option>
+                    </select>
+                    <input id="car-transmission-other" name="transmissionOther" type="text" class="auth-input-dark field-other" placeholder="Type the transmission" hidden>
+                  </div>
+                  <div class="field">
+                    <label class="form-label" for="car-fuel">Fuel type</label>
+                    <select id="car-fuel" name="fuel" class="auth-input-dark" required>
+                      <option value="">Select fuel type</option>
+                      <option>Gasoline</option>
+                      <option>Diesel</option>
+                      <option>Hybrid</option>
+                      <option>Plug-in Hybrid</option>
+                      <option>Electric (EV)</option>
+                      <option>Lpg</option>
+                      <option value="__other">Other (not listed)</option>
+                    </select>
+                    <input id="car-fuel-other" name="fuelOther" type="text" class="auth-input-dark field-other" placeholder="Type the fuel type" hidden>
+                  </div>
+                </div>
+              </div>
+
+              <!-- History & condition -->
+              <div class="sell-subblock">
+                <p class="sell-subblock-title"><span class="ph ph-wrench" aria-hidden="true"></span>History &amp; condition</p>
+
+                <div class="sell-grid">
+                  <div class="field">
+                    <label class="form-label" for="car-condition">Overall condition</label>
+                    <select id="car-condition" name="condition" class="auth-input-dark">
+                      <option value="">Select condition</option>
+                      <option>Excellent</option>
+                      <option>Good</option>
+                      <option>Fair</option>
+                      <option>Needs repair</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="form-label" for="car-accident">Accident history</label>
+                    <select id="car-accident" name="accident" class="auth-input-dark">
+                      <option value="">Select</option>
+                      <option>No</option>
+                      <option>Yes</option>
+                      <option>Unsure</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sell-grid">
+                  <div class="field">
+                    <label class="form-label" for="car-owners">Previous owners</label>
+                    <select id="car-owners" name="owners" class="auth-input-dark">
+                      <option value="">Select</option>
+                      <option>1</option>
+                      <option>2</option>
+                      <option>3</option>
+                      <option>4+</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="form-label" for="car-records">Maintenance records</label>
+                    <select id="car-records" name="records" class="auth-input-dark">
+                      <option value="">Select</option>
+                      <option>Yes</option>
+                      <option>No</option>
+                      <option>Partial</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="form-label" for="car-issues">Known issues (optional)</label>
+                  <textarea id="car-issues" name="issues" rows="3" class="auth-input-dark" placeholder="Mention any dents, scratches, warning lights, or repairs needed."></textarea>
+                </div>
+              </div>
+
+              <!-- Pricing: its own tile so the headline number reads first. -->
+              <div class="sell-subblock sell-subblock--price" id="section-pricing">
+                <p class="sell-subblock-title"><span class="ph ph-tag" aria-hidden="true"></span>Asking price</p>
+
+                <div class="field sell-price-field">
+                  <label class="form-label" for="sell-price">Desired selling price (&#8369;)</label>
+                  <div class="sell-price-input">
+                    <span class="sell-price-prefix" aria-hidden="true">&#8369;</span>
+                    <input id="sell-price" name="price" type="text" inputmode="numeric" class="auth-input-dark" placeholder="e.g. 850,000" required>
+                  </div>
+                </div>
+
+                <p class="sell-note">You can discuss the final selling price with the dealership after review.</p>
+              </div>
+            </section>
+
+            <!-- PHOTOS & CONDITION -->
+            <section class="sell-section" id="section-photos">
+              <header class="sell-section-head">
+                <span class="sell-step">Step 02 of 04</span><h3>Vehicle photos</h3>
+                <p>Good photos help us understand your car before inspection.</p>
+              </header>
+
+              <div class="photo-card">
+                <div class="photo-card-head">
+                  <h4><span class="ph ph-camera" aria-hidden="true"></span>Upload vehicle photos</h4>
+                  <p>Add clear photos of the front, rear, sides, interior, and dashboard.</p>
+                </div>
+
+                <div class="photo-progress">
+                  <span class="photo-progress-label"><span class="ph ph-list-checks" aria-hidden="true"></span>Required photos</span>
+                  <span class="photo-progress-count"><strong id="photo-count">0</strong> / <span id="photo-total">10</span> added</span>
+                </div>
+
+                <div id="angle-guide" class="angle-guide"></div>
+              </div>
+
+              <p class="photo-note">Suggested: 4&ndash;8 clear photos. Each angle is required before submitting.</p>
+            </section>
+
+            <!-- SELLER INFORMATION -->
+            <section class="sell-section" id="section-seller">
+              <header class="sell-section-head">
+                <span class="sell-step">Step 03 of 04</span><h3>Seller information</h3>
+                <p>Tell us how the dealership can contact you.</p>
+              </header>
+
+              <div class="sell-grid">
+                <div class="field">
+                  <label class="form-label" for="seller-name">Full name</label>
+                  <input id="seller-name" name="sellerName" type="text" class="auth-input-dark" placeholder="Enter your full name" required>
+                </div>
+                <div class="field">
+                  <label class="form-label" for="seller-contact">Contact number</label>
+                  <input id="seller-contact" name="sellerContact" type="tel" class="auth-input-dark" placeholder="e.g. 09XX XXX XXXX" required>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="form-label" for="seller-email">Email address (optional)</label>
+                <input id="seller-email" name="sellerEmail" type="email" class="auth-input-dark" placeholder="e.g. name@email.com">
+              </div>
+            </section>
+
+            <!-- REVIEW & SUBMIT -->
+            <section class="sell-section" id="section-review">
+              <header class="sell-section-head">
+                <span class="sell-step">Step 04 of 04</span><h3>Review &amp; consent</h3>
+                <p>Confirm your information before submitting the request.</p>
+              </header>
+
+              <div id="review-dossier" class="dossier"></div>
+
+              <label class="checkbox-label sell-consent">
+                <input type="checkbox" id="sell-consent" name="consent">
+                <span>I confirm that the submitted vehicle information is accurate, and I agree to the terms and conditions for selling my car.</span>
+              </label>
+
+              <div id="missing-list" class="missing-list" hidden></div>
+
+              <div class="sell-actions">
+                <button type="submit" id="sell-submit" class="btn-auth-white" disabled>
+                  <span class="ph ph-paper-plane-tilt" aria-hidden="true"></span>
+                  <span>Submit for Review</span>
+                </button>
+                <button type="button" id="save-draft" class="btn-ghost">
+                  <span class="ph ph-floppy-disk" aria-hidden="true"></span>
+                  <span>Save Draft</span>
+                </button>
+              </div>
+              <p id="draft-status" class="draft-status" role="status" aria-live="polite"></p>
+            </section>
+
+          </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="sell-footer">
+      <div class="sell-footer-inner">
+        <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+        <div>Consignment desk &middot; CJM Auto Garage</div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="js/core/api.js"></script>
+  <script src="js/components/main.js"></script>
+  <script src="js/components/glass-interactions.js"></script>
+  <script src="js/pages/sell.js"></script>
+  <script src="js/pages/sell-flow.js"></script>
+  <script src="js/components/transitions.js"></script>
+  <script src="js/components/motion.js"></script>
+</body>
+
+</html>

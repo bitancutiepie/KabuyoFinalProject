@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Test Drive Is Confirmed | KaBuyo Concierge</title>
+  <meta name="description"
+    content="Your unhurried 60-minute dynamic evaluation session has been secured at CJM Auto Garage Batangas Flagship Pavilion.">
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
+  <link rel="stylesheet" href="css/pages/booking-confirmation.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
+</head>
+
+<body class="booking-confirm-body">
+
+  <!-- Master Top Navigation (Figma 7849:9110) -->
+  <header class="bc-header-nav">
+    <div class="bc-nav-inner">
+      <a href="index.html" class="bc-brand">
+        <img src="assets/logo.png" alt="KaBuyo Logo" class="bc-brand-logo">
+        <span class="bc-brand-name">KaBuyo</span>
+      </a>
+
+      <nav class="bc-nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="bc-nav-link">Home</a>
+        <a href="cars.html" class="bc-nav-link active">Buy Cars</a>
+        <a href="sell.html" class="bc-nav-link">Sell Your Car</a>
+        <a href="contact.html" class="bc-nav-link">Contact Us</a>
+      </nav>
+
+      <div class="bc-nav-actions">
+        <a href="index-signed-in.html" class="bc-account-btn">
+          <span class="bc-account-text">My Account</span>
+          <div class="bc-account-avatar">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header (Figma 7849:9134) -->
+  <section class="bc-hero">
+    <div class="bc-pass-badge">
+      <span class="material-symbols-outlined" style="font-size: 32px; color: #ffffff;">check_circle</span>
+    </div>
+    <h1 class="bc-hero-title">Your Test Drive Is Confirmed</h1>
+    <p class="bc-hero-sub" id="bc-hero-message">
+      An unhurried 60-minute dynamic evaluation session has been reserved for you at the Batangas Flagship Pavilion. Our atelier concierge team is staging the vehicle to factory calibration.
+    </p>
+  </section>
+
+  <!-- Structured Dashboard Grid: Boarding Pass vs Directives (Figma 7849:9152) -->
+  <main class="bc-grid-container">
+    <div class="bc-grid">
+
+      <!-- Left: Boarding Pass (7 cols) -->
+      <div class="bc-pass-card">
+        <div class="bc-pass-header">
+          <div>
+            <span class="bc-pass-eyebrow">ATELIER DYNAMIC PASS</span>
+            <h2 class="bc-pass-number" id="bc-ref-number">PASS #KB-TD-90412</h2>
+          </div>
+          <span class="material-symbols-outlined" style="font-size: 28px; color: #ffffff;">qr_code_2</span>
+        </div>
+
+        <div class="bc-countdown-bar">
+          <span class="bc-countdown-label">STATUS &bull; CONFIRMED APPOINTMENT</span>
+          <span class="bc-countdown-value" style="color: #bde8cf;">READY FOR STAGING</span>
+        </div>
+
+        <div class="bc-details-matrix">
+          <div class="bc-matrix-row">
+            <span class="bc-matrix-label">Allocated Vehicle</span>
+            <span class="bc-matrix-val" id="bc-car-title">2021 Isuzu Sportivo X 2.5 Ddi</span>
+          </div>
+          <div class="bc-matrix-row">
+            <span class="bc-matrix-label">Scheduled Date</span>
+            <span class="bc-matrix-val" id="bc-scheduled-date">—</span>
+          </div>
+          <div class="bc-matrix-row">
+            <span class="bc-matrix-label">Time Window</span>
+            <span class="bc-matrix-val" id="bc-scheduled-time">10:00 AM (60 Mins)</span>
+          </div>
+          <div class="bc-matrix-row">
+            <span class="bc-matrix-label">Pavilion Location</span>
+            <span class="bc-matrix-val">Batangas Flagship Pavilion, Sta. Teresita</span>
+          </div>
+          <div class="bc-matrix-row">
+            <span class="bc-matrix-label">Assigned Atelier Host</span>
+            <span class="bc-matrix-val">Chief Technical Specialist</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Directives Card (5 cols) -->
+      <div class="bc-directives-card">
+        <h3 class="bc-directives-title">Atelier Directives &amp; Protocol</h3>
+
+        <div class="bc-directive-step">
+          <span class="bc-directive-num">1</span>
+          <p class="bc-directive-text">Please arrive 10 minutes prior to your window for license check and driving profile calibration.</p>
+        </div>
+
+        <div class="bc-directive-step">
+          <span class="bc-directive-num">2</span>
+          <p class="bc-directive-text">Bring your original valid Philippine Driver’s License or International Permit along with 1 government ID.</p>
+        </div>
+
+        <div class="bc-directive-step">
+          <span class="bc-directive-num">3</span>
+          <p class="bc-directive-text">Enjoy our private pavilion lounge, espresso bar, and detailed telemetry debrief following your drive.</p>
+        </div>
+
+        <div class="bc-btn-group">
+          <a href="cars.html" class="bc-btn-white">Explore More Fleet Cars</a>
+          <a href="index.html" class="bc-btn-dark">Return to Home</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/core/api.js"></script>
+  <script src="js/components/main.js"></script>
+  <script src="js/components/glass-interactions.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref') || 'KB-TD-' + Math.floor(10000 + Math.random() * 90000);
+      const date = params.get('date') || 'Preferred Schedule Pending';
+      const time = params.get('time') || '10:00 AM';
+      const carId = params.get('carId');
+
+      const refEl = document.getElementById('bc-ref-number');
+      if (refEl) refEl.textContent = 'PASS #' + ref;
+
+      const dateEl = document.getElementById('bc-scheduled-date');
+      if (dateEl) dateEl.textContent = date;
+
+      const timeEl = document.getElementById('bc-scheduled-time');
+      if (timeEl) timeEl.textContent = time + ' (60 Mins)';
+
+      if (carId && window.KabuyoApi && window.KabuyoApi.cars) {
+        window.KabuyoApi.cars.get(carId).then((car) => {
+          if (car) {
+            const carEl = document.getElementById('bc-car-title');
+            if (carEl) carEl.textContent = car.title;
+          }
+        }).catch(() => {});
+      }
+    })();
+  </script>
+  <script src="js/components/transitions.js"></script>
+</body>
+
+</html>

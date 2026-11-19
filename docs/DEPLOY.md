@@ -1,6 +1,6 @@
 # Deploying KaBuyo (free tier)
 
-One Express service serves both `/api` and `public/`. That is deliberate: the
+One Express service serves both `/api` and `frontend/`. That is deliberate: the
 session is an httpOnly cookie and every page calls a relative `/api`, so the
 site and API must share one origin. Never split them across two hosts.
 
@@ -74,7 +74,7 @@ database and should be run against a scratch instance, not the shared one.
   afterwards waits ~60 s. This does **not** break the 48-hour hold: the reserve
   path expires stale holds inside its own transaction, so the sweeper in
   `server/utils/expire.js` is a clean-up job, not a correctness dependency.
-- **Bandwidth is 5 GB/month.** `public/` is ~39 MB, dominated by MP4 hero
+- **Bandwidth is 5 GB/month.** `frontend/` is ~39 MB, dominated by MP4 hero
   backgrounds. Assets are cached for 30 days via the `/assets` mount; move the
   videos to object storage or a CDN if the quota gets close.
 - **One instance only.** Rate limiting is in-memory per process, which is
@@ -87,7 +87,7 @@ Keep it warm for a demo (optional): a free `cron-job.org` job hitting
 
 Render keeps the two previous deploys: **Manual Deploy → Rollback**. Because
 the app is stateless apart from the database and uploads, rolling back code is
-safe; schema changes are the only thing that needs `db/schema.sql` rerun.
+safe; schema changes are the only thing that needs `database/schema/schema.sql` rerun.
 
 ## 6. Storage of secrets
 
