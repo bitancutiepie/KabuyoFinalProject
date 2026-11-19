@@ -97,9 +97,7 @@ function priceValue() {
   return raw ? Number(raw) : 0;
 }
 
-function peso(amount) {
-  return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount || 0);
-}
+const peso = KabuyoApi.formatPeso;
 
 function updateModels(brand) {
   const modelSelect = $('#car-model');

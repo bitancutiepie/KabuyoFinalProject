@@ -39,31 +39,10 @@
 
   /* ── small helpers ───────────────────────────────────────────────────── */
 
-  function esc(value) {
-    return String(value === null || value === undefined ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  const peso = (value) =>
-    '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
-
-  function dateLabel(iso) {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '—';
-    return new Intl.DateTimeFormat('en-PH', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
-  }
-
-  function shortDate(iso) {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '—';
-    return new Intl.DateTimeFormat('en-PH', { day: '2-digit', month: 'short', year: '2-digit' }).format(date);
-  }
+  const esc = KabuyoApi.escapeHtml;
+  const peso = KabuyoApi.formatPeso;
+  const dateLabel = (iso) => KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: 'numeric' });
+  const shortDate = (iso) => KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: '2-digit' });
 
   function monthName(month) {
     const [year, mon] = String(month).split('-');

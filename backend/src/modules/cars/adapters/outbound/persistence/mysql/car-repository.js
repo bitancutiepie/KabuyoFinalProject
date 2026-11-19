@@ -65,6 +65,7 @@ function toCar(row) {
     badgeText: row.badge_text,
     description: row.description,
     primaryImage: row.primary_image || null,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
     hold,
   };
 }

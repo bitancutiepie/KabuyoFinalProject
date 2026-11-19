@@ -35,7 +35,7 @@
     return '+63 ' + raw.replace(/^0+/, '');
   };
 
-  const peso = (value) => '₱' + Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
+  const peso = KabuyoApi.formatPeso;
   const depositFor = (price) => Math.round(Number(price || 0) * DEPOSIT_RATE);
   const el = (id) => document.getElementById(id);
   const setText = (id, text) => {

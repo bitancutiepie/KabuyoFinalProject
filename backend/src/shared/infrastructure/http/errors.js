@@ -18,7 +18,7 @@ function errorHandler(err, req, res, next) {
       error: {
         code: isHold ? 'CAR_ALREADY_HELD' : 'DUPLICATE',
         message: isHold
-          ? 'Another buyer already holds this vehicle for the next 48 hours.'
+          ? `Another buyer already holds this vehicle for the next ${config.business.reservationHours} hours.`
           : 'That record already exists.',
       },
     });

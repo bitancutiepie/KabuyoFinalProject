@@ -14,13 +14,12 @@ const { validate } = require('../../../../../shared/infrastructure/http/validate
 const { requireAuth } = require('../../../../../shared/infrastructure/auth/session.js');
 const reservations = require('../../outbound/persistence/mysql/reservation-repository.js');
 const { reserveCar, holdPolicy } = require('../../../../../bootstrap/dependency-injection/container.js');
+const { CONTACT_METHODS } = require('../../../application/use-cases/reserve-car.js');
 const users = require('../../../../users/adapters/outbound/persistence/mysql/user-repository.js');
 const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
 
 const router = express.Router();
-
-const CONTACT_METHODS = ['phone', 'whatsapp', 'email'];
 
 const createRules = [
   body('carId').isInt({ min: 1 }).withMessage('Choose a vehicle to reserve.'),
