@@ -19,8 +19,8 @@
   <link rel="stylesheet" href="css/pages/compare.css">
   <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
   <link rel="stylesheet" href="css/pages/compare-glass.css">
+  <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
@@ -37,14 +37,14 @@
   </div>
 
   <!-- Master Top Navigation (Figma 8029:785) -->
-  <header class="compare-header-nav">
+  <header class="compare-header-nav" id="site-header">
     <div class="compare-nav-inner">
       <a href="index.html" class="compare-brand">
         <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="compare-brand-logo">
         <span class="compare-brand-name">KaBuyo</span>
       </a>
 
-      <nav class="compare-nav-links" aria-label="Main Navigation">
+      <nav class="compare-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
         <a href="index.html" class="compare-nav-link">Home</a>
         <a href="cars.html" class="compare-nav-link active">Buy Cars</a>
         <a href="sell.html" class="compare-nav-link">Sell Your Car</a>
@@ -53,11 +53,13 @@
 
       <div class="compare-nav-actions">
         <a href="index.html" class="compare-account-btn">
+          <i class="ph ph-user ph-light" aria-hidden="true"></i>
           <span class="compare-account-text">My Account</span>
-          <div class="compare-account-avatar">
-            <span class="material-symbols-outlined">person</span>
-          </div>
         </a>
+        <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span class="lg-nav-toggle-bar"></span>
+          <span class="lg-nav-toggle-bar"></span>
+        </button>
       </div>
     </div>
   </header>

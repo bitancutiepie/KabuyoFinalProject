@@ -1,914 +1,123 @@
 /* ==========================================================================
-   KaBuyo — Contact Us · "Concierge desk"
+   KaBuyo — Contact Us · Glassmorphism 2.0 & Mobile Responsive Hardening
    ==========================================================================
-   Loaded AFTER contact.css. Presentation only: it layers the shared glass
-   language over the existing five blocks and re-arranges the hero + FAQ so
-   they read like the rest of the site.
-
-   Structure it assumes (see contact.html):
-     .contact-hero            eyebrow + h1 + one summary line
-     .contact-channels        three .channel-panel.lg-glass cards
-     .contact-social          slim glass strip
-     .location-section        map + hours glass pair
-     .faq-section             .faq-head (sticky) + .faq-list
-     .contact-cta             glass banner
-
-   No shared View Transition elements: the navbar stays put.
+   Loaded AFTER contact.css. Presentation and responsive layout layer.
+   Matches landing page Glassmorphism 2.0 aesthetic:
+     - Frosted glass: backdrop-filter: blur(24px) saturate(150%)
+     - Dual-layer specular edge highlights: var(--lg-glass-edge) & var(--lg-highlight)
+     - Monochrome white/grey palette with specular light sweeps
+     - Landing-page style pill buttons with :hover::after sweep and Phosphor icons
+     - WCAG 2.5.5 touch target compliance (>= 44x44px)
+     - Fluid clamp typography with text-wrap: balance / pretty
+     - 1-column mobile stacking & robust 1024px down to 320px responsive hardening
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Page frame
+   1. Page Layout & Frame
    -------------------------------------------------------------------------- */
 .contact-page.main-content-layout {
   max-width: 1152px;
-  padding-left: 16px;
-  padding-right: 16px;
+  margin: 0 auto;
+  padding-left: clamp(14px, 3.5vw, 24px);
+  padding-right: clamp(14px, 3.5vw, 24px);
+  padding-top: clamp(16px, 3vw, 28px);
+  padding-bottom: clamp(48px, 6vw, 72px);
+  box-sizing: border-box;
 }
 
 .contact-page {
-  gap: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 5vw, 56px);
+  overflow-x: clip;
 }
 
 .contact-hero,
+.contact-launcher,
+.contact-channels,
 .location-section,
 .faq-section,
 .contact-cta,
 .contact-social {
   position: relative;
   z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* --------------------------------------------------------------------------
-   2. Eyebrow pill (shared by hero, location, FAQ)
+   2. Eyebrow Pill (Shared by Hero, Location, FAQ)
    -------------------------------------------------------------------------- */
 .contact-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   width: fit-content;
-  padding: 7px 14px;
-  margin: 0 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-height: 32px;
+  padding: 6px 14px;
+  margin: 0 0 16px;
+  border: 1px solid var(--lg-glass-edge);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px -10px rgba(0, 0, 0, 0.7);
   font-family: var(--font-label);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: none;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   text-align: left;
-  color: #c3cad1;
+  color: #b6bdc4;
 }
 
 .contact-eyebrow .ph {
   font-size: 14px;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
-   3. Hero
+   3. Hero Section
    -------------------------------------------------------------------------- */
 .contact-hero {
   max-width: 1152px;
   margin: 0 auto;
-  padding-top: 8px;
+  padding-top: 4px;
+  text-align: left;
 }
 
 .contact-title {
   max-width: 22ch;
   margin: 0 0 16px;
   font-family: var(--font-heading);
-  font-size: clamp(34px, 4.4vw, 56px);
-  font-weight: 600;
-  line-height: 1.04;
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: -0.03em;
-  color: #f7f9fa;
+  color: #ffffff;
+  text-wrap: balance;
 }
 
 .contact-hero-sub {
   max-width: 62ch;
   margin: 0;
   font-family: var(--font-body);
-  font-size: 14.5px;
+  font-size: clamp(14px, 1.5vw, 15.5px);
   line-height: 1.65;
   color: #b3bac1;
+  text-wrap: pretty;
 }
 
 /* --------------------------------------------------------------------------
-   4. Channel cards
-   -------------------------------------------------------------------------- */
-.contact-channels {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.channel-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 180px;
-  padding: 22px;
-  border-radius: var(--lg-radius-md);
-  background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0.035) 42%,
-      rgba(255, 255, 255, 0.02) 100%);
-  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.channel-panel:hover {
-  border-color: rgba(255, 255, 255, 0.26);
-  box-shadow: 0 40px 80px -44px rgba(0, 0, 0, 1), var(--lg-highlight);
-}
-
-.channel-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: #aab2ba;
-}
-
-.channel-kicker .ph {
-  font-size: 14px;
-  color: #dfe3e7;
-}
-
-.channel-heading {
-  margin: 0 0 8px;
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  color: #f7f9fa;
-}
-
-a.channel-heading:hover {
-  text-decoration: none;
-  color: #ffffff;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
-}
-
-.channel-copy {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: #b3bac1;
-}
-
-.channel-mail {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: #eef1f3;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  width: fit-content;
-  transition: border-color 0.25s ease, color 0.25s ease;
-}
-
-.channel-mail:hover {
-  color: #ffffff;
-  border-bottom-color: rgba(255, 255, 255, 0.4);
-}
-
-.channel-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 18px;
-}
-
-.channel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 15px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #f4f6f8;
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: background 0.25s ease, border-color 0.25s ease;
-}
-
-.channel-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
-.channel-btn .ph {
-  font-size: 14px;
-  color: #ffffff;
-}
-
-.channel-btn--ghost {
-  background: transparent;
-}
-
-/* Social strip ------------------------------------------------------------ */
-.contact-social {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 13px 20px;
-  border-radius: 999px;
-  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.9), var(--lg-highlight);
-}
-
-.channel-social-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: #aab2ba;
-}
-
-.channel-social-label .ph {
-  font-size: 14px;
-  color: #dfe3e7;
-}
-
-.channel-social-links {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.channel-social-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #dfe3e7;
-  text-decoration: none;
-  transition: color 0.25s ease;
-}
-
-.channel-social-links a:hover {
-  color: #ffffff;
-}
-
-.channel-social-links .ph {
-  font-size: 15px;
-  color: #ffffff;
-}
-
-/* --------------------------------------------------------------------------
-   5. Location & hours
-   -------------------------------------------------------------------------- */
-.location-head {
-  align-items: flex-end;
-  margin-bottom: 20px;
-}
-
-.location-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: #f7f9fa;
-}
-
-.location-directions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #0b0c0e;
-  font-family: var(--font-label);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  box-shadow: 0 16px 30px -18px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transition: background 0.25s ease, transform 0.25s var(--lg-ease);
-}
-
-.location-directions:hover {
-  background: #f2f4f6;
-  transform: translateY(-1px);
-}
-
-.location-directions .ph {
-  font-size: 15px;
-  color: #0b0c0e;
-}
-
-.location-grid {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px;
-}
-
-.map-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 300px;
-  border: 1px solid var(--lg-glass-edge);
-  border-radius: var(--lg-radius-md);
-  background: #0f1112;
-  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
-  /* Gives the card a solid backdrop while the embed paints: no white flash. */
-  isolation: isolate;
-}
-
-.map-stage {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 260px;
-}
-
-/* Google embed. Grayscale keeps the one colourful surface on the site from
-   breaking the monochrome palette; the map stays fully pannable and zoomable. */
-.map-frame {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #0f1112;
-  filter: grayscale(1) brightness(0.92) contrast(1.05);
-}
-
-/* Info bar sits below the map, not on top of it: Google's logo and attribution
-   inside the embed must stay uncovered. */
-.map-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 13px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.map-bar-id {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.map-bar-id .ph {
-  flex-shrink: 0;
-  font-size: 16px;
-  color: #ffffff;
-}
-
-.map-bar-id strong {
-  display: block;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-}
-
-.map-bar-id span {
-  font-family: var(--font-label);
-  font-size: 10px;
-  color: #aab2ba;
-}
-
-/* Street View shortcut — the capture itself is SAMEORIGIN, so it opens Google
-   Maps in a new tab at the same panoid instead of being iframed. */
-.map-streetview {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 13px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: none;
-  text-decoration: none;
-  white-space: nowrap;
-  color: #eef1f3;
-  transition: background 0.25s ease, border-color 0.25s ease;
-}
-
-.map-streetview:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-
-.map-streetview .ph {
-  font-size: 14px;
-  color: #ffffff;
-}
-
-.hours-card {
-  padding: 24px;
-  border-radius: var(--lg-radius-md);
-  background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.03) 45%,
-      rgba(255, 255, 255, 0.02) 100%);
-  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
-}
-
-.hours-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 14px;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: #a2aab2;
-}
-
-.hours-head span:last-child {
-  letter-spacing: 0.1em;
-  color: #b6bdc4;
-}
-
-.hours-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  color: #b3bac1;
-}
-
-.hours-row:last-of-type {
-  border-bottom: 0;
-}
-
-.hours-row strong {
-  color: #ffffff;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hours-row em {
-  font-style: normal;
-  color: #dfe3e7;
-}
-
-.facility-head {
-  margin: 20px 0 12px;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: #a2aab2;
-}
-
-.facility-list {
-  display: grid;
-  gap: 12px;
-}
-
-.facility-list li {
-  display: grid;
-  grid-template-columns: 17px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.facility-list .ph {
-  font-size: 15px;
-  color: #dfe3e7;
-  margin-top: 1px;
-}
-
-.facility-list strong {
-  display: block;
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #f0f3f5;
-  margin-bottom: 2px;
-}
-
-.facility-list span {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 1.55;
-  color: #aab2ba;
-}
-
-/* --------------------------------------------------------------------------
-   6. FAQ — sticky head + accordion column
-   -------------------------------------------------------------------------- */
-.faq-section {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-  text-align: left;
-}
-
-.faq-head {
-  position: sticky;
-  top: 104px;
-}
-
-.faq-title {
-  margin: 0 0 12px;
-  font-family: var(--font-heading);
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: #f7f9fa;
-}
-
-.faq-sub {
-  margin: 0 0 20px;
-  max-width: none;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.6;
-  color: #b3bac1;
-}
-
-.faq-contact {
-  padding: 18px 18px 20px;
-  border-radius: var(--lg-radius-md);
-  box-shadow: 0 28px 56px -38px rgba(0, 0, 0, 0.95), var(--lg-highlight);
-}
-
-.faq-contact-title {
-  margin: 0 0 6px;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: #aab2ba;
-}
-
-.faq-contact-copy {
-  margin: 0 0 14px;
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 1.55;
-  color: #b3bac1;
-}
-
-.faq-contact-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-align: left;
-}
-
-.faq-item {
-  padding: 0 22px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  transition: border-color 0.3s ease, background 0.3s ease;
-}
-
-.faq-item:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.faq-item[open] {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 0;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  color: #f4f6f8;
-}
-
-.faq-item summary:hover {
-  color: #ffffff;
-}
-
-.faq-item summary:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item summary .ph {
-  flex-shrink: 0;
-  font-size: 17px;
-  color: #b6bdc4;
-  transition: transform 0.3s var(--lg-ease), color 0.25s ease;
-}
-
-.faq-item[open] summary .ph {
-  transform: rotate(180deg);
-  color: #ffffff;
-}
-
-.faq-item p {
-  margin: 0;
-  padding: 0 0 18px;
-  max-width: 72ch;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.7;
-  color: #b3bac1;
-}
-
-/* --------------------------------------------------------------------------
-   7. CTA banner
-   -------------------------------------------------------------------------- */
-.contact-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  flex-wrap: wrap;
-  padding: 32px 34px;
-  border-radius: var(--lg-radius-lg);
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 58%),
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.11) 0%,
-      rgba(255, 255, 255, 0.04) 45%,
-      rgba(255, 255, 255, 0.02) 100%);
-  box-shadow: 0 44px 90px -52px rgba(0, 0, 0, 1), var(--lg-highlight);
-  color: #f7f9fa;
-}
-
-.contact-cta h2 {
-  margin: 0 0 10px;
-  font-family: var(--font-heading);
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: #f7f9fa;
-}
-
-.contact-cta p {
-  margin: 0;
-  max-width: 52ch;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.65;
-  color: #b3bac1;
-}
-
-.contact-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.cta-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 999px;
-  font-family: var(--font-label);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--lg-ease);
-}
-
-.cta-btn .ph {
-  font-size: 15px;
-}
-
-.cta-btn--light {
-  border: 1px solid #ffffff;
-  background: #ffffff;
-  color: #0b0c0e;
-  box-shadow: 0 18px 34px -20px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.cta-btn--light .ph {
-  color: #0b0c0e;
-}
-
-.cta-btn--light:hover {
-  background: #f2f4f6;
-  filter: none;
-  transform: translateY(-1px);
-}
-
-.cta-btn--dark {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f6f8;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.cta-btn--dark .ph {
-  color: #ffffff;
-}
-
-.cta-btn--dark:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.3);
-  filter: none;
-  transform: translateY(-1px);
-}
-
-/* --------------------------------------------------------------------------
-   8. Footer
-   -------------------------------------------------------------------------- */
-.contact-footer {
-  position: relative;
-  z-index: 1;
-  padding: 26px var(--section-padding-x) 30px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: linear-gradient(180deg, rgba(12, 13, 16, 0.5) 0%, rgba(8, 9, 11, 0.9) 100%);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-
-.contact-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  max-width: 1152px;
-  margin: 0 auto;
-  font-family: var(--font-label);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: #9aa2aa;
-}
-
-/* --------------------------------------------------------------------------
-   9. Responsive
-   -------------------------------------------------------------------------- */
-@media (max-width: 1024px) {
-  .contact-page {
-    gap: 44px;
-  }
-
-  .faq-section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-
-  .faq-head {
-    position: static;
-  }
-
-  .faq-contact {
-    max-width: 420px;
-  }
-}
-
-@media (max-width: 900px) {
-  .contact-channels {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .channel-panel {
-    min-height: 0;
-  }
-
-  .contact-social {
-    border-radius: var(--lg-radius-md);
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 720px) {
-  .contact-hero {
-    padding-top: 0;
-  }
-
-  .contact-title {
-    max-width: none;
-  }
-
-  .location-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .map-stage {
-    min-height: 220px;
-  }
-
-  .faq-item {
-    padding: 0 18px;
-  }
-
-  .faq-item summary {
-    font-size: 15px;
-    padding: 16px 0;
-  }
-
-  .contact-cta {
-    padding: 24px 22px;
-    border-radius: var(--lg-radius-md);
-  }
-
-  .cta-btn {
-    width: 100%;
-  }
-
-  .contact-footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   9b. Quick reach launcher (stacked glass, landing-style)
+   4. Quick Reach Launcher (Fanned Glass Stack)
    -------------------------------------------------------------------------- */
 .contact-launcher {
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative;
-  z-index: 1;
-  padding: 8px 0 4px;
+  padding: 12px 0 8px;
+  overflow: visible;
 }
 
 .glass-stack {
@@ -930,25 +139,30 @@ a.channel-heading:hover {
   align-items: center;
   text-decoration: none;
   color: #ffffff;
-  background:
-    linear-gradient(150deg,
+  background: linear-gradient(150deg,
       rgba(255, 255, 255, 0.14) 0%,
       rgba(255, 255, 255, 0.05) 36%,
-      rgba(255, 255, 255, 0.015) 62%,
-      rgba(255, 255, 255, 0.07) 100%);
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.08) 100%);
   border: 1px solid var(--lg-glass-edge);
-  box-shadow: var(--lg-shadow), var(--lg-highlight);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95),
+              0 12px 28px -18px rgba(0, 0, 0, 0.8),
+              var(--lg-highlight);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
   transform: rotate(calc(var(--r, 0) * 1deg));
-  transition: transform 0.5s var(--lg-ease), margin 0.5s var(--lg-ease), box-shadow 0.35s ease, border-color 0.35s ease;
+  transition: transform 0.45s var(--lg-ease),
+              margin 0.45s var(--lg-ease),
+              box-shadow 0.35s ease,
+              border-color 0.35s ease;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .glass-card .ph {
-  font-size: 2.4em;
+  font-size: 2.5em;
   color: #ffffff;
-  transition: transform 0.4s var(--lg-ease);
+  transition: transform 0.35s var(--lg-ease), filter 0.3s ease;
 }
 
 .glass-card::before {
@@ -962,47 +176,42 @@ a.channel-heading:hover {
   justify-content: center;
   align-items: center;
   background: rgba(255, 255, 255, 0.05);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--font-label);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  text-transform: none;
+  text-transform: uppercase;
   color: #dfe3e7;
 }
 
 .glass-card:hover,
 .glass-card:focus-visible {
-  transform: rotate(0deg) translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 44px 90px -46px rgba(0, 0, 0, 1), var(--lg-highlight);
+  transform: rotate(0deg) translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 44px 90px -40px rgba(0, 0, 0, 1),
+              0 0 32px -12px rgba(255, 255, 255, 0.22),
+              var(--lg-highlight);
 }
 
 .glass-card:hover .ph,
 .glass-card:focus-visible .ph {
-  transform: scale(1.08);
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
 }
 
 .glass-stack:hover .glass-card {
   transform: rotate(0deg);
-  margin: 0 10px;
+  margin: 0 12px;
 }
 
 .glass-stack:hover .glass-card:hover {
-  transform: rotate(0deg) translateY(-6px);
+  transform: rotate(0deg) translateY(-8px);
 }
 
-/* touch: always fanned out */
-@media (hover: none) {
-  .glass-stack .glass-card {
-    transform: rotate(0deg);
-    margin: 0 8px;
-  }
-}
-
-/* edge ring on hover */
+/* Edge ring on hover (monochrome specular refraction) */
 .glass-card::after {
   content: "";
   position: absolute;
@@ -1011,41 +220,1107 @@ a.channel-heading:hover {
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
-  background: conic-gradient(from var(--lg-angle),
-      rgba(255, 255, 255, 0.2) 0deg,
-      rgba(255, 255, 255, 0.2) 230deg,
-      #8fd8ff 285deg,
-      #b7a8ff 315deg,
-      #ff9ec7 338deg,
-      #ffcf9a 352deg,
-      rgba(255, 255, 255, 0.2) 360deg);
+  background: conic-gradient(from var(--lg-angle, 0deg),
+      rgba(255, 255, 255, 0.1) 0deg,
+      rgba(255, 255, 255, 0.18) 160deg,
+      rgba(255, 255, 255, 0.75) 280deg,
+      rgba(255, 255, 255, 0.95) 320deg,
+      rgba(255, 255, 255, 0.1) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0.55;
-  transition: opacity 0.4s ease;
+  opacity: 0.4;
+  transition: opacity 0.35s ease;
 }
 
 .glass-card:hover::after,
 .glass-card:focus-visible::after {
   opacity: 1;
-  animation: lg-spin 2.4s linear infinite;
+  animation: lg-spin 2.6s linear infinite;
+}
+
+/* Touch devices: default to fanned out horizontal spread */
+@media (hover: none) {
+  .glass-stack .glass-card {
+    transform: rotate(0deg);
+    margin: 0 8px;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   10. Reduced motion / no backdrop-filter / print
+   5. Concierge Channel Cards
+   -------------------------------------------------------------------------- */
+.contact-channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.channel-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+  padding: 24px;
+  border-radius: var(--lg-radius-md);
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.04) 42%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s var(--lg-ease);
+  box-sizing: border-box;
+}
+
+.channel-panel:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 1),
+              0 0 32px -16px rgba(255, 255, 255, 0.18),
+              var(--lg-highlight);
+  transform: translateY(-2px);
+}
+
+.channel-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.channel-kicker .ph {
+  font-size: 15px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.channel-heading {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 2.2vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: #ffffff;
+  text-wrap: balance;
+  text-decoration: none;
+}
+
+a.channel-heading:hover {
+  text-decoration: none;
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+}
+
+.channel-copy {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b3bac1;
+  text-wrap: pretty;
+}
+
+.channel-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-bottom: 4px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  width: fit-content;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.channel-mail:hover {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.channel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Button Design System (Glassmorphism 2.0 with Specular Sweep)
+   -------------------------------------------------------------------------- */
+.channel-btn,
+.location-directions,
+.map-streetview,
+.cta-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  cursor: pointer;
+  will-change: transform;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.24s ease,
+              background 0.24s ease;
+}
+
+/* Specular sweep light beam on hover */
+.channel-btn::after,
+.location-directions::after,
+.map-streetview::after,
+.cta-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: left 0.7s var(--lg-ease);
+  pointer-events: none;
+}
+
+.channel-btn:hover::after,
+.location-directions:hover::after,
+.map-streetview:hover::after,
+.cta-btn:hover::after {
+  left: 130%;
+}
+
+/* Icon subtle directional shift */
+:is(.channel-btn, .location-directions, .map-streetview, .cta-btn) .ph {
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:is(.channel-btn, .location-directions, .map-streetview, .cta-btn):hover .ph {
+  transform: translateX(1.5px);
+}
+
+:is(.channel-btn, .location-directions, .map-streetview, .cta-btn):active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Frosted glass button (Dark / Glass) */
+.channel-btn,
+.map-streetview,
+.cta-btn--dark {
+  border: 1px solid var(--lg-glass-edge-strong);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  color: #ffffff;
+  padding: 0 20px;
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+              0 14px 28px -18px rgba(0, 0, 0, 0.85);
+}
+
+.channel-btn .ph,
+.map-streetview .ph,
+.cta-btn--dark .ph {
+  color: #ffffff;
+}
+
+.channel-btn:hover,
+.map-streetview:hover,
+.cta-btn--dark:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.44);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+              0 20px 38px -16px rgba(0, 0, 0, 0.95);
+  color: #ffffff;
+}
+
+/* Ghost variant */
+.channel-btn--ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--lg-glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.channel-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* High-contrast solid white pill button */
+.location-directions,
+.cta-btn--light {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%);
+  color: #0b0c0e;
+  font-weight: 600;
+  padding: 0 24px;
+  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+              inset 0 1px 0 #ffffff,
+              inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.location-directions .ph,
+.cta-btn--light .ph {
+  color: #0b0c0e;
+}
+
+.location-directions::after,
+.cta-btn--light::after {
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.12), transparent);
+}
+
+.location-directions:hover,
+.cta-btn--light:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48),
+              inset 0 1px 0 #ffffff,
+              inset 0 -2px 8px rgba(0, 0, 0, 0.16);
+  color: #0b0c0e;
+}
+
+/* --------------------------------------------------------------------------
+   7. Social Strip
+   -------------------------------------------------------------------------- */
+.contact-social {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.9), var(--lg-highlight);
+  box-sizing: border-box;
+}
+
+.channel-social-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.channel-social-label .ph {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.channel-social-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.channel-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #dfe3e7;
+  text-decoration: none;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.channel-social-links a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.channel-social-links .ph {
+  font-size: 16px;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   8. Location & Hours (Flagship Pavilion)
+   -------------------------------------------------------------------------- */
+.location-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.location-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.location-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3.5vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.location-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* Map Card */
+.map-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  border: 1px solid var(--lg-glass-edge);
+  border-radius: var(--lg-radius-md);
+  background: #0f1112;
+  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.map-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+
+.map-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0f1112;
+  filter: grayscale(1) brightness(0.92) contrast(1.05);
+}
+
+/* Info bar strictly below the embed so it never covers Google logo / attribution */
+.map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+}
+
+.map-bar-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.map-bar-id .ph {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.map-bar-id strong {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.map-bar-id span {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: #b3bac1;
+}
+
+/* Hours & Infrastructure Card */
+.hours-card {
+  padding: 26px;
+  border-radius: var(--lg-radius-md);
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.035) 45%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  box-sizing: border-box;
+}
+
+.hours-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.hours-head span:last-child {
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #b3bac1;
+}
+
+.hours-row:last-of-type {
+  border-bottom: 0;
+}
+
+.hours-row strong {
+  color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-row em {
+  font-style: normal;
+  color: #dfe3e7;
+}
+
+.facility-head {
+  margin: 22px 0 14px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.facility-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facility-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.facility-list .ph {
+  font-size: 16px;
+  color: #ffffff;
+  margin-top: 1px;
+}
+
+.facility-list strong {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.facility-list span {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #b3bac1;
+}
+
+/* --------------------------------------------------------------------------
+   9. FAQ Section
+   -------------------------------------------------------------------------- */
+.faq-section {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+  text-align: left;
+}
+
+.faq-head {
+  position: sticky;
+  top: 104px;
+}
+
+.faq-title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.faq-sub {
+  margin: 0 0 22px;
+  max-width: none;
+  font-family: var(--font-body);
+  font-size: clamp(12.5px, 1.4vw, 13.5px);
+  line-height: 1.6;
+  color: #b3bac1;
+  text-wrap: pretty;
+}
+
+.faq-contact {
+  padding: 22px 22px 24px;
+  border-radius: var(--lg-radius-md);
+  border: 1px solid var(--lg-glass-edge);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 28px 56px -38px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  box-sizing: border-box;
+}
+
+.faq-contact-title {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.faq-contact-copy {
+  margin: 0 0 16px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #b3bac1;
+}
+
+.faq-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.faq-item {
+  padding: 0 24px;
+  border: 1px solid var(--lg-glass-edge);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+              0 14px 28px -20px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  box-sizing: border-box;
+}
+
+.faq-item:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.faq-item[open] {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2),
+              0 20px 40px -22px rgba(0, 0, 0, 0.85);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-heading);
+  font-size: clamp(15px, 1.8vw, 16.5px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.faq-item summary:hover {
+  color: #ffffff;
+}
+
+.faq-item summary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary .ph {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: #ffffff;
+  transition: transform 0.3s var(--lg-ease), color 0.25s ease;
+}
+
+.faq-item[open] summary .ph {
+  transform: rotate(180deg);
+  color: #ffffff;
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 0 20px;
+  max-width: 72ch;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #b3bac1;
+  text-wrap: pretty;
+}
+
+.faq-item p strong {
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   10. CTA Banner
+   -------------------------------------------------------------------------- */
+.contact-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 36px 40px;
+  border-radius: var(--lg-radius-lg);
+  border: 1px solid var(--lg-glass-edge);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 44px 90px -52px rgba(0, 0, 0, 1), var(--lg-highlight);
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.contact-cta-copy {
+  flex: 1 1 360px;
+}
+
+.contact-cta h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.contact-cta p {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: clamp(13px, 1.5vw, 14px);
+  line-height: 1.65;
+  color: #b3bac1;
+  text-wrap: pretty;
+}
+
+.contact-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Form Controls (Input, Textarea, Select for Contact Context)
+   -------------------------------------------------------------------------- */
+.contact-page input,
+.contact-page textarea,
+.contact-page select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--lg-glass-edge);
+  background: rgba(255, 255, 255, 0.045);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), var(--lg-highlight);
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact-page input::placeholder,
+.contact-page textarea::placeholder {
+  color: #7b828a;
+}
+
+.contact-page input:focus,
+.contact-page textarea:focus,
+.contact-page select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16), var(--lg-highlight);
+}
+
+/* --------------------------------------------------------------------------
+   12. Footer
+   -------------------------------------------------------------------------- */
+.contact-footer {
+  position: relative;
+  z-index: 1;
+  padding: 28px clamp(16px, 3.5vw, 24px) calc(28px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.6) 0%, rgba(8, 9, 11, 0.95) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-sizing: border-box;
+}
+
+.contact-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1152px;
+  margin: 0 auto;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #a2aab2;
+}
+
+/* --------------------------------------------------------------------------
+   13. Responsive Hardening (1024px down to 320px)
+   -------------------------------------------------------------------------- */
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .contact-page {
+    gap: 46px;
+  }
+
+  .faq-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .faq-head {
+    position: static;
+  }
+
+  .faq-contact {
+    max-width: 480px;
+  }
+}
+
+/* Large Mobile / Portrait Tablet (<= 860px) */
+@media (max-width: 860px) {
+  .contact-channels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .channel-panel {
+    min-height: 0;
+  }
+
+  .contact-social {
+    border-radius: var(--lg-radius-md);
+    justify-content: flex-start;
+  }
+}
+
+/* Mobile Stacking (<= 768px) */
+@media (max-width: 768px) {
+  .contact-hero {
+    padding-top: 0;
+  }
+
+  .contact-title {
+    max-width: none;
+  }
+
+  /* 1-column layout for location grid */
+  .location-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .map-stage {
+    min-height: 240px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .contact-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px 24px;
+    border-radius: var(--lg-radius-md);
+  }
+
+  .contact-cta-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .cta-btn {
+    width: 100%;
+  }
+
+  .location-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .location-directions {
+    width: 100%;
+  }
+
+  .faq-contact {
+    max-width: 100%;
+  }
+}
+
+/* Compact Mobile (<= 480px down to 320px) */
+@media (max-width: 480px) {
+  .contact-page.main-content-layout {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .contact-page {
+    gap: 36px;
+  }
+
+  /* Scale glass stack cards to prevent horizontal overflow on <= 375px / 320px */
+  .glass-stack {
+    min-height: 170px;
+  }
+
+  .glass-card {
+    width: clamp(92px, 27vw, 130px);
+    height: clamp(120px, 34vw, 160px);
+    margin: 0 clamp(-24px, -6vw, -12px);
+    border-radius: 14px;
+  }
+
+  .glass-card .ph {
+    font-size: 1.8em;
+  }
+
+  .glass-card::before {
+    height: 32px;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  @media (hover: none) {
+    .glass-stack .glass-card {
+      margin: 0 4px;
+    }
+  }
+
+  /* Map info bar wraps vertically without crowding controls */
+  .map-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .map-streetview {
+    width: 100%;
+  }
+
+  .channel-actions {
+    flex-direction: column;
+  }
+
+  .channel-btn {
+    width: 100%;
+  }
+
+  .faq-contact-actions {
+    flex-direction: column;
+  }
+
+  .faq-contact-actions .channel-btn {
+    width: 100%;
+  }
+
+  .faq-item {
+    padding: 0 16px;
+  }
+
+  .faq-item summary {
+    font-size: 15px;
+    padding: 16px 0;
+  }
+
+  .hours-card {
+    padding: 18px 16px;
+  }
+
+  .hours-row {
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .contact-social {
+    padding: 12px 16px;
+  }
+
+  .channel-social-links {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .channel-social-links a {
+    width: 100%;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .contact-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Ultra-compact (320px - 360px) */
+@media (max-width: 360px) {
+  .contact-page.main-content-layout {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .glass-card {
+    width: 88px;
+    height: 114px;
+    margin: 0 -18px;
+  }
+
+  .contact-title {
+    font-size: 28px;
+  }
+
+  .location-title,
+  .faq-title,
+  .contact-cta h2 {
+    font-size: 22px;
+  }
+
+  .hours-row {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Reduced Motion & Unsupported Environments
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .channel-panel,
   .channel-btn,
   .location-directions,
+  .map-streetview,
   .faq-item,
   .faq-item summary .ph,
   .cta-btn,
   .glass-card,
-  .glass-stack {
+  .glass-stack,
+  .channel-btn::after,
+  .location-directions::after,
+  .map-streetview::after,
+  .cta-btn::after,
+  .glass-card::after {
     transition: none !important;
+    animation: none !important;
   }
 
   .glass-card,
@@ -1056,8 +1331,10 @@ a.channel-heading:hover {
 
   .location-directions:hover,
   .cta-btn--light:hover,
-  .cta-btn--dark:hover {
-    transform: none;
+  .cta-btn--dark:hover,
+  .channel-btn:hover,
+  .map-streetview:hover {
+    transform: none !important;
   }
 }
 
@@ -1069,8 +1346,14 @@ a.channel-heading:hover {
   .contact-cta,
   .contact-social,
   .contact-footer,
-  .glass-card {
-    background-color: #14161a;
+  .glass-card,
+  .contact-eyebrow,
+  .channel-btn,
+  .map-streetview,
+  .contact-page input,
+  .contact-page textarea,
+  .contact-page select {
+    background-color: #14161a !important;
   }
 }
 
@@ -1079,7 +1362,8 @@ a.channel-heading:hover {
   .contact-channels,
   .faq-section,
   .contact-cta,
-  .contact-footer {
+  .contact-footer,
+  .location-section {
     background: none !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;

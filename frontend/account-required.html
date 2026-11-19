@@ -16,76 +16,85 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/base/styles.css">
+  <link rel="stylesheet" href="css/base/motion.css">
   <link rel="stylesheet" href="css/base/glass-core.css">
+  <link rel="stylesheet" href="css/pages/auth.css">
   <link rel="stylesheet" href="css/base/page-transitions.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
 </head>
 
-<body style="min-height: 100vh; margin: 0; background-color: #0b0c0e; background-image: url('assets/media/figma-radial-bg.png'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative;">
+<body class="auth-gate-body site-revealed">
 
-  <a href="index.html" class="brand-logo" id="header-logo"
-    style="position: absolute; top: 28px; left: 32px; text-decoration: none;">
+  <!-- Ambient light field: gives the glass surfaces something to refract. -->
+  <div class="lg-ambient" aria-hidden="true">
+    <span class="lg-orb lg-orb--a"></span>
+    <span class="lg-orb lg-orb--b"></span>
+    <span class="lg-orb lg-orb--c"></span>
+  </div>
+
+  <a href="index.html" class="brand-logo" id="header-logo" style="position: absolute; top: 28px; left: 32px; text-decoration: none;">
     <img src="assets/ui/logo.png" alt="KaBuyo Logo">
     <span class="brand-name">KaBuyo</span>
   </a>
 
-  <!-- Centered Modal Gate Card (Node 7962:2091) -->
-  <div style="width: 100%; max-width: 480px; background: #131519; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 48px 40px; text-align: center; position: relative; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);">
+  <!-- Centered Modal Gate Card -->
+  <div class="gate-card">
     
     <!-- Close Button Top Right -->
-    <a href="cars.html" style="position: absolute; top: 20px; right: 20px; width: 32px; height: 32px; border-radius: 50%; background: #1c2026; color: #9ca3af; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px;">
-      &times;
+    <a href="cars.html" class="gate-close" aria-label="Close and return to inventory">
+      <span class="ph ph-x" aria-hidden="true"></span>
     </a>
 
     <!-- Lock Icon Circle -->
-    <div style="width: 56px; height: 56px; border-radius: 50%; background: #1c2026; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #fff;">
-      <span class="material-symbols-outlined" style="font-size: 24px;">lock</span>
+    <div class="gate-lock">
+      <span class="ph ph-lock-key" aria-hidden="true"></span>
     </div>
 
-    <div style="font-family: var(--font-label); font-size: 10px; font-weight: 600; color: #6b7280;margin-bottom: 8px;">
+    <div class="gate-eyebrow">
       Account required
     </div>
 
-    <h1 style="font-family: var(--font-heading); font-size: 28px; font-weight: 600; color: #ffffff; margin-bottom: 12px; letter-spacing: -0.01em;">
+    <h1 class="gate-title">
       Sign in to continue
     </h1>
 
-    <p style="font-family: var(--font-body); font-size: 13px; color: #9ca3af; line-height: 1.6; margin-bottom: 32px; max-width: 380px; margin-left: auto; margin-right: auto;">
+    <p class="gate-copy">
       You need an account to reserve a vehicle, book a private viewing, or submit inquiries. Continue below or establish credentials in seconds.
     </p>
 
     <!-- CTAs -->
-    <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-      <a href="signup.html" class="btn-auth-white" style="text-decoration: none;">
+    <div class="gate-actions">
+      <a href="signup.html" class="btn-auth-white">
+        <span class="ph ph-user-plus" aria-hidden="true"></span>
         <span>Create Free Account</span>
-        <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
       </a>
 
-      <a href="signin.html" style="padding: 14px; background: #1c2026; border: 1px solid rgba(255,255,255,0.08); border-radius: 9999px; color: #ffffff; font-family: var(--font-label); font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; display: block;">
-        Sign In
+      <a href="signin.html" class="btn-auth-glass">
+        <span class="ph ph-sign-in" aria-hidden="true"></span>
+        <span>Sign In</span>
       </a>
     </div>
 
-    <a href="cars.html" style="font-family: var(--font-label); font-size: 11px; font-weight: 600; color: #6b7280; text-decoration: none;display: inline-block; margin-bottom: 36px;">
+    <a href="cars.html" class="gate-continue-link">
       Continue browsing
     </a>
 
     <!-- Bottom Feature Triad -->
-    <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
-      <div>
-        <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">timer</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Reserve for 48 hours</span>
+    <div class="gate-triad">
+      <div class="gate-triad-item">
+        <span class="ph ph-timer" aria-hidden="true"></span>
+        <span>Reserve for 48 hours</span>
       </div>
 
-      <div>
-        <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">directions_car</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Book test drives</span>
+      <div class="gate-triad-item">
+        <span class="ph ph-car-profile" aria-hidden="true"></span>
+        <span>Book test drives</span>
       </div>
 
-      <div>
-        <span class="material-symbols-outlined" style="font-size: 18px; color: #9ca3af; margin-bottom: 4px; display: block;">chat</span>
-        <span style="font-family: var(--font-label); font-size: 9px; font-weight: 600; color: #6b7280;">Track inquiries</span>
+      <div class="gate-triad-item">
+        <span class="ph ph-chat-circle-dots" aria-hidden="true"></span>
+        <span>Track inquiries</span>
       </div>
     </div>
 
