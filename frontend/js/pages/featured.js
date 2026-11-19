@@ -1,9 +1,8 @@
 /**
- * Featured cars on the landing pages.
+ * KaBuyo — Featured Editorial Showroom
  *
- * Reads the newest four listings from GET /api/cars, so the showroom strip
- * always matches the database instead of the four cards that used to be typed
- * into the HTML.
+ * Powers the editorial showroom on index.html. Features a prominent
+ * spotlight centerpiece with interactive companion queue navigation.
  */
 (function () {
   'use strict';
@@ -11,54 +10,235 @@
   const grid = document.getElementById('featured-grid');
   if (!grid || !window.KabuyoApi) return;
 
-  const esc = (value) => String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-  const card = (car) => {
-    const title = [car.brand, car.model].filter(Boolean).join(' ');
-    const variant = car.variant ? '(' + esc(car.variant) + ')' : '';
-    const image = car.primaryImage || 'assets/cars/car-innova.png';
-    const status = car.status || 'available';
-    const statusWord = car.statusLabel || status.charAt(0).toUpperCase() + status.slice(1);
-
-    return '<article class="car-card">' +
-      '<div class="car-image-container">' +
-      '<img src="' + esc(image) + '" alt="' + esc(title) + '" loading="lazy">' +
-      '<span class="car-badge is-' + esc(status) + '">' +
-      '<i class="car-badge-dot" aria-hidden="true"></i>' + esc(statusWord) + '</span>' +
-      '</div>' +
-      '<span class="car-make">' + esc(car.brand) + '</span>' +
-      '<div class="car-title-row">' +
-      '<h3 class="car-title">' + esc(title) + '</h3>' +
-      (variant ? '<span class="car-variant">' + variant + '</span>' : '') +
-      '</div>' +
-      '<div class="car-price">' + esc(car.priceLabel) + '</div>' +
-      '<div class="car-specs-grid">' +
-      '<div class="spec-item"><span class="spec-label">Year</span>' +
-      '<span class="spec-val">' + esc(car.year) + '</span></div>' +
-      '<div class="spec-item"><span class="spec-label">Mileage</span>' +
-      '<span class="spec-val">' + esc(car.mileageLabel) + '</span></div>' +
-      '<div class="spec-item"><span class="spec-label">Trans</span>' +
-      '<span class="spec-val">' + esc(car.transmissionLabel) + '</span></div>' +
-      '</div>' +
-      '<a href="car-details.html?carId=' + encodeURIComponent(car.id) +
-      '" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>' +
-      '</article>';
+  const esc = window.KabuyoApi.escapeHtml || function (v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   };
 
-  window.KabuyoApi.cars.list({ limit: 4, sort: 'newest' })
-    .then((data) => {
+  const formatPeso = window.KabuyoApi.formatPeso || function (v) {
+    return '₱' + Number(v || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
+  };
+
+  let cars = [];
+  let activeIndex = 0;
+
+  function renderSpotlight(car) {
+    const title = [car.brand, car.model].filter(Boolean).join(' ');
+    const variant = car.variant ? esc(car.variant) : '';
+    const image = car.primaryImage || 'assets/cars/car-innova.png';
+    const status = car.status || 'available';
+    const statusWord = car.statusLabel || (status.charAt(0).toUpperCase() + status.slice(1));
+    const assurance = car.assuranceLabel || '160-Point Certified';
+    const deposit = Math.round(Number(car.price || 0) * 0.02);
+    const depositLabel = formatPeso(deposit);
+    const hub = car.cityHub ? esc(car.cityHub) : 'NCR Vault · Manila';
+    const color = car.color ? esc(car.color) : 'Curated Finish';
+    const desc = car.description ? esc(car.description) : 'Hand-inspected, verified maintenance history, available for immediate handover.';
+
+    return '<div class="spotlight-media-wrap">' +
+      '<div class="spotlight-top-tags">' +
+      '<span class="spotlight-badge is-' + esc(status) + '">' +
+      '<i class="spotlight-badge-dot" aria-hidden="true"></i>' + esc(statusWord) +
+      '</span>' +
+      '<span class="spotlight-assurance-tag">' +
+      '<i class="ph ph-seal-check ph-light"></i>' + esc(assurance) +
+      '</span>' +
+      '</div>' +
+      '<div class="spotlight-figure">' +
+      '<img src="' + esc(image) + '" alt="' + esc(title) + '" class="spotlight-car-img" loading="eager">' +
+      '</div>' +
+      '<div class="spotlight-bottom-meta">' +
+      '<span class="spotlight-hub"><i class="ph ph-map-pin ph-light"></i>' + hub + '</span>' +
+      '<span class="spotlight-color"><i class="ph ph-paint-brush ph-light"></i>' + color + '</span>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="spotlight-dossier">' +
+      '<div class="spotlight-brand-row">' +
+      '<span class="spotlight-make-pill">' + esc(car.brand) + '</span>' +
+      '<span class="spotlight-year-pill">' + esc(car.year) + '</span>' +
+      '</div>' +
+      '<h3 class="spotlight-title">' + esc(car.title || title) + '</h3>' +
+      (variant ? '<div class="spotlight-variant">' + variant + '</div>' : '') +
+
+      '<div class="spotlight-pricing-row">' +
+      '<div class="spotlight-price">' + esc(car.priceLabel || formatPeso(car.price)) + '</div>' +
+      '<div class="spotlight-deposit">' +
+      '<i class="ph ph-shield-check ph-light"></i>' +
+      '<span>2% Hold Deposit: ' + esc(depositLabel) + '</span>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="spotlight-specs-grid">' +
+      '<div class="spotlight-spec-capsule">' +
+      '<span class="spec-label">Mileage</span>' +
+      '<span class="spec-val"><i class="ph ph-gauge ph-light"></i>' + esc(car.mileageLabel || '—') + '</span>' +
+      '</div>' +
+      '<div class="spotlight-spec-capsule">' +
+      '<span class="spec-label">Transmission</span>' +
+      '<span class="spec-val"><i class="ph ph-gear-six ph-light"></i>' + esc(car.transmissionLabel || '—') + '</span>' +
+      '</div>' +
+      '<div class="spotlight-spec-capsule">' +
+      '<span class="spec-label">Fuel</span>' +
+      '<span class="spec-val"><i class="ph ph-gas-pump ph-light"></i>' + esc(car.fuelLabel || '—') + '</span>' +
+      '</div>' +
+      '<div class="spotlight-spec-capsule">' +
+      '<span class="spec-label">Body Type</span>' +
+      '<span class="spec-val"><i class="ph ph-car ph-light"></i>' + esc(car.bodyLabel || '—') + '</span>' +
+      '</div>' +
+      '</div>' +
+
+      '<p class="spotlight-desc">' + desc + '</p>' +
+
+      '<div class="spotlight-actions">' +
+      '<a href="car-details.html?carId=' + encodeURIComponent(car.id) + '" class="btn-spotlight-primary">' +
+      '<i class="ph ph-arrow-right ph-light"></i>' +
+      '<span>View Vehicle Details</span>' +
+      '</a>' +
+      '<a href="compare.html?car1=' + encodeURIComponent(car.id) + '" class="btn-spotlight-secondary">' +
+      '<i class="ph ph-scales ph-light"></i>' +
+      '<span>Compare</span>' +
+      '</a>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderThumb(car, index) {
+    const title = [car.brand, car.model].filter(Boolean).join(' ');
+    const image = car.primaryImage || 'assets/cars/car-innova.png';
+    const isActive = index === activeIndex;
+
+    return '<article class="showroom-thumb-card glass-spotlight-target' + (isActive ? ' is-active' : '') + '" data-index="' + index + '" tabindex="0" role="button" aria-pressed="' + isActive + '" aria-label="Showcase ' + esc(title) + '">' +
+      '<div class="thumb-media">' +
+      '<span class="thumb-active-pill"><i class="ph ph-check ph-bold"></i>Spotlight</span>' +
+      '<img src="' + esc(image) + '" alt="' + esc(title) + '" class="thumb-car-img" loading="lazy">' +
+      '</div>' +
+      '<div class="thumb-meta">' +
+      '<div class="thumb-title">' + esc(car.year) + ' ' + esc(title) + '</div>' +
+      '<div class="thumb-price">' + esc(car.priceLabel || formatPeso(car.price)) + '</div>' +
+      '<div class="thumb-specs">' + esc(car.mileageLabel || '') + ' · ' + esc(car.transmissionLabel || '') + '</div>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function updateActiveCar(index) {
+    if (index < 0 || index >= cars.length || index === activeIndex) return;
+
+    const spotlight = document.getElementById('showroom-spotlight');
+    const counter = document.getElementById('showroom-count');
+    const carousel = document.getElementById('showroom-carousel');
+
+    if (spotlight) {
+      spotlight.classList.add('is-switching');
+      setTimeout(function () {
+        activeIndex = index;
+        spotlight.innerHTML = renderSpotlight(cars[activeIndex]);
+        spotlight.classList.remove('is-switching');
+
+        if (counter) {
+          counter.textContent = (activeIndex + 1) + ' of ' + cars.length;
+        }
+
+        if (carousel) {
+          const cards = carousel.querySelectorAll('.showroom-thumb-card');
+          cards.forEach(function (card, i) {
+            const active = i === activeIndex;
+            card.classList.toggle('is-active', active);
+            card.setAttribute('aria-pressed', String(active));
+            if (active) {
+              card.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            }
+          });
+        }
+        document.dispatchEvent(new CustomEvent('kb:content-rendered'));
+      }, 160);
+    }
+  }
+
+  function initShowroom(loadedCars) {
+    cars = loadedCars;
+    if (!cars.length) {
+      grid.innerHTML = '<p class="featured-empty">No vehicles are currently listed in the curated collection.</p>';
+      return;
+    }
+
+    grid.innerHTML = '<div class="showroom-stage">' +
+      '<div class="showroom-spotlight lg-glass glass-spotlight-target" id="showroom-spotlight">' +
+      renderSpotlight(cars[0]) +
+      '</div>' +
+
+      '<div class="showroom-gallery-wrap">' +
+      '<div class="showroom-gallery-header">' +
+      '<div class="showroom-gallery-title">' +
+      '<span>CURATED VEHICLES</span>' +
+      '<span class="showroom-gallery-count" id="showroom-count">1 of ' + cars.length + '</span>' +
+      '</div>' +
+      '<div class="showroom-nav-btns">' +
+      '<button type="button" class="showroom-nav-btn prev" id="showroom-prev" aria-label="Previous vehicle">' +
+      '<i class="ph ph-caret-left ph-light"></i>' +
+      '</button>' +
+      '<button type="button" class="showroom-nav-btn next" id="showroom-next" aria-label="Next vehicle">' +
+      '<i class="ph ph-caret-right ph-light"></i>' +
+      '</button>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="showroom-carousel" id="showroom-carousel" role="region" aria-label="Featured vehicles collection">' +
+      cars.map(renderThumb).join('') +
+      '</div>' +
+      '</div>' +
+      '</div>';
+
+    // Hook up interactions
+    const carousel = document.getElementById('showroom-carousel');
+    if (carousel) {
+      carousel.addEventListener('click', function (e) {
+        const card = e.target.closest('.showroom-thumb-card');
+        if (card && card.dataset.index !== undefined) {
+          updateActiveCar(Number(card.dataset.index));
+        }
+      });
+
+      carousel.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('.showroom-thumb-card');
+          if (card && card.dataset.index !== undefined) {
+            e.preventDefault();
+            updateActiveCar(Number(card.dataset.index));
+          }
+        }
+      });
+    }
+
+    const prevBtn = document.getElementById('showroom-prev');
+    const nextBtn = document.getElementById('showroom-next');
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        const nextIdx = (activeIndex - 1 + cars.length) % cars.length;
+        updateActiveCar(nextIdx);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        const nextIdx = (activeIndex + 1) % cars.length;
+        updateActiveCar(nextIdx);
+      });
+    }
+
+    document.dispatchEvent(new CustomEvent('kb:content-rendered'));
+  }
+
+  window.KabuyoApi.cars.list({ limit: 6, sort: 'newest' })
+    .then(function (data) {
       const items = (data && data.items) || [];
-      if (!items.length) {
-        grid.innerHTML = '<p class="featured-empty">No cars are listed right now.</p>';
-        return;
-      }
-      grid.innerHTML = items.map(card).join('');
+      initShowroom(items);
     })
-    .catch(() => {
-      grid.innerHTML = '<p class="featured-empty">Could not load the cars. Refresh to try again.</p>';
+    .catch(function () {
+      grid.innerHTML = '<p class="featured-empty">Could not load the curated showroom. Refresh to try again.</p>';
     });
 })();

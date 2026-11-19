@@ -78,6 +78,8 @@
     );
 
     Array.prototype.forEach.call(cards, function (card) {
+      if (card.dataset.spotlightBound) return;
+      card.dataset.spotlightBound = '1';
       card.classList.add('lg-spotlight');
       var frame = 0;
       card.addEventListener('pointermove', function (event) {
@@ -93,6 +95,8 @@
       }, { passive: true });
     });
   }
+
+  document.addEventListener('kb:content-rendered', initSpotlight);
 
   /* 4. Scroll reveals */
   function initReveals() {
