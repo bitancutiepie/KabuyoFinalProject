@@ -235,10 +235,10 @@ The interface uses a glass language built on layered surfaces: a shared ambient 
 |---|---|
 | [`DESIGN.md`](DESIGN.md) | Glassmorphism 2.0: tokens, recipes, motion, accessibility |
 | [`docs/API.md`](docs/API.md) | The endpoint contract — update it before changing a request or response |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Clean architecture reference for modules, adapters, and domain rules |
 | [`docs/TEAM.md`](docs/TEAM.md) | Who owns which files, and the branch rules |
 | [`docs/SETUP.md`](docs/SETUP.md) | One-time setup for the `/git` helper |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation mode and demo data |
-| [`BACKEND_PROGRESS.md`](BACKEND_PROGRESS.md) | Build log and known gaps |
 | [`AGENTS.md`](AGENTS.md) | Working rules, architecture notes, run and verify steps |
 
 ## Team

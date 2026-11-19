@@ -1,35 +1,55 @@
-# Node modules & build artifacts
+# Node modules & logs
 node_modules/
-npm-debug.log
-yarn-error.log
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Environment variables
+# Environment & local secrets
 .env
 .env.*
 !.env.example
+.env.local
+.env.*.local
 
-# Local state of the /git helper & AI skill caches (never committed)
-.opencode/
+# Server-side uploads & scratch storage
+backend/src/uploads/
+scratch/
+tmp/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# IDE & Editor caches
+.vscode/
+.idea/
+.fleet/
+*.swp
+*.swo
+*~
+
+# AI Assistant local caches & state
+.agents/
+.claude/
 .codex/
+.antigravity/
+.gemini/
+skills-lock.json
 .github/skills/
 .github/agents/
 .github/hooks/
 
-# Uploaded seller photos / documents (server-side, never committed)
-backend/src/uploads/
+# OpenCode local cache & extra skills (preserves shared team-git and git commands)
+.opencode/cache/
+.opencode/state/
+.opencode/skills/*
+!.opencode/skills/team-git/
+.opencode/commands/*
+!.opencode/commands/git*.md
 
-# Unused duplicate hero asset — the site uses landing_hero_bg.mp4 (0.45 MB) instead
-frontend/assets/landing_hero_bg.gif
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# IDE & AI Assistant caches
-.vscode/
-.agents/
-.claude/
-skills-lock.json
-
-# Local pre-redesign snapshots (never shipped)
+# Local pre-redesign snapshots
 backups/
