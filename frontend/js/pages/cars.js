@@ -64,9 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="inv-actions">
-              <label class="inv-compare">
+              <label class="inv-compare" title="Add to comparison">
                 <input type="checkbox">
-                <span>COMPARE</span>
+                <i class="ph ph-scales ph-light"></i>
+                <span>Compare</span>
               </label>
               <a href="car-details.html?carId=${Number(car.id)}" class="btn-card-details" style="text-decoration: none;"><i class="ph ph-eye ph-light"></i><span>View Details</span></a>
             </div>
@@ -130,8 +131,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function bindCompareCards() {
     if (!carGrid) return;
-    carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach((box) => {
-      box.addEventListener('change', updateCompareDrawer);
+    carGrid.querySelectorAll('[data-body]').forEach((card) => {
+      const box = card.querySelector('input[type="checkbox"]');
+      const label = card.querySelector('.inv-compare');
+      if (box) {
+        box.addEventListener('change', () => {
+          if (label) label.classList.toggle('is-selected', box.checked);
+          updateCompareDrawer();
+        });
+      }
     });
     updateCompareDrawer();
   }
@@ -503,6 +511,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawer = document.getElementById('compare-drawer-chips');
     const count = document.getElementById('compare-slot-count');
     const text = document.getElementById('compare-slot-text');
+    const actionLink = document.getElementById('btn-compare-action');
+    const actionText = document.getElementById('compare-action-text');
     if (!drawer || !carGrid) return;
 
     const selected = [];
@@ -511,7 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cb && cb.checked) {
         const title = card.querySelector('h3')?.textContent?.trim() || 'Vehicle';
         const img = card.querySelector('img')?.getAttribute('src') || '';
-        selected.push({ card, cb, title, img });
+        const id = Number(card.dataset.carId);
+        selected.push({ card, cb, title, img, id });
       }
     });
 
@@ -520,6 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drawer.querySelectorAll('.compare-chip-x').forEach((x, i) => {
       x.addEventListener('click', () => {
         selected[i].cb.checked = false;
+        selected[i].card.querySelector('.inv-compare')?.classList.remove('is-selected');
         updateCompareDrawer();
       });
     });
@@ -527,16 +539,46 @@ document.addEventListener('DOMContentLoaded', () => {
     if (count) count.textContent = `${selected.length} / 4 Slots`;
     if (text) text.textContent = `${selected.length} of 4 Vehicles Selected for Parallel Audit`;
 
-    const actionText = document.getElementById('compare-action-text');
-    if (actionText) actionText.textContent = `COMPARE (${selected.length} VEHICLE${selected.length === 1 ? '' : 'S'})`;
+    if (actionLink && actionText) {
+      if (selected.length >= 2) {
+        const ids = selected.map(s => s.id).filter(Boolean).join(',');
+        actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
+        actionLink.classList.remove('is-disabled');
+        actionLink.removeAttribute('aria-disabled');
+        actionText.textContent = `Compare (${selected.length} Vehicles)`;
+      } else if (selected.length === 1) {
+        actionLink.href = 'compare.html?ids=' + selected[0].id;
+        actionLink.classList.add('is-disabled');
+        actionLink.setAttribute('aria-disabled', 'true');
+        actionText.textContent = 'Compare (Select 1 More)';
+      } else {
+        actionLink.href = 'compare.html';
+        actionLink.classList.add('is-disabled');
+        actionLink.setAttribute('aria-disabled', 'true');
+        actionText.textContent = 'Compare (Select 2 to 4)';
+      }
+    }
   }
 
   const clearAll = document.getElementById('compare-clear-all');
   if (clearAll && carGrid) {
     clearAll.addEventListener('click', (e) => {
       e.preventDefault();
-      carGrid.querySelectorAll('[data-body] input[type="checkbox"]').forEach(cb => cb.checked = false);
+      carGrid.querySelectorAll('[data-body]').forEach(card => {
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = false;
+        card.querySelector('.inv-compare')?.classList.remove('is-selected');
+      });
       updateCompareDrawer();
+    });
+  }
+
+  const actionLink = document.getElementById('btn-compare-action');
+  if (actionLink) {
+    actionLink.addEventListener('click', (e) => {
+      if (actionLink.classList.contains('is-disabled')) {
+        e.preventDefault();
+      }
     });
   }
 
