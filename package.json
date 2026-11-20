@@ -14,7 +14,7 @@
     "db:seed": "node scripts/db-seed.js",
     "smoke": "node scripts/smoke.js",
     "test": "npm run check && npm run test:unit && npm run smoke",
-    "test:unit": "cd tests/unit && node --test",
+    "test:unit": "node --test tests/unit/*.test.js",
     "db:views": "node scripts/db-views.js",
     "check": "node scripts/check.js",
     "db:seed:demo": "node scripts/db-seed.js"
