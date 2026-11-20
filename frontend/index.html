@@ -46,7 +46,6 @@
       <span class="lg-orb lg-orb--a"></span>
       <span class="lg-orb lg-orb--b"></span>
       <span class="lg-orb lg-orb--c"></span>
-      <canvas id="pixel-canvas" class="lg-pixel-canvas" aria-hidden="true"></canvas>
       <span class="lg-grid-lines"></span>
       <span class="lg-noise"></span>
     </div>
@@ -379,6 +378,10 @@
       <!-- The frame's "BACKGROUND IMG CENTER" layer starts exactly at the
            Featured Cars section and runs to the bottom of the page. -->
       <div class="page-bg-center">
+        <!-- Interactive Pixel Background (replaces static bg-center.png) -->
+        <div class="page-bg-pixel-stage" aria-hidden="true">
+          <canvas id="pixel-canvas" class="page-pixel-canvas"></canvas>
+        </div>
 
       <!-- Section 3: Featured Cars (Node 48:812) -->
       <section class="featured-section lg-section" id="cars">

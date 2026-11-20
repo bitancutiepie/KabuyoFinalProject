@@ -99,6 +99,7 @@
     this.pointerTimeout = null;
 
     this.isTabVisible = !document.hidden;
+    this.isIntersecting = true;
     this.raf = null;
 
     this.init();
@@ -111,6 +112,17 @@
 
     this.resizeBound = this.resize.bind(this);
     window.addEventListener('resize', this.resizeBound);
+
+    // Observe stage visibility to pause rendering when not scrolled into page-bg-center
+    var stage = this.canvas.closest('.page-bg-pixel-stage') || this.canvas.closest('.page-bg-center') || this.canvas;
+    if ('IntersectionObserver' in window && stage) {
+      this.io = new IntersectionObserver(function (entries) {
+        if (entries[0]) {
+          self.isIntersecting = entries[0].isIntersecting;
+        }
+      }, { threshold: 0 });
+      this.io.observe(stage);
+    }
 
     // Pointer tracking
     if (!this.reduceMotion && window.matchMedia('(pointer: fine)').matches) {
@@ -144,9 +156,8 @@
 
   PixelBackground.prototype.resize = function () {
     var canvas = this.canvas;
-    var rect = canvas.getBoundingClientRect();
-    this.width = Math.max(1, Math.round(rect.width || window.innerWidth));
-    this.height = Math.max(1, Math.round(rect.height || window.innerHeight));
+    this.width = Math.max(1, Math.round(window.innerWidth));
+    this.height = Math.max(1, Math.round(window.innerHeight));
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     canvas.width = Math.round(this.width * this.dpr);
@@ -196,7 +207,7 @@
     function tick(now) {
       self.raf = requestAnimationFrame(tick);
 
-      if (!self.isTabVisible) {
+      if (!self.isTabVisible || !self.isIntersecting) {
         last = now;
         return;
       }
@@ -228,6 +239,7 @@
 
   PixelBackground.prototype.destroy = function () {
     if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.io) this.io.disconnect();
     window.removeEventListener('resize', this.resizeBound);
     clearTimeout(this.pointerTimeout);
   };
@@ -248,3 +260,4 @@
     autoInit();
   }
 })();
+
