@@ -127,14 +127,118 @@ document.addEventListener('DOMContentLoaded', () => {
     applyFilters();
   }
 
+  function animateFlyToDock(card) {
+    if (!card) return;
+    const media = card.querySelector('.inv-media');
+    const img = card.querySelector('.inv-media img');
+    const drawer = document.querySelector('.docked-compare-drawer');
+    const chipsHost = document.getElementById('compare-drawer-chips');
+    if (!media || !drawer) return;
+
+    const startRect = media.getBoundingClientRect();
+    const targetRect = (chipsHost && chipsHost.children.length > 0)
+      ? chipsHost.getBoundingClientRect()
+      : drawer.getBoundingClientRect();
+
+    const ghost = document.createElement('div');
+    ghost.className = 'fly-ghost';
+    ghost.style.left = `${startRect.left}px`;
+    ghost.style.top = `${startRect.top}px`;
+    ghost.style.width = `${startRect.width}px`;
+    ghost.style.height = `${startRect.height}px`;
+
+    const cloneImg = document.createElement('img');
+    cloneImg.src = img ? img.src : 'assets/cars/car-innova.png';
+    cloneImg.alt = '';
+    ghost.appendChild(cloneImg);
+    document.body.appendChild(ghost);
+
+    // Initial launch pose: lift forward toward viewer with dramatic 3D perspective
+    const isLeftSide = startRect.left < window.innerWidth / 2;
+    const tiltDeg = isLeftSide ? 6 : -6;
+    ghost.style.transform = `scale(1.08) rotate(${tiltDeg}deg)`;
+    ghost.style.filter = 'drop-shadow(0 0 25px rgba(255, 255, 255, 0.9))';
+
+    // Force reflow to commit initial launch pose
+    void ghost.offsetWidth;
+
+    // Phase 2: Parabolic flight acceleration into the bottom docked bar
+    const destX = (targetRect.left + (targetRect.width / 2)) - (startRect.left + (startRect.width / 2));
+    const destY = (targetRect.top + (targetRect.height / 2)) - (startRect.top + (startRect.height / 2));
+
+    window.requestAnimationFrame(() => {
+      ghost.style.transform = `translate3d(${destX}px, ${destY}px, 0) scale(0.18) rotate(0deg)`;
+      ghost.style.opacity = '0';
+      ghost.style.filter = 'drop-shadow(0 0 45px #ffffff)';
+    });
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (ghost.parentElement) {
+        ghost.parentElement.removeChild(ghost);
+      }
+      // Trigger suction/impact wave on the drawer
+      drawer.classList.remove('dock-impact');
+      void drawer.offsetWidth;
+      drawer.classList.add('dock-impact');
+      window.setTimeout(() => drawer.classList.remove('dock-impact'), 500);
+
+      // Pop the dock count badge upon arrival
+      const slotCount = document.getElementById('compare-slot-count');
+      if (slotCount) {
+        slotCount.classList.remove('dock-slot-pop');
+        void slotCount.offsetWidth;
+        slotCount.classList.add('dock-slot-pop');
+        window.setTimeout(() => slotCount.classList.remove('dock-slot-pop'), 500);
+      }
+    };
+
+    ghost.addEventListener('transitionend', cleanup);
+    window.setTimeout(cleanup, 700);
+  }
+
   function bindCompareCards() {
     if (!carGrid) return;
     carGrid.querySelectorAll('[data-body]').forEach((card) => {
       const box = card.querySelector('input[type="checkbox"]');
       const label = card.querySelector('.inv-compare');
       if (box) {
-        box.addEventListener('change', () => {
-          if (label) label.classList.toggle('is-selected', box.checked);
+        box.addEventListener('change', (e) => {
+          if (box.checked) {
+            // Count currently checked vehicles
+            const checkedBoxes = carGrid.querySelectorAll('input[type="checkbox"]:checked');
+            if (checkedBoxes.length > 3) {
+              e.preventDefault();
+              box.checked = false;
+              if (label) label.classList.remove('is-selected');
+
+              // Visual feedback: shake the docked drawer to signify capacity reached
+              const drawer = document.querySelector('.docked-compare-drawer');
+              if (drawer) {
+                drawer.classList.remove('dock-limit-shake');
+                void drawer.offsetWidth;
+                drawer.classList.add('dock-limit-shake');
+                window.setTimeout(() => drawer.classList.remove('dock-limit-shake'), 450);
+              }
+              const slotText = document.getElementById('compare-slot-text');
+              if (slotText) {
+                const orig = slotText.textContent;
+                slotText.textContent = 'Maximum 3 Vehicles Allowed for Comparison';
+                slotText.style.color = '#ffffff';
+                window.setTimeout(() => {
+                  slotText.textContent = orig;
+                  slotText.style.color = '';
+                }, 2000);
+              }
+              return;
+            }
+            if (label) label.classList.add('is-selected');
+            animateFlyToDock(card);
+          } else {
+            if (label) label.classList.remove('is-selected');
+          }
           updateCompareDrawer();
         });
       }
@@ -385,7 +489,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageCards = new Set(ordered.slice(start, start + PAGE_SIZE));
 
     cards.forEach(card => {
-      card.style.display = pageCards.has(card) ? '' : 'none';
+      const isVisible = pageCards.has(card);
+      if (isVisible) {
+        if (card.style.display === 'none') {
+          card.classList.remove('filter-transition');
+          // Trigger reflow to restart CSS animation
+          void card.offsetWidth;
+          card.classList.add('filter-transition');
+        }
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+        card.classList.remove('filter-transition');
+      }
     });
 
     const shown = ordered.length;
@@ -528,22 +644,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     drawer.querySelectorAll('.compare-chip-x').forEach((x, i) => {
       x.addEventListener('click', () => {
-        selected[i].cb.checked = false;
-        selected[i].card.querySelector('.inv-compare')?.classList.remove('is-selected');
-        updateCompareDrawer();
+        const chip = x.closest('.docked-compare-chip');
+        if (chip) {
+          chip.classList.add('is-leaving');
+          window.setTimeout(() => {
+            selected[i].cb.checked = false;
+            selected[i].card.querySelector('.inv-compare')?.classList.remove('is-selected');
+            updateCompareDrawer();
+          }, 240);
+        } else {
+          selected[i].cb.checked = false;
+          selected[i].card.querySelector('.inv-compare')?.classList.remove('is-selected');
+          updateCompareDrawer();
+        }
       });
     });
 
-    if (count) count.textContent = `${selected.length} / 4 Slots`;
-    if (text) text.textContent = `${selected.length} of 4 Vehicles Selected for Parallel Audit`;
+    if (count) count.textContent = `${selected.length} / 3 Slots`;
+    if (text) text.textContent = `${selected.length} of 3 Vehicles Selected for Parallel Audit`;
 
     if (actionLink && actionText) {
-      if (selected.length >= 2) {
+      if (selected.length === 3) {
         const ids = selected.map(s => s.id).filter(Boolean).join(',');
         actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
         actionLink.classList.remove('is-disabled');
         actionLink.removeAttribute('aria-disabled');
-        actionText.textContent = `Compare (${selected.length} Vehicles)`;
+        actionText.textContent = 'Compare (3 Vehicles - Max)';
+      } else if (selected.length === 2) {
+        const ids = selected.map(s => s.id).filter(Boolean).join(',');
+        actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
+        actionLink.classList.remove('is-disabled');
+        actionLink.removeAttribute('aria-disabled');
+        actionText.textContent = 'Compare (2 Vehicles)';
       } else if (selected.length === 1) {
         actionLink.href = 'compare.html?ids=' + selected[0].id;
         actionLink.classList.add('is-disabled');
@@ -553,7 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
         actionLink.href = 'compare.html';
         actionLink.classList.add('is-disabled');
         actionLink.setAttribute('aria-disabled', 'true');
-        actionText.textContent = 'Compare (Select 2 to 4)';
+        actionText.textContent = 'Compare (Select 2 or 3)';
       }
     }
   }
@@ -574,9 +706,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const actionLink = document.getElementById('btn-compare-action');
   if (actionLink) {
     actionLink.addEventListener('click', (e) => {
-      if (actionLink.classList.contains('is-disabled')) {
+      if (actionLink.classList.contains('is-disabled') || actionLink.classList.contains('is-loading')) {
         e.preventDefault();
+        return;
       }
+      e.preventDefault();
+      const targetHref = actionLink.href;
+
+      // Enter loading state with spinner and sleek progress sweep
+      actionLink.classList.add('is-loading');
+      actionLink.innerHTML = `
+        <i class="ph ph-spinner-gap ph-bold spin-anim" aria-hidden="true"></i>
+        <span>Preparing Matrix...</span>
+        <span class="compare-progress-sweep"></span>
+      `;
+
+      window.setTimeout(() => {
+        window.location.href = targetHref;
+      }, 750);
     });
   }
 
