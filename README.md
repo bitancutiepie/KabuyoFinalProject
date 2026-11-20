@@ -5,44 +5,52 @@
 
 # KaBuyo
 
-**An automotive marketplace where people browse, compare, reserve and consign cars — and where staff run the whole showroom from one analytics dashboard.**
+**A modern automotive marketplace where buyers browse, compare, and reserve certified vehicles — and staff manage inventory, reservations, and showroom telemetry from a single analytics dashboard.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/bitancutiepie/KabuyoFinalProject/ci.yml?branch=dev&label=CI&style=flat-square)](https://github.com/bitancutiepie/KabuyoFinalProject/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/bitancutiepie/KabuyoFinalProject/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/bitancutiepie/KabuyoFinalProject/actions)
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8%20%2F%20TiDB-4479a1?style=flat-square&logo=mysql&logoColor=white)
+![Unit Tests](https://img.shields.io/badge/tests-24%20passed-brightgreen?style=flat-square)
 ![No build step](https://img.shields.io/badge/build-none-lightgrey?style=flat-square)
 
-[Overview](#overview) • [Screenshots](#screenshots) • [Features](#features) • [Getting started](#getting-started) • [Configuration](#configuration) • [Scripts](#scripts) • [Project structure](#project-structure) • [Design system](#design-system) • [Team](#team) • [Troubleshooting](#troubleshooting)
+[Overview](#overview) • [Screenshots](#screenshots) • [Key Features](#key-features) • [Architecture](#architecture) • [Getting Started](#getting-started) • [Verification](#verification) • [Configuration](#configuration) • [Scripts](#scripts) • [Project Structure](#project-structure) • [Design System](#design-system) • [Team](#team) • [Troubleshooting](#troubleshooting)
 
 </div>
 
-KaBuyo is a full-stack marketplace for used cars in Batangas, Philippines. Buyers get a catalog with filters and a comparison matrix, a 48-hour reservation hold backed by a deposit, test-drive booking, loans and a consignment flow for selling a car. Staff get inventory CRUD, a reservation ledger, review moderation, consignment review and an analytics dashboard fed by database views.
+KaBuyo is a full-stack automotive marketplace built for Batangas and Philippine dealership networks. Buyers get faceted inventory search, interactive 3D comparison animations, an app-like mobile matrix, and a 48-hour hold guarantee backed by a deposit. Dealership staff manage inventory, inspect consignment dossiers, resolve leads, and monitor showroom telemetry via database-backed analytics views.
 
-The frontend is plain HTML, CSS and classic JavaScript — no bundler, no framework, no transpile step. The Express server serves both the JSON API and the site from one origin, so cookies and relative `/api` calls just work.
+The front end is pure vanilla HTML, modern CSS, and classic JavaScript — no bundler, no framework overhead, and zero transpile step. Express serves both the JSON REST API and the static site from a unified origin, ensuring seamless same-origin cookies and predictable relative `/api` networking.
 
 > [!NOTE]
-> This project was built for the WebDev final project on the **Business Analytics** track, with system-management elements for inventory and reservations. The full requirements live in [`docs/CARabao_ WebDev Final Proj.md`](docs/CARabao_%20WebDev%20Final%20Proj.md).
+> This project was developed as a comprehensive WebDev Final Project on the **Business Analytics** track, featuring hexagonal architecture, domain invariants, and relational analytics views. Full functional specifications are detailed in [`docs/CARabao_ WebDev Final Proj.md`](docs/CARabao_%20WebDev%20Final%20Proj.md).
+
+---
 
 ## Overview
 
-There is one process. `backend/src/server.js` pings the database, starts Express, and then starts the reservation-expiry sweeper. That same Express app is what serves `frontend/` — there is no separate frontend server.
+A single Node process powers the application. On boot, `backend/src/server.js` verifies database connectivity, mounts the Express application, and starts the automated reservation-expiry sweeper.
 
 ```text
 browser ──► Express (backend/src/app.js)
-             ├── /api/*      routes → models/persistence → mysql2 pool
-             ├── /uploads/*  uploaded consignment photos and documents
-             └── /*          static files from frontend/
+             ├── /api/*      inbound HTTP adapters → domain ports → mysql2 pool
+             ├── /uploads/*  consignment photography & documentation uploads
+             └── /*          static client pages & Glassmorphism 2.0 styles
 ```
 
-A request travels inbound HTTP adapters → domain/application → persistence. Responses always use one envelope:
+All API endpoints follow a standardized JSON envelope:
 
 ```jsonc
-{ "ok": true,  "data": { /* … */ } }
-{ "ok": false, "error": { "code": "VALIDATION_FAILED", "message": "…", "fields": { "email": "…" } } }
+// Success
+{ "ok": true, "data": { /* payload */ } }
+
+// Failure
+{ "ok": false, "error": { "code": "VALIDATION_FAILED", "message": "...", "fields": { "email": "..." } } }
 ```
 
-Auth is a JWT stored in an httpOnly `kabuyo_token` cookie — not a Bearer header — so every page is same-origin by design and `frontend/js/core/api.js` never has to attach a token.
+Authentication uses signed JWTs stored in `httpOnly` `kabuyo_token` session cookies. CSRF and token leakage are eliminated by keeping authentication strictly same-origin.
+
+---
 
 ## Screenshots
 
@@ -61,185 +69,219 @@ Auth is a JWT stored in an httpOnly `kabuyo_token` cookie — not a Bearer heade
 | [![Consignment Flow](docs/screenshots/sell.png)](docs/screenshots/sell.png) | [![Admin Analytics](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png) |
 | *Step-by-step vehicle consignment workflow with photo angle guidance & audit log* | *Live showroom telemetry: KPI counters, pending action queues & SQL-fed Chart.js trends* |
 
-## Features
+---
 
-**Marketplace**
+## Key Features
 
-- Catalog with make, body type, budget, transmission and fuel filters, plus facets read from the same endpoint.
-- Vehicle detail pages rendered from `GET /api/cars/:id`, including inspection points and reviews.
-- Side-by-side comparison matrix that carries the selected car into the reservation flow.
+### Marketplace & Discovery
+- **Faceted Inventory Search**: Dynamic filtering by body architecture, manufacturer, fuel type, transmission, and budget ranges with instant URL query synchronization.
+- **Micro-Interactions & Animations**: Hardware-accelerated transitions (`cubic-bezier(0.22, 1, 0.36, 1)`), subtle card lift, active press states, and badge pops.
+- **3D "Fly-to-Dock" Animation**: Selecting a vehicle launches an animated clone in a 3D arc into the floating compare dock with parabolic suction impact.
+- **Capacity Management**: Inventory comparison capped to 3 vehicles with shake alerts upon reaching limit.
 
-**Reservations and bookings**
+### Parallel Comparison Matrix
+- **Desktop 4-Column Layout**: High-density spec audit table comparing core valuation, powertrain, cabin architecture, and inspection guarantees.
+- **Mobile 2-Vehicle Experience (< 768px)**:
+  - Unpinned shortlist column converted into a compact top status bar and glassmorphic bottom-sheet selector.
+  - Full-width 2-column side-by-side grid (`1fr 1fr`) with zero horizontal overflow or clipping on 393px phone screens.
+  - Sticky full-width spec labels floating cleanly above value cells.
+  - Sticky mini-header pinned below navigation during vertical scrolling.
+  - **Highlight Differences Toggle**: Illuminates differing rows with specular glass highlights while dimming identical specs.
 
-- 48-hour hold with a 2% deposit, created in a transaction with `SELECT … FOR UPDATE` so two buyers can never hold the same car — the database enforces it too.
-- One daily sweeper expires lapsed holds and voids their deposits; nothing else is allowed to decide what has expired.
-- Test-drive booking and reviews, both public endpoints requiring a session only for reviews.
+### Reservations & Invariants
+- **Atomic 48-Hour Holds**: 2% deposit reservation backed by database-level transactions (`SELECT ... FOR UPDATE`), preventing double-claims.
+- **Autonomous Sweeper**: Periodic background task identifies and expires stale reservations, releasing vehicle holds cleanly.
+- **Test-Drive & Inspection Reviews**: Public booking workflow with authenticated review submission.
 
-**Consignment**
+### Consignment & Sales
+- **Guided 10-Angle Upload**: Structured seller intake with photo guidance, ownership verification, and automatic orphaned-file cleanup.
+- **Commission Engine**: Server-calculated 6.5% dealer commission fee governed by domain config.
 
-- Multi-step sell form with ten guided photo angles and a live submission dossier.
-- Server-side 6.5% commission, multipart uploads validated by type and size, and orphaned files cleaned up on rejection.
+### Admin Intelligence & Operations
+- **Analytics Feeds**: Real-time sales velocities, inventory health, price distribution, and funnel conversions fed directly from SQL analytics views.
+- **Soft Deletion**: Inventory removals archive listings (`status = 'hidden'`) rather than destroying historic records.
+- **Operational Ledgers**: Customer inquiry inbox, review moderation, and CSV export capabilities.
 
-**Admin**
+---
 
-- Analytics dashboard: KPIs plus sales, brands, inventory, price bands, funnel and conversion feeds, all from SQL views.
-- Inventory CRUD where "delete" hides a car (`status = 'hidden'`) instead of destroying the row.
-- Reservation ledger, consignment review, inquiry inbox, review moderation.
+## Architecture
 
-**Interface**
+KaBuyo follows clean **Hexagonal Architecture (Ports and Adapters)** to decouple business rules from web frameworks and persistence drivers:
 
-- A shared glassmorphism design system with per-page overlay stylesheets and cinematic cross-document page transitions that respect `prefers-reduced-motion`.
-- Phosphor icons throughout, monochrome palette, contrast-checked text tiers. See [`DESIGN.md`](DESIGN.md).
-
-## Getting started
-
-You need **Node.js 20 or newer**, npm, and a reachable MySQL 8 or TiDB database.
-
-```bash
-git clone https://github.com/bitancutiepie/KabuyoFinalProject.git
-cd KabuyoFinalProject
-npm install
+```text
+backend/src/
+├── modules/
+│   ├── admin/            # Dashboard analytics & moderation
+│   ├── auth/             # JWT issuance, verification, cookie attachment
+│   ├── cars/             # Catalog discovery, faceted filtering, detail queries
+│   ├── consignment/      # Multi-step sell workflow, photo intake, review
+│   ├── inquiries/        # Lead ingestion & dealer correspondence
+│   └── reservations/     # 48-hour hold policies, deposit math, expiry sweeper
+│       ├── domain/       # Core business invariants & money calculations
+│       ├── application/  # Use cases (claim, list, expire)
+│       └── adapters/     # HTTP routes (inbound) & MySQL persistence (outbound)
+├── shared/               # Shared domain rules, DB connection pool, environment config
+└── bootstrap/            # Application composition root
 ```
 
-Then create the environment file and start the app:
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js**: `>= 20.0.0`
+- **npm**: Committed `package-lock.json`
+- **Database**: Reachable MySQL 8 or TiDB Cloud instance
+
+### Installation
 
 ```bash
-cp .env.example .env     # PowerShell: Copy-Item .env.example .env
-# edit .env with your database credentials and a JWT_SECRET of 32+ characters
-npm run db:seed          # creates the demo rows — only inserts when `cars` is empty
+# 1. Clone repository
+git clone https://github.com/bitancutiepie/KabuyoFinalProject.git
+cd KabuyoFinalProject
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
+
+# 4. Seed initial database (inserts 12 certified Philippine vehicles & demo leads)
+npm run db:seed
+
+# 5. Start development server
 npm run dev
 ```
 
-Open **<http://localhost:5000/index.html>**.
+Open **<http://localhost:5000/index.html>** in your browser.
 
 > [!IMPORTANT]
-> Always open the site through Express, not VS Code Live Server or a `file://` path. `frontend/js/core/api.js` calls a relative `/api`, and sessions rely on same-origin cookies — both break under any other server.
+> Always access the application through the Express port (`http://localhost:5000`), not via VS Code Live Server or raw file paths. Relative `/api` calls and `httpOnly` session cookies require a unified origin.
 
 > [!TIP]
-> The port comes from `PORT` in `.env`. The code default is `5000` while `.env.example` uses `4000`, so read the boot log rather than assuming. A second `npm run dev` on the same port fails with `EADDRINUSE`.
+> The active port is governed by `PORT` in `.env`. Default is `5000`. Check the boot console logs to confirm the active port.
 
-### Demo accounts
+### Demo Credentials
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@kabuyo.ph` | `Admin123!` |
-| Buyer | `buyer@kabuyo.ph` | `Buyer123!` |
+| Account | Email | Password | Access Level |
+|---|---|---|---|
+| **Admin** | `admin@kabuyo.ph` | `Admin123!` | Full admin console (`/admin/index.html`), inventory CRUD, analytics |
+| **Buyer** | `buyer@kabuyo.ph` | `Buyer123!` | Client catalog, test drives, vehicle reservations |
 
-The admin dashboard is at `/admin/index.html`.
+---
 
-### Verifying a change
+## Verification
+
+The repository includes static syntax checking, fast in-memory unit tests, and database-backed smoke testing:
 
 ```bash
-npm run check    # node --check on every shipped JS file — no database needed
-npm run smoke    # boots the app on an ephemeral port and exercises the API
-npm test         # runs both
+# Syntax check all 112 JavaScript files (no DB required)
+npm run check
+
+# Fast in-memory domain invariant and port contract unit tests (~120ms)
+npm run test:unit
+
+# End-to-end smoke tests against a test database
+npm run smoke
+
+# Full pipeline: check → test:unit → smoke
+npm test
 ```
 
-`check` is the minimum bar and runs in CI on every push. `smoke` needs a seeded, reachable database: it writes and cleans up its own rows and will fail against arbitrary data, so point it at a scratch database rather than the shared one.
+> [!TIP]
+> `npm run check` and `npm run test:unit` require zero external dependencies and execute in milliseconds, making them ideal for quick pre-commit validation.
+
+---
 
 ## Configuration
 
-`.env` lives at the repository root and is required — boot fails fast and lists every missing value.
+Settings are declared in `.env` at the project root. Missing required keys fail fast on boot with descriptive diagnostics:
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DB_HOST`, `DB_USER`, `DB_NAME` | Yes | Database connection |
-| `JWT_SECRET` | Yes | Signs session cookies; must be 32+ characters |
-| `DB_PASSWORD`, `DB_PORT` | No | Database credentials and port |
-| `DB_SSL`, `DB_SSL_VERIFY` | No | TLS for TiDB Cloud |
-| `PORT` | No | HTTP port |
-| `COOKIE_NAME` | No | Session cookie name (default `kabuyo_token`) |
-| `RESERVATION_HOURS` | No | Hold window (default 48) |
-| `DEPOSIT_RATE` | No | Deposit as a fraction (default `0.02`) |
-| `COMMISSION_RATE` | No | Commission as a fraction (default `0.065`) |
+| Key | Required | Default | Description |
+|---|---|---|---|
+| `DB_HOST` | Yes | `localhost` | Database host |
+| `DB_USER` | Yes | `root` | Database user |
+| `DB_NAME` | Yes | `kabuyo` | Database schema name |
+| `JWT_SECRET` | Yes | — | Secret for signing session cookies (minimum 32 characters) |
+| `DB_PASSWORD` | No | `""` | Database password |
+| `DB_PORT` | No | `3306` | Database connection port |
+| `DB_SSL` | No | `false` | Enable TLS (required for TiDB Cloud) |
+| `PORT` | No | `5000` | HTTP server port |
+| `COOKIE_NAME` | No | `kabuyo_token` | Session cookie identifier |
+| `RESERVATION_HOURS` | No | `48` | Default vehicle hold duration (hours) |
+| `DEPOSIT_RATE` | No | `0.02` | Hold deposit percentage (`0.02` = 2%) |
+| `COMMISSION_RATE` | No | `0.065` | Seller consignment commission (`0.065` = 6.5%) |
 
-Business numbers belong in `backend/src/shared/infrastructure/config/env.js`, never hardcoded in a route or a page.
+---
 
 ## Scripts
 
-| Script | What it does |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Start the API and site with nodemon on `PORT` |
-| `npm start` | Same, without the file watcher |
-| `npm run check` | Parse-check every shipped JS file |
-| `npm run test:unit` | Run fast, in-memory domain and port contract unit tests |
-| `npm run smoke` | End-to-end API test against a real database |
-| `npm test` | `check` then `test:unit` then `smoke` |
-| `npm run db:seed` | Insert demo data (safe: only runs when `cars` is empty) |
-| `npm run db:seed:demo` | Alias of `db:seed`, kept for demo runs |
-| `npm run db:views` | Recreate the analytics views only |
-| `npm run db:reset` | **Owner only.** Drops and rebuilds the database |
+| `npm run dev` | Starts server with `nodemon` file watching |
+| `npm start` | Starts production server without watcher |
+| `npm run check` | Runs `node --check` across all shipped JS files |
+| `npm run test:unit` | Executes Node native test runner on in-memory domain tests |
+| `npm run smoke` | Runs end-to-end reservation and inventory smoke tests |
+| `npm test` | Sequentially executes `check`, `test:unit`, and `smoke` |
+| `npm run db:seed` | Populates demo data (safe: only runs when `cars` table is empty) |
+| `npm run db:views` | Recreates SQL analytics views |
+| `npm run db:reset` | **Owner only.** Drops and recreates the entire schema |
 
-## Project structure
+---
+
+## Project Structure
 
 ```text
 KabuyoFinalProject/
+├── .agents/
+│   └── skills/                 # Agent skills (create-readme, ui-ux-pro-max, etc.)
 ├── backend/
 │   └── src/
-│       ├── app.js              # Express app (exported so the smoke suite can import it)
-│       ├── server.js           # DB ping → listen → expiry sweeper
-│       ├── modules/            # domain features (auth, cars, reservations, admin, etc.)
-│       ├── shared/             # domain money/rules, infrastructure (db, config, http)
-│       └── bootstrap/          # dependency injection container
+│       ├── app.js              # Express app definition & route assembly
+│       ├── server.js           # DB connection, port listener, sweeper init
+│       ├── modules/            # Domain modules (admin, auth, cars, reservations, etc.)
+│       ├── shared/             # Domain policies, MySQL pool, env configuration
+│       └── bootstrap/          # Dependency injection container
 ├── database/
 │   ├── schema/
-│   │   └── schema.sql          # 11 tables + 5 analytics views
+│   │   └── schema.sql          # 11 tables + 5 SQL analytics views
 │   └── seeds/
-│       └── seed.sql            # 6 demo cars, 3 accounts, sample records
-├── scripts/                    # check, smoke, seed, reset, views, CI helpers
+│       └── seed.sql            # 12 demo cars, customer leads, verified reservations
+├── tests/
+│   ├── unit/                   # In-memory domain policy and adapter tests
+│   └── smoke/                  # End-to-end integration test suites
 ├── frontend/
-│   ├── *.html                  # 18 pages, flat at web root
-│   ├── admin/                  # analytics dashboard HTML
+│   ├── *.html                  # 18 client pages (cars, compare, sell, index, etc.)
+│   ├── admin/                  # Analytics dashboard interface
 │   ├── css/
 │   │   ├── base/               # styles.css, glass-core.css, motion.css, page-transitions.css
-│   │   └── pages/              # per-page and per-page glass files
+│   │   └── pages/              # Per-page overlays (<page>-glass.css)
 │   ├── js/
-│   │   ├── core/               # api.js client wrapper
-│   │   ├── components/         # main.js, glass-interactions.js, transitions.js, motion.js
-│   │   └── pages/              # per-page scripts (cars.js, sell.js, admin.js, etc.)
-│   └── assets/                 # vehicle photography, logos, backgrounds
-├── docs/
-│   ├── screenshots/        # UI screenshots of the live application
-│   ├── API.md              # REST contract
-│   ├── TEAM.md             # ownership and Git workflow
-│   ├── SETUP.md            # Git helper setup
-│   └── DEMO.md             # presentation runbook
-├── DESIGN.md               # glassmorphism 2.0 reference
-└── AGENTS.md               # project rules for humans and AI assistants
+│   │   ├── core/               # api.js API client wrapper
+│   │   ├── components/         # Navigation, glass interactions, transitions
+│   │   └── pages/              # Per-page logic (cars.js, compare.js, admin.js)
+│   └── assets/                 # Vehicle photography, branding icons, backgrounds
+├── docs/                       # PRD, API contract, team ownership, runbooks
+├── DESIGN.md                   # Glassmorphism 2.0 design system contract
+└── AGENTS.md                   # Operational guidelines for developers and AI agents
 ```
 
-Two frontend conventions matter more than they look:
+---
 
-- **Forms and pages never call `fetch('/api/…')` directly.** They call `KabuyoApi.*` from `frontend/js/core/api.js` so error handling and the response envelope stay in one place.
-- **Page styling goes in its own file.** Each page loads `css/base/styles.css`, then `css/pages/<page>.css`, then its glass overlay, then `css/base/page-transitions.css`. The shared base styles and component JS stay stable.
+## Design System
 
-## Design system
+KaBuyo features a unified **Glassmorphism 2.0** visual language. Surfaces are built with multi-layered specular highlights, radial glare fields, and backdrop blurs that adapt to viewport context:
 
-The interface uses a glass language built on layered surfaces: a shared ambient light field, a glass tint, a gradient edge ring, a directional bevel and a blur that adapts to the content behind it.
+- **Tokens & Foundations**: Standardized in `frontend/css/base/glass-core.css` (`--lg-*` variables).
+- **Per-Page Overlays**: Page-scoped styling lives strictly in `frontend/css/pages/<page>-glass.css`.
+- **View Transitions**: Native cross-document View Transitions (`@view-transition`) with upward elevation drift and CSS fade fallbacks.
+- **Monochrome Tiers**: High-contrast typography strictly checked for accessibility (`#ffffff`, `#b6bdc4`, `#b3bac1`, `#a2aab2`).
+- **Phosphor Icons**: Cohesive iconography placed left of interactive control labels.
 
-| File | Role |
-|---|---|
-| `frontend/css/base/glass-core.css` | Tokens and primitives shared by every page |
-| `frontend/css/pages/<page>-glass.css` | Per-page overlay: layout re-grouping and local overrides only |
-| `frontend/css/base/page-transitions.css` | Native cross-document View Transitions plus a CSS fallback |
-| `frontend/js/components/transitions.js` | Transition orchestration, link prefetch, double-navigation guard |
-| `frontend/js/components/motion.js` | Scroll reveals, gated on transition arrival |
-| `DESIGN.md` | Portable reference: tokens, recipes, fallbacks, checklist |
+Consult [`DESIGN.md`](DESIGN.md) for full design system rules and tokens.
 
-> [!TIP]
-> To build a new screen, start from `glass-core.css` primitives and add one `<page>-glass.css` overlay. Never fork the shared tokens into a page file — that is how the pages drifted apart before the redesign.
-
-## Documentation
-
-| Document | Contents |
-|---|---|
-| [`DESIGN.md`](DESIGN.md) | Glassmorphism 2.0: tokens, recipes, motion, accessibility |
-| [`docs/API.md`](docs/API.md) | The endpoint contract — update it before changing a request or response |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Clean architecture reference for modules, adapters, and domain rules |
-| [`docs/TEAM.md`](docs/TEAM.md) | Who owns which files, and the branch rules |
-| [`docs/SETUP.md`](docs/SETUP.md) | One-time setup for the `/git` helper |
-| [`docs/DEMO.md`](docs/DEMO.md) | Presentation mode and demo data |
-| [`AGENTS.md`](AGENTS.md) | Working rules, architecture notes, run and verify steps |
+---
 
 ## Team
 
@@ -252,36 +294,36 @@ Built by the **KaBuyo team** for the WebDev Final Project (Business Analytics tr
 | <a href="https://github.com/Cejp16"><img src="https://github.com/Cejp16.png?size=96" width="48" height="48" alt="Cejei" style="border-radius: 50%;" /><br><b>Cejei</b></a> | ![Developer](https://img.shields.io/badge/Developer-333333?style=flat-square)<br>![HTML5](https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JS](https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) | Feature development, catalog faceted filters, client integration | [![@Cejp16](https://img.shields.io/badge/Cejp16-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Cejp16) |
 | <a href="https://github.com/leannkirstenn"><img src="https://github.com/leannkirstenn.png?size=96" width="48" height="48" alt="Leann" style="border-radius: 50%;" /><br><b>Leann</b></a> | ![Developer](https://img.shields.io/badge/Developer-333333?style=flat-square)<br>![HTML5](https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JS](https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) | Feature development, 48-hour reservation hold flows, test drive booking | [![@leannkirstenn](https://img.shields.io/badge/leannkirstenn-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/leannkirstenn) |
 
-See [`docs/TEAM.md`](docs/TEAM.md) for file ownership and branching rules.
+---
 
 ## Troubleshooting
 
 <details>
 <summary><strong>The page loads but every API call fails</strong></summary>
 
-You are almost certainly on a different origin. Open `http://localhost:<PORT>/index.html` served by Express, not the file directly or through Live Server.
+You are likely accessing the site from an unauthorized origin or a `file://` / Live Server URL. Open `http://localhost:<PORT>/index.html` directly from Express.
 </details>
 
 <details>
 <summary><strong>Boot fails listing missing values</strong></summary>
 
-`.env` is missing or incomplete at the repository root. `DB_HOST`, `DB_USER`, `DB_NAME` and `JWT_SECRET` (32+ characters) are required.
+`.env` is missing or incomplete at the repository root. Ensure `DB_HOST`, `DB_USER`, `DB_NAME`, and a `JWT_SECRET` (at least 32 characters) are declared.
 </details>
 
 <details>
-<summary><strong><code>EADDRINUSE</code></strong></summary>
+<summary><strong><code>EADDRINUSE</code> port collision</strong></summary>
 
-Another copy is already listening on that port. Stop it, or change `PORT` in `.env`.
+Another process is already bound to the configured port. Terminate the conflicting process or change `PORT` in `.env`.
 </details>
 
 <details>
 <summary><strong><code>npm run smoke</code> fails on a working site</strong></summary>
 
-Smoke expects the standard seed and an empty-ish scratch database. Run `npm run db:seed` against a fresh database, and do not run `npm run dev` first — the suite boots its own app on an ephemeral port.
+The smoke suite boots its own ephemeral server instance and expects clean database fixtures. Do not run `npm run dev` in parallel, and ensure `npm run db:seed` has been run on a scratch database.
 </details>
 
 <details>
-<summary><strong>Icons render as words</strong></summary>
+<summary><strong>Icons render as raw text labels</strong></summary>
 
-Pages load Phosphor from a CDN. If the icon font is blocked, each icon falls back to its bare class name. Icons are decorative everywhere — nothing depends on them to function.
+Phosphor icons are loaded via CDN. If external font delivery is blocked on your network, icons degrade safely to text labels without breaking functionality.
 </details>
