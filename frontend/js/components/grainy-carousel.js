@@ -834,3 +834,4 @@
   // Expose constructor on window
   window.GrainyCarousel = GrainyCarousel;
 })();
+
