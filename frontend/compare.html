@@ -66,11 +66,45 @@
     </div>
   </header>
 
+  <!-- Sticky Mini-Header for Mobile Vertical Scroll (< 768px) -->
+  <div class="compare-sticky-mini-header" id="compare-sticky-mini-header" aria-hidden="true">
+    <div class="mini-header-track" id="mini-header-track">
+      <!-- Synced mini vehicle columns (1, 2, 3) -->
+    </div>
+  </div>
+
   <!-- Hero Section (Figma 8032:43) -->
   <section class="compare-hero">
     <h1 class="compare-hero-title">COMPARE VEHICLES</h1>
     <p class="compare-hero-subtitle">Compare verified specs, pricing, and diagnostics side-by-side.</p>
   </section>
+
+  <!-- Mobile Top Control Bar (< 768px) -->
+  <div class="compare-mobile-control-bar" id="compare-mobile-control-bar">
+    <div class="compare-mobile-row-top">
+      <div class="compare-mobile-status">
+        <span class="compare-mobile-status-dot" aria-hidden="true"></span>
+        <span class="compare-mobile-count" id="compare-mobile-count">Comparing 0 of 3 Vehicles</span>
+      </div>
+      <div class="compare-mobile-actions">
+        <button type="button" class="compare-diff-toggle" id="compare-diff-toggle" aria-pressed="false" title="Highlight differences across vehicles">
+          <i class="ph ph-git-diff ph-bold"></i>
+          <span>Differences</span>
+        </button>
+        <button type="button" class="compare-mobile-edit-btn" id="compare-mobile-edit-btn" aria-label="Edit vehicle shortlist">
+          <i class="ph ph-sliders-horizontal ph-bold"></i>
+          <span>Edit</span>
+        </button>
+      </div>
+    </div>
+    <div class="compare-mobile-row-bottom" id="compare-swipe-affordance">
+      <div class="compare-swipe-dots" id="compare-swipe-dots" aria-hidden="true">
+        <span class="swipe-dot is-active" data-index="0"></span>
+        <span class="swipe-dot" data-index="1"></span>
+      </div>
+      <span class="compare-swipe-hint" id="compare-swipe-hint">Swipe for Vehicle 3 →</span>
+    </div>
+  </div>
 
   <!-- Master Comparison Table Card (Figma 8032:48) -->
   <main class="compare-board-container">
@@ -311,6 +345,56 @@
       </div>
     </div>
   </main>
+
+  <!-- Mobile Bottom Sheet for Shortlist Editing (< 768px) -->
+  <div class="compare-sheet-backdrop" id="compare-sheet-backdrop" aria-hidden="true"></div>
+  <div class="compare-bottom-sheet" id="compare-bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <div class="sheet-drag-handle" aria-hidden="true"><span class="handle-bar"></span></div>
+    <div class="sheet-header">
+      <div class="sheet-header-text">
+        <h3 id="sheet-title" class="sheet-title">Your Shortlist</h3>
+        <p class="sheet-subtitle">Select up to 2 vehicles to audit side-by-side</p>
+      </div>
+      <button type="button" class="sheet-close-btn" id="sheet-close-btn" aria-label="Close vehicle selector">
+        <i class="ph ph-x ph-bold"></i>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-selectors-list">
+      <!-- 3 Vehicle Selector Cards -->
+      <div class="sheet-slot-card" data-slot="1">
+        <div class="sheet-slot-header">
+          <span class="sheet-slot-tag">VEHICLE 01</span>
+          <button type="button" class="sheet-slot-clear-btn" data-slot="1" title="Clear slot 1">Clear</button>
+        </div>
+        <select id="sheet-select-1" class="sheet-select-dropdown" aria-label="Select Car 1">
+          <option value="">Choose vehicle 01…</option>
+        </select>
+      </div>
+
+      <div class="sheet-slot-card" data-slot="2">
+        <div class="sheet-slot-header">
+          <span class="sheet-slot-tag">VEHICLE 02</span>
+          <button type="button" class="sheet-slot-clear-btn" data-slot="2" title="Clear slot 2">Clear</button>
+        </div>
+        <select id="sheet-select-2" class="sheet-select-dropdown" aria-label="Select Car 2">
+          <option value="">Choose vehicle 02…</option>
+        </select>
+      </div>
+
+      <div class="sheet-slot-card" data-slot="3">
+        <div class="sheet-slot-header">
+          <span class="sheet-slot-tag">VEHICLE 03</span>
+          <button type="button" class="sheet-slot-clear-btn" data-slot="3" title="Clear slot 3">Clear</button>
+        </div>
+        <select id="sheet-select-3" class="sheet-select-dropdown" aria-label="Select Car 3">
+          <option value="">Choose vehicle 03…</option>
+        </select>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="sheet-done-btn" id="sheet-done-btn">Done</button>
+    </div>
+  </div>
 
   <!-- Floating Concierge Card (Figma 8032:393) -->
   <section class="compare-concierge-wrap">

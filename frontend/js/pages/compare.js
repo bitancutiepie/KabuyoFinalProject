@@ -12,10 +12,14 @@
   let currentSlots = [null, null, null];
   let inventoryList = [];
   let loadedCars = [null, null, null];
+  let isDiffActive = false;
 
   async function initComparePage() {
     initAccordionToggles();
     initSlotActionDelegation();
+    initMobileControls();
+    initStickyMiniHeader();
+    initDifferencesToggle();
     parseUrlParams();
     await loadInventory();
     await loadComparedCars();
@@ -240,6 +244,200 @@
       updateSpecValue(`val-orcr-${colIndex}`, '✓ Clean LTO OR/CR', 'compare-val-check');
       updateSpecValue(`val-guarantee-${colIndex}`, '✓ 48-Hour Hold Guarantee', 'compare-val-check');
     }
+
+    // Update Mobile Status & Controls
+    const isMobile = window.innerWidth <= 768;
+    const activeCars = loadedCars.filter(Boolean);
+    const countEl = document.getElementById('compare-mobile-count');
+    if (countEl) {
+      const activeCount = isMobile ? Math.min(activeCars.length, 2) : activeCars.length;
+      const maxCount = isMobile ? 2 : 3;
+      countEl.textContent = `Comparing ${activeCount} of ${maxCount} Vehicles`;
+    }
+
+    const swipeHint = document.getElementById('compare-swipe-hint');
+    if (swipeHint) {
+      swipeHint.style.display = (!isMobile && activeCars.length >= 3) ? 'inline-flex' : 'none';
+    }
+
+    renderStickyMiniHeader();
+    applyDifferencesHighlight();
+  }
+
+  function renderStickyMiniHeader() {
+    const track = document.getElementById('mini-header-track');
+    if (!track) return;
+    track.innerHTML = loadedCars.map((car, idx) => {
+      const colIndex = idx + 1;
+      if (!car) {
+        return `
+          <div class="mini-vehicle-cell">
+            <span style="font-size: 11px; color: #6b7280; font-family: var(--font-label);">Slot 0${colIndex} (Empty)</span>
+          </div>
+        `;
+      }
+      const img = car.primaryImage || 'assets/cars/car-innova.png';
+      const name = `${car.brand || ''} ${car.model || ''}`.trim() || car.title || 'Vehicle';
+      const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
+      return `
+        <div class="mini-vehicle-cell">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="mini-vehicle-thumb" onerror="this.src='assets/cars/car-innova.png'">
+          <div class="mini-vehicle-info">
+            <span class="mini-vehicle-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+            <span class="mini-vehicle-price">${escapeHtml(price)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function initStickyMiniHeader() {
+    const miniHeader = document.getElementById('compare-sticky-mini-header');
+    const pinnedHeader = document.querySelector('.compare-pinned-header');
+    const board = document.querySelector('.compare-board');
+    if (!miniHeader || !pinnedHeader || !board) return;
+
+    const onScroll = () => {
+      const rect = pinnedHeader.getBoundingClientRect();
+      if (rect.bottom < 100) {
+        miniHeader.classList.add('is-visible');
+      } else {
+        miniHeader.classList.remove('is-visible');
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    let isSyncingFromBoard = false;
+    let isSyncingFromMini = false;
+
+    board.addEventListener('scroll', () => {
+      if (isSyncingFromMini) return;
+      isSyncingFromBoard = true;
+      miniHeader.scrollLeft = board.scrollLeft;
+      window.requestAnimationFrame(() => { isSyncingFromBoard = false; });
+    }, { passive: true });
+
+    miniHeader.addEventListener('scroll', () => {
+      if (isSyncingFromBoard) return;
+      isSyncingFromMini = true;
+      board.scrollLeft = miniHeader.scrollLeft;
+      window.requestAnimationFrame(() => { isSyncingFromMini = false; });
+    }, { passive: true });
+  }
+
+  function initMobileControls() {
+    const editBtn = document.getElementById('compare-mobile-edit-btn');
+    const sheet = document.getElementById('compare-bottom-sheet');
+    const backdrop = document.getElementById('compare-sheet-backdrop');
+    const closeBtn = document.getElementById('sheet-close-btn');
+    const doneBtn = document.getElementById('sheet-done-btn');
+    const board = document.querySelector('.compare-board');
+    const dots = document.querySelectorAll('#compare-swipe-dots .swipe-dot');
+    const swipeHint = document.getElementById('compare-swipe-hint');
+
+    const openSheet = () => {
+      if (sheet && backdrop) {
+        sheet.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+    };
+
+    const closeSheet = () => {
+      if (sheet && backdrop) {
+        sheet.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+    };
+
+    if (editBtn) editBtn.addEventListener('click', openSheet);
+    if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+    if (doneBtn) doneBtn.addEventListener('click', closeSheet);
+    if (backdrop) backdrop.addEventListener('click', closeSheet);
+
+    document.querySelectorAll('.sheet-slot-clear-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = Number(btn.dataset.slot);
+        if (slot >= 1 && slot <= 3) {
+          clearSlot(slot - 1);
+        }
+      });
+    });
+
+    if (board && dots.length) {
+      board.addEventListener('scroll', () => {
+        const scrollLeft = board.scrollLeft;
+        const maxScroll = board.scrollWidth - board.clientWidth;
+        const threshold = maxScroll > 0 ? maxScroll * 0.45 : 60;
+        const isPage2 = scrollLeft >= threshold;
+
+        dots.forEach((dot, idx) => {
+          if ((idx === 0 && !isPage2) || (idx === 1 && isPage2)) {
+            dot.classList.add('is-active');
+          } else {
+            dot.classList.remove('is-active');
+          }
+        });
+
+        if (swipeHint) {
+          if (isPage2) {
+            swipeHint.textContent = '← Vehicle 1 & 2';
+          } else {
+            swipeHint.textContent = 'Swipe for Vehicle 3 →';
+          }
+        }
+      }, { passive: true });
+    }
+  }
+
+  function initDifferencesToggle() {
+    const diffBtn = document.getElementById('compare-diff-toggle');
+    if (!diffBtn) return;
+
+    diffBtn.addEventListener('click', () => {
+      isDiffActive = !isDiffActive;
+      diffBtn.classList.toggle('is-active', isDiffActive);
+      diffBtn.setAttribute('aria-pressed', isDiffActive ? 'true' : 'false');
+      applyDifferencesHighlight();
+    });
+  }
+
+  function applyDifferencesHighlight() {
+    const board = document.querySelector('.compare-board');
+    if (!board) return;
+
+    board.classList.toggle('show-differences', isDiffActive);
+
+    const isMobile = window.innerWidth <= 768;
+    const activeIndices = [];
+    loadedCars.forEach((c, idx) => {
+      if (c && (!isMobile || idx < 2)) activeIndices.push(idx + 1);
+    });
+
+    document.querySelectorAll('.compare-spec-row').forEach((row) => {
+      if (!isDiffActive || activeIndices.length < 2) {
+        row.classList.remove('is-different', 'is-identical');
+        return;
+      }
+
+      const values = [];
+      activeIndices.forEach((colIdx) => {
+        const valEl = row.querySelector(`.compare-spec-val-col:nth-child(${colIdx + 1})`);
+        if (valEl) {
+          values.push(valEl.textContent.trim().toLowerCase());
+        }
+      });
+
+      const allSame = values.length >= 2 && values.every((v) => v === values[0]);
+      if (allSame) {
+        row.classList.remove('is-different');
+        row.classList.add('is-identical');
+      } else {
+        row.classList.add('is-different');
+        row.classList.remove('is-identical');
+      }
+    });
   }
 
   function clearSpecColumn(colIndex) {
@@ -275,26 +473,29 @@
   function populateCarSelectors() {
     for (let i = 0; i < 3; i++) {
       const select = document.getElementById(`compare-select-${i + 1}`);
-      if (!select) continue;
+      const sheetSelect = document.getElementById(`sheet-select-${i + 1}`);
 
-      select.innerHTML = `<option value="">Choose vehicle 0${i + 1}…</option>`;
-      inventoryList.forEach((car) => {
-        const opt = document.createElement('option');
-        opt.value = car.id;
-        opt.textContent = `${car.year} ${car.brand} ${car.model} (${car.priceLabel || '₱' + Number(car.price).toLocaleString()})`;
-        if (currentSlots[i] === car.id) {
-          opt.selected = true;
-        }
-        select.appendChild(opt);
+      [select, sheetSelect].forEach((sel) => {
+        if (!sel) return;
+        sel.innerHTML = `<option value="">Choose vehicle 0${i + 1}…</option>`;
+        inventoryList.forEach((car) => {
+          const opt = document.createElement('option');
+          opt.value = car.id;
+          opt.textContent = `${car.year} ${car.brand} ${car.model} (${car.priceLabel || '₱' + Number(car.price).toLocaleString()})`;
+          if (currentSlots[i] === car.id) {
+            opt.selected = true;
+          }
+          sel.appendChild(opt);
+        });
+
+        sel.onchange = async (e) => {
+          const newId = Number(e.target.value);
+          currentSlots[i] = newId > 0 ? newId : null;
+          syncUrlParams();
+          await loadComparedCars();
+          populateCarSelectors();
+        };
       });
-
-      select.onchange = async (e) => {
-        const newId = Number(e.target.value);
-        currentSlots[i] = newId > 0 ? newId : null;
-        syncUrlParams();
-        await loadComparedCars();
-        populateCarSelectors();
-      };
     }
   }
 })(window);

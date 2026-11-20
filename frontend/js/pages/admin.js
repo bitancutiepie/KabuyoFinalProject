@@ -1234,6 +1234,25 @@
       }
     });
 
+    // Keyboard presenter shortcuts: 1-6 switches views when not typing in inputs
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const keyMap = {
+        '1': 'overview',
+        '2': 'inventory',
+        '3': 'reservations',
+        '4': 'testdrives',
+        '5': 'sellers',
+        '6': 'messages',
+        '7': 'reviews',
+      };
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        showView(keyMap[e.key]);
+      }
+    });
+
     window.addEventListener('hashchange', () => {
       const name = window.location.hash.slice(1) || 'overview';
       if (!switching && name !== state.view) showView(name, false);
