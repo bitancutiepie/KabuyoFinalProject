@@ -48,6 +48,7 @@ skills-lock.json
 .opencode/state/
 .opencode/skills/*
 !.opencode/skills/team-git/
+!.opencode/skills/create-readme/
 .opencode/commands/*
 !.opencode/commands/git*.md
 
