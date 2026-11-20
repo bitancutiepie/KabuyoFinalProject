@@ -1023,6 +1023,16 @@
 }
 
 /* --------------------------------------------------------------------------
+   Mobile App-Like Controls — Hidden by default on Desktop (>= 769px)
+   -------------------------------------------------------------------------- */
+.compare-mobile-control-bar,
+.compare-sticky-mini-header,
+.compare-sheet-backdrop,
+.compare-bottom-sheet {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
    9. Mobile Horizontal Sticky Spec Columns & Responsive Hardening
    (< 1024px down to 320px)
    -------------------------------------------------------------------------- */
@@ -1139,15 +1149,655 @@
   }
 
   .compare-hero {
-    padding: 28px 16px 20px;
+    padding: 24px 14px 16px;
   }
 
+  /* 1. Mobile Top Control Bar */
+  .compare-mobile-control-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    margin: 0 10px 14px;
+    background: rgba(18, 20, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.85), var(--lg-highlight);
+  }
+
+  .compare-mobile-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .compare-mobile-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .compare-mobile-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+  }
+
+  .compare-mobile-count {
+    font-family: var(--font-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #e5e7eb;
+    letter-spacing: 0.02em;
+  }
+
+  .compare-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Highlight Differences Toggle Button */
+  .compare-diff-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    min-height: 32px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #b3bac1;
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .compare-diff-toggle:active {
+    scale: 0.96;
+  }
+
+  .compare-diff-toggle.is-active {
+    background: #ffffff;
+    color: #0b0c0e;
+    border-color: #ffffff;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .compare-diff-toggle.is-active i {
+    color: #0b0c0e;
+  }
+
+  /* Edit Shortlist Button */
+  .compare-mobile-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    min-height: 32px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .compare-mobile-edit-btn:active {
+    scale: 0.96;
+  }
+
+  /* Swipe Affordance Row — Hidden on mobile when comparison is capped to 2 */
+  .compare-mobile-row-bottom {
+    display: none !important;
+  }
+
+  /* 2. Strictly 2-Vehicle Side-by-Side Matrix (50% / 50% Split) */
   .compare-board-container {
-    padding: 0 12px 40px;
+    padding: 0 10px 40px;
   }
 
   .compare-board {
     border-radius: 18px;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    background: #0e1114 !important;
+  }
+
+  /* Hide the 40% shortlist column on mobile */
+  .compare-shortlist-col {
+    display: none !important;
+  }
+
+  /* Header grid: exactly 2 columns of 50% width each (100% full width) */
+  .compare-pinned-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    background: rgba(18, 21, 26, 0.98);
+  }
+
+  /* Hide slot 03 on mobile */
+  #compare-vehicle-col-3 {
+    display: none !important;
+  }
+
+  .compare-vehicle-col {
+    padding: 10px 8px;
+    margin: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #compare-vehicle-col-2 {
+    border-right: none !important;
+  }
+
+  /* Compact vehicle card proportions */
+  .compare-vehicle-topbar {
+    position: relative;
+    padding-right: 28px;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .compare-vehicle-year-brand {
+    font-size: 10.5px;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 30px);
+  }
+
+  /* Circular Remove Badge (×) */
+  .compare-btn-remove {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .compare-btn-remove span {
+    display: none; /* Hide 'Remove' text, show icon only */
+  }
+
+  .compare-btn-remove i {
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .compare-vehicle-photo-wrap {
+    height: 110px !important;
+    margin: 6px 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .compare-vehicle-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 2-line model name wrapping */
+  .compare-vehicle-name {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    margin: 4px 0 6px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    white-space: normal !important;
+    min-height: 32px !important;
+  }
+
+  .compare-vehicle-price {
+    font-size: 15px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .compare-btn-reserve,
+  .compare-btn-waitlist {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 11px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .compare-empty-col {
+    padding: 16px 10px;
+    min-height: 220px;
+  }
+
+  .compare-empty-icon i {
+    font-size: 26px;
+  }
+
+  .compare-empty-title {
+    font-size: 12px;
+  }
+
+  .compare-empty-sub {
+    font-size: 10px;
+  }
+
+  .compare-empty-add-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+
+  /* 3. Floating Spec Row Labels Full-Width Above Values */
+  .compare-spec-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    background: rgba(14, 16, 20, 0.85);
+  }
+
+  /* Hide 3rd column spec value on mobile */
+  .compare-spec-val-col:nth-child(4) {
+    display: none !important;
+  }
+
+  .compare-spec-label-col {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 8px 12px !important;
+    background: rgba(20, 24, 28, 0.96) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-right: none !important;
+    box-shadow: none !important;
+    z-index: 3 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .compare-spec-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #9ca3af !important;
+  }
+
+  .compare-info-tip {
+    width: 14px;
+    height: 14px;
+    font-size: 9.5px;
+  }
+
+  .compare-spec-val-col {
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    min-height: 44px !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    display: flex !important;
+    align-items: center !important;
+    font-size: 12px !important;
+  }
+
+  .compare-spec-val-col:nth-child(3) {
+    border-right: none !important;
+  }
+
+  /* Accordion header across full width */
+  .compare-accordion-header {
+    width: 100% !important;
+    min-width: 100% !important;
+    padding: 0 14px;
+    height: 48px;
+    z-index: 4;
+    background: linear-gradient(180deg, rgba(22, 26, 29, 0.98) 0%, rgba(17, 20, 23, 0.98) 100%) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .compare-accordion-title-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .compare-disclosure-hint {
+    width: 100% !important;
+    min-width: 100% !important;
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    background: rgba(16, 19, 22, 0.96) !important;
+  }
+
+  /* 4. Sticky Mini-Header While Scrolling Specs */
+  .compare-sticky-mini-header {
+    display: block;
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    height: 52px;
+    background: rgba(14, 16, 20, 0.94);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    z-index: 90;
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  .compare-sticky-mini-header.is-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mini-header-track {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mini-vehicle-cell:nth-child(3) {
+    display: none !important;
+  }
+
+  .mini-vehicle-cell:nth-child(2) {
+    border-right: none !important;
+  }
+
+  /* Hide Slot 3 in Bottom Sheet on Mobile */
+  .sheet-slot-card[data-slot="3"] {
+    display: none !important;
+  }
+
+  .mini-vehicle-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .mini-vehicle-thumb {
+    width: 36px;
+    height: 26px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .mini-vehicle-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .mini-vehicle-name {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-vehicle-price {
+    font-family: var(--font-label);
+    font-size: 10px;
+    font-weight: 600;
+    color: #10b981;
+  }
+
+  /* 5. Highlight Differences Active State */
+  .compare-board.show-differences .compare-spec-row.is-different {
+    background: rgba(255, 255, 255, 0.05) !important;
+    box-shadow: inset 3px 0 0 #ffffff;
+  }
+
+  .compare-board.show-differences .compare-spec-row.is-different .compare-spec-label::after {
+    content: "DIFF";
+    margin-left: 6px;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #0b0c0e;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+  }
+
+  .compare-board.show-differences .compare-spec-row.is-identical {
+    opacity: 0.42;
+  }
+
+  /* 6. Mobile Bottom Sheet for Shortlist Editing */
+  .compare-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .compare-sheet-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .compare-bottom-sheet {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 85vh;
+    background: linear-gradient(180deg, rgba(22, 25, 30, 0.98) 0%, rgba(12, 14, 18, 0.98) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.9), var(--lg-highlight);
+    z-index: 1001;
+    transform: translateY(105%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    box-sizing: border-box;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .compare-bottom-sheet.is-open {
+    transform: translateY(0);
+  }
+
+  .sheet-drag-handle {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 8px;
+    cursor: grab;
+  }
+
+  .handle-bar {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sheet-title {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .sheet-subtitle {
+    font-family: var(--font-label);
+    font-size: 11.5px;
+    color: #9ca3af;
+    margin: 2px 0 0;
+  }
+
+  .sheet-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .sheet-body {
+    overflow-y: auto;
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sheet-slot-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .sheet-slot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .sheet-slot-tag {
+    font-family: var(--font-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #b6bdc4;
+  }
+
+  .sheet-slot-clear-btn {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .sheet-slot-clear-btn:hover {
+    color: #ffffff;
+  }
+
+  .sheet-select-dropdown {
+    width: 100%;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(14, 16, 20, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 0 12px;
+    outline: none;
+  }
+
+  .sheet-select-dropdown:focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+  }
+
+  .sheet-footer {
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sheet-done-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    color: #0b0c0e;
+    font-family: var(--font-label);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.35);
   }
 
   /* Concierge reflow on tablet/mobile */
@@ -1172,52 +1822,6 @@
   .compare-btn-specialist {
     width: 100%;
     justify-content: center;
-  }
-}
-
-/* Compact mobile screens (< 640px down to 320px) */
-@media (max-width: 640px) {
-  .compare-pinned-grid,
-  .compare-spec-row {
-    grid-template-columns: 140px repeat(3, minmax(220px, 1fr));
-    min-width: 800px;
-  }
-
-  .compare-shortlist-col {
-    padding: 18px 12px;
-  }
-
-  .compare-spec-label-col {
-    padding: 12px 12px;
-  }
-
-  .compare-spec-label {
-    font-size: 11.5px;
-    line-height: 1.35;
-  }
-
-  .compare-spec-val-col {
-    padding: 12px 14px;
-  }
-
-  .compare-vehicle-col {
-    padding: 12px;
-    margin: 8px 6px;
-  }
-
-  .compare-vehicle-photo-wrap {
-    height: 120px;
-  }
-
-  .compare-accordion-header {
-    padding: 0 16px;
-  }
-
-  .compare-disclosure-hint {
-    padding: 12px 16px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
   }
 }
 
