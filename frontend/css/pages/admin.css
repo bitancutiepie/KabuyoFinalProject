@@ -1257,7 +1257,12 @@
 /* ── Dialog ────────────────────────────────────────────────────────────── */
 
 .adm-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
   padding: 0;
@@ -1266,12 +1271,15 @@
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  z-index: 9999;
 }
 
 .adm-dialog::backdrop {
+  position: fixed;
+  inset: 0;
   background: rgba(6, 7, 8, 0.78);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .adm-dialog form {
