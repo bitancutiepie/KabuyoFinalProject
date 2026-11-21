@@ -153,8 +153,9 @@ function bindOtherSelect(selectId, otherId) {
 }
 
 function updatePrice() {
+  const rate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) || 0.065;
   const gross = priceValue();
-  const commission = gross * 0.065;
+  const commission = gross * rate;
   const net = gross - commission;
   // The frame has no commission breakdown; these nodes may be absent.
   const grossEl = $('#price-gross');
@@ -325,7 +326,8 @@ function renderReview() {
   if (!dossier) return;
 
   const gross = priceValue();
-  const commission = gross * 0.065;
+  const commRate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) || 0.065;
+  const commission = gross * commRate;
   const net = gross - commission;
   const missing = missingItems();
 

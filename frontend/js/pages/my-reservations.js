@@ -527,7 +527,21 @@
   async function cancelReservation(id, button) {
     var record = findRecord(id);
     if (!record) return;
-    var ok = window.confirm('Cancel reservation ' + record.ref + '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.');
+
+    var ok = false;
+    if (window.KabuyoModal && window.KabuyoModal.confirm) {
+      ok = await window.KabuyoModal.confirm({
+        title: 'Cancel Reservation ' + record.ref + '?',
+        message: 'The 48-hour hold will be released and the vehicle returns to the public showroom.',
+        confirmText: 'Release Hold',
+        cancelText: 'Keep Hold',
+        tone: 'danger',
+        icon: 'ph-warning-circle',
+        confirmIcon: 'ph-x-circle'
+      });
+    } else {
+      ok = window.confirm('Cancel reservation ' + record.ref + '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.');
+    }
     if (!ok) return;
 
     setBusy(button, true, 'Cancelling…');
@@ -543,7 +557,21 @@
   async function completeReservation(id, button) {
     var record = findRecord(id);
     if (!record) return;
-    var ok = window.confirm('Mark ' + record.ref + ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.');
+
+    var ok = false;
+    if (window.KabuyoModal && window.KabuyoModal.confirm) {
+      ok = await window.KabuyoModal.confirm({
+        title: 'Complete Purchase for ' + record.ref + '?',
+        message: 'This finalises the purchase: the hold closes and the vehicle leaves the showroom.',
+        confirmText: 'Mark Completed',
+        cancelText: 'Cancel',
+        tone: 'primary',
+        icon: 'ph-check-circle',
+        confirmIcon: 'ph-check'
+      });
+    } else {
+      ok = window.confirm('Mark ' + record.ref + ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.');
+    }
     if (!ok) return;
 
     setBusy(button, true, 'Completing…');

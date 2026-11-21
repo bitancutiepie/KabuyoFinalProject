@@ -239,6 +239,26 @@
         });
       },
     },
+
+    config: {
+      get: function () {
+        return request('/config').then(function (res) {
+          if (res && res.business) {
+            Object.assign(api.business, res.business);
+          }
+          return res;
+        }).catch(function () {
+          return { business: api.business };
+        });
+      },
+    },
+  };
+
+  // ── business numbers with safe fallbacks ───────────────────────────────
+  api.business = {
+    reservationHours: 48,
+    depositRate: 0.02,
+    commissionRate: 0.065,
   };
 
   // ── small shared display helpers ───────────────────────────────────────

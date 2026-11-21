@@ -9,9 +9,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+// Provide dummy environment variables for unit tests so they can run without a .env file (e.g. CI)
+process.env.DB_HOST = process.env.DB_HOST || 'localhost';
+process.env.DB_USER = process.env.DB_USER || 'root';
+process.env.DB_NAME = process.env.DB_NAME || 'test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || '012345678901234567890123456789012';
+
 const { PORT_METHODS } = require('../../backend/src/modules/reservations/application/ports/reservation-repository.js');
 const { createMemoryReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
-const { createMysqlReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
+const { createMysqlReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
 const { AppError } = require('../../backend/src/shared/domain/errors.js');
 
 const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };

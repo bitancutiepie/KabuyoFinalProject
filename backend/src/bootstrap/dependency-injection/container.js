@@ -13,8 +13,7 @@
  */
 const { config } = require('../../shared/infrastructure/config/env.js');
 const { createHoldPolicy } = require('../../modules/reservations/domain/policy.js');
-const { createMysqlReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.simple.js');
-const realModel = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
+const { createMysqlReservationRepository } = require('../../modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
 const { createReserveCar } = require('../../modules/reservations/application/use-cases/reserve-car.js');
 
 const holdPolicy = createHoldPolicy({
@@ -23,7 +22,7 @@ const holdPolicy = createHoldPolicy({
   commissionRate: config.business.commissionRate,
 });
 
-const reservationRepository = createMysqlReservationRepository(realModel);
+const reservationRepository = createMysqlReservationRepository();
 const reserveCar = createReserveCar({ repository: reservationRepository });
 
 module.exports = { holdPolicy, reservationRepository, reserveCar };

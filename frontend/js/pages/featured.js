@@ -24,6 +24,7 @@
 
   let cars = [];
   let activeIndex = 0;
+  let grainyCarousel = null;
 
   function renderSpotlight(car) {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
@@ -33,7 +34,8 @@
     const status = car.status || 'available';
     const statusWord = car.statusLabel || (status.charAt(0).toUpperCase() + status.slice(1));
     const assurance = car.assuranceLabel || '160-Point Certified';
-    const deposit = Math.round(Number(car.price || 0) * 0.02);
+    const depositRate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) || 0.02;
+    const deposit = Math.round(Number(car.price || 0) * depositRate);
     const depositLabel = formatPeso(deposit);
     const hub = car.cityHub ? esc(car.cityHub) : 'NCR Vault · Manila';
     const color = car.color ? esc(car.color) : 'Curated Finish';
@@ -124,7 +126,7 @@
       '</article>';
   }
 
-  function updateActiveCar(index) {
+  function updateActiveCar(index, syncCarousel) {
     if (index < 0 || index >= cars.length || index === activeIndex) return;
 
     const spotlight = document.getElementById('showroom-spotlight');
@@ -142,7 +144,9 @@
           counter.textContent = (activeIndex + 1) + ' of ' + cars.length;
         }
 
-        if (carousel) {
+        if (grainyCarousel && syncCarousel !== false) {
+          grainyCarousel.setActiveIndex(activeIndex);
+        } else if (carousel && !grainyCarousel) {
           const cards = carousel.querySelectorAll('.showroom-thumb-card');
           cards.forEach(function (card, i) {
             const active = i === activeIndex;
@@ -186,7 +190,7 @@
       '</div>' +
       '</div>' +
 
-      '<div class="showroom-carousel" id="showroom-carousel" role="region" aria-label="Featured vehicles collection">' +
+      '<div class="showroom-carousel" id="showroom-carousel" role="region" tabindex="0" aria-label="Featured vehicles collection">' +
       cars.map(renderThumb).join('') +
       '</div>' +
       '</div>' +
@@ -194,16 +198,57 @@
 
     // Hook up interactions
     const carousel = document.getElementById('showroom-carousel');
-    if (carousel) {
+    if (carousel && window.GrainyCarousel) {
+      carousel.classList.add('is-grainy');
+      const carouselItems = cars.map(function (c, idx) {
+        const title = [c.brand, c.model].filter(Boolean).join(' ');
+        const rawImage = c.primaryImage || 'assets/cars/car-innova.png';
+        const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
+        return {
+          id: c.id,
+          title: (c.year ? c.year + ' ' : '') + title,
+          price: c.priceLabel || formatPeso(c.price),
+          specs: [c.mileageLabel, c.transmissionLabel].filter(Boolean).join(' · '),
+          image: image,
+          index: idx
+        };
+      });
+
+      grainyCarousel = new window.GrainyCarousel(carousel, {
+        items: carouselItems,
+        activeIndex: activeIndex,
+        onSelect: function (idx) {
+          updateActiveCar(idx, false);
+        }
+      });
+    } else if (carousel) {
       carousel.addEventListener('click', function (e) {
         const card = e.target.closest('.showroom-thumb-card');
         if (card && card.dataset.index !== undefined) {
           updateActiveCar(Number(card.dataset.index));
         }
       });
+    }
 
+    if (carousel) {
       carousel.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (grainyCarousel) {
+            grainyCarousel.step(-1);
+          } else {
+            const nextIdx = (activeIndex - 1 + cars.length) % cars.length;
+            updateActiveCar(nextIdx);
+          }
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (grainyCarousel) {
+            grainyCarousel.step(1);
+          } else {
+            const nextIdx = (activeIndex + 1) % cars.length;
+            updateActiveCar(nextIdx);
+          }
+        } else if (e.key === 'Enter' || e.key === ' ') {
           const card = e.target.closest('.showroom-thumb-card');
           if (card && card.dataset.index !== undefined) {
             e.preventDefault();
@@ -218,15 +263,23 @@
 
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
-        const nextIdx = (activeIndex - 1 + cars.length) % cars.length;
-        updateActiveCar(nextIdx);
+        if (grainyCarousel) {
+          grainyCarousel.step(-1);
+        } else {
+          const nextIdx = (activeIndex - 1 + cars.length) % cars.length;
+          updateActiveCar(nextIdx);
+        }
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
-        const nextIdx = (activeIndex + 1) % cars.length;
-        updateActiveCar(nextIdx);
+        if (grainyCarousel) {
+          grainyCarousel.step(1);
+        } else {
+          const nextIdx = (activeIndex + 1) % cars.length;
+          updateActiveCar(nextIdx);
+        }
       });
     }
 
