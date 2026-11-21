@@ -513,7 +513,12 @@
     }
   }
 
-  const thumbFor = (carId) => state.images[carId] || '../assets/cars/car-innova.png';
+  const thumbFor = (carId) => {
+    const raw = state.images[carId];
+    if (!raw) return '/assets/cars/car-innova.png';
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
+    return '/' + raw;
+  };
 
   /* ── inventory ───────────────────────────────────────────────────────── */
 
@@ -548,7 +553,7 @@
       body.innerHTML = slice.map((car) =>
         '<tr>' +
         '<td><div class="unit-cell">' +
-        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy">' +
+        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/cars/car-innova.png\';">' +
         '<div><span class="unit-name">' + esc(car.title) + '</span>' +
         '<span class="unit-meta">' + esc(car.brand) + ' · ' + esc(car.bodyLabel) + '</span></div></div></td>' +
         '<td class="num">' + esc(car.stockNo) + '</td>' +

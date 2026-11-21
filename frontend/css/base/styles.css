@@ -2145,10 +2145,11 @@ img[src$=".svg"] {
 }
 
 .form-label {
-  font-family: var(--font-label);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+  color: #cbd5e1;
 }
 
 .form-input, .form-select, .form-textarea {

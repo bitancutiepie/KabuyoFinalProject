@@ -277,19 +277,19 @@
 
 .auth-field label,
 .auth-label-row label {
-  font-family: var(--font-label);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #b6bdc4;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #cbd5e1;
 }
 
 .auth-hint {
-  font-family: var(--font-label);
-  font-size: 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
   font-weight: 500;
-  color: #a2aab2;
+  color: #94a3b8;
 }
 
 .auth-input-wrap {

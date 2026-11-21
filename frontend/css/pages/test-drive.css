@@ -710,12 +710,12 @@
 }
 
 .td-form-label {
-  font-family: var(--font-label, 'Lexend', sans-serif);
-  font-size: 11px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 13px;
   font-weight: 600;
-  color: #b6bdc4;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .td-form-input {
