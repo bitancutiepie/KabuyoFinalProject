@@ -158,7 +158,18 @@ app.use('/assets/:file', (req, res, next) => {
   }
   next();
 });
-app.use(express.static(frontendDir, { extensions: ['html'], maxAge: '1h' }));
+const isDev = config.env !== 'production';
+app.use(
+  express.static(frontendDir, {
+    extensions: ['html'],
+    maxAge: isDev ? 0 : '1h',
+    setHeaders: (res) => {
+      if (isDev) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      }
+    },
+  })
+);
 
 // HTML 404 page for anything that is not an API call.
 app.use((req, res, next) => {

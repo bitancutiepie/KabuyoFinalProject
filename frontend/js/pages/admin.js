@@ -1309,8 +1309,8 @@
     bindCarDialog();
 
     // sign out
-    $('admin-signout').addEventListener('click', async (e) => {
-      e.preventDefault();
+    const handleSignOut = async (e) => {
+      if (e) e.preventDefault();
       let ok = true;
       if (window.KabuyoModal && window.KabuyoModal.confirm) {
         ok = await window.KabuyoModal.confirm({
@@ -1332,7 +1332,12 @@
       } finally {
         window.location.href = '../signin.html';
       }
-    });
+    };
+
+    const sideSignout = $('admin-signout');
+    if (sideSignout) sideSignout.addEventListener('click', handleSignOut);
+    const topSignout = $('admin-top-signout');
+    if (topSignout) topSignout.addEventListener('click', handleSignOut);
 
     // Keyboard presenter shortcuts: 1-6 switches views when not typing in inputs
     document.addEventListener('keydown', (e) => {
