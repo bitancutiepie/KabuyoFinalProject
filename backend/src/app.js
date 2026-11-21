@@ -81,7 +81,7 @@ const authLimiter = rateLimit({
   },
 });
 
-// ── health ───────────────────────────────────────────────────────────────
+// ── health & config ───────────────────────────────────────────────────────
 app.get('/api/health', async (req, res) => {
   try {
     const ping = await db.ping();
@@ -99,6 +99,16 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     return fail(res, 503, 'DATABASE_UNAVAILABLE', `Database unreachable: ${err.message}`);
   }
+});
+
+app.get('/api/config', (req, res) => {
+  return ok(res, {
+    business: {
+      reservationHours: config.business.reservationHours,
+      depositRate: config.business.depositRate,
+      commissionRate: config.business.commissionRate,
+    },
+  });
 });
 
 // ── API ──────────────────────────────────────────────────────────────────

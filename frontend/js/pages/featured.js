@@ -34,7 +34,8 @@
     const status = car.status || 'available';
     const statusWord = car.statusLabel || (status.charAt(0).toUpperCase() + status.slice(1));
     const assurance = car.assuranceLabel || '160-Point Certified';
-    const deposit = Math.round(Number(car.price || 0) * 0.02);
+    const depositRate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) || 0.02;
+    const deposit = Math.round(Number(car.price || 0) * depositRate);
     const depositLabel = formatPeso(deposit);
     const hub = car.cityHub ? esc(car.cityHub) : 'NCR Vault · Manila';
     const color = car.color ? esc(car.color) : 'Curated Finish';
