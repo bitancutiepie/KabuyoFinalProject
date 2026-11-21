@@ -11,7 +11,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8%20%2F%20TiDB-4479a1?style=flat-square&logo=mysql&logoColor=white)
-![Unit Tests](https://img.shields.io/badge/tests-24%20passed-brightgreen?style=flat-square)
+![Unit Tests](https://img.shields.io/badge/tests-29%20passed-brightgreen?style=flat-square)
 ![No build step](https://img.shields.io/badge/build-none-lightgrey?style=flat-square)
 
 [Overview](#overview) • [Screenshots](#screenshots) • [Key Features](#key-features) • [Architecture](#architecture) • [Getting Started](#getting-started) • [Verification](#verification) • [Configuration](#configuration) • [Scripts](#scripts) • [Project Structure](#project-structure) • [Design System](#design-system) • [Team](#team) • [Troubleshooting](#troubleshooting)
@@ -75,6 +75,8 @@ Authentication uses signed JWTs stored in `httpOnly` `kabuyo_token` session cook
 
 ### Marketplace & Discovery
 - **Faceted Inventory Search**: Dynamic filtering by body architecture, manufacturer, fuel type, transmission, and budget ranges with instant URL query synchronization.
+- **WebGL Grainy Showcase**: Interactive GLSL shader carousel with procedural film grain, specular refraction, and fluid momentum dragging.
+- **Ambient Pixel Atmosphere**: Cursor-reactive sticky canvas background providing interactive spatial depth behind editorial vehicles.
 - **Micro-Interactions & Animations**: Hardware-accelerated transitions (`cubic-bezier(0.22, 1, 0.36, 1)`), subtle card lift, active press states, and badge pops.
 - **3D "Fly-to-Dock" Animation**: Selecting a vehicle launches an animated clone in a 3D arc into the floating compare dock with parabolic suction impact.
 - **Capacity Management**: Inventory comparison capped to 3 vehicles with shake alerts upon reaching limit.
@@ -91,13 +93,16 @@ Authentication uses signed JWTs stored in `httpOnly` `kabuyo_token` session cook
 ### Reservations & Invariants
 - **Atomic 48-Hour Holds**: 2% deposit reservation backed by database-level transactions (`SELECT ... FOR UPDATE`), preventing double-claims.
 - **Autonomous Sweeper**: Periodic background task identifies and expires stale reservations, releasing vehicle holds cleanly.
+- **Glassmorphism 2.0 Confirmation Modals**: Accessible, asynchronous native `<dialog>` component (`KabuyoModal.confirm()`) with GPU keyframe animations protecting hold releases, purchase completions, and session sign-outs.
 - **Test-Drive & Inspection Reviews**: Public booking workflow with authenticated review submission.
 
 ### Consignment & Sales
 - **Guided 10-Angle Upload**: Structured seller intake with photo guidance, ownership verification, and automatic orphaned-file cleanup.
-- **Commission Engine**: Server-calculated 6.5% dealer commission fee governed by domain config.
+- **Commission Engine**: Server-calculated 6.5% dealer commission fee governed by dynamic domain config (`GET /api/config`).
 
 ### Admin Intelligence & Operations
+- **Interactive Metric Toggle (Valuation vs. Volume)**: Executive switcher instantly toggles Sales Velocity, Inventory Distribution, and Top Brands charts between gross Philippine Peso (₱) valuation and unit counts.
+- **Executive KPIs**: Real-time computation of Average Transaction Value (ATV) and Funnel Sell-Through Conversion Rate.
 - **Analytics Feeds**: Real-time sales velocities, inventory health, price distribution, and funnel conversions fed directly from SQL analytics views.
 - **Soft Deletion**: Inventory removals archive listings (`status = 'hidden'`) rather than destroying historic records.
 - **Operational Ledgers**: Customer inquiry inbox, review moderation, and CSV export capabilities.
@@ -106,22 +111,23 @@ Authentication uses signed JWTs stored in `httpOnly` `kabuyo_token` session cook
 
 ## Architecture
 
-KaBuyo follows clean **Hexagonal Architecture (Ports and Adapters)** to decouple business rules from web frameworks and persistence drivers:
+KaBuyo follows clean **Hexagonal Architecture (Ports and Adapters)** for core reservation invariants while keeping standard CRUD modules lightweight and flat:
 
 ```text
 backend/src/
 ├── modules/
-│   ├── admin/            # Dashboard analytics & moderation
-│   ├── auth/             # JWT issuance, verification, cookie attachment
-│   ├── cars/             # Catalog discovery, faceted filtering, detail queries
-│   ├── consignment/      # Multi-step sell workflow, photo intake, review
-│   ├── inquiries/        # Lead ingestion & dealer correspondence
-│   └── reservations/     # 48-hour hold policies, deposit math, expiry sweeper
+│   ├── admin/            # admin.routes.js & admin-repository.js
+│   ├── analytics/        # analytics.routes.js & analytics-repository.js
+│   ├── cars/             # cars.routes.js & car-repository.js
+│   ├── consignments/     # sell.routes.js & consignment-repository.js
+│   ├── engagement/       # inquiries, reviews, testdrives routes & repositories
+│   ├── users/            # auth.routes.js & user-repository.js
+│   └── reservations/     # Hexagonal Architecture core
 │       ├── domain/       # Core business invariants & money calculations
-│       ├── application/  # Use cases (claim, list, expire)
-│       └── adapters/     # HTTP routes (inbound) & MySQL persistence (outbound)
-├── shared/               # Shared domain rules, DB connection pool, environment config
-└── bootstrap/            # Application composition root
+│       ├── application/  # Ports & use cases (reserve-car, claim, list, expire)
+│       └── adapters/     # Inbound HTTP routes & outbound MySQL persistence
+├── shared/               # Domain policies, MySQL connection pool, environment config
+└── bootstrap/            # Dependency injection container & composition root
 ```
 
 ---
@@ -175,10 +181,10 @@ Open **<http://localhost:5000/index.html>** in your browser.
 The repository includes static syntax checking, fast in-memory unit tests, and database-backed smoke testing:
 
 ```bash
-# Syntax check all 112 JavaScript files (no DB required)
+# Syntax check all 101 JavaScript files (no DB required)
 npm run check
 
-# Fast in-memory domain invariant and port contract unit tests (~120ms)
+# Fast in-memory domain invariant, analytics, and modal unit tests (29 tests, ~200ms)
 npm run test:unit
 
 # End-to-end smoke tests against a test database
