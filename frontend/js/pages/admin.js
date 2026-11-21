@@ -984,10 +984,40 @@
   };
 
   const CONFIRM = {
-    'res-complete': 'Finish this sale? The car is marked sold.',
-    'res-cancel': 'Release this car? The deposit is cancelled and the car goes back on the lot.',
-    'sell-rejected': 'Reject this seller request?',
+    'res-complete': {
+      title: 'Complete Vehicle Sale?',
+      message: 'Finish this sale? The car is marked sold and removed from active inventory.',
+      confirmText: 'Mark Sold',
+      tone: 'primary',
+      icon: 'ph-check-circle',
+      confirmIcon: 'ph-check'
+    },
+    'res-cancel': {
+      title: 'Release Vehicle Hold?',
+      message: 'Release this car? The reservation hold is cancelled and the vehicle returns to the showroom.',
+      confirmText: 'Release Car',
+      tone: 'danger',
+      icon: 'ph-warning-circle',
+      confirmIcon: 'ph-arrow-counter-clockwise'
+    },
+    'sell-rejected': {
+      title: 'Reject Consignment Request?',
+      message: 'Reject this seller consignment submission? The seller will be notified of the decision.',
+      confirmText: 'Reject Submission',
+      tone: 'danger',
+      icon: 'ph-x-circle',
+      confirmIcon: 'ph-x'
+    },
   };
+
+  async function promptAdminConfirm(key) {
+    const config = CONFIRM[key];
+    if (!config) return true;
+    if (window.KabuyoModal && window.KabuyoModal.confirm) {
+      return await window.KabuyoModal.confirm(config);
+    }
+    return window.confirm(config.message || config.title);
+  }
 
   async function runAction(button) {
     const action = button.getAttribute('data-action');
@@ -995,7 +1025,10 @@
     const handler = ACTIONS[action];
     if (!handler) return;
 
-    if (CONFIRM[action] && !window.confirm(CONFIRM[action])) return;
+    if (CONFIRM[action]) {
+      const ok = await promptAdminConfirm(action);
+      if (!ok) return;
+    }
 
     button.disabled = true;
     try {
@@ -1012,7 +1045,9 @@
 
   async function setReservation(status) {
     if (!state.resSelected) return;
-    if (!window.confirm(CONFIRM[status === 'completed' ? 'res-complete' : 'res-cancel'])) return;
+    const actionKey = status === 'completed' ? 'res-complete' : 'res-cancel';
+    const ok = await promptAdminConfirm(actionKey);
+    if (!ok) return;
     try {
       await api().admin.setReservationStatus(state.resSelected, status);
       toast('Saved');
@@ -1274,7 +1309,24 @@
     bindCarDialog();
 
     // sign out
-    $('admin-signout').addEventListener('click', async () => {
+    $('admin-signout').addEventListener('click', async (e) => {
+      e.preventDefault();
+      let ok = true;
+      if (window.KabuyoModal && window.KabuyoModal.confirm) {
+        ok = await window.KabuyoModal.confirm({
+          title: 'Sign Out of Admin Console?',
+          message: 'Are you sure you want to log out of your administrative session?',
+          confirmText: 'Sign Out',
+          cancelText: 'Stay Signed In',
+          tone: 'neutral',
+          icon: 'ph-sign-out',
+          confirmIcon: 'ph-sign-out'
+        });
+      } else {
+        ok = window.confirm('Sign out of the admin console?');
+      }
+      if (!ok) return;
+
       try {
         await api().auth.logout();
       } finally {
