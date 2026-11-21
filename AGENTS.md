@@ -5,9 +5,10 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 ## Project Context
 
 - KaBuyo — automotive marketplace (browse, compare, inquire, reserve cars; admin manages inventory/requests/sales with analytics dashboards).
+- **Academic Context**: This is a student capstone final project for an oral defense and demonstration to professors (not a commercial production service). Code, UI flows, and explanations should prioritize clarity, smooth presentations, and resilience against broken states during live faculty evaluation.
 - Track: Business Analytics (BA), with System Management elements (inventory and reservations).
 - Full PRD: `docs/CARabao_ WebDev Final Proj.md`.
-- `docs/TEAM.md` records a 4-person group (confirmed allowed). Never reduce the group below 3 or skip the defined roles.
+- `docs/TEAM.md` records a 4-person group (confirmed allowed for academic role grading). Never reduce the group below 3 or skip the defined roles.
 
 ## Run, Verify, Database
 
@@ -15,22 +16,28 @@ These guidelines are mandatory for any AI assistant (or human) working on this p
 - `npm run dev` starts the API **and** the site from one origin. Entrypoint is `backend/src/server.js`.
 - Port comes from `.env` (`PORT`); code default is `5000`, `.env.example` uses `4000`. Check the boot log rather than assuming.
 - Open the site through Express (`http://localhost:<PORT>/index.html`), not VS Code Live Server. `frontend/js/core/api.js` calls relative `/api`, and sessions are same-origin cookies.
-- Verification order: `npm run check` → `npm run smoke` (or just `npm test`, which runs both).
-- There is no linter, formatter, typecheck, or unit-test framework. `check` runs `node --check` on every shipped JS file and needs no database.
-- `npm run smoke` needs a reachable database and the standard seed (6 cars; `admin@kabuyo.ph / Admin123!`, `buyer@kabuyo.ph / Buyer123!`). It boots its own app on an ephemeral port (do not start `npm run dev` first), writes and cleans up its own rows, and will fail against arbitrary data. Use a scratch database, not the shared one.
+- Verification order: `npm run check` → `npm run test:unit` → `npm run smoke` (or `npm test`, which runs all three sequentially).
+- `check` runs `node --check` on every shipped JS file and needs no database.
+- `test:unit` runs Node's native test runner (`node --test tests/unit/*.test.js`) across pure domain formulas, money calculations, architecture boundaries, and UI component contracts. Unit tests must stay database-free and supply fallback environment variables so CI runs cleanly without secrets.
+- `npm run smoke` needs a reachable database and the standard seed. It boots its own app on an ephemeral port (do not start `npm run dev` first), writes and cleans up its own rows, and asserts relational invariants (`total >= 6`).
 - `npm run db:seed` is safe: it only inserts when `cars` is empty. `npm run db:reset` is **owner only** and drops the shared database. `npm run db:seed -- --force` (owner only) wipes rows. `npm run db:views` replaces the analytics views only.
 - `.env` lives at the repo root and is required. Boot fails fast listing missing values. Required: `DB_HOST`, `DB_USER`, `DB_NAME`, `JWT_SECRET` (>= 32 chars). `.env.example` documents TiDB Cloud TLS and the local MySQL 8 fallback.
-- CI always runs `npm ci` + `npm run check`; the smoke job is skipped when DB secrets are absent. A local `npm run check` pass is the minimum bar.
+- In development (`NODE_ENV !== 'production'`), Express serves static assets with `Cache-Control: no-cache, no-store, must-revalidate` (`maxAge: 0`) so CSS and JS changes reload immediately in the browser without stale cache issues.
+- CI runs `npm ci` + `npm run check` + `npm run test:unit`; the smoke job runs when DB secrets are present.
 
 ## Architecture
 
 - CommonJS, no build/bundler/transpile step. `backend/src/app.js` exports the Express app (the smoke suite imports it); `backend/src/server.js` pings the DB, listens, then starts the expiry sweeper. Express also serves `frontend/` and uploaded files at `/uploads`.
-- Request path: `backend/src/modules/*/adapters/inbound/http/` → `backend/src/modules/*/adapters/outbound/persistence/` → `backend/src/shared/infrastructure/persistence/mysql/pool.js`. Use `ok()` / `fail()` or throw `AppError` inside `asyncHandler`; do not hand-roll `res.json` envelopes.
+- Module Structure:
+  - Standard CRUD modules (`admin`, `analytics`, `cars`, `consignments`, `engagement`, `users`) live directly in their module roots (`modules/<name>/<name>.routes.js`, `<name>-repository.js`) to eliminate unnecessary deep nesting.
+  - The core reservation domain (`modules/reservations/`) strictly preserves full **Hexagonal Architecture** (`domain/`, `application/`, `adapters/`).
+- Request path: `backend/src/modules/*/` → `backend/src/shared/infrastructure/persistence/mysql/pool.js`. Use `ok()` / `fail()` or throw `AppError` inside `asyncHandler`; do not hand-roll `res.json` envelopes.
 - API envelope is `{ ok: true, data }` or `{ ok: false, error: { code, message, fields? } }`. Validation errors put per-field messages in `fields`.
 - Auth is a JWT in the httpOnly `kabuyo_token` cookie, not a Bearer header. `attachUser` runs on every request; use `requireAuth` / `requireRole('admin')`. The cookie is `secure` only when `NODE_ENV=production`.
-- Business numbers live in `backend/src/shared/infrastructure/config/env.js` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in routes or pages. `backend/src/modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js` is the only authority on hold expiry.
+- Business numbers live in `backend/src/shared/infrastructure/config/env.js` and are served via `GET /api/config` (48-hour hold, 2% deposit, 6.5% commission). Do not hardcode them in frontend pages or routes; read them via `KabuyoApi.business.*` (with safe defaults). `backend/src/modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js` is the only authority on hold expiry.
 - Database is MySQL 8 / TiDB. `database/schema/schema.sql` has 11 tables + 5 analytics views; `database/seeds/seed.sql` has the demo data. Admin "delete" hides a car (`status = 'hidden'`); it never hard-deletes.
 - Frontend is plain HTML + classic scripts (IIFEs, no ES modules). Each page loads `css/base/styles.css`, then its own `css/pages/<page>.css` — see the full stylesheet order under Frontend Design System. Page scripts load `js/core/api.js` before their own file and call `KabuyoApi.*`; bare `fetch('/api/...')` is forbidden.
+- Confirmation Modals: Native browser popups (`window.confirm()`) are strictly forbidden. High-stakes actions (hold release, sale completion, consignment rejection, sign out) must use `await KabuyoModal.confirm({ title, message, tone, icon })` from `frontend/js/components/modal.js`.
 - Page context comes from query strings (`?carId=`, `?ref=`). Reservations are server-owned, not kept in `localStorage` (only the sell form caches a draft there).
 - `docs/API.md` is the endpoint contract: update it before changing request/response shapes. `docs/TEAM.md` is the source of truth for file ownership. `DESIGN.md` is the visual contract (glass tokens, recipes, fallbacks). `README.md` covers install, run, scripts and structure.
 
