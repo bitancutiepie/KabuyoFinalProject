@@ -197,6 +197,22 @@ document.addEventListener('DOMContentLoaded', () => {
       signOut.textContent = 'Sign Out';
       signOut.addEventListener('click', async (event) => {
         event.preventDefault();
+        let ok = true;
+        if (window.KabuyoModal && window.KabuyoModal.confirm) {
+          ok = await window.KabuyoModal.confirm({
+            title: 'Sign Out?',
+            message: 'Are you sure you want to sign out of your KaBuyo account?',
+            confirmText: 'Sign Out',
+            cancelText: 'Stay Signed In',
+            tone: 'neutral',
+            icon: 'ph-sign-out',
+            confirmIcon: 'ph-sign-out',
+          });
+        } else {
+          ok = window.confirm('Sign out of your KaBuyo account?');
+        }
+        if (!ok) return;
+
         try {
           await api.auth.logout();
         } finally {

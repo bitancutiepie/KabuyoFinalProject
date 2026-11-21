@@ -378,6 +378,10 @@
       <!-- The frame's "BACKGROUND IMG CENTER" layer starts exactly at the
            Featured Cars section and runs to the bottom of the page. -->
       <div class="page-bg-center">
+        <!-- Interactive Pixel Background (replaces static bg-center.png) -->
+        <div class="page-bg-pixel-stage" aria-hidden="true">
+          <canvas id="pixel-canvas" class="page-pixel-canvas"></canvas>
+        </div>
 
       <!-- Section 3: Featured Cars (Node 48:812) -->
       <section class="featured-section lg-section" id="cars">
@@ -645,8 +649,11 @@
     })();
   </script>
 
+  <script src="js/components/modal.js"></script>
   <script src="js/components/main.js"></script>
   <script src="js/core/api.js"></script>
+  <script src="js/components/pixel-background.js"></script>
+  <script src="js/components/grainy-carousel.js"></script>
   <script src="js/pages/featured.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

@@ -1499,10 +1499,63 @@
   border-color: rgba(255, 255, 255, 0.22);
 }
 
+/* --------------------------------------------------------------------------
+   Page Background Center (Replacing static bg-center.png with Pixel Canvas)
+   -------------------------------------------------------------------------- */
+.landing-page .page-bg-center::before {
+  background-image: none;
+  background-color: transparent;
+}
+
+.page-bg-pixel-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.page-pixel-canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
 .showroom-carousel {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 14px;
+}
+
+.showroom-carousel.is-grainy {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 238px;
+  min-height: 210px;
+  border-radius: 18px;
+  background:
+    radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 60%),
+    rgba(14, 16, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.showroom-carousel.is-grainy:focus-visible {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2), 0 16px 36px -12px rgba(0, 0, 0, 0.75);
 }
 
 .showroom-thumb-card {
@@ -1586,8 +1639,11 @@
 
 /* Showroom Responsive Adjustments */
 @media (max-width: 1200px) {
-  .showroom-carousel {
+  .showroom-carousel:not(.is-grainy) {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .showroom-carousel.is-grainy {
+    height: 220px;
   }
 }
 
@@ -1609,8 +1665,11 @@
   .spotlight-specs-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .showroom-carousel {
+  .showroom-carousel:not(.is-grainy) {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .showroom-carousel.is-grainy {
+    height: 220px;
   }
 }
 
@@ -1646,13 +1705,16 @@
     justify-content: center;
     min-height: 44px;
   }
-  .showroom-carousel {
+  .showroom-carousel:not(.is-grainy) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 8px;
     gap: 12px;
+  }
+  .showroom-carousel.is-grainy {
+    height: 195px;
   }
   .showroom-thumb-card {
     min-width: 180px;

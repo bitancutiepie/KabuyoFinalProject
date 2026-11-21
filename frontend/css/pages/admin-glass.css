@@ -489,6 +489,14 @@ body.adm-drawer-locked {
   color: var(--lg-ink);
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s var(--lg-ease), border-color 0.2s var(--lg-ease);
+}
+
+.adm-account:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .adm-demo-badge {

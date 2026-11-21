@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const DEPOSIT_RATE = 0.02;
+  const DEPOSIT_RATE = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) || 0.02;
   const DEFAULT_CAR_ID = 1;
 
   const form = document.getElementById('reserve-form');
@@ -22,7 +22,8 @@
 
   const alertBox = document.getElementById('reserve-alert');
   const params = new URLSearchParams(location.search);
-  const carId = Number(params.get('carId')) || DEFAULT_CAR_ID;
+  const carIdParam = params.get('carId');
+  const carId = Number(carIdParam) || DEFAULT_CAR_ID;
 
   let car = null;
   let currentUser = null;
@@ -191,6 +192,10 @@
       event.preventDefault();
       submit();
     });
+
+    if (!carIdParam) {
+      showAlert('Demo notice: No vehicle ID specified in URL. Displaying demo vehicle from inventory.', 'notice');
+    }
 
     try {
       renderCar(await window.KabuyoApi.cars.get(carId));

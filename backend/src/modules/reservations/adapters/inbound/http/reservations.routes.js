@@ -15,7 +15,7 @@ const { requireAuth } = require('../../../../../shared/infrastructure/auth/sessi
 const reservations = require('../../outbound/persistence/mysql/reservation-repository.js');
 const { reserveCar, holdPolicy } = require('../../../../../bootstrap/dependency-injection/container.js');
 const { CONTACT_METHODS } = require('../../../application/use-cases/reserve-car.js');
-const users = require('../../../../users/adapters/outbound/persistence/mysql/user-repository.js');
+const users = require('../../../../users/user-repository.js');
 const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
 
