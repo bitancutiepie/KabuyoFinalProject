@@ -82,9 +82,10 @@
       esc(STATUS_WORD[status] || status) + '</span>';
   }
 
-  function iconButton(icon, action, id, label) {
+  function iconButton(icon, action, id, label, isDanger) {
     const phClass = icon.startsWith('ph-') ? icon : ('ph-' + icon);
-    return '<button type="button" class="row-btn" data-action="' + action + '" data-id="' + esc(id) +
+    const dangerClass = isDanger ? ' is-danger' : '';
+    return '<button type="button" class="row-btn' + dangerClass + '" data-action="' + action + '" data-id="' + esc(id) +
       '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
       '<i class="ph ' + phClass + '" aria-hidden="true"></i></button>';
   }
@@ -512,7 +513,12 @@
     }
   }
 
-  const thumbFor = (carId) => state.images[carId] || '../assets/cars/car-innova.png';
+  const thumbFor = (carId) => {
+    const raw = state.images[carId];
+    if (!raw) return '/assets/cars/car-innova.png';
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
+    return '/' + raw;
+  };
 
   /* ── inventory ───────────────────────────────────────────────────────── */
 
@@ -547,7 +553,7 @@
       body.innerHTML = slice.map((car) =>
         '<tr>' +
         '<td><div class="unit-cell">' +
-        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy">' +
+        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/cars/car-innova.png\';">' +
         '<div><span class="unit-name">' + esc(car.title) + '</span>' +
         '<span class="unit-meta">' + esc(car.brand) + ' · ' + esc(car.bodyLabel) + '</span></div></div></td>' +
         '<td class="num">' + esc(car.stockNo) + '</td>' +
@@ -562,6 +568,7 @@
         '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
         '<i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>' +
         iconButton('pencil-simple', 'car-edit', car.id, 'Edit vehicle') +
+        (car.status !== 'hidden' ? iconButton('eye-slash', 'car-hide', car.id, 'Hide listing', true) : '') +
         '</div></td></tr>').join('');
     }
 
@@ -975,6 +982,7 @@
     'res-complete': (id) => api().admin.setReservationStatus(id, 'completed'),
     'res-cancel': (id) => api().admin.setReservationStatus(id, 'cancelled'),
     'car-edit': (id) => { openCarDialog(Number(id)); },
+    'car-hide': (id) => api().admin.hideCar(id),
     'sell-verified': (id) => api().admin.setConsignmentStatus(id, 'verified'),
     'sell-rejected': (id) => api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the admin page.'),
     'inq-replied': (id) => api().admin.setInquiryStatus(id, 'replied'),
@@ -984,6 +992,22 @@
   };
 
   const CONFIRM = {
+    'car-hide': {
+      title: 'Hide Vehicle Listing?',
+      message: 'Hide this vehicle from the public showroom? The listing and its transaction history will be preserved.',
+      confirmText: 'Hide Vehicle',
+      tone: 'danger',
+      icon: 'ph-eye-slash',
+      confirmIcon: 'ph-eye-slash',
+    },
+    'td-cancel': {
+      title: 'Cancel Test Drive?',
+      message: 'Cancel this scheduled test drive appointment? The customer will be informed.',
+      confirmText: 'Cancel Appointment',
+      tone: 'danger',
+      icon: 'ph-calendar-x',
+      confirmIcon: 'ph-x',
+    },
     'res-complete': {
       title: 'Complete Vehicle Sale?',
       message: 'Finish this sale? The car is marked sold and removed from active inventory.',
@@ -1060,6 +1084,10 @@
 
   async function setTestDrive(status) {
     if (!state.tdSelected) return;
+    if (status === 'cancelled') {
+      const ok = await promptAdminConfirm('td-cancel');
+      if (!ok) return;
+    }
     try {
       await api().admin.setTestDriveStatus(state.tdSelected, status);
       toast('Saved');
@@ -1091,7 +1119,7 @@
       form.elements.year.value = car.year || '';
       form.elements.price.value = car.price || '';
       form.elements.mileageKm.value = car.mileageKm || 0;
-      form.elements.bodyType.value = car.bodyType || 'Sedan';
+      form.elements.bodyType.value = (car.bodyType || 'sedan').toLowerCase();
       form.elements.transmission.value = car.transmission || 'automatic';
       form.elements.fuel.value = car.fuel || 'gasoline';
       form.elements.status.value = car.status || 'available';
@@ -1120,7 +1148,7 @@
         year: Number(data.get('year')),
         price: Number(data.get('price')),
         mileageKm: Number(data.get('mileageKm') || 0),
-        bodyType: data.get('bodyType'),
+        bodyType: String(data.get('bodyType') || '').toLowerCase(),
         transmission: data.get('transmission'),
         fuel: data.get('fuel'),
         status: data.get('status'),
@@ -1278,10 +1306,12 @@
       renderTestDriveList();
       renderTdDossier();
       const chosen = state.testDrives.find((r) => r.id === state.tdSelected);
-      if (chosen && chosen.preferredDate) {
+      if (chosen && chosen.preferredDate && chosen.preferredDate.includes('-')) {
         const parts = chosen.preferredDate.split('-');
-        state.tdMonth = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-        renderCalendar();
+        if (parts.length >= 2 && !isNaN(Number(parts[0])) && !isNaN(Number(parts[1]))) {
+          state.tdMonth = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+          renderCalendar();
+        }
       }
     });
     $('td-list').addEventListener('keydown', (event) => {

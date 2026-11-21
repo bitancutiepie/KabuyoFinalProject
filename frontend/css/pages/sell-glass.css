@@ -610,12 +610,12 @@ p, li,
 }
 
 #sell-form .form-label {
-  font-family: var(--font-label);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #b6bdc4;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #cbd5e1;
   transition: color 0.25s ease;
 }
 

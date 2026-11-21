@@ -567,6 +567,14 @@ async function main() {
   const queueInbox = await call(base, '/api/admin/inquiries', { cookie: adminLogin.cookie });
   check('admin inquiry inbox → 200', Array.isArray(queueInbox.body?.data?.items));
 
+  const queueTestDrives = await call(base, '/api/admin/test-drives', { cookie: adminLogin.cookie });
+  check('admin test drives queue → 200', Array.isArray(queueTestDrives.body?.data?.items));
+  const tdItems = queueTestDrives.body?.data?.items || [];
+  check(
+    'admin test drives dates are ISO formatted (YYYY-MM-DD)',
+    tdItems.every((item) => !item.preferredDate || /^\d{4}-\d{2}-\d{2}$/.test(item.preferredDate))
+  );
+
   // ── auth: logout ──────────────────────────────────────────────────────
   const out = await call(base, '/api/auth/logout', { method: 'POST', cookie: buyerCookie });
   check('logout → 200', out.status === 200);
