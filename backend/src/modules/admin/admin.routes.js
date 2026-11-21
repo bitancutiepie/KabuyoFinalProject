@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Admin API — everything here is behind requireRole('admin').
  *
  * The dashboard is one page and makes one analytics call on load, so the
@@ -9,13 +9,13 @@
 const express = require('express');
 const { body, param } = require('express-validator');
 
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
-const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
-const { requireRole } = require('../../../../../shared/infrastructure/auth/session.js');
-const admin = require('../../outbound/persistence/mysql/admin-repository.js');
-const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const { validate } = require('../../shared/infrastructure/http/validate.js');
+const { requireRole } = require('../../shared/infrastructure/auth/session.js');
+const admin = require('./admin-repository.js');
+const audit = require('../../shared/infrastructure/audit/audit-log.js');
 
 const router = express.Router();
 

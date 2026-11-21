@@ -1,9 +1,9 @@
-/**
+﻿/**
  * Car queries. All filtering, sorting and paging happens in SQL — the browser
  * never receives more rows than it asked for.
  */
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
-const L = require('../../../../../../shared/presentation/labels.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const L = require('../../shared/presentation/labels.js');
 
 const BASE_SELECT = `
   SELECT c.*,

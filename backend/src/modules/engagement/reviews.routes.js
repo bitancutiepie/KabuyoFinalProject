@@ -1,13 +1,13 @@
-/** Reviews — reading published ones is live, writing queues them for moderation. */
+﻿/** Reviews — reading published ones is live, writing queues them for moderation. */
 const express = require('express');
 const { body } = require('express-validator');
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
-const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
-const engagement = require('../../outbound/persistence/mysql/engagement-repository.js');
-const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
-const db = require('../../../../../shared/infrastructure/persistence/mysql/pool.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const { validate } = require('../../shared/infrastructure/http/validate.js');
+const engagement = require('./engagement-repository.js');
+const audit = require('../../shared/infrastructure/audit/audit-log.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 
 const router = express.Router();
 

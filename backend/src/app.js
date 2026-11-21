@@ -110,15 +110,15 @@ if (config.env !== 'test') {
   app.use('/api/auth/register', authLimiter);
 }
 
-app.use('/api/auth', require('./modules/users/adapters/inbound/http/auth.routes.js'));
-app.use('/api/cars', require('./modules/cars/adapters/inbound/http/cars.routes.js'));
+app.use('/api/auth', require('./modules/users/auth.routes.js'));
+app.use('/api/cars', require('./modules/cars/cars.routes.js'));
 app.use('/api/reservations', require('./modules/reservations/adapters/inbound/http/reservations.routes.js'));
-app.use('/api/sell-submissions', require('./modules/consignments/adapters/inbound/http/sell.routes.js'));
-app.use('/api/inquiries', require('./modules/engagement/adapters/inbound/http/inquiries.routes.js'));
-app.use('/api/test-drives', require('./modules/engagement/adapters/inbound/http/testdrives.routes.js'));
-app.use('/api/admin/analytics', require('./modules/analytics/adapters/inbound/http/analytics.routes.js'));
-app.use('/api/admin', require('./modules/admin/adapters/inbound/http/admin.routes.js'));
-app.use('/api', require('./modules/engagement/adapters/inbound/http/reviews.routes.js'));
+app.use('/api/sell-submissions', require('./modules/consignments/sell.routes.js'));
+app.use('/api/inquiries', require('./modules/engagement/inquiries.routes.js'));
+app.use('/api/test-drives', require('./modules/engagement/testdrives.routes.js'));
+app.use('/api/admin/analytics', require('./modules/analytics/analytics.routes.js'));
+app.use('/api/admin', require('./modules/admin/admin.routes.js'));
+app.use('/api', require('./modules/engagement/reviews.routes.js'));
 
 // ── static: uploaded files + the site itself ─────────────────────────────
 app.use('/uploads', express.static(uploadDir, { maxAge: '1h' }));

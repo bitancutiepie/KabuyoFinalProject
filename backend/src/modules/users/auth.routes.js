@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Auth: register, login, logout, me.
  *
  * The session is a JWT in an httpOnly cookie. Login failures are deliberately
@@ -7,14 +7,14 @@
 const express = require('express');
 const { body } = require('express-validator');
 
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
-const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
-const { signToken, setAuthCookie, clearAuthCookie } = require('../../../../../shared/infrastructure/auth/session.js');
-const users = require('../../outbound/persistence/mysql/user-repository.js');
-const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
-const db = require('../../../../../shared/infrastructure/persistence/mysql/pool.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const { validate } = require('../../shared/infrastructure/http/validate.js');
+const { signToken, setAuthCookie, clearAuthCookie } = require('../../shared/infrastructure/auth/session.js');
+const users = require('./user-repository.js');
+const audit = require('../../shared/infrastructure/audit/audit-log.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 
 const router = express.Router();
 

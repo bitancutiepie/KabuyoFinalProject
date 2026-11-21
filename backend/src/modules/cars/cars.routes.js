@@ -1,9 +1,9 @@
-/** Public car endpoints — fully live. */
+﻿/** Public car endpoints — fully live. */
 const express = require('express');
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
-const cars = require('../../outbound/persistence/mysql/car-repository.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const cars = require('./car-repository.js');
 
 const router = express.Router();
 

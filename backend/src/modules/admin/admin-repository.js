@@ -1,9 +1,9 @@
-/**
+﻿/**
  * Admin (back-office) queries: inventory management and the work queues.
  */
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
-const L = require('../../../../../../shared/presentation/labels.js');
-const { toCar } = require('../../../../../cars/adapters/outbound/persistence/mysql/car-repository.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const L = require('../../shared/presentation/labels.js');
+const { toCar } = require('../cars/car-repository.js');
 
 /* ── inventory ─────────────────────────────────────────────────────────── */
 

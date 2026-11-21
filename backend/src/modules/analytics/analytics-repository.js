@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Admin queries: analytics, inventory management and the work queues.
  *
  * Everything here is behind `requireRole('admin')`. The analytics numbers come
@@ -6,8 +6,8 @@
  * v_sales_by_month) so the dashboard and the database can never disagree about
  * what a "sale" or a "listing" is.
  */
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
-const L = require('../../../../../../shared/presentation/labels.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const L = require('../../shared/presentation/labels.js');
 
 /* ── analytics ─────────────────────────────────────────────────────────── */
 

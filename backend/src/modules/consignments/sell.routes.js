@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Consignment ("Sell Your Car") submissions.
  *
  * Multipart, and deliberately usable while signed out — a seller should not
@@ -10,13 +10,13 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
-const { requireAuth } = require('../../../../../shared/infrastructure/auth/session.js');
-const { sellUpload, handleUpload } = require('../../../../../shared/infrastructure/http/upload.js');
-const sales = require('../../outbound/persistence/mysql/consignment-repository.js');
-const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const { requireAuth } = require('../../shared/infrastructure/auth/session.js');
+const { sellUpload, handleUpload } = require('../../shared/infrastructure/http/upload.js');
+const sales = require('./consignment-repository.js');
+const audit = require('../../shared/infrastructure/audit/audit-log.js');
 
 const router = express.Router();
 

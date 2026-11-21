@@ -1,11 +1,11 @@
-/**
+﻿/**
  * User queries + password hashing.
  *
  * bcryptjs (pure JS) is used instead of the native `bcrypt` so nobody's
  * Windows machine fails to install it.
  */
 const bcrypt = require('bcryptjs');
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 
 const SALT_ROUNDS = 10;
 

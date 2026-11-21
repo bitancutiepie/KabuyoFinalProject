@@ -1,15 +1,15 @@
-/**
+﻿/**
  * Inquiries — the contact form and "ask about this car" on the detail page.
  * Public: a buyer should not have to register to ask a question.
  */
 const express = require('express');
 const { body } = require('express-validator');
 
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
-const engagement = require('../../outbound/persistence/mysql/engagement-repository.js');
-const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { validate } = require('../../shared/infrastructure/http/validate.js');
+const engagement = require('./engagement-repository.js');
+const audit = require('../../shared/infrastructure/audit/audit-log.js');
 
 const router = express.Router();
 

@@ -1,13 +1,13 @@
-/**
+﻿/**
  * Consignment submissions.
  *
  * The commission is calculated here, never on the page. The seller types a
  * price and the API decides what KaBuyo keeps — a browser that edits the
  * commission field on the way out changes nothing.
  */
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
-const { config } = require('../../../../../../shared/infrastructure/config/env.js');
-const L = require('../../../../../../shared/presentation/labels.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const { config } = require('../../shared/infrastructure/config/env.js');
+const L = require('../../shared/presentation/labels.js');
 
 const SELECT = `
   SELECT s.*,
@@ -15,7 +15,7 @@ const SELECT = `
   FROM sell_submissions s
 `;
 
-const { makeRef } = require('../../../../../../shared/infrastructure/ids/ref.js');
+const { makeRef } = require('../../shared/infrastructure/ids/ref.js');
 
 function toSubmission(row) {
   if (!row) return null;

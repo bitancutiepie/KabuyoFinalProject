@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Inquiries, test drives and reviews.
  *
  * Three small public write paths that share one shape: validate, verify the
@@ -6,9 +6,9 @@
  * needs moderation, so they land as `pending` and are invisible to the public
  * read endpoint until an admin publishes them.
  */
-const db = require('../../../../../../shared/infrastructure/persistence/mysql/pool.js');
-const { AppError } = require('../../../../../../shared/infrastructure/http/errors.js');
-const { makeRef } = require('../../../../../../shared/infrastructure/ids/ref.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const { AppError } = require('../../shared/infrastructure/http/errors.js');
+const { makeRef } = require('../../shared/infrastructure/ids/ref.js');
 
 const CURRENT_DATE = () => new Date().toISOString().slice(0, 10);
 

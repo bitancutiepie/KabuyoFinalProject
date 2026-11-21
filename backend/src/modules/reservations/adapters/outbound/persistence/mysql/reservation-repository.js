@@ -340,6 +340,48 @@ async function summary(userId) {
   return counts;
 }
 
+function createMysqlReservationRepository(model) {
+  const target = model || { create, byId, listForUser };
+  if (!target || typeof target.create !== 'function') {
+    throw new Error('createMysqlReservationRepository requires a model with create/byId/listForUser');
+  }
+
+  async function placeHold({ carId, userId, buyer }) {
+    let reservation;
+    try {
+      reservation = await target.create({
+        carId,
+        userId,
+        buyerName: buyer.name,
+        buyerEmail: buyer.email,
+        buyerPhone: buyer.phone,
+        contactMethod: buyer.contactMethod || 'phone',
+        notes: buyer.notes || null,
+      });
+    } catch (err) {
+      if (err.code === 'ER_DUP_ENTRY' && /uq_reservations_active_car/.test(err.message || '')) {
+        return { ok: false, code: 'CAR_ALREADY_HELD' };
+      }
+      if (err instanceof AppError) {
+        return { ok: false, code: err.code };
+      }
+      throw err;
+    }
+    if (!reservation) return { ok: false, code: 'CAR_NOT_FOUND' };
+    return { ok: true, reservation };
+  }
+
+  async function findById(id) {
+    return target.byId(id);
+  }
+
+  async function listForUser(userId) {
+    return target.listForUser(userId);
+  }
+
+  return { placeHold, findById, listForUser };
+}
+
 module.exports = {
   toReservation,
   create,
@@ -351,7 +393,5 @@ module.exports = {
   complete,
   receipt,
   summary,
+  createMysqlReservationRepository,
 };
-
-function createMysqlReservationRepository() { return module.exports; }
-module.exports.createMysqlReservationRepository = createMysqlReservationRepository;

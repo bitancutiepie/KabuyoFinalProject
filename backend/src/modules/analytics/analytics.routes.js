@@ -1,8 +1,8 @@
-const express = require('express');
-const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
-const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
-const { requireRole } = require('../../../../../shared/infrastructure/auth/session.js');
-const analytics = require('../../outbound/persistence/mysql/analytics-repository.js');
+﻿const express = require('express');
+const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
+const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { requireRole } = require('../../shared/infrastructure/auth/session.js');
+const analytics = require('./analytics-repository.js');
 
 const router = express.Router();
 router.use(requireRole('admin'));
