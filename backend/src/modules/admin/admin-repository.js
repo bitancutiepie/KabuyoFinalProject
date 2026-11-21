@@ -214,7 +214,7 @@ async function listInquiries({ status, limit = 100 } = {}) {
 async function listTestDrives({ status, limit = 100 } = {}) {
   const clause = status ? 'WHERE t.status = ?' : '';
   const rows = await db.query(
-    `SELECT t.*, c.brand, c.model, c.model_year
+    `SELECT t.*, DATE_FORMAT(t.preferred_date, '%Y-%m-%d') AS preferred_date_str, c.brand, c.model, c.model_year
      FROM test_drives t
      LEFT JOIN cars c ON c.id = t.car_id
      ${clause}
@@ -232,7 +232,7 @@ async function listTestDrives({ status, limit = 100 } = {}) {
     email: row.email,
     phone: row.phone,
     carTitle: row.model ? [row.model_year, row.brand, row.model].filter(Boolean).join(' ') : null,
-    preferredDate: row.preferred_date ? String(row.preferred_date).slice(0, 10) : null,
+    preferredDate: row.preferred_date_str || (row.preferred_date ? (row.preferred_date instanceof Date ? row.preferred_date.toISOString().slice(0, 10) : String(row.preferred_date).slice(0, 10)) : null),
     preferredTime: row.preferred_time,
     location: row.location,
     notes: row.notes,

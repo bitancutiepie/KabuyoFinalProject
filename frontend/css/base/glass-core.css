@@ -76,6 +76,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
   --lg-ink: #f6f7f8;
   --lg-muted: #a8afb7;
   --lg-dim: #7b828a;
@@ -1907,9 +1908,9 @@ body.filter-open .brand-strip-section {
 
 .kb-modal-desc {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #b3bac1;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
 }
 
 .kb-modal-actions {
