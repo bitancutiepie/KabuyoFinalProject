@@ -63,6 +63,20 @@
     if (signoutBtn) {
       signoutBtn.addEventListener('click', async (e) => {
         e.preventDefault();
+        let ok = true;
+        if (global.KabuyoModal && global.KabuyoModal.confirm) {
+          ok = await global.KabuyoModal.confirm({
+            title: 'Sign Out?',
+            message: 'Are you sure you want to sign out of your account?',
+            confirmText: 'Sign Out',
+            cancelText: 'Stay Signed In',
+            tone: 'neutral',
+            icon: 'ph-sign-out',
+            confirmIcon: 'ph-sign-out',
+          });
+        }
+        if (!ok) return;
+
         try {
           if (global.KabuyoApi && global.KabuyoApi.auth && global.KabuyoApi.auth.logout) {
             await global.KabuyoApi.auth.logout();
