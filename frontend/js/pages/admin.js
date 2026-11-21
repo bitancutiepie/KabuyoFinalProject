@@ -18,6 +18,7 @@
 
   const state = {
     view: 'overview',
+    metricMode: 'value',
     kpis: null,
     charts: null,
     images: {},
@@ -155,6 +156,8 @@
   function renderOverviewCharts(charts) {
     if (typeof Chart === 'undefined') return;
 
+    const isValue = state.metricMode === 'value';
+
     // 1. Sales Velocity (Area line chart)
     const sales = charts.sales || [];
     const salesCanvas = $('ov-sales');
@@ -173,8 +176,8 @@
       data: {
         labels: sales.length ? sales.map((row) => monthName(row.month)) : ['No sales recorded'],
         datasets: [{
-          label: 'Revenue',
-          data: sales.map((row) => row.revenue),
+          label: isValue ? 'Revenue (₱)' : 'Deals Closed (Units)',
+          data: sales.map((row) => (isValue ? row.revenue : row.deals)),
           borderColor: '#ffffff',
           borderWidth: 2,
           backgroundColor: salesFill,
@@ -196,7 +199,12 @@
           tooltip: {
             ...GLASS_TOOLTIP,
             callbacks: {
-              label: (ctx) => ' Revenue: ' + peso(ctx.parsed.y) + ' (' + (sales[ctx.dataIndex]?.deals || 0) + ' deals)',
+              label: (ctx) => {
+                const s = sales[ctx.dataIndex] || {};
+                return isValue
+                  ? ' Revenue: ' + peso(ctx.parsed.y) + ' (' + (s.deals || 0) + ' deals)'
+                  : ' Deals: ' + ctx.parsed.y + ' units (' + (s.revenueLabel || peso(s.revenue || 0)) + ')';
+              },
             },
           },
         },
@@ -207,6 +215,7 @@
             ticks: {
               ...AXIS.y.ticks,
               callback: (val) => {
+                if (!isValue) return Number.isInteger(val) ? val : '';
                 if (val >= 1000000) return '₱' + (val / 1000000).toFixed(1) + 'M';
                 if (val >= 1000) return '₱' + (val / 1000).toFixed(0) + 'k';
                 return '₱' + val;
@@ -253,7 +262,9 @@
                 const val = ctx.parsed.x;
                 const top = steps[0]?.value || 1;
                 const pct = Math.round((val / top) * 100);
-                return ' ' + val + ' units (' + pct + '% of listings)';
+                const step = steps[ctx.dataIndex];
+                const convText = step?.rateFromPrevious != null ? ' · ' + step.rateFromPrevious + '% from prev' : '';
+                return ' ' + val + ' units (' + pct + '% of listings' + convText + ')';
               },
             },
           },
@@ -283,7 +294,7 @@
         data: {
           labels: inv.map((row) => row.label || statusMap[row.status]?.label || row.status),
           datasets: [{
-            data: inv.map((row) => row.listings),
+            data: inv.map((row) => (isValue ? row.stockValue : row.listings)),
             backgroundColor: inv.map((row) => statusMap[row.status]?.color || 'rgba(255, 255, 255, 0.3)'),
             borderColor: '#0b0c0e',
             borderWidth: 2,
@@ -312,7 +323,9 @@
               callbacks: {
                 label: (ctx) => {
                   const row = inv[ctx.dataIndex];
-                  return ' ' + ctx.label + ': ' + ctx.parsed + ' units (' + (row?.stockValueLabel || peso(row?.stockValue || 0)) + ')';
+                  return isValue
+                    ? ' ' + ctx.label + ': ' + peso(ctx.parsed) + ' (' + (row?.listings || 0) + ' units)'
+                    : ' ' + ctx.label + ': ' + ctx.parsed + ' units (' + (row?.stockValueLabel || peso(row?.stockValue || 0)) + ')';
                 },
               },
             },
@@ -330,8 +343,8 @@
         data: {
           labels: topBrands.map((b) => b.brand),
           datasets: [{
-            label: 'Listings',
-            data: topBrands.map((b) => b.listings),
+            label: isValue ? 'Stock Valuation (₱)' : 'Listings',
+            data: topBrands.map((b) => (isValue ? b.listings * (b.avgPrice || 0) : b.listings)),
             backgroundColor: 'rgba(255, 255, 255, 0.45)',
             hoverBackgroundColor: '#ffffff',
             borderRadius: 6,
@@ -349,13 +362,26 @@
               callbacks: {
                 label: (ctx) => {
                   const b = topBrands[ctx.dataIndex];
-                  return ' ' + ctx.parsed.x + ' listings · Avg: ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0));
+                  return isValue
+                    ? ' ' + b.brand + ': ' + peso(ctx.parsed.x) + ' (' + b.listings + ' listings · Avg ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0)) + ')'
+                    : ' ' + ctx.parsed.x + ' listings · Avg: ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0));
                 },
               },
             },
           },
           scales: {
-            x: AXIS.x,
+            x: {
+              ...AXIS.x,
+              ticks: {
+                ...AXIS.x.ticks,
+                callback: (val) => {
+                  if (!isValue) return Number.isInteger(val) ? val : '';
+                  if (val >= 1000000) return '₱' + (val / 1000000).toFixed(1) + 'M';
+                  if (val >= 1000) return '₱' + (val / 1000).toFixed(0) + 'k';
+                  return '₱' + val;
+                },
+              },
+            },
             y: {
               ...AXIS.y,
               ticks: { color: '#cbd5e1', font: { family: 'Inter', size: 11, weight: '500' } },
@@ -396,6 +422,14 @@
         hint: peso(data.kpis.revenue) + ' gross revenue closed',
         icon: 'ph-trend-up',
         badge: peso(data.kpis.revenue),
+        badgeTone: 'is-good',
+      },
+      {
+        label: 'Avg deal size (ATV)',
+        value: data.kpis.atvLabel || peso(data.kpis.atv || 0),
+        hint: (data.kpis.sellThrough != null ? data.kpis.sellThrough + '%' : '0%') + ' inventory sell-through rate',
+        icon: 'ph-chart-line-up',
+        badge: (data.kpis.sellThrough != null ? data.kpis.sellThrough + '%' : '0%') + ' rate',
         badgeTone: 'is-good',
       },
       {
@@ -1099,6 +1133,20 @@
     });
 
     $('overview-export').addEventListener('click', exportCars);
+    const metricToggle = $('overview-metric-toggle');
+    if (metricToggle) {
+      metricToggle.addEventListener('click', (event) => {
+        const btn = event.target.closest('.metric-toggle-btn');
+        if (!btn) return;
+        const mode = btn.getAttribute('data-metric');
+        if (state.metricMode === mode) return;
+        state.metricMode = mode;
+        metricToggle.querySelectorAll('.metric-toggle-btn').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        if (state.charts) renderOverviewCharts(state.charts);
+      });
+    }
     $('inv-export').addEventListener('click', exportCars);
 
     // inventory

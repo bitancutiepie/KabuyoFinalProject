@@ -8,6 +8,7 @@
  */
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 const L = require('../../shared/presentation/labels.js');
+const { computeAtv, computeSellThrough, computeFunnelRates } = require('../../shared/domain/analytics.js');
 
 /* ── analytics ─────────────────────────────────────────────────────────── */
 
@@ -31,19 +32,30 @@ async function kpis() {
       (SELECT COUNT(*) FROM reviews WHERE status = 'pending')                     AS pending_reviews
   `);
 
+  const completedSales = Number(row.completed_sales);
+  const revenue = Number(row.revenue);
+  const atv = computeAtv(revenue, completedSales);
+  const listed = Number(row.listed);
+  const sold = Number(row.sold);
+  const sellThrough = computeSellThrough(sold, listed);
+
   return {
-    listed: Number(row.listed),
+    listed,
     available: Number(row.available),
     reserved: Number(row.reserved),
-    sold: Number(row.sold),
+    sold,
     availableValue: Number(row.available_value),
     availableValueLabel: L.peso(row.available_value),
     activeHolds: Number(row.active_holds),
     depositsHeld: Number(row.deposits_held),
     depositsHeldLabel: L.peso(row.deposits_held),
-    completedSales: Number(row.completed_sales),
-    revenue: Number(row.revenue),
-    revenueLabel: L.peso(row.revenue),
+    completedSales,
+    revenue,
+    revenueLabel: L.peso(revenue),
+    atv,
+    atvLabel: L.peso(atv),
+    sellThrough,
+    sellThroughLabel: sellThrough.toFixed(1) + '%',
     newInquiries: Number(row.new_inquiries),
     newTestDrives: Number(row.new_test_drives),
     pendingConsignments: Number(row.pending_consignments),
@@ -103,22 +115,13 @@ async function funnel() {
     { key: 'completed_sales', label: 'Completed sales', value: Number(row.completed_sales) },
   ];
 
-  // Conversion is measured against the step before it, which is the number a
-  // manager actually acts on ("how many inquiries became test drives?").
-  const withRates = steps.map((step, index) => {
-    const previous = index === 0 ? step.value : steps[index - 1].value;
-    return {
-      ...step,
-      rateFromPrevious: previous ? Math.round((step.value / previous) * 1000) / 10 : null,
-    };
-  });
-
+  const withRates = computeFunnelRates(steps);
   const listed = steps[0].value;
   const sold = steps[4].value;
 
   return {
     steps: withRates,
-    sellThrough: listed ? Math.round((sold / listed) * 1000) / 10 : 0,
+    sellThrough: computeSellThrough(sold, listed),
     sellerSubmissions: Number(row.seller_submissions),
   };
 }
