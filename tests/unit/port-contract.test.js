@@ -18,17 +18,22 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || '0123456789012345678901234567
 const { PORT_METHODS } = require('../../backend/src/modules/reservations/application/ports/reservation-repository.js');
 const { createMemoryReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
 const { createMysqlReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
+const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
 const { AppError } = require('../../backend/src/shared/domain/errors.js');
 
 const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };
 
-test('both adapters implement every method on the port', () => {
+test('all three adapters implement every method on the port', () => {
   const adapters = {
     memory: createMemoryReservationRepository(),
     mysql: createMysqlReservationRepository({
       create: async () => ({}),
       byId: async () => null,
       listForUser: async () => [],
+    }),
+    postgres: createPostgresReservationRepository({
+      connect: async () => ({ query: async () => ({ rows: [] }), release: () => {} }),
+      query: async () => ({ rows: [] }),
     }),
   };
 
