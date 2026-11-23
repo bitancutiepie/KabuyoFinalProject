@@ -11,20 +11,24 @@ const asyncHandler = require('../../shared/infrastructure/http/async-handler.js'
 const { ok } = require('../../shared/infrastructure/http/respond.js');
 const { AppError } = require('../../shared/infrastructure/http/errors.js');
 const { validate } = require('../../shared/infrastructure/http/validate.js');
-const { signToken, setAuthCookie, clearAuthCookie } = require('../../shared/infrastructure/auth/session.js');
+const {
+  signToken,
+  setAuthCookie,
+  clearAuthCookie,
+} = require('../../shared/infrastructure/auth/session.js');
 const users = require('./user-repository.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 
 const router = express.Router();
 
-const lowercase = (value) => String(value || '').trim().toLowerCase();
+const lowercase = (value) =>
+  String(value || '')
+    .trim()
+    .toLowerCase();
 
 const registerRules = [
-  body('fullName')
-    .trim()
-    .isLength({ min: 2, max: 120 })
-    .withMessage('Enter your full name.'),
+  body('fullName').trim().isLength({ min: 2, max: 120 }).withMessage('Enter your full name.'),
   body('email')
     .customSanitizer(lowercase)
     .isEmail()
@@ -93,7 +97,9 @@ router.post(
     const user = await users.findByEmail(email);
     // Always run a bcrypt comparison, even when the email is unknown, so the
     // response time does not reveal whether an account exists.
-    const hash = user ? user.password_hash : '$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin';
+    const hash = user
+      ? user.password_hash
+      : '$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin';
     const passwordMatches = await users.verifyPassword(password, hash);
 
     if (!user || !passwordMatches || !user.is_active) {

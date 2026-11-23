@@ -83,7 +83,11 @@ function createPostgresReservationRepository(pool) {
       if (!car) throw AppError.notFound('That vehicle does not exist.');
 
       if (car.status === 'sold' || car.status === 'hidden') {
-        throw new AppError('CAR_UNAVAILABLE', 'This vehicle is no longer available for reservation.', 409);
+        throw new AppError(
+          'CAR_UNAVAILABLE',
+          'This vehicle is no longer available for reservation.',
+          409
+        );
       }
 
       await client.query(
@@ -98,8 +102,15 @@ function createPostgresReservationRepository(pool) {
         [carId]
       );
       if (holdsRes.rows.length) {
-        const until = new Date(holdsRes.rows[0].expires_at).toISOString().slice(0, 16).replace('T', ' ');
-        throw new AppError('CAR_ALREADY_HELD', `Another buyer already holds this vehicle until ${until} UTC. Reserve it once that hold closes.`, 409);
+        const until = new Date(holdsRes.rows[0].expires_at)
+          .toISOString()
+          .slice(0, 16)
+          .replace('T', ' ');
+        throw new AppError(
+          'CAR_ALREADY_HELD',
+          `Another buyer already holds this vehicle until ${until} UTC. Reserve it once that hold closes.`,
+          409
+        );
       }
 
       const price = Number(car.price);
@@ -158,7 +169,11 @@ function createPostgresReservationRepository(pool) {
       const row = await findById(reservationId);
       return { ok: true, reservation: row };
     } catch (err) {
-      try { await client.query('ROLLBACK'); } catch (_) {}
+      try {
+        await client.query('ROLLBACK');
+      } catch (_) {
+        // Ignore rollback failures during error cleanup
+      }
       if (err instanceof AppError) {
         const code = err.code === 'NOT_FOUND' ? 'CAR_NOT_FOUND' : err.code;
         if (['CAR_UNAVAILABLE', 'CAR_ALREADY_HELD', 'CAR_NOT_FOUND'].includes(code)) {

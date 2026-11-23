@@ -34,7 +34,10 @@
         if (car) {
           setText('td-car-title', car.title);
           setText('td-val-cash', car.priceLabel || `₱${Number(car.price).toLocaleString()}`);
-          setText('td-val-finance', car.monthlyEstimate ? `Est. ${car.monthlyEstimate}/mo` : 'Est. ₱14,850/mo');
+          setText(
+            'td-val-finance',
+            car.monthlyEstimate ? `Est. ${car.monthlyEstimate}/mo` : 'Est. ₱14,850/mo'
+          );
           const img = document.getElementById('td-car-img');
           if (img && car.primaryImage) {
             img.src = car.primaryImage;
@@ -77,7 +80,9 @@
       }
 
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.td-cal-day-btn').forEach((b) => b.classList.remove('is-selected'));
+        document
+          .querySelectorAll('.td-cal-day-btn')
+          .forEach((b) => b.classList.remove('is-selected'));
         btn.classList.add('is-selected');
         selectedDate = iso;
         setText('td-chosen-date-label', iso);
@@ -160,4 +165,3 @@
     if (el) el.textContent = text;
   }
 })(window);
-

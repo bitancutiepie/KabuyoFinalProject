@@ -37,12 +37,16 @@
         var setX = gsap.quickTo(ambient, 'x', { duration: 1.4, ease: 'power3.out' });
         var setY = gsap.quickTo(ambient, 'y', { duration: 1.4, ease: 'power3.out' });
 
-        window.addEventListener('pointermove', function (event) {
-          var nx = event.clientX / window.innerWidth - 0.5;
-          var ny = event.clientY / window.innerHeight - 0.5;
-          setX(nx * -22);
-          setY(ny * -22);
-        }, { passive: true });
+        window.addEventListener(
+          'pointermove',
+          function (event) {
+            var nx = event.clientX / window.innerWidth - 0.5;
+            var ny = event.clientY / window.innerHeight - 0.5;
+            setX(nx * -22);
+            setY(ny * -22);
+          },
+          { passive: true }
+        );
       }
     }
 
@@ -59,7 +63,11 @@
     if (!video) return;
 
     if (reduceMotion) {
-      try { video.pause(); } catch (e) {}
+      try {
+        video.pause();
+      } catch (_) {
+        // Video pause may fail if playback wasn't initialized
+      }
       return;
     }
 
@@ -70,10 +78,19 @@
       if (isTabVisible && isHeroVisible) {
         try {
           var p = video.play();
-          if (p !== undefined) p.catch(function () {});
-        } catch (e) {}
+          if (p !== undefined)
+            p.catch(function () {
+              // Ignore browser autoplay rejections
+            });
+        } catch (_) {
+          // Ignore play attempt rejections
+        }
       } else {
-        try { video.pause(); } catch (e) {}
+        try {
+          video.pause();
+        } catch (_) {
+          // Ignore pause attempt failures
+        }
       }
     }
 
@@ -85,17 +102,20 @@
 
     // Pause when hero is scrolled out of view, and pause card animations
     if ('IntersectionObserver' in window && hero) {
-      var heroObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          isHeroVisible = entry.isIntersecting;
-          if (entry.isIntersecting) {
-            hero.classList.remove('is-offscreen');
-          } else {
-            hero.classList.add('is-offscreen');
-          }
-          syncPlayback();
-        });
-      }, { rootMargin: '60px 0px 60px 0px', threshold: 0 });
+      var heroObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            isHeroVisible = entry.isIntersecting;
+            if (entry.isIntersecting) {
+              hero.classList.remove('is-offscreen');
+            } else {
+              hero.classList.add('is-offscreen');
+            }
+            syncPlayback();
+          });
+        },
+        { rootMargin: '60px 0px 60px 0px', threshold: 0 }
+      );
 
       heroObserver.observe(hero);
     }

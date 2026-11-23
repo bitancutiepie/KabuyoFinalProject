@@ -34,7 +34,8 @@ function toSubmission(row) {
       model: row.model,
       modelOther: row.model_other,
       year: Number(row.model_year),
-      mileageKm: row.mileage_km == null ? null : Number(row.mileage_km),
+      mileageKm:
+        row.mileage_km === null || row.mileage_km === undefined ? null : Number(row.mileage_km),
       transmission: row.transmission,
       fuel: row.fuel,
       condition: row.condition_text,
@@ -55,7 +56,8 @@ function toSubmission(row) {
       contact: row.seller_contact,
       email: row.seller_email,
     },
-    photos: row.photo_count == null ? [] : Number(row.photo_count),
+    photos:
+      row.photo_count === null || row.photo_count === undefined ? [] : Number(row.photo_count),
     adminNotes: row.admin_notes || null,
     createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
   };
@@ -133,13 +135,7 @@ async function create({ values, files, userId }) {
       await conn.query(
         `INSERT INTO sell_photos (submission_id, file_path, shot_type, mime_type, size_bytes)
          VALUES (?, ?, ?, ?, ?)`,
-        [
-          submissionId,
-          `/uploads/${file.filename}`,
-          file.shotType || null,
-          file.mimetype,
-          file.size,
-        ]
+        [submissionId, `/uploads/${file.filename}`, file.shotType || null, file.mimetype, file.size]
       );
     }
 
@@ -169,7 +165,8 @@ async function ownerOf(id) {
   return row ? { id: Number(row.id), userId: row.user_id ? Number(row.user_id) : null } : null;
 }
 
-async function photosFor(submissionId) {  const rows = await db.query(
+async function photosFor(submissionId) {
+  const rows = await db.query(
     'SELECT file_path, shot_type FROM sell_photos WHERE submission_id = ? ORDER BY id ASC',
     [submissionId]
   );

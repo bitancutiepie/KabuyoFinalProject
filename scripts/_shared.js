@@ -30,7 +30,9 @@ function connectionOptions(overrides = {}) {
     port: config.db.port,
     user: config.db.user,
     password: config.db.password,
-    ssl: config.db.ssl ? { minVersion: 'TLSv1.2', rejectUnauthorized: config.db.sslVerify } : undefined,
+    ssl: config.db.ssl
+      ? { minVersion: 'TLSv1.2', rejectUnauthorized: config.db.sslVerify }
+      : undefined,
     multipleStatements: false,
     timezone: 'Z',
     charset: 'utf8mb4',
@@ -48,7 +50,9 @@ async function runSqlFile(conn, file) {
       await conn.query(sql);
     } catch (err) {
       const first = sql.split(/\r?\n/).find((l) => l.trim()) || sql;
-      throw new Error(`${file} failed near "${first.trim().slice(0, 90)}"\n  → ${err.message}`);
+      throw new Error(`${file} failed near "${first.trim().slice(0, 90)}"\n  → ${err.message}`, {
+        cause: err,
+      });
     }
   }
   return statements.length;

@@ -20,9 +20,12 @@ async function carExists(carId) {
 
 async function insertWithRef(table, prefix, columns, values) {
   let ref = makeRef(prefix);
-  const uniqueKey = table === 'inquiries' ? 'uq_inquiries_ref_no'
-    : table === 'test_drives' ? 'uq_test_drives_ref_no'
-      : null;
+  const uniqueKey =
+    table === 'inquiries'
+      ? 'uq_inquiries_ref_no'
+      : table === 'test_drives'
+        ? 'uq_test_drives_ref_no'
+        : null;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
@@ -77,7 +80,18 @@ async function createTestDrive(values, userId) {
   const { id, ref } = await insertWithRef(
     'test_drives',
     'KB-TD',
-    ['car_id', 'user_id', 'name', 'email', 'phone', 'preferred_date', 'preferred_time', 'location', 'notes', 'status'],
+    [
+      'car_id',
+      'user_id',
+      'name',
+      'email',
+      'phone',
+      'preferred_date',
+      'preferred_time',
+      'location',
+      'notes',
+      'status',
+    ],
     [
       carId,
       userId || null,

@@ -7,7 +7,6 @@
  * `GET /me` work.
  */
 const fs = require('fs');
-const path = require('path');
 const express = require('express');
 
 const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
@@ -33,7 +32,8 @@ function discardUploads(req) {
     });
 }
 
-const digits = (value) => String(value == null ? '' : value).replace(/[^\d]/g, '');
+const digits = (value) =>
+  String(value === null || value === undefined ? '' : value).replace(/[^\d]/g, '');
 
 /**
  * Validate the multipart body by hand.
@@ -44,7 +44,8 @@ const digits = (value) => String(value == null ? '' : value).replace(/[^\d]/g, '
  */
 function readSubmission(body) {
   const fields = {};
-  const pick = (name) => String(body[name] == null ? '' : body[name]).trim();
+  const pick = (name) =>
+    String(body[name] === null || body[name] === undefined ? '' : body[name]).trim();
 
   const brandRaw = pick('brand');
   const modelRaw = pick('model');
@@ -68,11 +69,12 @@ function readSubmission(body) {
   if (!price || price < 10000) {
     fields.price = 'Enter an asking price of at least ₱10,000.';
   } else if (price > 100000000) {
-    fields.price = 'That asking price looks wrong. Contact us directly for a vehicle this valuable.';
+    fields.price =
+      'That asking price looks wrong. Contact us directly for a vehicle this valuable.';
   }
 
   const mileage = Number(digits(pick('mileage'))) || null;
-  if (mileage != null && mileage > 2000000) {
+  if (mileage !== null && mileage !== undefined && mileage > 2000000) {
     fields.mileage = 'That mileage looks wrong.';
   }
 
@@ -91,7 +93,11 @@ function readSubmission(body) {
     fields.sellerEmail = 'Enter a valid email address.';
   }
 
-  if (String(body.consent) !== 'true' && String(body.consent) !== 'on' && String(body.consent) !== '1') {
+  if (
+    String(body.consent) !== 'true' &&
+    String(body.consent) !== 'on' &&
+    String(body.consent) !== '1'
+  ) {
     fields.consent = 'Please confirm the listing terms.';
   }
 
@@ -162,11 +168,19 @@ router.post(
     // The seller may attach an OR/CR scan. It is stored on the same record for
     // the inspection team; the public DTO never exposes the file list.
     if (documents.length) {
-      console.log(`[sell] ${submission.ref}: ${documents.length} document(s) attached by the seller`);
+      console.log(
+        `[sell] ${submission.ref}: ${documents.length} document(s) attached by the seller`
+      );
     }
 
     if (req.user) {
-      await audit.log(req.user.id, 'sell.create', 'sell_submissions', submission.id, submission.ref);
+      await audit.log(
+        req.user.id,
+        'sell.create',
+        'sell_submissions',
+        submission.id,
+        submission.ref
+      );
     }
 
     return ok(res, { submission }, 201);

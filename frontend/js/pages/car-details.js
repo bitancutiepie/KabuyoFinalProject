@@ -11,11 +11,12 @@
   if (!window.KabuyoApi) return;
 
   const $ = (id) => document.getElementById(id);
-  const esc = (value) => String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  const esc = (value) =>
+    String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
   const params = new URLSearchParams(window.location.search);
   const requested = Number(params.get('carId')) || null;
@@ -37,16 +38,30 @@
       { label: 'Cabin Interior', icon: 'ph-armchair' },
       { label: 'Engine Bay', icon: 'ph-engine' },
       { label: 'Rear 3/4', icon: 'ph-camera' },
-      { label: 'Details', icon: 'ph-magnifying-glass' }
+      { label: 'Details', icon: 'ph-magnifying-glass' },
     ];
-    bar.innerHTML = images.map((url, idx) => {
-      const config = angleConfigs[idx] || { label: 'Angle ' + (idx + 1), icon: 'ph-image' };
-      const isActive = idx === active;
-      return '<button type="button" class="angle-selector-chip' + (isActive ? ' is-active' : '') + '" data-angle="' + idx + '" aria-label="' + esc(config.label) + '">' +
-        '<i class="ph ' + config.icon + '" aria-hidden="true"></i> ' +
-        '<span>' + esc(config.label) + '</span>' +
-        '</button>';
-    }).join('');
+    bar.innerHTML = images
+      .map((url, idx) => {
+        const config = angleConfigs[idx] || { label: 'Angle ' + (idx + 1), icon: 'ph-image' };
+        const isActive = idx === active;
+        return (
+          '<button type="button" class="angle-selector-chip' +
+          (isActive ? ' is-active' : '') +
+          '" data-angle="' +
+          idx +
+          '" aria-label="' +
+          esc(config.label) +
+          '">' +
+          '<i class="ph ' +
+          config.icon +
+          '" aria-hidden="true"></i> ' +
+          '<span>' +
+          esc(config.label) +
+          '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
   }
 
   function paint() {
@@ -67,9 +82,9 @@
             opacity: 1,
             scale: 1,
             duration: 0.35,
-            ease: 'power2.out'
+            ease: 'power2.out',
           });
-        }
+        },
       });
     } else {
       hero.src = image;
@@ -82,7 +97,9 @@
         counter.style.display = 'none';
       } else {
         counter.style.display = 'block';
-        counter.textContent = String(active + 1).padStart(2, '0') + ' / ' +
+        counter.textContent =
+          String(active + 1).padStart(2, '0') +
+          ' / ' +
           String(Math.max(1, images.length)).padStart(2, '0');
       }
     }
@@ -103,18 +120,37 @@
         thumbs.style.display = 'none';
       } else {
         thumbs.style.display = 'grid';
-        thumbs.innerHTML = images.slice(0, 5).map((url, index) =>
-          '<div data-shot="' + index + '" style="height: 68px; border-radius: 10px; overflow: hidden; cursor: pointer;' +
-          ' border: ' + (index === active ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)') + ';' +
-          ' opacity: ' + (index === active ? '1' : '0.6') + ';">' +
-          '<img src="' + esc(url) + '" alt="" style="width: 100%; height: 100%; object-fit: cover;"></div>').join('');
+        thumbs.innerHTML = images
+          .slice(0, 5)
+          .map(
+            (url, index) =>
+              '<div data-shot="' +
+              index +
+              '" style="height: 68px; border-radius: 10px; overflow: hidden; cursor: pointer;' +
+              ' border: ' +
+              (index === active ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)') +
+              ';' +
+              ' opacity: ' +
+              (index === active ? '1' : '0.6') +
+              ';">' +
+              '<img src="' +
+              esc(url) +
+              '" alt="" style="width: 100%; height: 100%; object-fit: cover;"></div>'
+          )
+          .join('');
       }
     }
   }
 
   function specRow(label, value) {
     if (!value) return '';
-    return '<div class="detail-spec"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
+    return (
+      '<div class="detail-spec"><span>' +
+      esc(label) +
+      '</span><strong>' +
+      esc(value) +
+      '</strong></div>'
+    );
   }
 
   function renderFacts(car) {
@@ -127,10 +163,18 @@
       ['Viewing hub', car.cityHub || 'Batangas'],
     ];
 
-    grid.innerHTML = facts.map((fact) =>
-      '<div class="detail-condition-item">' +
-      '<div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 4px;">' + esc(fact[0]) + '</div>' +
-      '<div style="font-size: 11px; color: #6b7280;">' + esc(fact[1]) + '</div></div>').join('');
+    grid.innerHTML = facts
+      .map(
+        (fact) =>
+          '<div class="detail-condition-item">' +
+          '<div style="font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 4px;">' +
+          esc(fact[0]) +
+          '</div>' +
+          '<div style="font-size: 11px; color: #6b7280;">' +
+          esc(fact[1]) +
+          '</div></div>'
+      )
+      .join('');
   }
 
   /* The estimator is arithmetic on the car's own price — no stored numbers. */
@@ -150,16 +194,19 @@
 
       const principal = Math.round(price * (1 - downPct / 100));
       const monthlyRate = annual / 100 / 12;
-      const monthly = monthlyRate === 0
-        ? principal / months
-        : principal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months));
+      const monthly =
+        monthlyRate === 0
+          ? principal / months
+          : (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
 
-      if ($('cd-dp-label')) $('cd-dp-label').textContent = fmt(price * downPct / 100) + ' (' + downPct + '%)';
+      if ($('cd-dp-label'))
+        $('cd-dp-label').textContent = fmt((price * downPct) / 100) + ' (' + downPct + '%)';
       if ($('cd-term-label')) $('cd-term-label').textContent = months + ' Months';
       if ($('cd-rate-label')) $('cd-rate-label').textContent = annual.toFixed(1) + '% p.a.';
       if ($('cd-principal')) $('cd-principal').textContent = fmt(principal);
       if ($('cd-monthly')) {
-        $('cd-monthly').innerHTML = fmt(monthly) +
+        $('cd-monthly').innerHTML =
+          fmt(monthly) +
           ' <span style="font-size: 14px; font-weight: 400; color: #9ca3af;">/ month</span>';
       }
     }
@@ -171,7 +218,8 @@
   function renderOverview(car) {
     const box = $('cd-description');
     if (!box) return;
-    const lead = car.description ||
+    const lead =
+      car.description ||
       [car.title, 'listed at', car.priceLabel, 'with', car.mileageLabel, 'on the clock.'].join(' ');
     box.innerHTML = '<p style="margin: 0 0 8px;">' + esc(lead) + '</p>';
   }
@@ -195,7 +243,12 @@
     const r = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
     let stars = '';
     for (let i = 1; i <= 5; i++) {
-      stars += '<i class="' + (i <= r ? 'ph-fill' : 'ph') + ' ph-star" style="font-size: 16px; color: ' + (i <= r ? '#f59e0b' : '#4b5563') + ';"></i>';
+      stars +=
+        '<i class="' +
+        (i <= r ? 'ph-fill' : 'ph') +
+        ' ph-star" style="font-size: 16px; color: ' +
+        (i <= r ? '#f59e0b' : '#4b5563') +
+        ';"></i>';
     }
     return stars;
   }
@@ -204,7 +257,8 @@
     const list = $('cd-reviews-list');
     if (!list) return;
 
-    window.KabuyoApi.cars.reviews(carId)
+    window.KabuyoApi.cars
+      .reviews(carId)
       .then((data) => {
         const items = (data && data.items) || [];
         if (!items.length) {
@@ -217,30 +271,45 @@
           return;
         }
 
-        list.innerHTML = items.map((rev) => {
-          const dateStr = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-          return (
-            '<div class="detail-review-card">' +
-            '<div class="detail-review-header">' +
-            '<div>' +
-            '<div class="detail-review-author">' + esc(rev.authorName || 'Verified Buyer') + '</div>' +
-            '<div class="detail-review-date">' + esc(dateStr) + '</div>' +
-            '</div>' +
-            '<div class="detail-review-stars">' +
-            starIcons(rev.rating) +
-            '</div>' +
-            '</div>' +
-            '<div class="detail-review-badge">' +
-            '<i class="ph ph-seal-check" style="font-size: 12px; vertical-align: -1px; margin-right: 4px;"></i>' +
-            'Verified Inspector / Buyer' +
-            '</div>' +
-            '<p class="detail-review-body">' + esc(rev.body || 'Rated this vehicle without additional comments.') + '</p>' +
-            '</div>'
-          );
-        }).join('');
+        list.innerHTML = items
+          .map((rev) => {
+            const dateStr = rev.createdAt
+              ? new Date(rev.createdAt).toLocaleDateString('en-PH', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : '';
+            return (
+              '<div class="detail-review-card">' +
+              '<div class="detail-review-header">' +
+              '<div>' +
+              '<div class="detail-review-author">' +
+              esc(rev.authorName || 'Verified Buyer') +
+              '</div>' +
+              '<div class="detail-review-date">' +
+              esc(dateStr) +
+              '</div>' +
+              '</div>' +
+              '<div class="detail-review-stars">' +
+              starIcons(rev.rating) +
+              '</div>' +
+              '</div>' +
+              '<div class="detail-review-badge">' +
+              '<i class="ph ph-seal-check" style="font-size: 12px; vertical-align: -1px; margin-right: 4px;"></i>' +
+              'Verified Inspector / Buyer' +
+              '</div>' +
+              '<p class="detail-review-body">' +
+              esc(rev.body || 'Rated this vehicle without additional comments.') +
+              '</p>' +
+              '</div>'
+            );
+          })
+          .join('');
       })
       .catch(() => {
-        list.innerHTML = '<div style="grid-column: 1 / -1; color: #9ca3af; font-size: 12px; padding: 20px;">Could not load reviews at this time.</div>';
+        list.innerHTML =
+          '<div style="grid-column: 1 / -1; color: #9ca3af; font-size: 12px; padding: 20px;">Could not load reviews at this time.</div>';
       });
   }
 
@@ -260,11 +329,14 @@
     function openModal() {
       modal.style.display = 'flex';
       if (feedback) feedback.style.display = 'none';
-      window.KabuyoApi.auth.me().then((res) => {
-        if (res && res.user && res.user.fullName && authorInput && !authorInput.value) {
-          authorInput.value = res.user.fullName;
-        }
-      }).catch(() => {});
+      window.KabuyoApi.auth
+        .me()
+        .then((res) => {
+          if (res && res.user && res.user.fullName && authorInput && !authorInput.value) {
+            authorInput.value = res.user.fullName;
+          }
+        })
+        .catch(() => {});
     }
 
     function closeModal() {
@@ -314,9 +386,10 @@
       try {
         await window.KabuyoApi.request('/reviews', {
           method: 'POST',
-          body: { carId: carId, rating: rating, authorName: authorName, body: body }
+          body: { carId: carId, rating: rating, authorName: authorName, body: body },
         });
-        feedback.textContent = 'Thank you! Your review has been submitted and queued for moderation.';
+        feedback.textContent =
+          'Thank you! Your review has been submitted and queued for moderation.';
         feedback.style.background = 'rgba(16, 185, 129, 0.2)';
         feedback.style.color = '#6ee7b7';
         feedback.style.display = 'block';
@@ -340,30 +413,55 @@
     const grid = $('cd-similar');
     if (!grid) return;
 
-    window.KabuyoApi.cars.list({ limit: 4, sort: 'newest' })
+    window.KabuyoApi.cars
+      .list({ limit: 4, sort: 'newest' })
       .then((data) => {
-        const others = ((data && data.items) || []).filter((car) => car.id !== currentId).slice(0, 3);
+        const others = ((data && data.items) || [])
+          .filter((car) => car.id !== currentId)
+          .slice(0, 3);
         if (!others.length) {
           grid.innerHTML = '';
           return;
         }
-        grid.innerHTML = others.map((car) =>
-          '<a class="detail-similar-card" href="car-details.html?carId=' + encodeURIComponent(car.id) + '"' +
-          ' style="text-decoration: none; display: block;">' +
-          '<div style="position: relative; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 14px;">' +
-          '<img src="' + esc(car.primaryImage || 'assets/cars/car-innova.png') + '" alt="' + esc(car.title) + '"' +
-          ' style="width: 100%; height: 100%; object-fit: cover;">' +
-          '<span style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6);' +
-          ' padding: 2px 6px; border-radius: 4px; font-size: 9px; color: #fff;">' + esc(car.mileageLabel) + '</span>' +
-          '</div>' +
-          '<div style="font-family: var(--font-heading); font-size: 16px; font-weight: 600; color: #fff;' +
-          ' margin-bottom: 4px;">' + esc(car.title) + '</div>' +
-          '<div style="font-size: 11px; color: #6b7280; margin-bottom: 12px;">' +
-          esc([car.variant, car.transmissionLabel, car.fuelLabel, car.bodyLabel].filter(Boolean).join(' · ')) + '</div>' +
-          '<div style="font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: #fff;">' +
-          esc(car.priceLabel) + '</div></a>').join('');
+        grid.innerHTML = others
+          .map(
+            (car) =>
+              '<a class="detail-similar-card" href="car-details.html?carId=' +
+              encodeURIComponent(car.id) +
+              '"' +
+              ' style="text-decoration: none; display: block;">' +
+              '<div style="position: relative; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 14px;">' +
+              '<img src="' +
+              esc(car.primaryImage || 'assets/cars/car-innova.png') +
+              '" alt="' +
+              esc(car.title) +
+              '"' +
+              ' style="width: 100%; height: 100%; object-fit: cover;">' +
+              '<span style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6);' +
+              ' padding: 2px 6px; border-radius: 4px; font-size: 9px; color: #fff;">' +
+              esc(car.mileageLabel) +
+              '</span>' +
+              '</div>' +
+              '<div style="font-family: var(--font-heading); font-size: 16px; font-weight: 600; color: #fff;' +
+              ' margin-bottom: 4px;">' +
+              esc(car.title) +
+              '</div>' +
+              '<div style="font-size: 11px; color: #6b7280; margin-bottom: 12px;">' +
+              esc(
+                [car.variant, car.transmissionLabel, car.fuelLabel, car.bodyLabel]
+                  .filter(Boolean)
+                  .join(' · ')
+              ) +
+              '</div>' +
+              '<div style="font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: #fff;">' +
+              esc(car.priceLabel) +
+              '</div></a>'
+          )
+          .join('');
       })
-      .catch(() => { grid.innerHTML = ''; });
+      .catch(() => {
+        grid.innerHTML = '';
+      });
   }
 
   function render(car) {
@@ -371,8 +469,14 @@
 
     if ($('cd-title')) $('cd-title').textContent = car.title;
     if ($('cd-subtitle')) {
-      $('cd-subtitle').textContent = [car.variant, car.transmissionLabel, car.fuelLabel, car.bodyLabel]
-        .filter(Boolean).join(' · ');
+      $('cd-subtitle').textContent = [
+        car.variant,
+        car.transmissionLabel,
+        car.fuelLabel,
+        car.bodyLabel,
+      ]
+        .filter(Boolean)
+        .join(' · ');
     }
     if ($('cd-price')) $('cd-price').textContent = car.priceLabel;
     if ($('cd-allin')) $('cd-allin').textContent = car.priceLabel;
@@ -381,10 +485,12 @@
         car.monthlyEstimate ? 'Est. ' + car.monthlyEstimate + '/mo' : null,
         car.assuranceLabel,
         car.cityHub,
-      ].filter(Boolean).join(' · ');
+      ]
+        .filter(Boolean)
+        .join(' · ');
     }
 
-    images = ((car.images || []).map((image) => image.url).filter(Boolean));
+    images = (car.images || []).map((image) => image.url).filter(Boolean);
     if (!images.length && car.primaryImage) images = [car.primaryImage];
     active = 0;
     paint();
@@ -411,8 +517,16 @@
   function initVehicleDossierTabs() {
     const dossierSection = $('vehicle-dossier') || document.querySelector('.vehicle-dossier');
     const tablist = document.querySelector('.dossier-tabs, [focusgroup*="tablist"]');
-    const tabs = Array.from(document.querySelectorAll('.dossier-tab, #vehicle-dossier [role="tab"], .dossier-tabs [role="tab"]'));
-    const panels = Array.from(document.querySelectorAll('#vehicle-dossier [role="tabpanel"], .vehicle-dossier [role="tabpanel"], .main-content-layout [role="tabpanel"]'));
+    const tabs = Array.from(
+      document.querySelectorAll(
+        '.dossier-tab, #vehicle-dossier [role="tab"], .dossier-tabs [role="tab"]'
+      )
+    );
+    const panels = Array.from(
+      document.querySelectorAll(
+        '#vehicle-dossier [role="tabpanel"], .vehicle-dossier [role="tabpanel"], .main-content-layout [role="tabpanel"]'
+      )
+    );
 
     if (!tabs.length || !panels.length) return;
     if (tablist && tablist.__dossierTabsInitialized) return;
@@ -426,7 +540,9 @@
         if (p) return p;
       }
       if (tab.id) {
-        const candidateId = tab.id.startsWith('tab-') ? 'panel-' + tab.id.slice(4) : 'panel-' + tab.id;
+        const candidateId = tab.id.startsWith('tab-')
+          ? 'panel-' + tab.id.slice(4)
+          : 'panel-' + tab.id;
         const p = $(candidateId);
         if (p) return p;
         const match = panels.find((pnl) => pnl.getAttribute('aria-labelledby') === tab.id);
@@ -444,7 +560,9 @@
         if (t) return t;
       }
       if (panel.id) {
-        const candidateId = panel.id.startsWith('panel-') ? 'tab-' + panel.id.slice(6) : 'tab-' + panel.id;
+        const candidateId = panel.id.startsWith('panel-')
+          ? 'tab-' + panel.id.slice(6)
+          : 'tab-' + panel.id;
         const t = $(candidateId);
         if (t) return t;
         const match = tabs.find((tb) => tb.getAttribute('aria-controls') === panel.id);
@@ -545,7 +663,8 @@
 
     // In-page search (Ctrl+F) support via browser beforematch event
     document.addEventListener('beforematch', (e) => {
-      const targetPanel = e.target && e.target.closest ? e.target.closest('[role="tabpanel"]') : null;
+      const targetPanel =
+        e.target && e.target.closest ? e.target.closest('[role="tabpanel"]') : null;
       if (targetPanel && panels.includes(targetPanel)) {
         const correspondingTab = getTab(targetPanel);
         if (correspondingTab) {
@@ -572,14 +691,22 @@
     if (title) title.textContent = message;
   }
 
-  window.KabuyoApi.cars.list({ limit: 1, sort: 'newest' })
+  window.KabuyoApi.cars
+    .list({ limit: 1, sort: 'newest' })
     .then((data) => {
       const fallback = data && data.items && data.items[0];
       const id = requested || (fallback && fallback.id);
-      if (!id) { fail('No cars are listed right now.'); return null; }
+      if (!id) {
+        fail('No cars are listed right now.');
+        return null;
+      }
       return window.KabuyoApi.cars.get(id).then(render);
     })
-    .catch((error) => fail(error && error.status === 404 ? 'That car is no longer listed.' : 'Could not load this car.'));
+    .catch((error) =>
+      fail(
+        error && error.status === 404 ? 'That car is no longer listed.' : 'Could not load this car.'
+      )
+    );
 
   document.addEventListener('click', (event) => {
     const shot = event.target.closest('[data-shot]');
@@ -600,6 +727,14 @@
 
   const prev = document.querySelector('.detail-arrow--prev');
   const next = document.querySelector('.detail-arrow--next');
-  if (prev) prev.addEventListener('click', () => { active = (active - 1 + images.length) % images.length; paint(); });
-  if (next) next.addEventListener('click', () => { active = (active + 1) % images.length; paint(); });
+  if (prev)
+    prev.addEventListener('click', () => {
+      active = (active - 1 + images.length) % images.length;
+      paint();
+    });
+  if (next)
+    next.addEventListener('click', () => {
+      active = (active + 1) % images.length;
+      paint();
+    });
 })();

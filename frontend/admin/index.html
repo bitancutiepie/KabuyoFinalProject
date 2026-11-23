@@ -1,634 +1,723 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview | KaBuyo Admin</title>
+    <meta
+      name="description"
+      content="KaBuyo admin: cars for sale, reservations, test drives and seller requests."
+    />
+    <meta name="robots" content="noindex, nofollow" />
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Overview | KaBuyo Admin</title>
-  <meta name="description" content="KaBuyo admin: cars for sale, reservations, test drives and seller requests.">
-  <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="../css/base/styles.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <link rel="stylesheet" href="../css/base/motion.css" />
+    <link rel="stylesheet" href="../css/base/glass-core.css" />
+    <link rel="stylesheet" href="../css/pages/admin-glass.css" />
+    <link rel="stylesheet" href="../css/base/page-transitions.css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+      if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');
+    </script>
+  </head>
 
-  <link rel="stylesheet" href="../css/base/styles.css">
-  <link rel="stylesheet" href="../css/pages/admin.css">
-  <link rel="stylesheet" href="../css/base/motion.css">
-  <link rel="stylesheet" href="../css/base/glass-core.css">
-  <link rel="stylesheet" href="../css/pages/admin-glass.css">
-  <link rel="stylesheet" href="../css/base/page-transitions.css">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');</script>
-</head>
-
-<body class="admin-body">
-
-  <!-- Ambient light field -->
-  <div class="lg-ambient" aria-hidden="true">
-    <span class="lg-orb lg-orb--a"></span>
-    <span class="lg-orb lg-orb--b"></span>
-    <span class="lg-orb lg-orb--c"></span>
-  </div>
-
-  <div class="adm">
-
-    <!-- Left rail -->
-    <aside class="adm-side" id="adm-side">
-      <div class="adm-side-head">
-        <a class="adm-brand" href="../index.html">
-          <img src="../assets/ui/logo.png" alt="KaBuyo Logo">
-          <span>KaBuyo</span>
-        </a>
-        <button type="button" class="adm-drawer-close" id="adm-drawer-close" aria-label="Close navigation menu">
-          <i class="ph ph-x"></i>
-        </button>
-      </div>
-
-      <p class="adm-side-label">Main</p>
-
-      <nav class="adm-nav" id="adm-nav" aria-label="Admin sections">
-        <a class="adm-nav-item" href="#overview" data-view="overview">
-          <i class="ph ph-squares-four ph-light"></i>Overview
-        </a>
-        <a class="adm-nav-item" href="#inventory" data-view="inventory">
-          <i class="ph ph-car ph-light"></i>Inventory
-        </a>
-        <a class="adm-nav-item" href="#reservations" data-view="reservations">
-          <i class="ph ph-calendar-check ph-light"></i>Reservations
-          <span class="adm-count" id="count-reservations">0</span>
-        </a>
-        <a class="adm-nav-item" href="#testdrives" data-view="testdrives">
-          <i class="ph ph-calendar ph-light"></i>Test drives
-          <span class="adm-count" id="count-testdrives">0</span>
-        </a>
-        <a class="adm-nav-item" href="#sellers" data-view="sellers">
-          <i class="ph ph-tag ph-light"></i>Seller requests
-          <span class="adm-count" id="count-sellers">0</span>
-        </a>
-      </nav>
-
-      <p class="adm-side-label">Mailbox</p>
-
-      <nav class="adm-nav" aria-label="Mailbox">
-        <a class="adm-nav-item" href="#messages" data-view="messages">
-          <i class="ph ph-chat-circle ph-light"></i>Messages
-          <span class="adm-count" id="count-messages">0</span>
-        </a>
-        <a class="adm-nav-item" href="#reviews" data-view="reviews">
-          <i class="ph ph-star ph-light"></i>Reviews
-          <span class="adm-count" id="count-reviews">0</span>
-        </a>
-      </nav>
-
-      <div class="adm-side-foot">
-        <div class="adm-sidebar-account">
-          <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
-          <div class="adm-account-meta">
-            <div class="adm-account-name" id="admin-who-side">Admin</div>
-            <div class="adm-account-role">Administrator</div>
-          </div>
-        </div>
-
-        <button type="button" class="adm-signout" id="admin-signout">
-          <i class="ph ph-sign-out ph-light"></i>Sign out
-        </button>
-      </div>
-    </aside>
-
-    <!-- Mobile backdrop overlay -->
-    <div class="adm-backdrop" id="adm-backdrop" aria-hidden="true"></div>
-
-    <!-- Right side -->
-    <div class="adm-main">
-
-      <header class="adm-top">
-        <div class="adm-top-left">
-          <button type="button" class="adm-menu-toggle" id="adm-menu-toggle" aria-label="Toggle navigation menu"
-            aria-expanded="false" aria-controls="adm-side">
-            <i class="ph ph-list ph-bold"></i>
-          </button>
-          <a class="adm-mobile-brand" href="../index.html" aria-label="KaBuyo Admin">
-            <img src="../assets/ui/logo.png" alt="KaBuyo Logo">
-            <span>KaBuyo <small>Admin</small></span>
-          </a>
-          <a class="adm-back" href="../index.html" aria-label="Back to the website" title="Back to the website">
-            <i class="ph ph-arrow-left ph-light"></i><span>Back to the website</span>
-          </a>
-        </div>
-        <div class="adm-top-right">
-          <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
-          <button type="button" class="adm-account" id="admin-top-signout" title="Sign out" aria-label="Sign out">
-            <span id="admin-who">Admin</span>
-            <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
-          </button>
-        </div>
-      </header>
-
-      <div class="adm-loading" id="admin-loading">Loading&hellip;</div>
-
-      <main class="adm-views" id="admin-content" hidden>
-
-        <!-- Overview -->
-        <section class="adm-view" data-view-panel="overview" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Overview</h1>
-              <p>Executive performance summary, financial velocity, and pending operational tasks.</p>
-            </div>
-            <div class="view-actions">
-              <div class="toolbar-tabs" id="overview-metric-toggle" role="group" aria-label="Metric mode">
-                <button type="button" class="metric-toggle-btn is-active" data-metric="value">
-                  <i class="ph ph-currency-circle-dollar ph-light"></i>Valuation (₱)
-                </button>
-                <button type="button" class="metric-toggle-btn" data-metric="volume">
-                  <i class="ph ph-hash ph-light"></i>Volume (Units)
-                </button>
-              </div>
-              <button type="button" class="btn-soft" id="overview-export">
-                <i class="ph ph-download-simple ph-light"></i>Export inventory
-              </button>
-            </div>
-          </header>
-
-          <section class="kpi-row" id="ov-kpis" aria-label="Key numbers"></section>
-
-          <section class="todo-card">
-            <header>
-              <h2>Action queue</h2>
-              <span>Operational tasks requiring verification or review</span>
-            </header>
-            <div class="todo-list" id="ov-todo"></div>
-          </section>
-
-          <section class="chart-grid">
-            <article class="chart-card">
-              <header>
-                <h2>Sales velocity</h2><span>Monthly closed deal volume</span>
-              </header>
-              <div class="canvas-wrap"><canvas id="ov-sales" aria-label="Sales by month"></canvas></div>
-            </article>
-            <article class="chart-card">
-              <header>
-                <h2>Conversion funnel</h2><span>From listing to completed sale</span>
-              </header>
-              <div class="canvas-wrap"><canvas id="ov-funnel" aria-label="From listing to sale"></canvas></div>
-            </article>
-            <article class="chart-card">
-              <header>
-                <h2>Inventory distribution</h2><span>Live status & holding breakdown</span>
-              </header>
-              <div class="canvas-wrap"><canvas id="ov-inventory" aria-label="Inventory distribution"></canvas></div>
-            </article>
-            <article class="chart-card">
-              <header>
-                <h2>Top brand share</h2><span>Listing volume by automotive make</span>
-              </header>
-              <div class="canvas-wrap"><canvas id="ov-brands" aria-label="Top brands by listings"></canvas></div>
-            </article>
-          </section>
-        </section>
-
-        <!-- Inventory -->
-        <section class="adm-view" data-view-panel="inventory" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Inventory</h1>
-              <p>Active vehicle lot ledger, pricing controls, and availability management.</p>
-            </div>
-            <div class="view-actions">
-              <button type="button" class="btn-soft" id="inv-export">
-                <i class="ph ph-download-simple ph-light"></i>Export list
-              </button>
-              <button type="button" class="btn-solid" id="inv-add">
-                <i class="ph ph-plus ph-light"></i>Add a car
-              </button>
-            </div>
-          </header>
-
-          <section class="kpi-row" id="inv-kpis" aria-label="Inventory numbers"></section>
-
-          <div class="filter-bar">
-            <label class="f-search">
-              <i class="ph ph-magnifying-glass ph-light"></i>
-              <input type="search" id="inv-search" placeholder="Search a brand, model or stock number"
-                autocomplete="off">
-            </label>
-            <label class="f-select">
-              <span>Show</span>
-              <select id="inv-status">
-                <option value="">All cars</option>
-                <option value="available">Available</option>
-                <option value="reserved">Reserved</option>
-                <option value="sold">Sold</option>
-                <option value="hidden">Hidden</option>
-              </select>
-            </label>
-            <button type="button" class="btn-ghost" id="inv-reset">
-              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
-            </button>
-          </div>
-
-          <div class="query-strip">
-            <span id="inv-query">Showing all cars</span>
-            <span id="inv-count"></span>
-          </div>
-
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Vehicle inventory ledger">
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>Car</th>
-                  <th>Stock #</th>
-                  <th>Year</th>
-                  <th>Price</th>
-                  <th>Gearbox</th>
-                  <th>Mileage</th>
-                  <th>Status</th>
-                  <th>Added</th>
-                  <th class="ta-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="inv-body"></tbody>
-            </table>
-          </div>
-
-          <footer class="table-foot">
-            <label class="per-page">Rows per page
-              <select id="inv-perpage">
-                <option value="8">8</option>
-                <option value="16">16</option>
-                <option value="32">32</option>
-              </select>
-            </label>
-            <span id="inv-range" class="foot-range"></span>
-            <nav class="pager" id="inv-pager" aria-label="Inventory pages"></nav>
-          </footer>
-        </section>
-
-        <!-- Reservations -->
-        <section class="adm-view" data-view-panel="reservations" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Reservations</h1>
-              <p>48-hour customer hold queue, deposit verifications, and transaction completions.</p>
-            </div>
-          </header>
-
-          <section class="kpi-row" id="res-kpis" aria-label="Reservation numbers"></section>
-
-          <div class="filter-bar">
-            <label class="f-search">
-              <i class="ph ph-magnifying-glass ph-light"></i>
-              <input type="search" id="res-search" placeholder="Search a name, car or reference" autocomplete="off">
-            </label>
-            <label class="f-select">
-              <span>Show</span>
-              <select id="res-status">
-                <option value="">All reservations</option>
-                <option value="active">Holding now</option>
-                <option value="completed">Finished</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="expired">Expired</option>
-              </select>
-            </label>
-            <button type="button" class="btn-ghost" id="res-reset">
-              <i class="ph ph-arrows-clockwise ph-light"></i>Reset
-            </button>
-          </div>
-
-          <div class="split">
-            <div class="split-main">
-              <div class="table-wrap">
-                <table class="grid">
-                  <thead>
-                    <tr>
-                      <th>Reference</th>
-                      <th>Customer</th>
-                      <th>Car</th>
-                      <th>Booked</th>
-                      <th>Status</th>
-                      <th class="ta-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="res-body"></tbody>
-                </table>
-              </div>
-              <footer class="table-foot">
-                <span id="res-range" class="foot-range"></span>
-                <nav class="pager" id="res-pager" aria-label="Reservation pages"></nav>
-              </footer>
-            </div>
-
-            <aside class="dossier" id="res-dossier" hidden>
-              <header class="dossier-head">
-                <h2>Booking details</h2>
-                <span class="pill" id="res-dossier-status">&mdash;</span>
-              </header>
-              <div id="res-dossier-body"></div>
-              <div class="dossier-actions">
-                <button type="button" class="btn-solid" id="res-approve">Finish the sale</button>
-                <button type="button" class="btn-ghost is-danger" id="res-cancel">Release the car</button>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <!-- Test drives -->
-        <section class="adm-view" data-view-panel="testdrives" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Test drives</h1>
-              <p>Showroom appointment scheduling, customer slot confirmations, and test outcomes.</p>
-            </div>
-          </header>
-
-          <section class="kpi-row" id="td-kpis" aria-label="Test drive numbers"></section>
-
-          <div class="toolbar">
-            <div class="toolbar-tabs" id="td-tabs">
-              <a class="is-active" href="#testdrives" data-td-view="calendar">
-                <i class="ph ph-calendar ph-light"></i>Calendar
-              </a>
-              <a href="#testdrives" data-td-view="list">
-                <i class="ph ph-list ph-light"></i>List
-              </a>
-            </div>
-            <div class="toolbar-chips" id="td-chips">
-              <button type="button" class="chip is-active" data-td-filter="">All</button>
-              <button type="button" class="chip" data-td-filter="requested">Waiting</button>
-              <button type="button" class="chip" data-td-filter="confirmed">Confirmed</button>
-              <button type="button" class="chip" data-td-filter="completed">Done</button>
-              <button type="button" class="chip" data-td-filter="cancelled">Cancelled</button>
-            </div>
-          </div>
-
-          <div class="month-bar">
-            <button type="button" class="icon-btn" id="td-prev" aria-label="Previous month">
-              <i class="ph ph-caret-left ph-light"></i>
-            </button>
-            <strong id="td-month">Month</strong>
-            <button type="button" class="icon-btn" id="td-next" aria-label="Next month">
-              <i class="ph ph-caret-right ph-light"></i>
-            </button>
-            <button type="button" class="btn-ghost btn-today" id="td-today">This month</button>
-          </div>
-
-          <div class="split">
-            <div class="split-main">
-              <div class="calendar" id="td-calendar">
-                <div class="calendar-head">
-                  <span>Month at a glance</span>
-                  <span class="legend">
-                    <i class="dot is-confirmed"></i>Confirmed
-                    <i class="dot is-requested"></i>Waiting
-                    <i class="dot is-completed"></i>Done
-                  </span>
-                </div>
-                <div class="calendar-grid" id="td-grid"></div>
-              </div>
-
-              <h3 class="appt-title" id="td-appt-title">Appointments</h3>
-              <div class="appt-list" id="td-list"></div>
-            </div>
-
-            <aside class="dossier" id="td-dossier" hidden>
-              <header class="dossier-head">
-                <h2>Appointment</h2>
-                <span class="pill" id="td-dossier-status">&mdash;</span>
-              </header>
-              <div id="td-dossier-body"></div>
-              <div class="dossier-actions">
-                <button type="button" class="btn-solid" id="td-confirm">Confirm</button>
-                <button type="button" class="btn-ghost" id="td-complete">Mark as done</button>
-                <button type="button" class="btn-ghost is-danger" id="td-cancel">Cancel</button>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <!-- Seller requests -->
-        <section class="adm-view" data-view-panel="sellers" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Seller requests</h1>
-              <p>Consignment vehicle acquisition proposals, trade-in valuations, and commission margins.</p>
-            </div>
-          </header>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Vehicle inventory ledger">
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>Reference</th>
-                  <th>Car offered</th>
-                  <th>Asking price</th>
-                  <th>Our cut</th>
-                  <th>Seller</th>
-                  <th>Status</th>
-                  <th class="ta-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="sell-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Messages -->
-        <section class="adm-view" data-view-panel="messages" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Messages</h1>
-              <p>Customer inquiries, financing queries, and vehicle requests submitted via web storefront.</p>
-            </div>
-          </header>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Vehicle inventory ledger">
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>Reference</th>
-                  <th>From</th>
-                  <th>Car</th>
-                  <th>About</th>
-                  <th>Received</th>
-                  <th>Status</th>
-                  <th class="ta-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="inq-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Reviews -->
-        <section class="adm-view" data-view-panel="reviews" hidden>
-          <header class="view-head">
-            <div class="view-head-text">
-              <h1>Reviews</h1>
-              <p>Customer testimonials and rating submissions awaiting moderation prior to publication.</p>
-            </div>
-          </header>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Vehicle inventory ledger">
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Car</th>
-                  <th>Stars</th>
-                  <th>Written</th>
-                  <th>Status</th>
-                  <th class="ta-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="rev-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-      </main>
+  <body class="admin-body">
+    <!-- Ambient light field -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
     </div>
-  </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="adm">
+      <!-- Left rail -->
+      <aside class="adm-side" id="adm-side">
+        <div class="adm-side-head">
+          <a class="adm-brand" href="../index.html">
+            <img src="../assets/ui/logo.png" alt="KaBuyo Logo" />
+            <span>KaBuyo</span>
+          </a>
+          <button
+            type="button"
+            class="adm-drawer-close"
+            id="adm-drawer-close"
+            aria-label="Close navigation menu"
+          >
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
 
-  <!-- Add / edit car -->
-  <dialog class="adm-dialog" id="car-dialog">
-    <form id="car-form" method="dialog">
-      <header>
-        <h2 id="car-dialog-title">Add a car</h2>
-        <button type="button" class="icon-btn" id="car-dialog-close" aria-label="Close">
-          <i class="ph ph-x ph-light"></i>
-        </button>
-      </header>
+        <p class="adm-side-label">Main</p>
 
-      <div class="dialog-grid">
-        <label>Stock number<input name="stockNo" required maxlength="24"></label>
-        <label>Brand<input name="brand" required maxlength="40"></label>
-        <label>Model<input name="model" required maxlength="60"></label>
-        <label>Variant<input name="variant" maxlength="60"></label>
-        <label>Year<input name="year" type="number" min="1980" max="2030" required></label>
-        <label>Price (₱)<input name="price" type="number" min="1" step="1000" required></label>
-        <label>Mileage (km)<input name="mileageKm" type="number" min="0" step="1" value="0"></label>
-        <label>Body type
-          <select name="bodyType" required>
-            <option value="sedan">Sedan</option>
-            <option value="suv">SUV</option>
-            <option value="hatchback">Hatchback</option>
-            <option value="pickup">Pickup</option>
-            <option value="mpv">MPV</option>
-            <option value="van">Van</option>
-            <option value="coupe">Coupe</option>
-            <option value="wagon">Wagon</option>
-          </select>
-        </label>
-        <label>Gearbox
-          <select name="transmission">
-            <option value="automatic">Automatic</option>
-            <option value="manual">Manual</option>
-          </select>
-        </label>
-        <label>Fuel
-          <select name="fuel">
-            <option value="gasoline">Gasoline</option>
-            <option value="diesel">Diesel</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="electric">Electric</option>
-          </select>
-        </label>
-        <label>Status
-          <select name="status">
-            <option value="available">Available</option>
-            <option value="reserved">Reserved</option>
-            <option value="sold">Sold</option>
-            <option value="hidden">Hidden</option>
-          </select>
-        </label>
+        <nav class="adm-nav" id="adm-nav" aria-label="Admin sections">
+          <a class="adm-nav-item" href="#overview" data-view="overview">
+            <i class="ph ph-squares-four ph-light"></i>Overview
+          </a>
+          <a class="adm-nav-item" href="#inventory" data-view="inventory">
+            <i class="ph ph-car ph-light"></i>Inventory
+          </a>
+          <a class="adm-nav-item" href="#reservations" data-view="reservations">
+            <i class="ph ph-calendar-check ph-light"></i>Reservations
+            <span class="adm-count" id="count-reservations">0</span>
+          </a>
+          <a class="adm-nav-item" href="#testdrives" data-view="testdrives">
+            <i class="ph ph-calendar ph-light"></i>Test drives
+            <span class="adm-count" id="count-testdrives">0</span>
+          </a>
+          <a class="adm-nav-item" href="#sellers" data-view="sellers">
+            <i class="ph ph-tag ph-light"></i>Seller requests
+            <span class="adm-count" id="count-sellers">0</span>
+          </a>
+        </nav>
+
+        <p class="adm-side-label">Mailbox</p>
+
+        <nav class="adm-nav" aria-label="Mailbox">
+          <a class="adm-nav-item" href="#messages" data-view="messages">
+            <i class="ph ph-chat-circle ph-light"></i>Messages
+            <span class="adm-count" id="count-messages">0</span>
+          </a>
+          <a class="adm-nav-item" href="#reviews" data-view="reviews">
+            <i class="ph ph-star ph-light"></i>Reviews
+            <span class="adm-count" id="count-reviews">0</span>
+          </a>
+        </nav>
+
+        <div class="adm-side-foot">
+          <div class="adm-sidebar-account">
+            <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+            <div class="adm-account-meta">
+              <div class="adm-account-name" id="admin-who-side">Admin</div>
+              <div class="adm-account-role">Administrator</div>
+            </div>
+          </div>
+
+          <button type="button" class="adm-signout" id="admin-signout">
+            <i class="ph ph-sign-out ph-light"></i>Sign out
+          </button>
+        </div>
+      </aside>
+
+      <!-- Mobile backdrop overlay -->
+      <div class="adm-backdrop" id="adm-backdrop" aria-hidden="true"></div>
+
+      <!-- Right side -->
+      <div class="adm-main">
+        <header class="adm-top">
+          <div class="adm-top-left">
+            <button
+              type="button"
+              class="adm-menu-toggle"
+              id="adm-menu-toggle"
+              aria-label="Toggle navigation menu"
+              aria-expanded="false"
+              aria-controls="adm-side"
+            >
+              <i class="ph ph-list ph-bold"></i>
+            </button>
+            <a class="adm-mobile-brand" href="../index.html" aria-label="KaBuyo Admin">
+              <img src="../assets/ui/logo.png" alt="KaBuyo Logo" />
+              <span>KaBuyo <small>Admin</small></span>
+            </a>
+            <a
+              class="adm-back"
+              href="../index.html"
+              aria-label="Back to the website"
+              title="Back to the website"
+            >
+              <i class="ph ph-arrow-left ph-light"></i><span>Back to the website</span>
+            </a>
+          </div>
+          <div class="adm-top-right">
+            <span class="adm-demo-badge" id="adm-demo-badge">Demo data</span>
+            <button
+              type="button"
+              class="adm-account"
+              id="admin-top-signout"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <span id="admin-who">Admin</span>
+              <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
+            </button>
+          </div>
+        </header>
+
+        <div class="adm-loading" id="admin-loading">Loading&hellip;</div>
+
+        <main class="adm-views" id="admin-content" hidden>
+          <!-- Overview -->
+          <section class="adm-view" data-view-panel="overview" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Overview</h1>
+                <p>
+                  Executive performance summary, financial velocity, and pending operational tasks.
+                </p>
+              </div>
+              <div class="view-actions">
+                <div
+                  class="toolbar-tabs"
+                  id="overview-metric-toggle"
+                  role="group"
+                  aria-label="Metric mode"
+                >
+                  <button type="button" class="metric-toggle-btn is-active" data-metric="value">
+                    <i class="ph ph-currency-circle-dollar ph-light"></i>Valuation (₱)
+                  </button>
+                  <button type="button" class="metric-toggle-btn" data-metric="volume">
+                    <i class="ph ph-hash ph-light"></i>Volume (Units)
+                  </button>
+                </div>
+                <button type="button" class="btn-soft" id="overview-export">
+                  <i class="ph ph-download-simple ph-light"></i>Export inventory
+                </button>
+              </div>
+            </header>
+
+            <section class="kpi-row" id="ov-kpis" aria-label="Key numbers"></section>
+
+            <section class="todo-card">
+              <header>
+                <h2>Action queue</h2>
+                <span>Operational tasks requiring verification or review</span>
+              </header>
+              <div class="todo-list" id="ov-todo"></div>
+            </section>
+
+            <section class="chart-grid">
+              <article class="chart-card">
+                <header>
+                  <h2>Sales velocity</h2>
+                  <span>Monthly closed deal volume</span>
+                </header>
+                <div class="canvas-wrap">
+                  <canvas id="ov-sales" aria-label="Sales by month"></canvas>
+                </div>
+              </article>
+              <article class="chart-card">
+                <header>
+                  <h2>Conversion funnel</h2>
+                  <span>From listing to completed sale</span>
+                </header>
+                <div class="canvas-wrap">
+                  <canvas id="ov-funnel" aria-label="From listing to sale"></canvas>
+                </div>
+              </article>
+              <article class="chart-card">
+                <header>
+                  <h2>Inventory distribution</h2>
+                  <span>Live status & holding breakdown</span>
+                </header>
+                <div class="canvas-wrap">
+                  <canvas id="ov-inventory" aria-label="Inventory distribution"></canvas>
+                </div>
+              </article>
+              <article class="chart-card">
+                <header>
+                  <h2>Top brand share</h2>
+                  <span>Listing volume by automotive make</span>
+                </header>
+                <div class="canvas-wrap">
+                  <canvas id="ov-brands" aria-label="Top brands by listings"></canvas>
+                </div>
+              </article>
+            </section>
+          </section>
+
+          <!-- Inventory -->
+          <section class="adm-view" data-view-panel="inventory" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Inventory</h1>
+                <p>Active vehicle lot ledger, pricing controls, and availability management.</p>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="btn-soft" id="inv-export">
+                  <i class="ph ph-download-simple ph-light"></i>Export list
+                </button>
+                <button type="button" class="btn-solid" id="inv-add">
+                  <i class="ph ph-plus ph-light"></i>Add a car
+                </button>
+              </div>
+            </header>
+
+            <section class="kpi-row" id="inv-kpis" aria-label="Inventory numbers"></section>
+
+            <div class="filter-bar">
+              <label class="f-search">
+                <i class="ph ph-magnifying-glass ph-light"></i>
+                <input
+                  type="search"
+                  id="inv-search"
+                  placeholder="Search a brand, model or stock number"
+                  autocomplete="off"
+                />
+              </label>
+              <label class="f-select">
+                <span>Show</span>
+                <select id="inv-status">
+                  <option value="">All cars</option>
+                  <option value="available">Available</option>
+                  <option value="reserved">Reserved</option>
+                  <option value="sold">Sold</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </label>
+              <button type="button" class="btn-ghost" id="inv-reset">
+                <i class="ph ph-arrows-clockwise ph-light"></i>Reset
+              </button>
+            </div>
+
+            <div class="query-strip">
+              <span id="inv-query">Showing all cars</span>
+              <span id="inv-count"></span>
+            </div>
+
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Vehicle inventory ledger"
+            >
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>Car</th>
+                    <th>Stock #</th>
+                    <th>Year</th>
+                    <th>Price</th>
+                    <th>Gearbox</th>
+                    <th>Mileage</th>
+                    <th>Status</th>
+                    <th>Added</th>
+                    <th class="ta-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-body"></tbody>
+              </table>
+            </div>
+
+            <footer class="table-foot">
+              <label class="per-page"
+                >Rows per page
+                <select id="inv-perpage">
+                  <option value="8">8</option>
+                  <option value="16">16</option>
+                  <option value="32">32</option>
+                </select>
+              </label>
+              <span id="inv-range" class="foot-range"></span>
+              <nav class="pager" id="inv-pager" aria-label="Inventory pages"></nav>
+            </footer>
+          </section>
+
+          <!-- Reservations -->
+          <section class="adm-view" data-view-panel="reservations" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Reservations</h1>
+                <p>
+                  48-hour customer hold queue, deposit verifications, and transaction completions.
+                </p>
+              </div>
+            </header>
+
+            <section class="kpi-row" id="res-kpis" aria-label="Reservation numbers"></section>
+
+            <div class="filter-bar">
+              <label class="f-search">
+                <i class="ph ph-magnifying-glass ph-light"></i>
+                <input
+                  type="search"
+                  id="res-search"
+                  placeholder="Search a name, car or reference"
+                  autocomplete="off"
+                />
+              </label>
+              <label class="f-select">
+                <span>Show</span>
+                <select id="res-status">
+                  <option value="">All reservations</option>
+                  <option value="active">Holding now</option>
+                  <option value="completed">Finished</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="expired">Expired</option>
+                </select>
+              </label>
+              <button type="button" class="btn-ghost" id="res-reset">
+                <i class="ph ph-arrows-clockwise ph-light"></i>Reset
+              </button>
+            </div>
+
+            <div class="split">
+              <div class="split-main">
+                <div class="table-wrap">
+                  <table class="grid">
+                    <thead>
+                      <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Car</th>
+                        <th>Booked</th>
+                        <th>Status</th>
+                        <th class="ta-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="res-body"></tbody>
+                  </table>
+                </div>
+                <footer class="table-foot">
+                  <span id="res-range" class="foot-range"></span>
+                  <nav class="pager" id="res-pager" aria-label="Reservation pages"></nav>
+                </footer>
+              </div>
+
+              <aside class="dossier" id="res-dossier" hidden>
+                <header class="dossier-head">
+                  <h2>Booking details</h2>
+                  <span class="pill" id="res-dossier-status">&mdash;</span>
+                </header>
+                <div id="res-dossier-body"></div>
+                <div class="dossier-actions">
+                  <button type="button" class="btn-solid" id="res-approve">Finish the sale</button>
+                  <button type="button" class="btn-ghost is-danger" id="res-cancel">
+                    Release the car
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Test drives -->
+          <section class="adm-view" data-view-panel="testdrives" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Test drives</h1>
+                <p>
+                  Showroom appointment scheduling, customer slot confirmations, and test outcomes.
+                </p>
+              </div>
+            </header>
+
+            <section class="kpi-row" id="td-kpis" aria-label="Test drive numbers"></section>
+
+            <div class="toolbar">
+              <div class="toolbar-tabs" id="td-tabs">
+                <a class="is-active" href="#testdrives" data-td-view="calendar">
+                  <i class="ph ph-calendar ph-light"></i>Calendar
+                </a>
+                <a href="#testdrives" data-td-view="list">
+                  <i class="ph ph-list ph-light"></i>List
+                </a>
+              </div>
+              <div class="toolbar-chips" id="td-chips">
+                <button type="button" class="chip is-active" data-td-filter="">All</button>
+                <button type="button" class="chip" data-td-filter="requested">Waiting</button>
+                <button type="button" class="chip" data-td-filter="confirmed">Confirmed</button>
+                <button type="button" class="chip" data-td-filter="completed">Done</button>
+                <button type="button" class="chip" data-td-filter="cancelled">Cancelled</button>
+              </div>
+            </div>
+
+            <div class="month-bar">
+              <button type="button" class="icon-btn" id="td-prev" aria-label="Previous month">
+                <i class="ph ph-caret-left ph-light"></i>
+              </button>
+              <strong id="td-month">Month</strong>
+              <button type="button" class="icon-btn" id="td-next" aria-label="Next month">
+                <i class="ph ph-caret-right ph-light"></i>
+              </button>
+              <button type="button" class="btn-ghost btn-today" id="td-today">This month</button>
+            </div>
+
+            <div class="split">
+              <div class="split-main">
+                <div class="calendar" id="td-calendar">
+                  <div class="calendar-head">
+                    <span>Month at a glance</span>
+                    <span class="legend">
+                      <i class="dot is-confirmed"></i>Confirmed
+                      <i class="dot is-requested"></i>Waiting <i class="dot is-completed"></i>Done
+                    </span>
+                  </div>
+                  <div class="calendar-grid" id="td-grid"></div>
+                </div>
+
+                <h3 class="appt-title" id="td-appt-title">Appointments</h3>
+                <div class="appt-list" id="td-list"></div>
+              </div>
+
+              <aside class="dossier" id="td-dossier" hidden>
+                <header class="dossier-head">
+                  <h2>Appointment</h2>
+                  <span class="pill" id="td-dossier-status">&mdash;</span>
+                </header>
+                <div id="td-dossier-body"></div>
+                <div class="dossier-actions">
+                  <button type="button" class="btn-solid" id="td-confirm">Confirm</button>
+                  <button type="button" class="btn-ghost" id="td-complete">Mark as done</button>
+                  <button type="button" class="btn-ghost is-danger" id="td-cancel">Cancel</button>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Seller requests -->
+          <section class="adm-view" data-view-panel="sellers" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Seller requests</h1>
+                <p>
+                  Consignment vehicle acquisition proposals, trade-in valuations, and commission
+                  margins.
+                </p>
+              </div>
+            </header>
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Vehicle inventory ledger"
+            >
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Car offered</th>
+                    <th>Asking price</th>
+                    <th>Our cut</th>
+                    <th>Seller</th>
+                    <th>Status</th>
+                    <th class="ta-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sell-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Messages -->
+          <section class="adm-view" data-view-panel="messages" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Messages</h1>
+                <p>
+                  Customer inquiries, financing queries, and vehicle requests submitted via web
+                  storefront.
+                </p>
+              </div>
+            </header>
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Vehicle inventory ledger"
+            >
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>From</th>
+                    <th>Car</th>
+                    <th>About</th>
+                    <th>Received</th>
+                    <th>Status</th>
+                    <th class="ta-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inq-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Reviews -->
+          <section class="adm-view" data-view-panel="reviews" hidden>
+            <header class="view-head">
+              <div class="view-head-text">
+                <h1>Reviews</h1>
+                <p>
+                  Customer testimonials and rating submissions awaiting moderation prior to
+                  publication.
+                </p>
+              </div>
+            </header>
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Vehicle inventory ledger"
+            >
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Car</th>
+                    <th>Stars</th>
+                    <th>Written</th>
+                    <th>Status</th>
+                    <th class="ta-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rev-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
+    </div>
 
-      <p class="dialog-error" id="car-error" role="alert"></p>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-      <footer>
-        <button type="button" class="btn-ghost" id="car-cancel">Cancel</button>
-        <button type="submit" class="btn-solid" id="car-submit">Save car</button>
-      </footer>
-    </form>
-  </dialog>
+    <!-- Add / edit car -->
+    <dialog class="adm-dialog" id="car-dialog">
+      <form id="car-form" method="dialog">
+        <header>
+          <h2 id="car-dialog-title">Add a car</h2>
+          <button type="button" class="icon-btn" id="car-dialog-close" aria-label="Close">
+            <i class="ph ph-x ph-light"></i>
+          </button>
+        </header>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="../js/core/api.js?v=2"></script>
-  <script src="../js/components/modal.js?v=2"></script>
-  <script src="../js/components/glass-interactions.js?v=2"></script>
-  <script src="../js/pages/admin.js?v=2"></script>
-  <script src="../js/components/transitions.js"></script>
-  <script src="../js/components/motion.js"></script>
-  <script>
-    (function () {
-      var toggle = document.getElementById('adm-menu-toggle');
-      var side = document.getElementById('adm-side');
-      var backdrop = document.getElementById('adm-backdrop');
-      var closeBtn = document.getElementById('adm-drawer-close');
+        <div class="dialog-grid">
+          <label>Stock number<input name="stockNo" required maxlength="24" /></label>
+          <label>Brand<input name="brand" required maxlength="40" /></label>
+          <label>Model<input name="model" required maxlength="60" /></label>
+          <label>Variant<input name="variant" maxlength="60" /></label>
+          <label>Year<input name="year" type="number" min="1980" max="2030" required /></label>
+          <label>Price (₱)<input name="price" type="number" min="1" step="1000" required /></label>
+          <label
+            >Mileage (km)<input name="mileageKm" type="number" min="0" step="1" value="0"
+          /></label>
+          <label
+            >Body type
+            <select name="bodyType" required>
+              <option value="sedan">Sedan</option>
+              <option value="suv">SUV</option>
+              <option value="hatchback">Hatchback</option>
+              <option value="pickup">Pickup</option>
+              <option value="mpv">MPV</option>
+              <option value="van">Van</option>
+              <option value="coupe">Coupe</option>
+              <option value="wagon">Wagon</option>
+            </select>
+          </label>
+          <label
+            >Gearbox
+            <select name="transmission">
+              <option value="automatic">Automatic</option>
+              <option value="manual">Manual</option>
+            </select>
+          </label>
+          <label
+            >Fuel
+            <select name="fuel">
+              <option value="gasoline">Gasoline</option>
+              <option value="diesel">Diesel</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="electric">Electric</option>
+            </select>
+          </label>
+          <label
+            >Status
+            <select name="status">
+              <option value="available">Available</option>
+              <option value="reserved">Reserved</option>
+              <option value="sold">Sold</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </label>
+        </div>
 
-      function closeDrawer() {
-        if (!side) return;
-        side.classList.remove('is-open');
-        if (backdrop) backdrop.classList.remove('is-open');
-        if (toggle) toggle.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('adm-drawer-locked');
-      }
+        <p class="dialog-error" id="car-error" role="alert"></p>
 
-      function openDrawer() {
-        if (!side) return;
-        side.classList.add('is-open');
-        if (backdrop) backdrop.classList.add('is-open');
-        if (toggle) toggle.setAttribute('aria-expanded', 'true');
-        document.body.classList.add('adm-drawer-locked');
-      }
+        <footer>
+          <button type="button" class="btn-ghost" id="car-cancel">Cancel</button>
+          <button type="submit" class="btn-solid" id="car-submit">Save car</button>
+        </footer>
+      </form>
+    </dialog>
 
-      if (toggle && side) {
-        toggle.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (side.classList.contains('is-open')) {
-            closeDrawer();
-          } else {
-            openDrawer();
-          }
-        });
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="../js/core/api.js?v=2"></script>
+    <script src="../js/components/modal.js?v=2"></script>
+    <script src="../js/components/glass-interactions.js?v=2"></script>
+    <script src="../js/pages/admin.js?v=2"></script>
+    <script src="../js/components/transitions.js"></script>
+    <script src="../js/components/motion.js"></script>
+    <script>
+      (function () {
+        var toggle = document.getElementById('adm-menu-toggle');
+        var side = document.getElementById('adm-side');
+        var backdrop = document.getElementById('adm-backdrop');
+        var closeBtn = document.getElementById('adm-drawer-close');
 
-        if (closeBtn) {
-          closeBtn.addEventListener('click', function (e) {
+        function closeDrawer() {
+          if (!side) return;
+          side.classList.remove('is-open');
+          if (backdrop) backdrop.classList.remove('is-open');
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('adm-drawer-locked');
+        }
+
+        function openDrawer() {
+          if (!side) return;
+          side.classList.add('is-open');
+          if (backdrop) backdrop.classList.add('is-open');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+          document.body.classList.add('adm-drawer-locked');
+        }
+
+        if (toggle && side) {
+          toggle.addEventListener('click', function (e) {
             e.stopPropagation();
-            closeDrawer();
+            if (side.classList.contains('is-open')) {
+              closeDrawer();
+            } else {
+              openDrawer();
+            }
+          });
+
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              closeDrawer();
+            });
+          }
+
+          if (backdrop) {
+            backdrop.addEventListener('click', function () {
+              closeDrawer();
+            });
+          }
+
+          side.addEventListener('click', function (e) {
+            if (e.target.closest('.adm-nav-item') && window.innerWidth <= 768) {
+              closeDrawer();
+            }
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && side.classList.contains('is-open')) {
+              closeDrawer();
+            }
+          });
+
+          window.addEventListener('resize', function () {
+            if (window.innerWidth > 768 && side.classList.contains('is-open')) {
+              closeDrawer();
+            }
           });
         }
-
-        if (backdrop) {
-          backdrop.addEventListener('click', function () {
-            closeDrawer();
-          });
-        }
-
-        side.addEventListener('click', function (e) {
-          if (e.target.closest('.adm-nav-item') && window.innerWidth <= 768) {
-            closeDrawer();
-          }
-        });
-
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && side.classList.contains('is-open')) {
-            closeDrawer();
-          }
-        });
-
-        window.addEventListener('resize', function () {
-          if (window.innerWidth > 768 && side.classList.contains('is-open')) {
-            closeDrawer();
-          }
-        });
-      }
-    })();
-  </script>
-
-</body>
-
+      })();
+    </script>
+  </body>
 </html>

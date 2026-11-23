@@ -18,11 +18,11 @@
 .page-bg-center {
   position: relative;
   isolation: isolate;
-  background-color: #121315;
+  background-color: transparent;
 }
 
 .page-bg-center::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -158,7 +158,9 @@
   line-height: 64px;
   letter-spacing: -1px;
   font-weight: 600;
-  text-shadow: 0 0 0 rgba(255, 255, 255, 0.2), 0 0 12px rgba(255, 255, 255, 0.4),
+  text-shadow:
+    0 0 0 rgba(255, 255, 255, 0.2),
+    0 0 12px rgba(255, 255, 255, 0.4),
     0 0 32px rgba(255, 255, 255, 0.1);
 }
 
@@ -254,11 +256,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 16px rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.75),
+    0 0 16px rgba(255, 255, 255, 0.05);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 100;
   white-space: nowrap;
 }
@@ -441,7 +446,14 @@
   padding: 17px 33px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.8);
-  background: linear-gradient(163deg, #ffffff 0%, #dcdcdf 30%, #cacad0 53%, #a7a5a5 77%, #767677 100%);
+  background: linear-gradient(
+    163deg,
+    #ffffff 0%,
+    #dcdcdf 30%,
+    #cacad0 53%,
+    #a7a5a5 77%,
+    #767677 100%
+  );
   color: #121315;
   font-family: var(--font-body);
   font-size: 16px;
@@ -685,7 +697,8 @@
 .btn-search-inventory {
   height: 57px;
   border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(255, 255, 255, 0.1),
+  box-shadow:
+    0 10px 15px -3px rgba(255, 255, 255, 0.1),
     0 4px 6px -4px rgba(255, 255, 255, 0.1);
 }
 
@@ -721,15 +734,15 @@
    ========================================================================== */
 
 .testimonial-card.card-1::before {
-  background-image: url("../../assets/testimonials/testimonial-1.png");
+  background-image: url('../../assets/testimonials/testimonial-1.png');
 }
 
 .testimonial-card.card-2::before {
-  background-image: url("../../assets/testimonials/testimonial-2.png");
+  background-image: url('../../assets/testimonials/testimonial-2.png');
 }
 
 .testimonial-card.card-3::before {
-  background-image: url("../../assets/testimonials/testimonial-3.png");
+  background-image: url('../../assets/testimonials/testimonial-3.png');
 }
 
 .testimonial-card.card-1::before,

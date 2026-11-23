@@ -16,8 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function cardMarkup(car) {
     // One status word on the image, tinted so the state reads at a glance.
     const status = car.status || 'available';
-    const badgeWord = car.statusLabel || (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
-    const badge = '<span class="ph ph-check-circle" aria-hidden="true"></span>' + escapeHtml(badgeWord);
+    const badgeWord =
+      car.statusLabel ||
+      (status === 'reserved' ? 'Reserved' : status === 'sold' ? 'Sold' : 'Available');
+    const badge =
+      '<span class="ph ph-check-circle" aria-hidden="true"></span>' + escapeHtml(badgeWord);
 
     const specs = [car.mileageLabel, car.transmissionLabel, car.fuelLabel]
       .filter(Boolean)
@@ -136,9 +139,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!media || !drawer) return;
 
     const startRect = media.getBoundingClientRect();
-    const targetRect = (chipsHost && chipsHost.children.length > 0)
-      ? chipsHost.getBoundingClientRect()
-      : drawer.getBoundingClientRect();
+    const targetRect =
+      chipsHost && chipsHost.children.length > 0
+        ? chipsHost.getBoundingClientRect()
+        : drawer.getBoundingClientRect();
 
     const ghost = document.createElement('div');
     ghost.className = 'fly-ghost';
@@ -163,8 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
     void ghost.offsetWidth;
 
     // Phase 2: Parabolic flight acceleration into the bottom docked bar
-    const destX = (targetRect.left + (targetRect.width / 2)) - (startRect.left + (startRect.width / 2));
-    const destY = (targetRect.top + (targetRect.height / 2)) - (startRect.top + (startRect.height / 2));
+    const destX = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
+    const destY = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
 
     window.requestAnimationFrame(() => {
       ghost.style.transform = `translate3d(${destX}px, ${destY}px, 0) scale(0.18) rotate(0deg)`;
@@ -254,7 +258,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const input = event && event.currentTarget;
       const track = input && input.parentElement;
       if (track) {
-        const car = track.querySelector(input.id === 'budget-range-min' ? '.budget-car--min' : '.budget-car--max');
+        const car = track.querySelector(
+          input.id === 'budget-range-min' ? '.budget-car--min' : '.budget-car--max'
+        );
         if (car) {
           car.classList.add('is-moving');
           window.clearTimeout(car._bobTimer);
@@ -290,7 +296,10 @@ document.addEventListener('DOMContentLoaded', () => {
         commitTyped(minValue, budgetMinInput, Number(budgetMinInput.value))
       );
       minValue.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); minValue.blur(); }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          minValue.blur();
+        }
       });
     }
 
@@ -300,7 +309,10 @@ document.addEventListener('DOMContentLoaded', () => {
         commitTyped(maxValue, budgetRange, Number(budgetRange.value))
       );
       maxValue.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); maxValue.blur(); }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          maxValue.blur();
+        }
       });
     }
   }
@@ -358,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-/** Repaints the road fill and the live hints; also keeps min below max. */
+  /** Repaints the road fill and the live hints; also keeps min below max. */
   function syncBudget(minInput, maxInput) {
     if (!minInput || !maxInput) return;
 
@@ -396,7 +408,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const minHint = document.getElementById('budget-min-hint');
     const maxHint = document.getElementById('budget-max-hint');
-    const short = (v) => '\u20B1' + (v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0', '') + 'M' : v / 1000 + 'K');
+    const short = (v) =>
+      '\u20B1' + (v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0', '') + 'M' : v / 1000 + 'K');
     if (minHint) minHint.textContent = 'Min: ' + short(lo);
     if (maxHint) maxHint.textContent = 'Max: ' + short(hi);
   }
@@ -434,16 +447,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxBudget = budgetPicked < budgetMax ? budgetPicked : Infinity;
     const yearFrom = Number(document.getElementById('year-from')?.value || 0);
     const yearTo = Number(document.getElementById('year-to')?.value || 9999);
-    const transRaw = document.querySelector('input[name="trans"]:checked')?.nextElementSibling?.textContent?.trim() || '';
-    const fuelRaw = document.querySelector('input[name="fuel"]:checked')?.nextElementSibling?.textContent?.trim() || '';
+    const transRaw =
+      document
+        .querySelector('input[name="trans"]:checked')
+        ?.nextElementSibling?.textContent?.trim() || '';
+    const fuelRaw =
+      document
+        .querySelector('input[name="fuel"]:checked')
+        ?.nextElementSibling?.textContent?.trim() || '';
     // "Any" means the person is not filtering on it.
     const transSelected = transRaw === 'Any' ? '' : transRaw;
     const fuelSelected = fuelRaw === 'Any' ? '' : fuelRaw;
-    const selectedMfrs = new Set([...document.querySelectorAll('input[name="mfr"]:checked')].map(i => i.value));
-    const selectedAssurance = new Set([...document.querySelectorAll('input[name="assurance"]:checked')].map(i => i.value));
+    const selectedMfrs = new Set(
+      [...document.querySelectorAll('input[name="mfr"]:checked')].map((i) => i.value)
+    );
+    const selectedAssurance = new Set(
+      [...document.querySelectorAll('input[name="assurance"]:checked')].map((i) => i.value)
+    );
     const sortMode = document.getElementById('sort-select')?.value || 'newest';
 
-    const matches = cards.filter(card => {
+    const matches = cards.filter((card) => {
       const body = card.dataset.body;
       const price = Number(card.dataset.price);
       const year = Number(card.dataset.year);
@@ -464,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const ordered = sortCards(matches, sortMode);
-    ordered.forEach(card => carGrid.appendChild(card));
+    ordered.forEach((card) => carGrid.appendChild(card));
 
     // Any change to the controls sends the reader back to the first page.
     const sig = JSON.stringify([
@@ -488,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const start = (currentPage - 1) * PAGE_SIZE;
     const pageCards = new Set(ordered.slice(start, start + PAGE_SIZE));
 
-    cards.forEach(card => {
+    cards.forEach((card) => {
       const isVisible = pageCards.has(card);
       if (isVisible) {
         if (card.style.display === 'none') {
@@ -535,20 +558,30 @@ document.addEventListener('DOMContentLoaded', () => {
   function removeFilter(type, value) {
     if (type === 'body') {
       selectedBodyTypes.delete(value);
-      document.querySelectorAll('.body-arch-pill').forEach(p => { if (p.dataset.body === value) p.classList.remove('selected'); });
+      document.querySelectorAll('.body-arch-pill').forEach((p) => {
+        if (p.dataset.body === value) p.classList.remove('selected');
+      });
     } else if (type === 'mfr') {
-      document.querySelectorAll(`input[name="mfr"][value="${value}"]`).forEach(i => i.checked = false);
+      document
+        .querySelectorAll(`input[name="mfr"][value="${value}"]`)
+        .forEach((i) => (i.checked = false));
     } else if (type === 'assurance') {
-      document.querySelectorAll(`input[name="assurance"][value="${value}"]`).forEach(i => i.checked = false);
+      document
+        .querySelectorAll(`input[name="assurance"][value="${value}"]`)
+        .forEach((i) => (i.checked = false));
     } else if (type === 'trans') {
-      document.querySelectorAll('input[name="trans"]').forEach(i => { i.checked = false; });
+      document.querySelectorAll('input[name="trans"]').forEach((i) => {
+        i.checked = false;
+      });
     } else if (type === 'fuel') {
-      document.querySelectorAll('input[name="fuel"]').forEach(i => { i.checked = false; });
+      document.querySelectorAll('input[name="fuel"]').forEach((i) => {
+        i.checked = false;
+      });
     } else if (type === 'budget') {
       // Clearing the budget chip means "no price cap", not the strictest cap.
       const max = budgetRange ? budgetRange.max : '';
       if (budgetRange) budgetRange.value = max;
-    syncBudget(document.getElementById('budget-range-min'), budgetRange);
+      syncBudget(document.getElementById('budget-range-min'), budgetRange);
       if (budgetValue) budgetValue.value = max;
     }
     applyFilters();
@@ -559,24 +592,41 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!container) return;
 
     const items = [];
-    selectedBodyTypes.forEach(b => items.push({ type: 'body', value: b, label: b }));
-    document.querySelectorAll('input[name="mfr"]:checked').forEach(i => items.push({ type: 'mfr', value: i.value, label: i.value }));
-    document.querySelectorAll('input[name="assurance"]:checked').forEach(i => items.push({ type: 'assurance', value: i.value, label: i.value }));
+    selectedBodyTypes.forEach((b) => items.push({ type: 'body', value: b, label: b }));
+    document
+      .querySelectorAll('input[name="mfr"]:checked')
+      .forEach((i) => items.push({ type: 'mfr', value: i.value, label: i.value }));
+    document
+      .querySelectorAll('input[name="assurance"]:checked')
+      .forEach((i) => items.push({ type: 'assurance', value: i.value, label: i.value }));
 
-    const trans = document.querySelector('input[name="trans"]:checked')?.nextElementSibling?.textContent?.trim();
+    const trans = document
+      .querySelector('input[name="trans"]:checked')
+      ?.nextElementSibling?.textContent?.trim();
     if (trans && trans !== 'Any') items.push({ type: 'trans', value: trans, label: trans });
 
-    const fuel = document.querySelector('input[name="fuel"]:checked')?.nextElementSibling?.textContent?.trim();
+    const fuel = document
+      .querySelector('input[name="fuel"]:checked')
+      ?.nextElementSibling?.textContent?.trim();
     if (fuel && fuel !== 'Any') items.push({ type: 'fuel', value: fuel, label: fuel });
 
     // Only show the budget chip once the person actually moved the cap.
     if (budgetRange && Number(budgetRange.value) < Number(budgetRange.max)) {
-      items.push({ type: 'budget', value: 'budget', label: '₱' + Number(budgetRange.value).toLocaleString('en-PH') });
+      items.push({
+        type: 'budget',
+        value: 'budget',
+        label: '₱' + Number(budgetRange.value).toLocaleString('en-PH'),
+      });
     }
 
-    container.innerHTML = items.map(it => `<span data-type="${it.type}" data-value="${it.value}" style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;"><span>${it.label}</span><span class="chip-x" style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span></span>`).join('');
+    container.innerHTML = items
+      .map(
+        (it) =>
+          `<span data-type="${it.type}" data-value="${it.value}" style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;"><span>${it.label}</span><span class="chip-x" style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span></span>`
+      )
+      .join('');
 
-    container.querySelectorAll('.chip-x').forEach(x => {
+    container.querySelectorAll('.chip-x').forEach((x) => {
       x.addEventListener('click', (e) => {
         const chip = e.target.closest('span[data-type]');
         removeFilter(chip.dataset.type, chip.dataset.value);
@@ -585,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Body Architecture filter selection
-  document.querySelectorAll('.body-arch-pill').forEach(pill => {
+  document.querySelectorAll('.body-arch-pill').forEach((pill) => {
     if (pill.classList.contains('selected')) {
       selectedBodyTypes.add(pill.dataset.body);
     }
@@ -601,10 +651,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Keep chips in sync with filter controls
-  document.querySelectorAll('input[name="mfr"], input[name="assurance"], input[name="trans"], input[name="fuel"]').forEach(input => {
-    input.addEventListener('change', applyFilters);
-  });
-  ['year-from', 'year-to'].forEach(id => {
+  document
+    .querySelectorAll(
+      'input[name="mfr"], input[name="assurance"], input[name="trans"], input[name="fuel"]'
+    )
+    .forEach((input) => {
+      input.addEventListener('change', applyFilters);
+    });
+  ['year-from', 'year-to'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', applyFilters);
   });
@@ -630,7 +684,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!drawer || !carGrid) return;
 
     const selected = [];
-    carGrid.querySelectorAll('[data-body]').forEach(card => {
+    carGrid.querySelectorAll('[data-body]').forEach((card) => {
       const cb = card.querySelector('input[type="checkbox"]');
       if (cb && cb.checked) {
         const title = card.querySelector('h3')?.textContent?.trim() || 'Vehicle';
@@ -640,7 +694,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    drawer.innerHTML = selected.map(s => `<div class="docked-compare-chip"><img src="${s.img}" alt="${s.title}"><span>${s.title}</span><span class="compare-chip-x" style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span></div>`).join('');
+    drawer.innerHTML = selected
+      .map(
+        (s) =>
+          `<div class="docked-compare-chip"><img src="${s.img}" alt="${s.title}"><span>${s.title}</span><span class="compare-chip-x" style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span></div>`
+      )
+      .join('');
 
     drawer.querySelectorAll('.compare-chip-x').forEach((x, i) => {
       x.addEventListener('click', () => {
@@ -665,13 +724,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (actionLink && actionText) {
       if (selected.length === 3) {
-        const ids = selected.map(s => s.id).filter(Boolean).join(',');
+        const ids = selected
+          .map((s) => s.id)
+          .filter(Boolean)
+          .join(',');
         actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
         actionLink.classList.remove('is-disabled');
         actionLink.removeAttribute('aria-disabled');
         actionText.textContent = 'Compare (3 Vehicles - Max)';
       } else if (selected.length === 2) {
-        const ids = selected.map(s => s.id).filter(Boolean).join(',');
+        const ids = selected
+          .map((s) => s.id)
+          .filter(Boolean)
+          .join(',');
         actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
         actionLink.classList.remove('is-disabled');
         actionLink.removeAttribute('aria-disabled');
@@ -694,7 +759,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (clearAll && carGrid) {
     clearAll.addEventListener('click', (e) => {
       e.preventDefault();
-      carGrid.querySelectorAll('[data-body]').forEach(card => {
+      carGrid.querySelectorAll('[data-body]').forEach((card) => {
         const cb = card.querySelector('input[type="checkbox"]');
         if (cb) cb.checked = false;
         card.querySelector('.inv-compare')?.classList.remove('is-selected');
@@ -706,7 +771,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const actionLink = document.getElementById('btn-compare-action');
   if (actionLink) {
     actionLink.addEventListener('click', (e) => {
-      if (actionLink.classList.contains('is-disabled') || actionLink.classList.contains('is-loading')) {
+      if (
+        actionLink.classList.contains('is-disabled') ||
+        actionLink.classList.contains('is-loading')
+      ) {
         e.preventDefault();
         return;
       }

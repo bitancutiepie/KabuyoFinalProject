@@ -6,21 +6,23 @@
    Ambient Aurora Light Field (Atmospheric Refraction)
    -------------------------------------------------------------------------- */
 .lg-ambient::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 30%;
   width: 100vmax;
   height: 100vmax;
   margin: -50vmax 0 0 -50vmax;
-  background: conic-gradient(from 90deg at 50% 50%,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.08) 60deg,
-      rgba(143, 216, 255, 0.06) 130deg,
-      rgba(255, 255, 255, 0.05) 200deg,
-      rgba(183, 168, 255, 0.06) 270deg,
-      rgba(255, 255, 255, 0.04) 320deg,
-      rgba(255, 255, 255, 0) 360deg);
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.08) 60deg,
+    rgba(143, 216, 255, 0.06) 130deg,
+    rgba(255, 255, 255, 0.05) 200deg,
+    rgba(183, 168, 255, 0.06) 270deg,
+    rgba(255, 255, 255, 0.04) 320deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mix-blend-mode: screen;
@@ -30,49 +32,55 @@
 }
 
 @keyframes lg-aurora-rev {
-  to { transform: rotate(-360deg); }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 /* --------------------------------------------------------------------------
    Master Glassmorphic Surfaces (Specular Rims & Deep Optical Blur)
    Unified container architecture: eliminates individual boxy SaaS card sprawl
    -------------------------------------------------------------------------- */
-:is(.editorial-gallery-stage,
-  .detail-action-card,
-  .vehicle-dossier,
-  .review-modal-card) {
+:is(.editorial-gallery-stage, .detail-action-card, .vehicle-dossier, .review-modal-card) {
   position: relative;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg,
+    linear-gradient(
+      160deg,
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.02) 42%,
-      rgba(14, 16, 20, 0.70) 100%) !important;
+      rgba(14, 16, 20, 0.7) 100%
+    ) !important;
   border: 1px solid var(--lg-glass-edge) !important;
   -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.06) !important;
   backdrop-filter: blur(28px) saturate(160%) brightness(1.06) !important;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight) !important;
 }
 
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  :is(.editorial-gallery-stage,
-    .detail-action-card,
-    .vehicle-dossier,
-    .review-modal-card)::before {
-    content: "";
+  :is(.editorial-gallery-stage, .detail-action-card, .vehicle-dossier, .review-modal-card)::before {
+    content: '';
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     mask-composite: exclude;
     background:
-      radial-gradient(280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      radial-gradient(
+        280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
         rgba(255, 255, 255, 0.38) 0%,
-        rgba(255, 255, 255, 0) 65%),
+        rgba(255, 255, 255, 0) 65%
+      ),
       var(--lg-edge);
     transition: opacity 0.3s ease;
   }
@@ -210,7 +218,11 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    color 0.2s ease;
 }
 
 .detail-price-actions button:hover,
@@ -288,7 +300,10 @@
   justify-content: center;
   cursor: pointer;
   z-index: 2;
-  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s var(--lg-ease),
+    background 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .detail-arrow:hover {
@@ -297,8 +312,12 @@
   transform: translateY(-50%) scale(1.06);
 }
 
-.detail-arrow--prev { left: 18px; }
-.detail-arrow--next { right: 18px; }
+.detail-arrow--prev {
+  left: 18px;
+}
+.detail-arrow--next {
+  right: 18px;
+}
 
 .detail-counter {
   position: absolute;
@@ -344,14 +363,18 @@
   padding: 8px 16px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #b6bdc4;
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.25s var(--lg-ease), background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  transition:
+    transform 0.25s var(--lg-ease),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .angle-selector-chip i,
@@ -394,9 +417,12 @@
 #cd-thumbs img,
 #cd-thumbs > div {
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.03);
-  transition: border-color 0.25s ease, transform 0.25s var(--lg-ease), box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s var(--lg-ease),
+    box-shadow 0.25s ease;
   overflow: hidden;
   cursor: pointer;
 }
@@ -437,11 +463,14 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .cockpit-primary-actions .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.10) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.24) !important;
   transform: translateY(-1px);
 }
@@ -456,7 +485,10 @@
 }
 
 .cockpit-concierge-row a {
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .cockpit-concierge-row a:hover {
@@ -518,8 +550,13 @@
   font-family: var(--font-body) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
-  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.25) !important;
-  transition: transform 0.25s var(--lg-ease), box-shadow 0.25s ease, background 0.25s ease !important;
+  box-shadow:
+    0 4px 16px rgba(255, 255, 255, 0.22),
+    0 1px 3px rgba(0, 0, 0, 0.25) !important;
+  transition:
+    transform 0.25s var(--lg-ease),
+    box-shadow 0.25s ease,
+    background 0.25s ease !important;
 }
 
 .btn-auth-white i,
@@ -546,7 +583,7 @@
 }
 
 .vehicle-dossier::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   right: 12%;
@@ -568,7 +605,9 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 4px 16px rgba(0, 0, 0, 0.3);
   margin-bottom: 36px;
   position: relative;
   z-index: 1;
@@ -591,7 +630,12 @@
   cursor: pointer;
   white-space: nowrap;
   outline: none;
-  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s var(--lg-ease);
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s var(--lg-ease);
 }
 
 .dossier-tab i,
@@ -612,18 +656,20 @@
   color: #ffffff;
 }
 
-.dossier-tab[aria-selected="true"],
+.dossier-tab[aria-selected='true'],
 .dossier-tab.is-active {
   background: linear-gradient(180deg, #ffffff 0%, #e2e5e8 100%) !important;
   color: #0b0c0e !important;
   border-color: #ffffff !important;
-  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.28), 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+  box-shadow:
+    0 4px 18px rgba(255, 255, 255, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.3) !important;
   font-weight: 700;
   transform: translateY(-1px);
 }
 
-.dossier-tab[aria-selected="true"] i,
-.dossier-tab[aria-selected="true"] .ph,
+.dossier-tab[aria-selected='true'] i,
+.dossier-tab[aria-selected='true'] .ph,
 .dossier-tab.is-active i,
 .dossier-tab.is-active .ph {
   color: #0b0c0e !important;
@@ -648,7 +694,14 @@
 }
 
 /* De-boxify nested card sprawl inside the dossier */
-.vehicle-dossier :is(.detail-specs, .inspection-dossier-card, .detail-calc, .detail-condition, .detail-inclusions) {
+.vehicle-dossier
+  :is(
+    .detail-specs,
+    .inspection-dossier-card,
+    .detail-calc,
+    .detail-condition,
+    .detail-inclusions
+  ) {
   margin-top: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -658,7 +711,14 @@
   box-shadow: none !important;
 }
 
-.vehicle-dossier :is(.detail-specs, .inspection-dossier-card, .detail-calc, .detail-condition, .detail-inclusions)::before {
+.vehicle-dossier
+  :is(
+    .detail-specs,
+    .inspection-dossier-card,
+    .detail-calc,
+    .detail-condition,
+    .detail-inclusions
+  )::before {
   display: none !important;
 }
 
@@ -709,7 +769,9 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 14px;
   padding: 16px 18px;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
 }
 
 #cd-facts > div:hover {
@@ -853,7 +915,10 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: transform 0.25s var(--lg-ease), border-color 0.25s ease, background-color 0.25s ease;
+  transition:
+    transform 0.25s var(--lg-ease),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
 }
 
 .inspection-item:hover {
@@ -904,7 +969,10 @@
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
   overflow: hidden;
-  transition: transform 0.35s var(--lg-ease), border-color 0.35s ease, box-shadow 0.35s ease !important;
+  transition:
+    transform 0.35s var(--lg-ease),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease !important;
 }
 
 .detail-inclusions > div:last-child > div:hover {
@@ -956,7 +1024,7 @@
 }
 
 /* Sleek Frosted Sliders with Glowing Track */
-.detail-calc input[type="range"] {
+.detail-calc input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -969,11 +1037,11 @@
   cursor: pointer;
 }
 
-.detail-calc input[type="range"]:hover {
+.detail-calc input[type='range']:hover {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.detail-calc input[type="range"]::-webkit-slider-thumb {
+.detail-calc input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
@@ -981,24 +1049,32 @@
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid #0b0c0e;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 10px rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.5);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.detail-calc input[type="range"]::-moz-range-thumb {
+.detail-calc input[type='range']::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid #0b0c0e;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 10px rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
-.detail-calc input[type="range"]::-webkit-slider-thumb:hover {
+.detail-calc input[type='range']::-webkit-slider-thumb:hover {
   transform: scale(1.2);
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    0 0 16px rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
 /* Terminal Result Readout */
@@ -1010,7 +1086,7 @@
   padding: 22px 28px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -1082,14 +1158,17 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3,
+h1,
+h2,
+h3,
 .detail-title,
 .detail-specs-head h2,
 .detail-section-title {
   text-wrap: balance;
 }
 
-p, li,
+p,
+li,
 .detail-subtitle,
 .detail-price-note {
   text-wrap: pretty;
@@ -1152,8 +1231,7 @@ p, li,
   .detail-price {
     width: 100%;
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
@@ -1285,7 +1363,7 @@ p, li,
     border-radius: 18px;
   }
 
-  .detail-calc input[type="range"] {
+  .detail-calc input[type='range'] {
     min-height: 44px;
   }
 }

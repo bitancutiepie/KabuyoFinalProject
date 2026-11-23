@@ -25,7 +25,7 @@
     'void main() {',
     '    vUv = uv;',
     '    gl_Position = vec4(position, 0.0, 1.0);',
-    '}'
+    '}',
   ].join('\n');
 
   var FRAG_SRC = [
@@ -106,7 +106,7 @@
     '  float colorDecay = max(smoothstep(1.0, 0.1, mask / 6.0), 0.1);',
     '',
     '  gl_FragColor = vec4(col.rgb * colorDecay, col.a);',
-    '}'
+    '}',
   ].join('\n');
 
   var CLICK_SLOP = 6;
@@ -194,10 +194,10 @@
     if (img && img.complete && img.naturalWidth) {
       var imgRatio = img.naturalWidth / img.naturalHeight;
       var boxRatio = imgW / imgH;
-      var sx = 0;
-      var sy = 0;
-      var sw = img.naturalWidth;
-      var sh = img.naturalHeight;
+      var sx;
+      var sy;
+      var sw;
+      var sh;
 
       if (imgRatio > boxRatio) {
         sh = img.naturalHeight;
@@ -287,15 +287,23 @@
     this.onSelect = typeof opt.onSelect === 'function' ? opt.onSelect : null;
 
     // Config options
-    this.speed = reduceMotion ? 0 : (opt.speed !== undefined ? opt.speed : 30);
+    this.speed = reduceMotion ? 0 : opt.speed !== undefined ? opt.speed : 30;
     this.gap = opt.gap !== undefined ? opt.gap : 16;
     this.rounded = opt.rounded !== undefined ? opt.rounded : 14;
     this.mode = opt.mode || 'snap';
-    this.zoom = reduceMotion ? 0 : (opt.zoom !== undefined ? opt.zoom : 0.04);
-    this.dragGain = DRAG_GAIN_MIN + (Math.max(0, Math.min(100, opt.drag !== undefined ? opt.drag : 25)) / 100) * (DRAG_GAIN_MAX - DRAG_GAIN_MIN);
-    this.damping = (Math.max(1, Math.min(100, opt.damping !== undefined ? opt.damping : 60)) / 100) * DAMP_AT_100;
-    this.noiseSpeed = (Math.max(0, opt.noiseSpeed !== undefined ? opt.noiseSpeed : 50) / 50) * NOISE_AT_50;
-    this.grainAmount = reduceMotion ? 0 : (Math.max(0, Math.min(100, opt.grainAmount !== undefined ? opt.grainAmount : 12)) / 100);
+    this.zoom = reduceMotion ? 0 : opt.zoom !== undefined ? opt.zoom : 0.04;
+    this.dragGain =
+      DRAG_GAIN_MIN +
+      (Math.max(0, Math.min(100, opt.drag !== undefined ? opt.drag : 25)) / 100) *
+        (DRAG_GAIN_MAX - DRAG_GAIN_MIN);
+    this.damping =
+      (Math.max(1, Math.min(100, opt.damping !== undefined ? opt.damping : 60)) / 100) *
+      DAMP_AT_100;
+    this.noiseSpeed =
+      (Math.max(0, opt.noiseSpeed !== undefined ? opt.noiseSpeed : 50) / 50) * NOISE_AT_50;
+    this.grainAmount = reduceMotion
+      ? 0
+      : Math.max(0, Math.min(100, opt.grainAmount !== undefined ? opt.grainAmount : 12)) / 100;
     this.grainScale = opt.grainScale !== undefined ? opt.grainScale : 260;
     this.edgeWidth = opt.edgeWidth !== undefined ? opt.edgeWidth : 0.22;
     this.snapInterval = this.speed <= 0 ? Infinity : SNAP_INTERVAL_AT_50 * (50 / this.speed);
@@ -353,7 +361,7 @@
       premultipliedAlpha: false,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
 
     this.gl = gl;
@@ -428,7 +436,7 @@
         price: item.price || '',
         specs: item.specs || '',
         img: img,
-        raw: item
+        raw: item,
       };
     });
   };
@@ -510,7 +518,10 @@
       self.drag.last = e.clientX;
       self.snapTimer = 0;
 
-      if (Math.abs(e.clientX - self.drag.x0) > CLICK_SLOP || Math.abs(e.clientY - self.drag.y0) > CLICK_SLOP) {
+      if (
+        Math.abs(e.clientX - self.drag.x0) > CLICK_SLOP ||
+        Math.abs(e.clientY - self.drag.y0) > CLICK_SLOP
+      ) {
         self.drag.click = false;
       }
     };
@@ -556,11 +567,14 @@
     });
 
     if ('IntersectionObserver' in window) {
-      this.io = new IntersectionObserver(function (entries) {
-        if (entries[0]) {
-          self.isIntersecting = entries[0].isIntersecting;
-        }
-      }, { threshold: 0 });
+      this.io = new IntersectionObserver(
+        function (entries) {
+          if (entries[0]) {
+            self.isIntersecting = entries[0].isIntersecting;
+          }
+        },
+        { threshold: 0 }
+      );
       this.io.observe(this.host);
     }
   };
@@ -629,7 +643,7 @@
       this.snapAnim = {
         stop: function () {
           cancelled = true;
-        }
+        },
       };
     } else {
       this.scrollX = this.targetX;
@@ -666,7 +680,7 @@
     this.snapAnim = {
       stop: function () {
         cancelled = true;
-      }
+      },
     };
   };
 
@@ -724,7 +738,9 @@
             };
             requestAnimationFrame(tickAuto);
             self.snapAnim = {
-              stop: function () { stopped = true; }
+              stop: function () {
+                stopped = true;
+              },
             };
           }
         }
@@ -739,7 +755,9 @@
       // Zoom curve on snap
       var visualScale = 1;
       if (self.mode === 'snap' && self.zoom > 0) {
-        var nearest = Math.round((self.scrollX + self.centerOffset) / self.itemWidth) * self.itemWidth - self.centerOffset;
+        var nearest =
+          Math.round((self.scrollX + self.centerOffset) / self.itemWidth) * self.itemWidth -
+          self.centerOffset;
         var ratio = Math.min(Math.abs(self.scrollX - nearest) / (self.itemWidth / 2), 1);
         ratio = ratio * ratio * (3 - 2 * ratio);
         visualScale = 1 - ratio * self.zoom;
@@ -770,7 +788,7 @@
             for (var i = 0; i < self.items.length; i++) {
               var px = x + i * self.itemWidth;
               if (px + drawW > leftBound && px < rightBound) {
-                var isActive = (i === self.activeIndex);
+                var isActive = i === self.activeIndex;
                 drawCard(stripCtx, self.items[i], px, y, drawW, drawH, self.rounded, isActive);
               }
             }
@@ -834,4 +852,3 @@
   // Expose constructor on window
   window.GrainyCarousel = GrainyCarousel;
 })();
-

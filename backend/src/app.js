@@ -42,7 +42,10 @@ app.use(
   })
 );
 
-const allowedOrigins = config.corsOrigin.split(',').map((s) => s.trim()).filter(Boolean);
+const allowedOrigins = config.corsOrigin
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 app.use(
   cors({
     origin(origin, callback) {
@@ -67,7 +70,10 @@ const apiLimiter = rateLimit({
   limit: 600,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again shortly.' } },
+  message: {
+    ok: false,
+    error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again shortly.' },
+  },
 });
 
 const authLimiter = rateLimit({
@@ -122,7 +128,10 @@ if (config.env !== 'test') {
 
 app.use('/api/auth', require('./modules/users/auth.routes.js'));
 app.use('/api/cars', require('./modules/cars/cars.routes.js'));
-app.use('/api/reservations', require('./modules/reservations/adapters/inbound/http/reservations.routes.js'));
+app.use(
+  '/api/reservations',
+  require('./modules/reservations/adapters/inbound/http/reservations.routes.js')
+);
 app.use('/api/sell-submissions', require('./modules/consignments/sell.routes.js'));
 app.use('/api/inquiries', require('./modules/engagement/inquiries.routes.js'));
 app.use('/api/test-drives', require('./modules/engagement/testdrives.routes.js'));

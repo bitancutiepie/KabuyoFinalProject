@@ -1,668 +1,919 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KaBuyo - Drive Your Dream Car Home Today | Automotive Marketplace</title>
+    <meta
+      name="description"
+      content="Find your perfect ride or get the best cash offer for your car today right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas."
+    />
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KaBuyo - Drive Your Dream Car Home Today | Automotive Marketplace</title>
-  <meta name="description"
-    content="Find your perfect ride or get the best cash offer for your car today right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.">
+    <!-- Google Fonts: Manrope, Lexend, Inter, Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Google Fonts: Manrope, Lexend, Inter, Material Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="css/base/styles.css" />
+    <link rel="stylesheet" href="css/pages/index.css" />
+    <link rel="stylesheet" href="css/base/motion.css" />
+    <link rel="stylesheet" href="css/base/glass-core.css" />
+    <link rel="stylesheet" href="css/base/page-transitions.css" />
+    <link rel="stylesheet" href="css/pages/landing-glass.css" />
+    <link rel="stylesheet" href="css/pages/landing-cinematic.css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+      if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');
+    </script>
+  </head>
 
-  <link rel="stylesheet" href="css/base/styles.css">
-  <link rel="stylesheet" href="css/pages/index.css">
-  <link rel="stylesheet" href="css/base/motion.css">
-  <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
-  <link rel="stylesheet" href="css/pages/landing-glass.css">
-  <link rel="stylesheet" href="css/pages/landing-cinematic.css">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
-</head>
-
-<body class="landing-page">
-
-  <!-- Fullscreen Video Intro -->
-  <div id="loading-screen" class="video-loader">
-    <video id="intro-video" class="video-loader__video" autoplay muted playsinline>
-      <source src="assets/media/FinalBackground.mp4" type="video/mp4">
-    </video>
-    <div class="video-loader__fade"></div>
-  </div>
-
-  <div class="main-site-content" id="main-site">
-
-    <!-- Dropdown backdrop (glass dim) -->
-    <div class="filter-dropdown-backdrop" id="filter-backdrop" aria-hidden="true"></div>
-
-    <!-- Ambient light field (decorative) -->
-    <div class="lg-ambient" aria-hidden="true">
-      <span class="lg-orb lg-orb--a"></span>
-      <span class="lg-orb lg-orb--b"></span>
-      <span class="lg-orb lg-orb--c"></span>
-      <span class="lg-grid-lines"></span>
-      <span class="lg-noise"></span>
+  <body
+    class="landing-page"
+    style="
+      background-color: #0b0c0e;
+      background-image: url('assets/media/figma-radial-bg.png');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center top;
+    "
+  >
+    <!-- Fullscreen Video Intro -->
+    <div id="loading-screen" class="video-loader">
+      <video id="intro-video" class="video-loader__video" autoplay muted playsinline>
+        <source src="assets/media/FinalBackground.mp4" type="video/mp4" />
+      </video>
+      <div class="video-loader__fade"></div>
     </div>
 
-    <!-- Site Header -->
-    <header class="site-header" id="site-header">
-      <div class="header-container">
-        <a href="index.html" class="brand-logo" id="header-logo">
-          <img src="assets/ui/logo.png" alt="KaBuyo Logo">
-          <span class="brand-name">KaBuyo</span>
-        </a>
+    <div class="main-site-content" id="main-site">
+      <!-- Dropdown backdrop (glass dim) -->
+      <div class="filter-dropdown-backdrop" id="filter-backdrop" aria-hidden="true"></div>
 
-        <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
-          <a href="index.html" class="active" id="nav-home">Home</a>
-          <a href="cars.html" id="nav-cars">Buy Cars</a>
-          <a href="sell.html" id="nav-sell">Sell Your Car</a>
-          <a href="contact.html" id="nav-contact">Contact Us</a>
-        </nav>
+      <!-- Ambient light field (decorative) -->
+      <div class="lg-ambient" aria-hidden="true">
+        <span class="lg-orb lg-orb--a"></span>
+        <span class="lg-orb lg-orb--b"></span>
+        <span class="lg-orb lg-orb--c"></span>
+        <span class="lg-grid-lines"></span>
+        <span class="lg-noise"></span>
+      </div>
 
-        <div class="header-actions">
-          <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign In">
-            <span class="btn-pill-auth-text">Sign In</span>
-            <div class="btn-pill-auth-icon">
-              <i class="ph ph-user ph-light lg-icon"></i>
-            </div>
+      <!-- Site Header -->
+      <header class="site-header" id="site-header">
+        <div class="header-container">
+          <a href="index.html" class="brand-logo" id="header-logo">
+            <img src="assets/ui/logo.png" alt="KaBuyo Logo" />
+            <span class="brand-name">KaBuyo</span>
           </a>
-          <button type="button" class="lg-nav-toggle" id="lg-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
-            <span class="lg-nav-toggle-bar"></span>
-            <span class="lg-nav-toggle-bar"></span>
-          </button>
+
+          <nav class="site-nav" id="primary-nav" aria-label="Main Navigation">
+            <a href="index.html" class="active" id="nav-home">Home</a>
+            <a href="cars.html" id="nav-cars">Buy Cars</a>
+            <a href="sell.html" id="nav-sell">Sell Your Car</a>
+            <a href="contact.html" id="nav-contact">Contact Us</a>
+          </nav>
+
+          <div class="header-actions">
+            <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign In">
+              <span class="btn-pill-auth-text">Sign In</span>
+              <div class="btn-pill-auth-icon">
+                <i class="ph ph-user ph-light lg-icon"></i>
+              </div>
+            </a>
+            <button
+              type="button"
+              class="lg-nav-toggle"
+              id="lg-nav-toggle"
+              aria-label="Open navigation"
+              aria-expanded="false"
+              aria-controls="primary-nav"
+            >
+              <span class="lg-nav-toggle-bar"></span>
+              <span class="lg-nav-toggle-bar"></span>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <div class="page-wrapper">
-
-      <!-- Section 1: Hero Section (Figma Node 7948:502) -->
-      <section class="hero-section" id="hero">
-        <div class="hero-video-container">
-          <!-- Scroll plane 1 — the cinematic plate. Overscaled at rest so the
+      <div class="page-wrapper">
+        <!-- Section 1: Hero Section (Figma Node 7948:502) -->
+        <section class="hero-section" id="hero">
+          <div class="hero-video-container">
+            <!-- Scroll plane 1 — the cinematic plate. Overscaled at rest so the
                parallax drift can never expose an edge inside the clip. -->
-          <div class="cine-plate">
-            <video class="hero-bg-video" id="hero-bg-video" poster="assets/media/black_car_cinematic.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-              <source src="assets/media/hero-automotive.mp4" type="video/mp4">
-            </video>
-          </div>
-          <!-- The grade stays locked to the plate, so text contrast never
+            <div class="cine-plate">
+              <video
+                class="hero-bg-video"
+                id="hero-bg-video"
+                poster="assets/media/black_car_cinematic.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-hidden="true"
+              >
+                <source src="assets/media/hero-automotive.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <!-- The grade stays locked to the plate, so text contrast never
                travels with the parallax. -->
-          <div class="hero-vignette"></div>
-          <!-- Scroll plane 2 — showroom key light. -->
-          <span class="cine-atmosphere" aria-hidden="true"></span>
-          <!-- Motion-blur cue: one streak that peaks mid-scene and fades. -->
-          <span class="cine-speed" aria-hidden="true"></span>
-        </div>
-
-        <div class="lg-hero-stage">
-        <div class="hero-content">
-          <h1 class="hero-title lg-rise" style="--lg-i:1">
-            DRIVE YOUR DREAM
-            <span class="bold-line">CAR HOME TODAY</span>
-          </h1>
-
-          <p class="hero-description lg-rise" style="--lg-i:2">
-            Find your perfect ride or get the best cash offer for your car today &mdash;right here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.
-          </p>
-
-          <div class="hero-buttons lg-rise" style="--lg-i:3">
-            <a href="cars.html" class="btn-browse" id="btn-browse-cars" style="text-decoration: none;">
-              <i class="ph ph-car ph-light lg-icon btn-icon"></i>
-              <span>Browse Cars</span>
-            </a>
-            <a href="compare.html" class="btn-dashboard" id="btn-compare-cars" style="text-decoration: none;">
-              <i class="ph ph-arrows-left-right ph-light lg-icon btn-icon"></i>
-              <span>Compare Cars</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Floating glass fact stack (decorative) -->
-        <aside class="lg-hero-stack" aria-hidden="true">
-          <div class="lg-hero-card lg-hero-card--main lg-glass">
-            <span class="lg-card-kicker">THE KABUYO PROMISE</span>
-            <span class="lg-card-metric">48<span class="lg-card-unit">HR</span></span>
-            <span class="lg-card-label">Exclusive online hold</span>
-            <span class="lg-card-rule"></span>
-            <span class="lg-card-note">Reserve a vehicle and the listing is locked to you while paperwork clears.</span>
+            <div class="hero-vignette"></div>
+            <!-- Scroll plane 2 — showroom key light. -->
+            <span class="cine-atmosphere" aria-hidden="true"></span>
+            <!-- Motion-blur cue: one streak that peaks mid-scene and fades. -->
+            <span class="cine-speed" aria-hidden="true"></span>
           </div>
 
-          <div class="lg-hero-card lg-hero-card--float-a lg-glass">
-            <span class="material-symbols-outlined lg-card-icon">verified</span>
-            <div>
-              <span class="lg-card-kicker">INSPECTION</span>
-              <span class="lg-card-value">180-point dossier</span>
+          <div class="lg-hero-stage">
+            <div class="hero-content">
+              <h1 class="hero-title lg-rise" style="--lg-i: 1">
+                DRIVE YOUR DREAM
+                <span class="bold-line">CAR HOME TODAY</span>
+              </h1>
+
+              <p class="hero-description lg-rise" style="--lg-i: 2">
+                Find your perfect ride or get the best cash offer for your car today &mdash;right
+                here in CJM Auto Garage Calayaan, Sta. Teresita, Batangas.
+              </p>
+
+              <div class="hero-buttons lg-rise" style="--lg-i: 3">
+                <a
+                  href="cars.html"
+                  class="btn-browse"
+                  id="btn-browse-cars"
+                  style="text-decoration: none"
+                >
+                  <i class="ph ph-car ph-light lg-icon btn-icon"></i>
+                  <span>Browse Cars</span>
+                </a>
+                <a
+                  href="compare.html"
+                  class="btn-dashboard"
+                  id="btn-compare-cars"
+                  style="text-decoration: none"
+                >
+                  <i class="ph ph-arrows-left-right ph-light lg-icon btn-icon"></i>
+                  <span>Compare Cars</span>
+                </a>
+              </div>
             </div>
+
+            <!-- Floating glass fact stack (decorative) -->
+            <aside class="lg-hero-stack" aria-hidden="true">
+              <div class="lg-hero-card lg-hero-card--main lg-glass">
+                <span class="lg-card-kicker">THE KABUYO PROMISE</span>
+                <span class="lg-card-metric">48<span class="lg-card-unit">HR</span></span>
+                <span class="lg-card-label">Exclusive online hold</span>
+                <span class="lg-card-rule"></span>
+                <span class="lg-card-note"
+                  >Reserve a vehicle and the listing is locked to you while paperwork clears.</span
+                >
+              </div>
+
+              <div class="lg-hero-card lg-hero-card--float-a lg-glass">
+                <span class="material-symbols-outlined lg-card-icon">verified</span>
+                <div>
+                  <span class="lg-card-kicker">INSPECTION</span>
+                  <span class="lg-card-value">180-point dossier</span>
+                </div>
+              </div>
+
+              <div class="lg-hero-card lg-hero-card--float-b lg-glass">
+                <span class="material-symbols-outlined lg-card-icon">location_on</span>
+                <div>
+                  <span class="lg-card-kicker">FLAGSHIP</span>
+                  <span class="lg-card-value">Sta. Teresita, Batangas</span>
+                </div>
+              </div>
+            </aside>
+
+            <span class="lg-hero-halo" aria-hidden="true"></span>
+
+            <a href="#brands" class="lg-scroll-cue" aria-label="Scroll to explore">
+              <span class="lg-scroll-cue-line" aria-hidden="true"></span>
+              <span>Explore</span>
+            </a>
           </div>
 
-          <div class="lg-hero-card lg-hero-card--float-b lg-glass">
-            <span class="material-symbols-outlined lg-card-icon">location_on</span>
-            <div>
-              <span class="lg-card-kicker">FLAGSHIP</span>
-              <span class="lg-card-value">Sta. Teresita, Batangas</span>
-            </div>
-          </div>
-        </aside>
-
-        <span class="lg-hero-halo" aria-hidden="true"></span>
-
-        <a href="#brands" class="lg-scroll-cue" aria-label="Scroll to explore">
-          <span class="lg-scroll-cue-line" aria-hidden="true"></span>
-          <span>Explore</span>
-        </a>
-      </div>
-
-        <!-- Horizon rule — draws with the hero's scroll progress. Anchored to
+          <!-- Horizon rule — draws with the hero's scroll progress. Anchored to
              the section (not the stage) so it sits in the section's own bottom
              padding, below the filter dock, like a ground line. -->
-        <span class="cine-rule" aria-hidden="true"></span>
+          <span class="cine-rule" aria-hidden="true"></span>
 
-        <!-- Hero Filter Bar (Figma Node 7948:528 & Components 7864:37, 7864:78, 7864:115) -->
-        <div class="hero-filter-bar lg-glass lg-rise" id="hero-filter" style="--lg-i:4">
-          <!-- Dropdown 1: Budget Cap -->
-          <div class="custom-filter-dropdown" id="dropdown-budget-container">
-            <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-budget" aria-haspopup="listbox" aria-expanded="false">
-              <div class="filter-trigger-text">
-                <span class="filter-label">Budget cap</span>
-                <span class="filter-value" id="selected-budget-val">Any Budget</span>
+          <!-- Hero Filter Bar (Figma Node 7948:528 & Components 7864:37, 7864:78, 7864:115) -->
+          <div class="hero-filter-bar lg-glass lg-rise" id="hero-filter" style="--lg-i: 4">
+            <!-- Dropdown 1: Budget Cap -->
+            <div class="custom-filter-dropdown" id="dropdown-budget-container">
+              <button
+                type="button"
+                class="filter-dropdown-trigger"
+                id="btn-dropdown-budget"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <div class="filter-trigger-text">
+                  <span class="filter-label">Budget cap</span>
+                  <span class="filter-value" id="selected-budget-val">Any Budget</span>
+                </div>
+                <span class="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              <div class="filter-dropdown-menu" id="menu-dropdown-budget" role="listbox">
+                <div
+                  class="filter-dropdown-item active"
+                  data-filter="budget"
+                  data-value="any"
+                  role="option"
+                >
+                  <span>Any Budget</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="300000"
+                  role="option"
+                >
+                  <span>₱300,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="400000"
+                  role="option"
+                >
+                  <span>₱400,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="500000"
+                  role="option"
+                >
+                  <span>₱500,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="600000"
+                  role="option"
+                >
+                  <span>₱600,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="800000"
+                  role="option"
+                >
+                  <span>₱800,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="1000000"
+                  role="option"
+                >
+                  <span>₱1,000,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="1500000"
+                  role="option"
+                >
+                  <span>₱1,500,000</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="budget"
+                  data-value="2000000"
+                  role="option"
+                >
+                  <span>₱2,000,000+</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
               </div>
-              <span class="material-symbols-outlined filter-chevron">expand_more</span>
+            </div>
+
+            <!-- Dropdown 2: Make / Brand -->
+            <div class="custom-filter-dropdown" id="dropdown-make-container">
+              <button
+                type="button"
+                class="filter-dropdown-trigger"
+                id="btn-dropdown-make"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <div class="filter-trigger-text">
+                  <span class="filter-label">Make / brand</span>
+                  <span class="filter-value" id="selected-make-val">All Makes</span>
+                </div>
+                <span class="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              <div class="filter-dropdown-menu" id="menu-dropdown-make" role="listbox">
+                <div
+                  class="filter-dropdown-item active"
+                  data-filter="make"
+                  data-value="all"
+                  role="option"
+                >
+                  <span>All Makes</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Toyota"
+                  role="option"
+                >
+                  <span>Toyota</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Isuzu"
+                  role="option"
+                >
+                  <span>Isuzu</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Nissan"
+                  role="option"
+                >
+                  <span>Nissan</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Mitsubishi"
+                  role="option"
+                >
+                  <span>Mitsubishi</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Honda"
+                  role="option"
+                >
+                  <span>Honda</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Ford"
+                  role="option"
+                >
+                  <span>Ford</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="make"
+                  data-value="Suzuki"
+                  role="option"
+                >
+                  <span>Suzuki</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div class="filter-dropdown-item" data-filter="make" data-value="Kia" role="option">
+                  <span>Kia</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dropdown 3: Body Type -->
+            <div class="custom-filter-dropdown" id="dropdown-body-container">
+              <button
+                type="button"
+                class="filter-dropdown-trigger"
+                id="btn-dropdown-body"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <div class="filter-trigger-text">
+                  <span class="filter-label">Body type</span>
+                  <span class="filter-value" id="selected-body-val">All Types</span>
+                </div>
+                <span class="material-symbols-outlined filter-chevron">expand_more</span>
+              </button>
+              <div class="filter-dropdown-menu" id="menu-dropdown-body" role="listbox">
+                <div
+                  class="filter-dropdown-item active"
+                  data-filter="bodyType"
+                  data-value="all"
+                  role="option"
+                >
+                  <span>All Types</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="Sedan"
+                  role="option"
+                >
+                  <span>Sedan</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="SUV"
+                  role="option"
+                >
+                  <span>SUV</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="Hatchback"
+                  role="option"
+                >
+                  <span>Hatchback</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="Pickup"
+                  role="option"
+                >
+                  <span>Pickup</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="MPV"
+                  role="option"
+                >
+                  <span>MPV</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+                <div
+                  class="filter-dropdown-item"
+                  data-filter="bodyType"
+                  data-value="Van"
+                  role="option"
+                >
+                  <span>Van</span>
+                  <span class="material-symbols-outlined check-icon">check</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-search-inventory" id="btn-search-inventory">
+              <i class="ph ph-magnifying-glass ph-light lg-icon btn-icon"></i>
+              <span>Search Inventory</span>
             </button>
-            <div class="filter-dropdown-menu" id="menu-dropdown-budget" role="listbox">
-              <div class="filter-dropdown-item active" data-filter="budget" data-value="any" role="option">
-                <span>Any Budget</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="300000" role="option">
-                <span>₱300,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="400000" role="option">
-                <span>₱400,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="500000" role="option">
-                <span>₱500,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="600000" role="option">
-                <span>₱600,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="800000" role="option">
-                <span>₱800,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="1000000" role="option">
-                <span>₱1,000,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="1500000" role="option">
-                <span>₱1,500,000</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="budget" data-value="2000000" role="option">
-                <span>₱2,000,000+</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-            </div>
           </div>
+        </section>
 
-          <!-- Dropdown 2: Make / Brand -->
-          <div class="custom-filter-dropdown" id="dropdown-make-container">
-            <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-make" aria-haspopup="listbox" aria-expanded="false">
-              <div class="filter-trigger-text">
-                <span class="filter-label">Make / brand</span>
-                <span class="filter-value" id="selected-make-val">All Makes</span>
-              </div>
-              <span class="material-symbols-outlined filter-chevron">expand_more</span>
-            </button>
-            <div class="filter-dropdown-menu" id="menu-dropdown-make" role="listbox">
-              <div class="filter-dropdown-item active" data-filter="make" data-value="all" role="option">
-                <span>All Makes</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Toyota" role="option">
-                <span>Toyota</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Isuzu" role="option">
-                <span>Isuzu</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Nissan" role="option">
-                <span>Nissan</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Mitsubishi" role="option">
-                <span>Mitsubishi</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Honda" role="option">
-                <span>Honda</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Ford" role="option">
-                <span>Ford</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Suzuki" role="option">
-                <span>Suzuki</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-              <div class="filter-dropdown-item" data-filter="make" data-value="Kia" role="option">
-                <span>Kia</span>
-                <span class="material-symbols-outlined check-icon">check</span>
-              </div>
-            </div>
+        <!-- Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) -->
+        <section class="brand-strip-section" id="brands">
+          <div class="lg-brand-label" aria-hidden="true">
+            <span></span>TRUSTED MARQUES<span></span>
           </div>
-
-          <!-- Dropdown 3: Body Type -->
-          <div class="custom-filter-dropdown" id="dropdown-body-container">
-            <button type="button" class="filter-dropdown-trigger" id="btn-dropdown-body" aria-haspopup="listbox" aria-expanded="false">
-              <div class="filter-trigger-text">
-                <span class="filter-label">Body type</span>
-                <span class="filter-value" id="selected-body-val">All Types</span>
+          <div class="brand-strip-container" id="brand-strip">
+            <a class="brand-tag" href="cars.html?make=Isuzu">
+              <span>ISUZU</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/isuzu.png"
+                  alt="Isuzu logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Isuzu</span>
               </div>
-              <span class="material-symbols-outlined filter-chevron">expand_more</span>
-            </button>
-            <div class="filter-dropdown-menu" id="menu-dropdown-body" role="listbox">
-              <div class="filter-dropdown-item active" data-filter="bodyType" data-value="all" role="option">
-                <span>All Types</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Nissan">
+              <span>NISSAN</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/nissan.png"
+                  alt="Nissan logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Nissan</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="Sedan" role="option">
-                <span>Sedan</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Mitsubishi">
+              <span>MITSUBISHI</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/mitsubishi.png"
+                  alt="Mitsubishi logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Mitsubishi</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="SUV" role="option">
-                <span>SUV</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Suzuki">
+              <span>SUZUKI</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/suzuki.png"
+                  alt="Suzuki logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Suzuki</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="Hatchback" role="option">
-                <span>Hatchback</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Toyota">
+              <span>TOYOTA</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/toyota.png"
+                  alt="Toyota logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Toyota</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="Pickup" role="option">
-                <span>Pickup</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Kia">
+              <span>KIA</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/kia.png"
+                  alt="Kia logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Kia</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="MPV" role="option">
-                <span>MPV</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Ford">
+              <span>FORD</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/ford.png"
+                  alt="Ford logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Ford</span>
               </div>
-              <div class="filter-dropdown-item" data-filter="bodyType" data-value="Van" role="option">
-                <span>Van</span>
-                <span class="material-symbols-outlined check-icon">check</span>
+            </a>
+            <a class="brand-tag" href="cars.html?make=Honda">
+              <span>HONDA</span>
+              <div class="brand-logo-popover" aria-hidden="true">
+                <img
+                  src="assets/logos/honda.png"
+                  alt="Honda logo"
+                  class="brand-logo-img"
+                  width="56"
+                  height="36"
+                  loading="lazy"
+                />
+                <span class="brand-logo-name">Honda</span>
               </div>
-            </div>
+            </a>
           </div>
+        </section>
 
-          <button type="button" class="btn-search-inventory" id="btn-search-inventory">
-            <i class="ph ph-magnifying-glass ph-light lg-icon btn-icon"></i>
-            <span>Search Inventory</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Section 2: Brand Logo Strip (Node 48:1318 / SECTION 2) -->
-      <section class="brand-strip-section" id="brands">
-        <div class="lg-brand-label" aria-hidden="true"><span></span>TRUSTED MARQUES<span></span></div>
-        <div class="brand-strip-container" id="brand-strip">
-          <a class="brand-tag" href="cars.html?make=Isuzu">
-            <span>ISUZU</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/isuzu.png" alt="Isuzu logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Isuzu</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Nissan">
-            <span>NISSAN</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/nissan.png" alt="Nissan logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Nissan</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Mitsubishi">
-            <span>MITSUBISHI</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/mitsubishi.png" alt="Mitsubishi logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Mitsubishi</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Suzuki">
-            <span>SUZUKI</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/suzuki.png" alt="Suzuki logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Suzuki</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Toyota">
-            <span>TOYOTA</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/toyota.png" alt="Toyota logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Toyota</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Kia">
-            <span>KIA</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/kia.png" alt="Kia logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Kia</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Ford">
-            <span>FORD</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/ford.png" alt="Ford logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Ford</span>
-            </div>
-          </a>
-          <a class="brand-tag" href="cars.html?make=Honda">
-            <span>HONDA</span>
-            <div class="brand-logo-popover" aria-hidden="true">
-              <img src="assets/logos/honda.png" alt="Honda logo" class="brand-logo-img" width="56" height="36" loading="lazy">
-              <span class="brand-logo-name">Honda</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- The frame's "BACKGROUND IMG CENTER" layer starts exactly at the
+        <!-- The frame's "BACKGROUND IMG CENTER" layer starts exactly at the
            Featured Cars section and runs to the bottom of the page. -->
-      <div class="page-bg-center">
-        <!-- Interactive Pixel Background (replaces static bg-center.png) -->
-        <div class="page-bg-pixel-stage" aria-hidden="true">
-          <canvas id="pixel-canvas" class="page-pixel-canvas"></canvas>
-        </div>
-
-      <!-- Section 3: Featured Cars (Node 48:812) -->
-      <section class="featured-section lg-section" id="cars">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-subtitle-tag">CURATED COLLECTION</div>
-            <h2 class="section-title">Featured Cars</h2>
-            <p class="section-desc">Hand-inspected, immaculate condition, available for immediate delivery.</p>
-          </div>
-          <a href="cars.html" class="section-link" id="link-view-all-cars">
-            <span>View All Cars</span>
-            <i class="ph ph-arrow-right ph-light lg-icon section-link-icon"></i>
-          </a>
-        </div>
-
-
-        <div class="cars-grid" id="featured-grid">
-          <!-- Filled from GET /api/cars by js/featured.js -->
-        </div>
-      </section>
-
-      <!-- Section 5: How It Works / Proven Process (Figma Node 7948:220) -->
-      <section class="process-section lg-section" id="process">
-        <div class="process-layout">
-          <div class="process-copy">
-            <div class="headline-hollow">HOW CARBUYO WORKS</div>
-            <div class="headline-solid">FROM SEARCH TO DRIVE</div>
-            <p>
-              Browse vehicles, compare options, reserve a car or book a test drive. CARbuyo helps you connect with CJM Auto Garage.
-            </p>
-          </div>
-
-          <div class="process-cards-grid">
-            <!-- Step 01 -->
-            <div class="process-card">
-              <span class="process-num">01</span>
-              <h3 class="process-card-title">Explore Available Cars</h3>
-              <p class="process-card-desc">Browse cars and compare details to find the right option for you.</p>
+        <div class="page-bg-center">
+          <!-- Section 3: Featured Cars (Node 48:812) -->
+          <section class="featured-section lg-section" id="cars">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <div class="section-subtitle-tag">CURATED COLLECTION</div>
+                <h2 class="section-title">Featured Cars</h2>
+                <p class="section-desc">
+                  Hand-inspected, immaculate condition, available for immediate delivery.
+                </p>
+              </div>
+              <a href="cars.html" class="section-link" id="link-view-all-cars">
+                <span>View All Cars</span>
+                <i class="ph ph-arrow-right ph-light lg-icon section-link-icon"></i>
+              </a>
             </div>
 
-            <!-- Step 02 -->
-            <div class="process-card">
-              <span class="process-num">02</span>
-              <h3 class="process-card-title">Reserve a Vehicle</h3>
-              <p class="process-card-desc">Request a reservation for a car and check its confirmation status.</p>
+            <div class="cars-grid" id="featured-grid">
+              <!-- Filled from GET /api/cars by js/featured.js -->
             </div>
+          </section>
 
-            <!-- Step 03 -->
-            <div class="process-card">
-              <span class="process-num">03</span>
-              <h3 class="process-card-title">Book a Test Drive</h3>
-              <p class="process-card-desc">Choose a time to view and test drive the vehicle in person.</p>
-            </div>
-
-            <!-- Step 04 -->
-            <div class="process-card">
-              <span class="process-num">04</span>
-              <h3 class="process-card-title">Send an Inquiry</h3>
-              <p class="process-card-desc">Ask questions about pricing, terms and next steps with the seller.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 9: Testimonials / Stories (Figma Node 7948:365) -->
-      <section class="testimonials-section lg-section" id="testimonials">
-        <div class="testimonials-header">
-          <h2 class="section-title">Stories from Our Customers</h2>
-          <p class="section-desc">Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.</p>
-        </div>
-
-        <div class="testimonials-grid">
-          <!-- Testimonial 1 -->
-          <article class="testimonial-card card-1">
-            <div class="testimonial-content">
-              <div>
-                <div class="handover-badge">
-                  <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
-                  <span>Proof of handover</span>
-                </div>
-                <div class="star-rating">
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                </div>
-                <p class="testimonial-quote">
-                  &ldquo;Dineliver nila ang unit diretso dito sa taal ng maayos. Tugmang-tugma ang 180-point inspection
-                  report nila sa naging findings ng sarili kong mekaniko.&rdquo;
+          <!-- Section 5: How It Works / Proven Process (Figma Node 7948:220) -->
+          <section class="process-section lg-section" id="process">
+            <div class="process-layout">
+              <div class="process-copy">
+                <div class="headline-hollow">HOW CARBUYO WORKS</div>
+                <div class="headline-solid">FROM SEARCH TO DRIVE</div>
+                <p>
+                  Browse vehicles, compare options, reserve a car or book a test drive. CARbuyo
+                  helps you connect with CJM Auto Garage.
                 </p>
               </div>
 
-              <div class="client-meta">
-                <div class="client-avatar">EM</div>
-                <div class="client-info">
-                  <span class="client-name">Eduardo Montinola</span>
-                  <span class="client-purchase">Taal Batangas · Purchased Isuzu Pick-up</span>
+              <div class="process-cards-grid">
+                <!-- Step 01 -->
+                <div class="process-card">
+                  <span class="process-num">01</span>
+                  <h3 class="process-card-title">Explore Available Cars</h3>
+                  <p class="process-card-desc">
+                    Browse cars and compare details to find the right option for you.
+                  </p>
+                </div>
+
+                <!-- Step 02 -->
+                <div class="process-card">
+                  <span class="process-num">02</span>
+                  <h3 class="process-card-title">Reserve a Vehicle</h3>
+                  <p class="process-card-desc">
+                    Request a reservation for a car and check its confirmation status.
+                  </p>
+                </div>
+
+                <!-- Step 03 -->
+                <div class="process-card">
+                  <span class="process-num">03</span>
+                  <h3 class="process-card-title">Book a Test Drive</h3>
+                  <p class="process-card-desc">
+                    Choose a time to view and test drive the vehicle in person.
+                  </p>
+                </div>
+
+                <!-- Step 04 -->
+                <div class="process-card">
+                  <span class="process-num">04</span>
+                  <h3 class="process-card-title">Send an Inquiry</h3>
+                  <p class="process-card-desc">
+                    Ask questions about pricing, terms and next steps with the seller.
+                  </p>
                 </div>
               </div>
             </div>
-          </article>
+          </section>
 
-          <!-- Testimonial 2 -->
-          <article class="testimonial-card card-2">
-            <div class="testimonial-content">
-              <div>
-                <div class="handover-badge">
-                  <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
-                  <span>Proof of handover</span>
+          <!-- Section 9: Testimonials / Stories (Figma Node 7948:365) -->
+          <section class="testimonials-section lg-section" id="testimonials">
+            <div class="testimonials-header">
+              <h2 class="section-title">Stories from Our Customers</h2>
+              <p class="section-desc">
+                Discretion, speed, and exact mechanical truthfulness are why people choose Kabuyo.
+              </p>
+            </div>
+
+            <div class="testimonials-grid">
+              <!-- Testimonial 1 -->
+              <article class="testimonial-card card-1">
+                <div class="testimonial-content">
+                  <div>
+                    <div class="handover-badge">
+                      <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div class="star-rating">
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                      &ldquo;Dineliver nila ang unit diretso dito sa taal ng maayos. Tugmang-tugma
+                      ang 180-point inspection report nila sa naging findings ng sarili kong
+                      mekaniko.&rdquo;
+                    </p>
+                  </div>
+
+                  <div class="client-meta">
+                    <div class="client-avatar">EM</div>
+                    <div class="client-info">
+                      <span class="client-name">Eduardo Montinola</span>
+                      <span class="client-purchase">Taal Batangas · Purchased Isuzu Pick-up</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="star-rating">
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+              </article>
+
+              <!-- Testimonial 2 -->
+              <article class="testimonial-card card-2">
+                <div class="testimonial-content">
+                  <div>
+                    <div class="handover-badge">
+                      <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div class="star-rating">
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                      &ldquo;Na-hold ng 48-hour online reservation yung dalawang interesadong buyer
+                      habang inaayos ng bangko ko ang credit line ko. Walang under-the-table na
+                      patong o bidding. Napaka-smooth at propesyonal.&rdquo;
+                    </p>
+                  </div>
+
+                  <div class="client-meta">
+                    <div class="client-avatar">CZ</div>
+                    <div class="client-info">
+                      <span class="client-name">Carmela Zobel-Reyes</span>
+                      <span class="client-purchase">Bauan, Batangas · Purchased Toyota Innova</span>
+                    </div>
+                  </div>
                 </div>
-                <p class="testimonial-quote">
-                  &ldquo;Na-hold ng 48-hour online reservation yung dalawang interesadong buyer habang inaayos ng bangko
-                  ko ang credit line ko. Walang under-the-table na patong o bidding. Napaka-smooth at
-                  propesyonal.&rdquo;
+              </article>
+
+              <!-- Testimonial 3 -->
+              <article class="testimonial-card card-3">
+                <div class="testimonial-content">
+                  <div>
+                    <div class="handover-badge">
+                      <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
+                      <span>Proof of handover</span>
+                    </div>
+                    <div class="star-rating">
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                      <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                      &ldquo;4 na araw lang, nabenta agad ang Wigo ko sa 98% ng target price ko.
+                      Pagka-sign-off, pasok agad ang bayad sa loob ng 2 oras.&rdquo;
+                    </p>
+                  </div>
+
+                  <div class="client-meta">
+                    <div class="client-avatar">RT</div>
+                    <div class="client-info">
+                      <span class="client-name">Rafael Tanjuatco</span>
+                      <span class="client-purchase">Ibaan, Batangas · Consigned Toyota Wigo</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Section 10: Sell Your Car (Figma Node 8029:766) -->
+          <section class="sell-cta" id="sell">
+            <div class="sell-cta-inner lg-sell-panel lg-glass">
+              <span class="lg-sell-badge" aria-hidden="true"
+                ><i class="ph ph-tag ph-light lg-icon"></i>Consignment</span
+              >
+              <div class="sell-cta-copy">
+                <h2 class="sell-cta-title">READY TO SELL<br />YOUR CAR?</h2>
+                <p class="sell-cta-desc">
+                  Submit your car details for review and appraisal. Our team will contact you to
+                  discuss requirements and the next steps.
                 </p>
+                <a href="sell.html" class="sell-cta-btn" id="btn-submit-appraisal"
+                  ><i class="ph ph-arrow-right ph-light"></i><span>Submit Your Car Details</span></a
+                >
               </div>
 
-              <div class="client-meta">
-                <div class="client-avatar">CZ</div>
-                <div class="client-info">
-                  <span class="client-name">Carmela Zobel-Reyes</span>
-                  <span class="client-purchase">Bauan, Batangas · Purchased Toyota Innova</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Testimonial 3 -->
-          <article class="testimonial-card card-3">
-            <div class="testimonial-content">
-              <div>
-                <div class="handover-badge">
-                  <i class="ph ph-handshake ph-light lg-icon handover-icon"></i>
-                  <span>Proof of handover</span>
-                </div>
-                <div class="star-rating">
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                  <i class="ph ph-star-fill ph-fill ph-light lg-icon star-icon"></i>
-                </div>
-                <p class="testimonial-quote">
-                  &ldquo;4 na araw lang, nabenta agad ang Wigo ko sa 98% ng target price ko. Pagka-sign-off, pasok agad
-                  ang bayad sa loob ng 2 oras.&rdquo;
-                </p>
-              </div>
-
-              <div class="client-meta">
-                <div class="client-avatar">RT</div>
-                <div class="client-info">
-                  <span class="client-name">Rafael Tanjuatco</span>
-                  <span class="client-purchase">Ibaan, Batangas · Consigned Toyota Wigo</span>
-                </div>
+              <div class="sell-cta-phone">
+                <img
+                  src="assets/ui/phone-mockup-figma.png"
+                  alt="KaBuyo consignment application"
+                  loading="lazy"
+                />
               </div>
             </div>
-          </article>
+          </section>
         </div>
-      </section>
-
-      <!-- Section 10: Sell Your Car (Figma Node 8029:766) -->
-      <section class="sell-cta" id="sell">
-        <div class="sell-cta-inner lg-sell-panel lg-glass">
-          <span class="lg-sell-badge" aria-hidden="true"><i class="ph ph-tag ph-light lg-icon"></i>Consignment</span>
-          <div class="sell-cta-copy">
-            <h2 class="sell-cta-title">READY TO SELL<br>YOUR CAR?</h2>
-            <p class="sell-cta-desc">
-              Submit your car details for review and appraisal. Our team will contact you to discuss requirements and the next steps.
-            </p>
-            <a href="sell.html" class="sell-cta-btn" id="btn-submit-appraisal"><i class="ph ph-arrow-right ph-light"></i><span>Submit Your Car Details</span></a>
-          </div>
-
-          <div class="sell-cta-phone">
-            <img src="assets/ui/phone-mockup-figma.png" alt="KaBuyo consignment application" loading="lazy">
-          </div>
-        </div>
-      </section>
-
-    </div><!-- /.page-bg-center -->
-
-    </div><!-- /.page-wrapper -->
-
-    <!-- Site Footer (Figma Node 7948:540) -->
-    <footer class="figma-footer lg-footer">
-      <div class="figma-footer-container">
-        <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+        <!-- /.page-bg-center -->
       </div>
-    </footer>
+      <!-- /.page-wrapper -->
 
-  </div><!-- /.main-site-content -->
+      <!-- Site Footer (Figma Node 7948:540) -->
+      <footer class="figma-footer lg-footer">
+        <div class="figma-footer-container">
+          <div>&copy; 2026 KaBuyO Automotive Inc. All rights reserved.</div>
+        </div>
+      </footer>
+    </div>
+    <!-- /.main-site-content -->
 
-  <script>
-    (function () {
-      const loader = document.getElementById('loading-screen');
-      const video = document.getElementById('intro-video');
-      const site = document.getElementById('main-site');
-      let dismissed = false;
+    <script>
+      (function () {
+        const loader = document.getElementById('loading-screen');
+        const video = document.getElementById('intro-video');
+        const site = document.getElementById('main-site');
+        let dismissed = false;
 
-      // Arriving from another page of this site: skip the intro reel so the
-      // page transition lands directly on content. A fresh load or a hard
-      // refresh still plays the full intro.
-      let arrivingInSite = false;
-      try {
-        arrivingInSite = window.sessionStorage.getItem('kb:intro-skip') === '1';
-        window.sessionStorage.removeItem('kb:intro-skip');
-      } catch (err) {
-        /* private mode: keep the intro */
-      }
+        // Arriving from another page of this site: skip the intro reel so the
+        // page transition lands directly on content. A fresh load or a hard
+        // refresh still plays the full intro.
+        let arrivingInSite = false;
+        try {
+          arrivingInSite = window.sessionStorage.getItem('kb:intro-skip') === '1';
+          window.sessionStorage.removeItem('kb:intro-skip');
+        } catch (err) {
+          /* private mode: keep the intro */
+        }
 
-      function playHeroVideo() {
-        const heroVid = document.querySelector('.hero-bg-video');
-        if (heroVid) {
-          heroVid.muted = true;
-          const promise = heroVid.play();
-          if (promise !== undefined) {
-            promise.catch(function () {});
+        function playHeroVideo() {
+          const heroVid = document.querySelector('.hero-bg-video');
+          if (heroVid) {
+            heroVid.muted = true;
+            const promise = heroVid.play();
+            if (promise !== undefined) {
+              promise.catch(function () {});
+            }
           }
         }
-      }
 
-      function dismiss() {
-        if (dismissed) return;
-        dismissed = true;
-        if (loader) loader.classList.add('video-loader--out');
-        if (site) site.classList.add('site-revealed');
-        playHeroVideo();
-        setTimeout(() => {
+        function dismiss() {
+          if (dismissed) return;
+          dismissed = true;
+          if (loader) loader.classList.add('video-loader--out');
+          if (site) site.classList.add('site-revealed');
+          playHeroVideo();
+          setTimeout(() => {
+            if (loader) loader.remove();
+          }, 1900);
+        }
+
+        if (arrivingInSite) {
+          // Land instantly: no reel, no 8s fallback timer.
+          dismissed = true;
           if (loader) loader.remove();
-        }, 1900);
-      }
+          if (site) site.classList.add('site-revealed');
+          playHeroVideo();
+          return;
+        }
 
-      if (arrivingInSite) {
-        // Land instantly: no reel, no 8s fallback timer.
-        dismissed = true;
-        if (loader) loader.remove();
-        if (site) site.classList.add('site-revealed');
-        playHeroVideo();
-        return;
-      }
+        // Smooth slow fade out when the video finishes
+        if (video) {
+          video.addEventListener('ended', dismiss);
+        }
 
-      // Smooth slow fade out when the video finishes
-      if (video) {
-        video.addEventListener('ended', dismiss);
-      }
+        // Allow tap/click to dismiss if user wants to proceed immediately
+        if (loader) {
+          loader.addEventListener('click', dismiss);
+        }
 
-      // Allow tap/click to dismiss if user wants to proceed immediately
-      if (loader) {
-        loader.addEventListener('click', dismiss);
-      }
+        // Fallback: auto-dismiss after 8 seconds in case autoplay is paused/blocked
+        setTimeout(dismiss, 8000);
 
-      // Fallback: auto-dismiss after 8 seconds in case autoplay is paused/blocked
-      setTimeout(dismiss, 8000);
+        // In case loader is already skipped or on user interaction
+        document.addEventListener('click', playHeroVideo, { once: true });
+        document.addEventListener('touchstart', playHeroVideo, { once: true });
+      })();
+    </script>
 
-      // In case loader is already skipped or on user interaction
-      document.addEventListener('click', playHeroVideo, { once: true });
-      document.addEventListener('touchstart', playHeroVideo, { once: true });
-    })();
-  </script>
-
-  <script src="js/components/modal.js"></script>
-  <script src="js/components/main.js"></script>
-  <script src="js/core/api.js"></script>
-  <script src="js/components/pixel-background.js"></script>
-  <script src="js/components/grainy-carousel.js"></script>
-  <script src="js/pages/featured.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="js/components/transitions.js"></script>
-  <script src="js/components/motion.js"></script>
-  <script src="js/components/glass-interactions.js"></script>
-  <script src="js/pages/landing-glass.js"></script>
-  <script src="js/pages/landing-cinematic.js"></script>
-</body>
-
+    <script src="js/components/modal.js"></script>
+    <script src="js/components/main.js"></script>
+    <script src="js/core/api.js"></script>
+    <script src="js/components/grainy-carousel.js"></script>
+    <script src="js/pages/featured.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="js/components/transitions.js"></script>
+    <script src="js/components/motion.js"></script>
+    <script src="js/components/glass-interactions.js"></script>
+    <script src="js/pages/landing-glass.js"></script>
+    <script src="js/pages/landing-cinematic.js"></script>
+  </body>
 </html>

@@ -31,7 +31,10 @@
     const slot = form.querySelector('[data-error="' + field + '"]');
     if (slot) slot.textContent = message;
     const input = form.querySelector('[name="' + field + '"]');
-    if (input) { input.classList.add('has-error'); input.setAttribute('aria-invalid', 'true'); }
+    if (input) {
+      input.classList.add('has-error');
+      input.setAttribute('aria-invalid', 'true');
+    }
   }
 
   form.addEventListener('submit', async (event) => {
@@ -115,5 +118,4 @@
       if (slot) slot.textContent = '';
     }
   });
-
 })();

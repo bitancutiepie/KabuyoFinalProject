@@ -143,7 +143,7 @@
     try {
       if (global.KabuyoApi && global.KabuyoApi.cars && global.KabuyoApi.cars.compare) {
         const res = await global.KabuyoApi.cars.compare(activeIds);
-        const items = Array.isArray(res) ? res : (res && res.items ? res.items : []);
+        const items = Array.isArray(res) ? res : res && res.items ? res.items : [];
         items.forEach((c) => {
           if (c && c.id) itemsMap.set(c.id, c);
         });
@@ -154,13 +154,20 @@
 
     // Fallback: check missing items
     const missingIds = activeIds.filter((id) => !itemsMap.has(id));
-    if (missingIds.length && global.KabuyoApi && global.KabuyoApi.cars && global.KabuyoApi.cars.get) {
+    if (
+      missingIds.length &&
+      global.KabuyoApi &&
+      global.KabuyoApi.cars &&
+      global.KabuyoApi.cars.get
+    ) {
       await Promise.all(
         missingIds.map(async (id) => {
           try {
             const car = await global.KabuyoApi.cars.get(id);
             if (car && car.id) itemsMap.set(car.id, car);
-          } catch (_) {}
+          } catch (_) {
+            // Ignore missing or unavailable car in comparison slot
+          }
         })
       );
     }
@@ -169,9 +176,15 @@
     renderComparison();
   }
 
-  const escapeHtml = (global.KabuyoApi && global.KabuyoApi.escapeHtml) || function (s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  };
+  const escapeHtml =
+    (global.KabuyoApi && global.KabuyoApi.escapeHtml) ||
+    function (s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    };
 
   function renderComparison() {
     for (let i = 0; i < 3; i++) {
@@ -195,7 +208,9 @@
 
       const img = car.primaryImage || 'assets/cars/car-innova.png';
       const yearBrand = `${car.year || ''} · ${escapeHtml(car.brand || '')}`;
-      const name = `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() || escapeHtml(car.title || '');
+      const name =
+        `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() ||
+        escapeHtml(car.title || '');
       const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
       const isReserved = car.status === 'reserved' || car.status === 'sold';
 
@@ -229,18 +244,50 @@
       updateSpecValue(`val-reg-${colIndex}`, '✓ Included', 'compare-val-check');
 
       // 02 Mechanical
-      updateSpecValue(`val-engine-${colIndex}`, car.engine || (String(car.fuelLabel || '').toUpperCase() === 'DIESEL' ? '2.5L Turbo Diesel' : '1.5L Dual VVT-i'), 'compare-val-secondary');
-      updateSpecValue(`val-trans-${colIndex}`, car.transmissionLabel || 'Automatic', 'compare-val-secondary');
+      updateSpecValue(
+        `val-engine-${colIndex}`,
+        car.engine ||
+          (String(car.fuelLabel || '').toUpperCase() === 'DIESEL'
+            ? '2.5L Turbo Diesel'
+            : '1.5L Dual VVT-i'),
+        'compare-val-secondary'
+      );
+      updateSpecValue(
+        `val-trans-${colIndex}`,
+        car.transmissionLabel || 'Automatic',
+        'compare-val-secondary'
+      );
       updateSpecValue(`val-fuel-${colIndex}`, car.fuelLabel || 'Gasoline', 'compare-val-secondary');
-      updateSpecValue(`val-drivetrain-${colIndex}`, car.drivetrain || 'Front-Wheel Drive', 'compare-val-secondary');
+      updateSpecValue(
+        `val-drivetrain-${colIndex}`,
+        car.drivetrain || 'Front-Wheel Drive',
+        'compare-val-secondary'
+      );
 
       // 03 Cabin
-      updateSpecValue(`val-seats-${colIndex}`, car.seatingCapacity || (car.bodyLabel === 'SUV' || car.bodyLabel === 'MPV' || String(car.bodyLabel || '').toLowerCase() === 'suv' ? '7–8 Seats' : '5 Seats'), 'compare-val-secondary');
+      updateSpecValue(
+        `val-seats-${colIndex}`,
+        car.seatingCapacity ||
+          (car.bodyLabel === 'SUV' ||
+          car.bodyLabel === 'MPV' ||
+          String(car.bodyLabel || '').toLowerCase() === 'suv'
+            ? '7–8 Seats'
+            : '5 Seats'),
+        'compare-val-secondary'
+      );
       updateSpecValue(`val-body-${colIndex}`, car.bodyLabel || 'Sedan', 'compare-val-secondary');
-      updateSpecValue(`val-mileage-${colIndex}`, car.mileageLabel || `${(car.mileageKm || 0).toLocaleString()} km`, 'compare-val-secondary');
+      updateSpecValue(
+        `val-mileage-${colIndex}`,
+        car.mileageLabel || `${(car.mileageKm || 0).toLocaleString()} km`,
+        'compare-val-secondary'
+      );
 
       // 04 Atelier
-      updateSpecValue(`val-inspect-${colIndex}`, car.assuranceLabel || '✓ 160-Point Certified', 'compare-val-check');
+      updateSpecValue(
+        `val-inspect-${colIndex}`,
+        car.assuranceLabel || '✓ 160-Point Certified',
+        'compare-val-check'
+      );
       updateSpecValue(`val-orcr-${colIndex}`, '✓ Clean LTO OR/CR', 'compare-val-check');
       updateSpecValue(`val-guarantee-${colIndex}`, '✓ 48-Hour Hold Guarantee', 'compare-val-check');
     }
@@ -257,7 +304,7 @@
 
     const swipeHint = document.getElementById('compare-swipe-hint');
     if (swipeHint) {
-      swipeHint.style.display = (!isMobile && activeCars.length >= 3) ? 'inline-flex' : 'none';
+      swipeHint.style.display = !isMobile && activeCars.length >= 3 ? 'inline-flex' : 'none';
     }
 
     renderStickyMiniHeader();
@@ -267,19 +314,20 @@
   function renderStickyMiniHeader() {
     const track = document.getElementById('mini-header-track');
     if (!track) return;
-    track.innerHTML = loadedCars.map((car, idx) => {
-      const colIndex = idx + 1;
-      if (!car) {
-        return `
+    track.innerHTML = loadedCars
+      .map((car, idx) => {
+        const colIndex = idx + 1;
+        if (!car) {
+          return `
           <div class="mini-vehicle-cell">
             <span style="font-size: 11px; color: #6b7280; font-family: var(--font-label);">Slot 0${colIndex} (Empty)</span>
           </div>
         `;
-      }
-      const img = car.primaryImage || 'assets/cars/car-innova.png';
-      const name = `${car.brand || ''} ${car.model || ''}`.trim() || car.title || 'Vehicle';
-      const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
-      return `
+        }
+        const img = car.primaryImage || 'assets/cars/car-innova.png';
+        const name = `${car.brand || ''} ${car.model || ''}`.trim() || car.title || 'Vehicle';
+        const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
+        return `
         <div class="mini-vehicle-cell">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="mini-vehicle-thumb" onerror="this.src='assets/cars/car-innova.png'">
           <div class="mini-vehicle-info">
@@ -288,7 +336,8 @@
           </div>
         </div>
       `;
-    }).join('');
+      })
+      .join('');
   }
 
   function initStickyMiniHeader() {
@@ -310,19 +359,31 @@
     let isSyncingFromBoard = false;
     let isSyncingFromMini = false;
 
-    board.addEventListener('scroll', () => {
-      if (isSyncingFromMini) return;
-      isSyncingFromBoard = true;
-      miniHeader.scrollLeft = board.scrollLeft;
-      window.requestAnimationFrame(() => { isSyncingFromBoard = false; });
-    }, { passive: true });
+    board.addEventListener(
+      'scroll',
+      () => {
+        if (isSyncingFromMini) return;
+        isSyncingFromBoard = true;
+        miniHeader.scrollLeft = board.scrollLeft;
+        window.requestAnimationFrame(() => {
+          isSyncingFromBoard = false;
+        });
+      },
+      { passive: true }
+    );
 
-    miniHeader.addEventListener('scroll', () => {
-      if (isSyncingFromBoard) return;
-      isSyncingFromMini = true;
-      board.scrollLeft = miniHeader.scrollLeft;
-      window.requestAnimationFrame(() => { isSyncingFromMini = false; });
-    }, { passive: true });
+    miniHeader.addEventListener(
+      'scroll',
+      () => {
+        if (isSyncingFromBoard) return;
+        isSyncingFromMini = true;
+        board.scrollLeft = miniHeader.scrollLeft;
+        window.requestAnimationFrame(() => {
+          isSyncingFromMini = false;
+        });
+      },
+      { passive: true }
+    );
   }
 
   function initMobileControls() {
@@ -366,28 +427,32 @@
     });
 
     if (board && dots.length) {
-      board.addEventListener('scroll', () => {
-        const scrollLeft = board.scrollLeft;
-        const maxScroll = board.scrollWidth - board.clientWidth;
-        const threshold = maxScroll > 0 ? maxScroll * 0.45 : 60;
-        const isPage2 = scrollLeft >= threshold;
+      board.addEventListener(
+        'scroll',
+        () => {
+          const scrollLeft = board.scrollLeft;
+          const maxScroll = board.scrollWidth - board.clientWidth;
+          const threshold = maxScroll > 0 ? maxScroll * 0.45 : 60;
+          const isPage2 = scrollLeft >= threshold;
 
-        dots.forEach((dot, idx) => {
-          if ((idx === 0 && !isPage2) || (idx === 1 && isPage2)) {
-            dot.classList.add('is-active');
-          } else {
-            dot.classList.remove('is-active');
-          }
-        });
+          dots.forEach((dot, idx) => {
+            if ((idx === 0 && !isPage2) || (idx === 1 && isPage2)) {
+              dot.classList.add('is-active');
+            } else {
+              dot.classList.remove('is-active');
+            }
+          });
 
-        if (swipeHint) {
-          if (isPage2) {
-            swipeHint.textContent = '← Vehicle 1 & 2';
-          } else {
-            swipeHint.textContent = 'Swipe for Vehicle 3 →';
+          if (swipeHint) {
+            if (isPage2) {
+              swipeHint.textContent = '← Vehicle 1 & 2';
+            } else {
+              swipeHint.textContent = 'Swipe for Vehicle 3 →';
+            }
           }
-        }
-      }, { passive: true });
+        },
+        { passive: true }
+      );
     }
   }
 
@@ -442,10 +507,19 @@
 
   function clearSpecColumn(colIndex) {
     const keys = [
-      'cash', 'monthly', 'reg',
-      'engine', 'trans', 'fuel', 'drivetrain',
-      'seats', 'body', 'mileage',
-      'inspect', 'orcr', 'guarantee'
+      'cash',
+      'monthly',
+      'reg',
+      'engine',
+      'trans',
+      'fuel',
+      'drivetrain',
+      'seats',
+      'body',
+      'mileage',
+      'inspect',
+      'orcr',
+      'guarantee',
     ];
     keys.forEach((k) => {
       const el = document.getElementById(`val-${k}-${colIndex}`);

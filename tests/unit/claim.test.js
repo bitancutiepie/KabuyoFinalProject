@@ -4,7 +4,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { isHoldExpired, canClaim } = require('../../backend/src/modules/reservations/domain/claim.js');
+const {
+  isHoldExpired,
+  canClaim,
+} = require('../../backend/src/modules/reservations/domain/claim.js');
 const { createHoldPolicy } = require('../../backend/src/modules/reservations/domain/policy.js');
 
 const NOW = new Date('2026-11-16T10:00:00.000Z');
@@ -48,7 +51,11 @@ test('an available car with no hold is claimable', () => {
 });
 
 test('policy derives the 48-hour expiry and validates its inputs', () => {
-  const policy = createHoldPolicy({ reservationHours: 48, depositRate: 0.02, commissionRate: 0.065 });
+  const policy = createHoldPolicy({
+    reservationHours: 48,
+    depositRate: 0.02,
+    commissionRate: 0.065,
+  });
   assert.equal(policy.holdExpiresAt(NOW).toISOString(), hoursLater(48).toISOString());
   assert.equal(policy.holdExpiresAt(NOW, 1).toISOString(), hoursLater(1).toISOString());
   assert.equal(Object.isFrozen(policy), true);

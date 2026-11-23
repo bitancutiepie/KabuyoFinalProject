@@ -17,7 +17,16 @@ function walk(dir) {
 }
 
 test('domain and application layers do not import adapters or infrastructure', () => {
-  const forbidden = [/adapters\//, /infrastructure\//, /shared\/presentation/, /mysql2/, /pg'/, /express/, /fs'/, /multer/];
+  const forbidden = [
+    /adapters\//,
+    /infrastructure\//,
+    /shared\/presentation/,
+    /mysql2/,
+    /pg'/,
+    /express/,
+    /fs'/,
+    /multer/,
+  ];
   const files = walk(SRC).filter((f) => /\/(domain|application)\//.test(f.replace(/\\/g, '/')));
   const violations = [];
   for (const f of files) {

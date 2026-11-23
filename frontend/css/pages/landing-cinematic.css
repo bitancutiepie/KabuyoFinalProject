@@ -42,7 +42,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-
   /* ------------------------------------------------------------------------
      Scene 1 — Hero
      Depth order, back to front:
@@ -75,10 +74,12 @@
     inset: -8% -6%;
     z-index: 2;
     border-radius: inherit;
-    background: radial-gradient(58% 44% at 56% 44%,
-        rgba(255, 255, 255, 0.6) 0%,
-        rgba(255, 255, 255, 0.18) 38%,
-        rgba(255, 255, 255, 0) 72%);
+    background: radial-gradient(
+      58% 44% at 56% 44%,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.18) 38%,
+      rgba(255, 255, 255, 0) 72%
+    );
     opacity: 0;
     translate: 0 calc(var(--cine-p, 0) * -4%);
     pointer-events: none;
@@ -96,10 +97,12 @@
     width: min(46%, 520px);
     height: 1px;
     z-index: 2;
-    background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.55) 45%,
-        rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.55) 45%,
+      rgba(255, 255, 255, 0) 100%
+    );
     opacity: clamp(0, calc((1 - var(--cine-p, 0)) * var(--cine-p, 0) * 3.4), 0.32);
     translate: calc(var(--cine-p, 0) * -34%) 0;
     pointer-events: none;
@@ -167,10 +170,12 @@
     bottom: 24px;
     height: 1px;
     z-index: 3;
-    background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.12) 55%,
-        rgba(255, 255, 255, 0.02) 100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.12) 55%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
     transform: scaleX(var(--cine-p, 0));
     transform-origin: left center;
     pointer-events: none;
@@ -275,7 +280,6 @@
    are neutral because nothing translates.
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-
   .landing-page .page-bg-center::before {
     inset: 0;
   }

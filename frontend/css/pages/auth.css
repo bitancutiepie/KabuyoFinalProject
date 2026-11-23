@@ -86,7 +86,11 @@
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
   box-sizing: border-box;
 }
 
@@ -143,7 +147,9 @@
   border-radius: var(--lg-radius-lg);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  box-shadow:
+    0 34px 70px -46px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -171,19 +177,29 @@
 }
 
 .auth-visual::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(13, 14, 16, 0.1) 0%, rgba(13, 14, 16, 0.65) 50%, #0d0e10 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 14, 16, 0.1) 0%,
+    rgba(13, 14, 16, 0.65) 50%,
+    #0d0e10 100%
+  );
 }
 
 .auth-visual::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(90deg, rgba(13, 14, 16, 0) 0%, rgba(13, 14, 16, 0.45) 50%, #0d0e10 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(13, 14, 16, 0) 0%,
+    rgba(13, 14, 16, 0.45) 50%,
+    #0d0e10 100%
+  );
 }
 
 .auth-visual-copy {
@@ -308,9 +324,14 @@
   font-size: 14px;
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), var(--lg-highlight);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    var(--lg-highlight);
   box-sizing: border-box;
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .auth-input::placeholder {
@@ -321,7 +342,9 @@
   outline: none;
   border-color: rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16), var(--lg-highlight);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.16),
+    var(--lg-highlight);
 }
 
 .auth-input.has-error {
@@ -355,7 +378,9 @@
   cursor: pointer;
   padding: 0;
   border-radius: 8px;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .auth-toggle:hover {
@@ -418,7 +443,7 @@
   color: #b3bac1;
 }
 
-.auth-terms input[type="checkbox"] {
+.auth-terms input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   width: 18px;
@@ -430,16 +455,18 @@
   margin-top: 2px;
   cursor: pointer;
   position: relative;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.auth-terms input[type="checkbox"]:checked {
+.auth-terms input[type='checkbox']:checked {
   background: #ffffff;
   border-color: #ffffff;
 }
 
-.auth-terms input[type="checkbox"]:checked::after {
-  content: "";
+.auth-terms input[type='checkbox']:checked::after {
+  content: '';
   position: absolute;
   left: 5px;
   top: 1px;
@@ -473,10 +500,11 @@
   box-sizing: border-box;
   cursor: pointer;
   will-change: transform;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease,
-              background 0.24s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease,
+    background 0.24s ease;
 }
 
 .auth-submit {
@@ -487,7 +515,7 @@
 .auth-submit::after,
 .btn-auth-white::after,
 .btn-auth-glass::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -530,9 +558,10 @@
   background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%);
   color: #0b0c0e;
   padding: 0 28px;
-  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
-              inset 0 1px 0 #ffffff,
-              inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .auth-submit .ph,
@@ -544,9 +573,10 @@
 .btn-auth-white:hover {
   transform: translateY(-2px);
   background: #ffffff;
-  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48),
-              inset 0 1px 0 #ffffff,
-              inset 0 -2px 8px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 20px 42px -12px rgba(255, 255, 255, 0.48),
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 8px rgba(0, 0, 0, 0.16);
   color: #0b0c0e;
 }
 
@@ -563,8 +593,9 @@
   padding: 0 24px;
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-              0 14px 28px -18px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 28px -18px rgba(0, 0, 0, 0.85);
 }
 
 .btn-auth-glass .ph {
@@ -575,8 +606,9 @@
   transform: translateY(-2px);
   border-color: rgba(255, 255, 255, 0.44);
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
-              0 20px 38px -16px rgba(0, 0, 0, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 20px 38px -16px rgba(0, 0, 0, 0.95);
   color: #ffffff;
 }
 
@@ -719,7 +751,9 @@
   position: relative;
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight);
   box-sizing: border-box;
 }
 
@@ -737,7 +771,9 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .gate-close:hover {
@@ -971,9 +1007,14 @@
   color: inherit;
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.9), var(--lg-highlight);
+  box-shadow:
+    0 24px 50px -34px rgba(0, 0, 0, 0.9),
+    var(--lg-highlight);
   box-sizing: border-box;
-  transition: transform 0.25s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
+  transition:
+    transform 0.25s var(--lg-ease),
+    border-color 0.25s ease,
+    background 0.25s ease;
 }
 
 .error-card:hover {
@@ -1028,7 +1069,9 @@
 .error-card-arrow {
   font-size: 16px;
   color: #b6bdc4;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
 .error-card:hover .error-card-arrow {

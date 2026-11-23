@@ -19,9 +19,13 @@ test('modal component file exists and defines KabuyoModal', () => {
         setAttribute: () => {},
         getAttribute: () => null,
         appendChild: () => {},
-        addEventListener: (event, handler) => { el.listeners[event] = handler; },
+        addEventListener: (event, handler) => {
+          el.listeners[event] = handler;
+        },
         listeners: {},
-        showModal: () => { el.open = true; },
+        showModal: () => {
+          el.open = true;
+        },
         close: () => {
           el.open = false;
           if (el.listeners['close']) el.listeners['close']();
@@ -41,5 +45,9 @@ test('modal component file exists and defines KabuyoModal', () => {
   runScript(mockWindow, mockDocument);
 
   assert.ok(mockWindow.KabuyoModal, 'KabuyoModal must be exposed on window');
-  assert.equal(typeof mockWindow.KabuyoModal.confirm, 'function', 'KabuyoModal.confirm must be a function');
+  assert.equal(
+    typeof mockWindow.KabuyoModal.confirm,
+    'function',
+    'KabuyoModal.confirm must be a function'
+  );
 });

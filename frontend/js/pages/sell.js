@@ -12,8 +12,30 @@
  */
 
 const VEHICLE_DATA = {
-  Toyota: ['Vios', 'Innova', 'Fortuner', 'Hilux', 'Wigo', 'Raize', 'Avanza', 'Rush', 'Corolla Altis', 'Camry', 'Hiace', 'Land Cruiser Prado'],
-  Mitsubishi: ['Montero Sport', 'Adventure', 'Xpander', 'Mirage', 'L300', 'Strada', 'Pajero', 'Outlander'],
+  Toyota: [
+    'Vios',
+    'Innova',
+    'Fortuner',
+    'Hilux',
+    'Wigo',
+    'Raize',
+    'Avanza',
+    'Rush',
+    'Corolla Altis',
+    'Camry',
+    'Hiace',
+    'Land Cruiser Prado',
+  ],
+  Mitsubishi: [
+    'Montero Sport',
+    'Adventure',
+    'Xpander',
+    'Mirage',
+    'L300',
+    'Strada',
+    'Pajero',
+    'Outlander',
+  ],
   Isuzu: ['Sportivo', 'D-Max', 'mu-X', 'Crosswind', 'Trooper'],
   Honda: ['City', 'Civic', 'CR-V', 'BR-V', 'Brio', 'HR-V', 'Accord', 'Jazz'],
   Nissan: ['Navara', 'Terra', 'Almera', 'Urvan', 'Kicks', 'X-Trail'],
@@ -26,42 +48,119 @@ const VEHICLE_DATA = {
   Subaru: ['Forester', 'XV', 'Outback', 'Impreza', 'WRX'],
   MG: ['ZS', 'HS', '5', 'RX5'],
   Geely: ['Coolray', 'Azkarra', 'Okavango', 'Emgrand'],
-  BYD: ['Atto 3', 'Dolphin', 'Seal', 'Tang']
+  BYD: ['Atto 3', 'Dolphin', 'Seal', 'Tang'],
 };
 
 // Ordered as a walk-around: front corner -> front -> hood -> cabin -> side -> rear -> wheels.
 // `guide` values are percentages over the top-down car image (front of the car at the top).
 const PHOTO_SHOTS = [
-  { id: 'front-three-quarter', title: 'Front three-quarter', guide: { x: 15, y: 9 }, tip: 'Stand about 3 m off the front corner at eye level and keep the whole front and one side in frame.' },
-  { id: 'front-straight', title: 'Front straight-on', guide: { x: 50, y: 6 }, tip: 'Center the car and fill the frame with its full width, headlights clearly visible.' },
-  { id: 'engine-bay', title: 'Engine bay', guide: { x: 50, y: 18 }, tip: 'Open the hood and frame the whole engine bay from above the grille.' },
-  { id: 'dashboard', title: 'Dashboard + odometer', guide: { x: 50, y: 33 }, tip: 'Turn the ignition on, avoid glare, and make sure the odometer digits are readable.' },
-  { id: 'interior', title: 'Interior / seats', guide: { x: 50, y: 47 }, tip: 'Open a door, use daylight, and show the front and rear seats.' },
-  { id: 'driver-side', title: 'Driver side profile', guide: { x: 8, y: 56 }, tip: 'Step back until both wheels and the whole side are in frame; hold the camera level.' },
-  { id: 'passenger-side', title: 'Passenger side profile', guide: { x: 92, y: 56 }, tip: 'Repeat from the other side, showing both wheels and the full length.' },
-  { id: 'rear-three-quarter', title: 'Rear three-quarter', guide: { x: 85, y: 88 }, tip: 'Shoot from a rear corner so the tail lights, bumper, and one side are visible.' },
-  { id: 'rear-straight', title: 'Rear straight-on', guide: { x: 50, y: 94 }, tip: 'Face the rear squarely, keep the camera level, and show the plate area.' },
-  { id: 'wheels', title: 'Wheels / tires', guide: { x: 22, y: 76 }, tip: 'Take a close-up of the tread and rim; repeat for each wheel if possible.' }
+  {
+    id: 'front-three-quarter',
+    title: 'Front three-quarter',
+    guide: { x: 15, y: 9 },
+    tip: 'Stand about 3 m off the front corner at eye level and keep the whole front and one side in frame.',
+  },
+  {
+    id: 'front-straight',
+    title: 'Front straight-on',
+    guide: { x: 50, y: 6 },
+    tip: 'Center the car and fill the frame with its full width, headlights clearly visible.',
+  },
+  {
+    id: 'engine-bay',
+    title: 'Engine bay',
+    guide: { x: 50, y: 18 },
+    tip: 'Open the hood and frame the whole engine bay from above the grille.',
+  },
+  {
+    id: 'dashboard',
+    title: 'Dashboard + odometer',
+    guide: { x: 50, y: 33 },
+    tip: 'Turn the ignition on, avoid glare, and make sure the odometer digits are readable.',
+  },
+  {
+    id: 'interior',
+    title: 'Interior / seats',
+    guide: { x: 50, y: 47 },
+    tip: 'Open a door, use daylight, and show the front and rear seats.',
+  },
+  {
+    id: 'driver-side',
+    title: 'Driver side profile',
+    guide: { x: 8, y: 56 },
+    tip: 'Step back until both wheels and the whole side are in frame; hold the camera level.',
+  },
+  {
+    id: 'passenger-side',
+    title: 'Passenger side profile',
+    guide: { x: 92, y: 56 },
+    tip: 'Repeat from the other side, showing both wheels and the full length.',
+  },
+  {
+    id: 'rear-three-quarter',
+    title: 'Rear three-quarter',
+    guide: { x: 85, y: 88 },
+    tip: 'Shoot from a rear corner so the tail lights, bumper, and one side are visible.',
+  },
+  {
+    id: 'rear-straight',
+    title: 'Rear straight-on',
+    guide: { x: 50, y: 94 },
+    tip: 'Face the rear squarely, keep the camera level, and show the plate area.',
+  },
+  {
+    id: 'wheels',
+    title: 'Wheels / tires',
+    guide: { x: 22, y: 76 },
+    tip: 'Take a close-up of the tread and rim; repeat for each wheel if possible.',
+  },
 ];
 
 const DRAFT_KEY = 'kabuyo-sell-draft-v1';
 const DRAFT_FIELDS = [
-  'car-brand', 'car-brand-other', 'car-model', 'car-model-other', 'car-year', 'car-mileage',
-  'car-transmission', 'car-transmission-other', 'car-fuel', 'car-fuel-other', 'car-condition',
-  'car-accident', 'car-owners', 'car-records', 'car-issues', 'sell-price',
-  'seller-name', 'seller-contact', 'seller-email'
+  'car-brand',
+  'car-brand-other',
+  'car-model',
+  'car-model-other',
+  'car-year',
+  'car-mileage',
+  'car-transmission',
+  'car-transmission-other',
+  'car-fuel',
+  'car-fuel-other',
+  'car-condition',
+  'car-accident',
+  'car-owners',
+  'car-records',
+  'car-issues',
+  'sell-price',
+  'seller-name',
+  'seller-contact',
+  'seller-email',
 ];
 
 const photos = {};
 let refId = makeRef();
-const preparedDate = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const preparedDate = new Date().toLocaleDateString('en-PH', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
 
 const $ = (selector) => document.querySelector(selector);
 
 function esc(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+  return String(value === null || value === undefined ? '' : value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[c]
+  );
 }
 
 function makeRef() {
@@ -153,7 +252,9 @@ function bindOtherSelect(selectId, otherId) {
 }
 
 function updatePrice() {
-  const rate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) || 0.065;
+  const rate =
+    (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) ||
+    0.065;
   const gross = priceValue();
   const commission = gross * rate;
   const net = gross - commission;
@@ -170,12 +271,15 @@ function buildAngleGuide() {
   const host = $('#angle-guide');
   if (!host) return;
 
-  const markers = PHOTO_SHOTS.map((shot, index) => `
+  const markers = PHOTO_SHOTS.map(
+    (shot, index) => `
     <button type="button" class="angle-marker" style="left:${shot.guide.x}%;top:${shot.guide.y}%"
       data-shot="${shot.id}" title="${esc(shot.title)}"
-      aria-label="Add ${esc(shot.title)} photo">${index + 1}</button>`).join('');
+      aria-label="Add ${esc(shot.title)} photo">${index + 1}</button>`
+  ).join('');
 
-  const rows = PHOTO_SHOTS.map((shot, index) => `
+  const rows = PHOTO_SHOTS.map(
+    (shot, index) => `
     <li class="angle-shot" data-shot="${shot.id}" title="${esc(shot.tip)}">
       <span class="angle-legend-num">${index + 1}</span>
       <span class="angle-shot-title">${esc(shot.title)}</span>
@@ -187,7 +291,8 @@ function buildAngleGuide() {
         <span class="angle-add-glyph" aria-hidden="true">+</span>
       </button>
       <input type="file" accept="image/*" hidden>
-    </li>`).join('');
+    </li>`
+  ).join('');
 
   host.innerHTML = `
     <div class="angle-guide-head">
@@ -326,7 +431,9 @@ function renderReview() {
   if (!dossier) return;
 
   const gross = priceValue();
-  const commRate = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) || 0.065;
+  const commRate =
+    (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.commissionRate) ||
+    0.065;
   const commission = gross * commRate;
   const net = gross - commission;
   const missing = missingItems();
@@ -427,7 +534,9 @@ function saveDraft() {
 
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-    setDraftStatus('Draft saved in this browser. Photos are not stored — re-add them if you reload.');
+    setDraftStatus(
+      'Draft saved in this browser. Photos are not stored — re-add them if you reload.'
+    );
   } catch (err) {
     setDraftStatus('This browser could not save the draft.');
   }
@@ -490,7 +599,9 @@ function showAlert(message) {
 }
 
 function clearFieldErrors() {
-  document.querySelectorAll('#sell-form .has-error').forEach((node) => node.classList.remove('has-error'));
+  document
+    .querySelectorAll('#sell-form .has-error')
+    .forEach((node) => node.classList.remove('has-error'));
 }
 
 const FIELD_INPUT = {
@@ -563,19 +674,35 @@ async function submitSubmission(button) {
 
     $('#success-ref').textContent = submission.ref;
     $('#success-message').textContent =
-      'Your ' + submission.vehicle.year + ' ' + submission.vehicle.brand + ' ' +
-      submission.vehicle.model + ' is on file. Our acquisition team reviews new consignments within one business day.';
+      'Your ' +
+      submission.vehicle.year +
+      ' ' +
+      submission.vehicle.brand +
+      ' ' +
+      submission.vehicle.model +
+      ' is on file. Our acquisition team reviews new consignments within one business day.';
 
     const payout = $('#success-payout');
     if (payout) {
       payout.innerHTML =
-        'Asking <strong>' + peso(submission.pricing.askingPrice) + '</strong> &middot; ' +
-        'commission <strong>' + peso(submission.pricing.commissionAmount) + '</strong> (' +
-        submission.pricing.commissionRateLabel + ') &middot; ' +
-        'your net payout <strong>' + peso(submission.pricing.netPayout) + '</strong>';
+        'Asking <strong>' +
+        peso(submission.pricing.askingPrice) +
+        '</strong> &middot; ' +
+        'commission <strong>' +
+        peso(submission.pricing.commissionAmount) +
+        '</strong> (' +
+        submission.pricing.commissionRateLabel +
+        ') &middot; ' +
+        'your net payout <strong>' +
+        peso(submission.pricing.netPayout) +
+        '</strong>';
     }
 
-    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (err) {
+      /* ignore */
+    }
 
     $('#sell-form-body').hidden = true;
     $('#sell-success').hidden = false;
@@ -591,7 +718,9 @@ async function submitSubmission(button) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const brandSelect = $('#car-brand');
-  Object.keys(VEHICLE_DATA).sort().forEach((brand) => brandSelect.add(new Option(brand, brand)));
+  Object.keys(VEHICLE_DATA)
+    .sort()
+    .forEach((brand) => brandSelect.add(new Option(brand, brand)));
   brandSelect.add(new Option('Other (not listed)', '__other'));
 
   buildAngleGuide();
@@ -619,9 +748,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const liveFields = [
-    'car-brand-other', 'car-model-other', 'car-year', 'car-mileage', 'car-transmission-other',
-    'car-fuel-other', 'car-condition', 'car-accident', 'car-owners', 'car-records', 'car-issues',
-    'seller-name', 'seller-contact', 'seller-email'
+    'car-brand-other',
+    'car-model-other',
+    'car-year',
+    'car-mileage',
+    'car-transmission-other',
+    'car-fuel-other',
+    'car-condition',
+    'car-accident',
+    'car-owners',
+    'car-records',
+    'car-issues',
+    'seller-name',
+    'seller-contact',
+    'seller-email',
   ];
   liveFields.forEach((id) => {
     const el = document.getElementById(id);
@@ -637,7 +777,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#success-download').addEventListener('click', downloadDossier);
 
   $('#success-again').addEventListener('click', () => {
-    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (err) {
+      /* ignore */
+    }
     window.location.reload();
   });
 

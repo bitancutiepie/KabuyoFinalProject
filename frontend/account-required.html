@@ -1,106 +1,106 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Required | KaBuyo Client Protocol</title>
+    <meta
+      name="description"
+      content="Sign in or register to reserve verified vehicles, book test drives, or submit inquiries on KaBuyo."
+    />
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Account Required | KaBuyo Client Protocol</title>
-  <meta name="description"
-    content="Sign in or register to reserve verified vehicles, book test drives, or submit inquiries on KaBuyo.">
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Google Fonts & Material Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="css/base/styles.css" />
+    <link rel="stylesheet" href="css/base/motion.css" />
+    <link rel="stylesheet" href="css/base/glass-core.css" />
+    <link rel="stylesheet" href="css/pages/auth.css" />
+    <link rel="stylesheet" href="css/base/page-transitions.css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+      if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');
+    </script>
+  </head>
 
-  <link rel="stylesheet" href="css/base/styles.css">
-  <link rel="stylesheet" href="css/base/motion.css">
-  <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/pages/auth.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
-</head>
+  <body class="auth-gate-body site-revealed">
+    <!-- Ambient light field: gives the glass surfaces something to refract. -->
+    <div class="lg-ambient" aria-hidden="true">
+      <span class="lg-orb lg-orb--a"></span>
+      <span class="lg-orb lg-orb--b"></span>
+      <span class="lg-orb lg-orb--c"></span>
+    </div>
 
-<body class="auth-gate-body site-revealed">
-
-  <!-- Ambient light field: gives the glass surfaces something to refract. -->
-  <div class="lg-ambient" aria-hidden="true">
-    <span class="lg-orb lg-orb--a"></span>
-    <span class="lg-orb lg-orb--b"></span>
-    <span class="lg-orb lg-orb--c"></span>
-  </div>
-
-  <a href="index.html" class="brand-logo" id="header-logo" style="position: absolute; top: 28px; left: 32px; text-decoration: none;">
-    <img src="assets/ui/logo.png" alt="KaBuyo Logo">
-    <span class="brand-name">KaBuyo</span>
-  </a>
-
-  <!-- Centered Modal Gate Card -->
-  <div class="gate-card">
-    
-    <!-- Close Button Top Right -->
-    <a href="cars.html" class="gate-close" aria-label="Close and return to inventory">
-      <span class="ph ph-x" aria-hidden="true"></span>
+    <a
+      href="index.html"
+      class="brand-logo"
+      id="header-logo"
+      style="position: absolute; top: 28px; left: 32px; text-decoration: none"
+    >
+      <img src="assets/ui/logo.png" alt="KaBuyo Logo" />
+      <span class="brand-name">KaBuyo</span>
     </a>
 
-    <!-- Lock Icon Circle -->
-    <div class="gate-lock">
-      <span class="ph ph-lock-key" aria-hidden="true"></span>
-    </div>
-
-    <div class="gate-eyebrow">
-      Account required
-    </div>
-
-    <h1 class="gate-title">
-      Sign in to continue
-    </h1>
-
-    <p class="gate-copy">
-      You need an account to reserve a vehicle, book a private viewing, or submit inquiries. Continue below or establish credentials in seconds.
-    </p>
-
-    <!-- CTAs -->
-    <div class="gate-actions">
-      <a href="signup.html" class="btn-auth-white">
-        <span class="ph ph-user-plus" aria-hidden="true"></span>
-        <span>Create Free Account</span>
+    <!-- Centered Modal Gate Card -->
+    <div class="gate-card">
+      <!-- Close Button Top Right -->
+      <a href="cars.html" class="gate-close" aria-label="Close and return to inventory">
+        <span class="ph ph-x" aria-hidden="true"></span>
       </a>
 
-      <a href="signin.html" class="btn-auth-glass">
-        <span class="ph ph-sign-in" aria-hidden="true"></span>
-        <span>Sign In</span>
-      </a>
+      <!-- Lock Icon Circle -->
+      <div class="gate-lock">
+        <span class="ph ph-lock-key" aria-hidden="true"></span>
+      </div>
+
+      <div class="gate-eyebrow">Account required</div>
+
+      <h1 class="gate-title">Sign in to continue</h1>
+
+      <p class="gate-copy">
+        You need an account to reserve a vehicle, book a private viewing, or submit inquiries.
+        Continue below or establish credentials in seconds.
+      </p>
+
+      <!-- CTAs -->
+      <div class="gate-actions">
+        <a href="signup.html" class="btn-auth-white">
+          <span class="ph ph-user-plus" aria-hidden="true"></span>
+          <span>Create Free Account</span>
+        </a>
+
+        <a href="signin.html" class="btn-auth-glass">
+          <span class="ph ph-sign-in" aria-hidden="true"></span>
+          <span>Sign In</span>
+        </a>
+      </div>
+
+      <a href="cars.html" class="gate-continue-link"> Continue browsing </a>
+
+      <!-- Bottom Feature Triad -->
+      <div class="gate-triad">
+        <div class="gate-triad-item">
+          <span class="ph ph-timer" aria-hidden="true"></span>
+          <span>Reserve for 48 hours</span>
+        </div>
+
+        <div class="gate-triad-item">
+          <span class="ph ph-car-profile" aria-hidden="true"></span>
+          <span>Book test drives</span>
+        </div>
+
+        <div class="gate-triad-item">
+          <span class="ph ph-chat-circle-dots" aria-hidden="true"></span>
+          <span>Track inquiries</span>
+        </div>
+      </div>
     </div>
 
-    <a href="cars.html" class="gate-continue-link">
-      Continue browsing
-    </a>
-
-    <!-- Bottom Feature Triad -->
-    <div class="gate-triad">
-      <div class="gate-triad-item">
-        <span class="ph ph-timer" aria-hidden="true"></span>
-        <span>Reserve for 48 hours</span>
-      </div>
-
-      <div class="gate-triad-item">
-        <span class="ph ph-car-profile" aria-hidden="true"></span>
-        <span>Book test drives</span>
-      </div>
-
-      <div class="gate-triad-item">
-        <span class="ph ph-chat-circle-dots" aria-hidden="true"></span>
-        <span>Track inquiries</span>
-      </div>
-    </div>
-
-  </div>
-
-  <script src="js/components/transitions.js"></script>
-</body>
-
+    <script src="js/components/transitions.js"></script>
+  </body>
 </html>
