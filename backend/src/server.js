@@ -6,7 +6,10 @@
 const { config } = require('./shared/infrastructure/config/env.js');
 const app = require('./app.js');
 const db = require('./shared/infrastructure/persistence/mysql/pool.js');
-const { startExpirySweeper, stopExpirySweeper } = require('./modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js');
+const {
+  startExpirySweeper,
+  stopExpirySweeper,
+} = require('./modules/reservations/adapters/outbound/scheduler/expiry-sweeper.js');
 
 let server;
 
@@ -28,7 +31,9 @@ async function boot() {
     console.log(`✔ KaBuyo    http://localhost:${config.port}`);
     console.log(`  API       http://localhost:${config.port}/api/health`);
     console.log(`  Site      http://localhost:${config.port}/index.html`);
-    console.log(`  Env       ${config.env} · hold ${config.business.reservationHours}h · commission ${(config.business.commissionRate * 100).toFixed(1)}%`);
+    console.log(
+      `  Env       ${config.env} · hold ${config.business.reservationHours}h · commission ${(config.business.commissionRate * 100).toFixed(1)}%`
+    );
   });
 
   startExpirySweeper();

@@ -13,7 +13,10 @@ const { AppError } = require('../../../../../shared/infrastructure/http/errors.j
 const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
 const { requireAuth } = require('../../../../../shared/infrastructure/auth/session.js');
 const reservations = require('../../outbound/persistence/mysql/reservation-repository.js');
-const { reserveCar, holdPolicy } = require('../../../../../bootstrap/dependency-injection/container.js');
+const {
+  reserveCar,
+  holdPolicy,
+} = require('../../../../../bootstrap/dependency-injection/container.js');
 const { CONTACT_METHODS } = require('../../../application/use-cases/reserve-car.js');
 const users = require('../../../../users/user-repository.js');
 const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
@@ -45,7 +48,11 @@ const createRules = [
     .optional({ checkFalsy: true })
     .isIn(CONTACT_METHODS)
     .withMessage('Choose how we should reach you.'),
-  body('notes').optional({ checkFalsy: true }).trim().isLength({ max: 250 }).withMessage('Keep notes under 250 characters.'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 250 })
+    .withMessage('Keep notes under 250 characters.'),
 ];
 
 const idRule = [param('id').isInt({ min: 1 }).withMessage('Unknown reservation.')];
@@ -64,7 +71,9 @@ router.post(
     // somebody else's name by editing the request body.
     const account = await users.findById(req.user.id);
     const buyerName = req.body.buyerName || (account && account.full_name);
-    const buyerEmail = String(req.body.buyerEmail || (account && account.email) || '').toLowerCase();
+    const buyerEmail = String(
+      req.body.buyerEmail || (account && account.email) || ''
+    ).toLowerCase();
     const buyerPhone = req.body.buyerPhone || (account && account.phone);
 
     if (!buyerPhone) {
@@ -96,13 +105,23 @@ router.post(
         );
       }
       if (code === 'CAR_UNAVAILABLE') {
-        throw new AppError('CAR_UNAVAILABLE', 'This vehicle is no longer available for reservation.', 409);
+        throw new AppError(
+          'CAR_UNAVAILABLE',
+          'This vehicle is no longer available for reservation.',
+          409
+        );
       }
       throw new AppError('CAR_NOT_FOUND', 'That vehicle does not exist.', 404);
     }
 
     const reservation = outcome.reservation;
-    await audit.log(req.user.id, 'reservation.create', 'reservations', reservation.id, reservation.ref);
+    await audit.log(
+      req.user.id,
+      'reservation.create',
+      'reservations',
+      reservation.id,
+      reservation.ref
+    );
     return ok(res, { reservation }, 201);
   })
 );
@@ -128,7 +147,13 @@ router.patch(
   validate,
   asyncHandler(async (req, res) => {
     const reservation = await reservations.cancel(Number(req.params.id), req.user);
-    await audit.log(req.user.id, 'reservation.cancel', 'reservations', reservation.id, reservation.ref);
+    await audit.log(
+      req.user.id,
+      'reservation.cancel',
+      'reservations',
+      reservation.id,
+      reservation.ref
+    );
     return ok(res, { reservation });
   })
 );
@@ -141,7 +166,13 @@ router.patch(
   validate,
   asyncHandler(async (req, res) => {
     const reservation = await reservations.complete(Number(req.params.id), req.user);
-    await audit.log(req.user.id, 'reservation.complete', 'reservations', reservation.id, reservation.ref);
+    await audit.log(
+      req.user.id,
+      'reservation.complete',
+      'reservations',
+      reservation.id,
+      reservation.ref
+    );
     return ok(res, { reservation });
   })
 );

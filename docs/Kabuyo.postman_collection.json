@@ -19,7 +19,11 @@
           "name": "Health check",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
           },
           "event": [
             {
@@ -69,7 +73,11 @@
           "name": "Facets (sidebar counts)",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/cars/facets", "host": ["{{baseUrl}}"], "path": ["api", "cars", "facets"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/cars/facets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "facets"]
+            }
           }
         },
         {
@@ -128,7 +136,11 @@
               "mode": "raw",
               "raw": "{\n  \"fullName\": \"Postman Tester\",\n  \"email\": \"postman+{{$timestamp}}@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"password\": \"Postman123!\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
           },
           "event": [
             {
@@ -151,7 +163,11 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"buyer@kabuyo.ph\",\n  \"password\": \"Buyer123!\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
           },
           "event": [
             {
@@ -177,7 +193,11 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"admin@kabuyo.ph\",\n  \"password\": \"Admin123!\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
           },
           "event": [
             {
@@ -194,14 +214,22 @@
           "name": "Who am I",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
           }
         },
         {
           "name": "Sign out",
           "request": {
             "method": "POST",
-            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
           }
         }
       ]
@@ -218,7 +246,11 @@
               "mode": "raw",
               "raw": "{\n  \"carId\": {{carId}},\n  \"buyerName\": \"Demo Buyer\",\n  \"buyerEmail\": \"buyer@kabuyo.ph\",\n  \"buyerPhone\": \"+63 917 000 0002\",\n  \"contactMethod\": \"phone\",\n  \"notes\": \"Postman run\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/reservations", "host": ["{{baseUrl}}"], "path": ["api", "reservations"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
           },
           "event": [
             {
@@ -347,7 +379,11 @@
               "mode": "raw",
               "raw": "{\n  \"carId\": {{carId}},\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"message\": \"Is this unit still available for a viewing this weekend?\",\n  \"type\": \"general\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/inquiries", "host": ["{{baseUrl}}"], "path": ["api", "inquiries"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/inquiries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "inquiries"]
+            }
           },
           "event": [
             {
@@ -367,7 +403,11 @@
               "mode": "raw",
               "raw": "{\n  \"carId\": {{carId}},\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@kabuyo.test\",\n  \"phone\": \"+63 917 000 0000\",\n  \"preferredDate\": \"2099-01-15\",\n  \"preferredTime\": \"morning\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/test-drives", "host": ["{{baseUrl}}"], "path": ["api", "test-drives"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/test-drives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "test-drives"]
+            }
           }
         },
         {
@@ -379,7 +419,11 @@
               "mode": "raw",
               "raw": "{\n  \"carId\": {{carId}},\n  \"rating\": 5,\n  \"body\": \"Spotless unit, the handover was painless.\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reviews"]
+            }
           },
           "event": [
             {

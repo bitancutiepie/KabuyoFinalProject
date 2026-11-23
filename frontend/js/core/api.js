@@ -46,8 +46,7 @@
       credentials: 'same-origin',
       headers,
       signal: opts.signal,
-      body:
-        opts.body === undefined ? undefined : isForm ? opts.body : JSON.stringify(opts.body),
+      body: opts.body === undefined ? undefined : isForm ? opts.body : JSON.stringify(opts.body),
     });
 
     let payload = null;
@@ -138,7 +137,9 @@
         return request('/reservations/' + encodeURIComponent(id) + '/cancel', { method: 'PATCH' });
       },
       complete: function (id) {
-        return request('/reservations/' + encodeURIComponent(id) + '/complete', { method: 'PATCH' });
+        return request('/reservations/' + encodeURIComponent(id) + '/complete', {
+          method: 'PATCH',
+        });
       },
       receipt: function (ref) {
         return request('/reservations/' + encodeURIComponent(ref) + '/receipt');
@@ -242,14 +243,16 @@
 
     config: {
       get: function () {
-        return request('/config').then(function (res) {
-          if (res && res.business) {
-            Object.assign(api.business, res.business);
-          }
-          return res;
-        }).catch(function () {
-          return { business: api.business };
-        });
+        return request('/config')
+          .then(function (res) {
+            if (res && res.business) {
+              Object.assign(api.business, res.business);
+            }
+            return res;
+          })
+          .catch(function () {
+            return { business: api.business };
+          });
       },
     },
   };

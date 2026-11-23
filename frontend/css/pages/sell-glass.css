@@ -18,21 +18,23 @@
 
 /* Ambient aurora light field layer for rich optical refraction */
 .lg-ambient::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 35%;
   width: 100vmax;
   height: 100vmax;
   margin: -50vmax 0 0 -50vmax;
-  background: conic-gradient(from 90deg at 50% 50%,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.08) 60deg,
-      rgba(143, 216, 255, 0.06) 130deg,
-      rgba(255, 255, 255, 0.05) 200deg,
-      rgba(183, 168, 255, 0.06) 270deg,
-      rgba(255, 255, 255, 0.04) 320deg,
-      rgba(255, 255, 255, 0) 360deg);
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.08) 60deg,
+    rgba(143, 216, 255, 0.06) 130deg,
+    rgba(255, 255, 255, 0.05) 200deg,
+    rgba(183, 168, 255, 0.06) 270deg,
+    rgba(255, 255, 255, 0.04) 320deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mix-blend-mode: screen;
@@ -42,7 +44,9 @@
 }
 
 @keyframes lg-aurora-rev {
-  to { transform: rotate(-360deg); }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -52,7 +56,10 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3, h4,
+h1,
+h2,
+h3,
+h4,
 .sell-hero-title,
 .sell-title,
 .sell-section-head h3,
@@ -63,7 +70,8 @@ h1, h2, h3, h4,
   text-wrap: balance;
 }
 
-p, li,
+p,
+li,
 .sell-hero-sub,
 .sell-subtitle,
 .sell-section-head p,
@@ -77,51 +85,75 @@ p, li,
 /* --------------------------------------------------------------------------
    3. Frosted Glass Cards (Glassmorphism 2.0)
    -------------------------------------------------------------------------- */
-:is(.sell-process,
+:is(
+  .sell-process,
   .sell-rail-card,
   #sell-form .sell-section,
   #sell-form .sell-subblock--price,
   #sell-form .photo-card,
   #sell-form .angle-guide,
   #sell-form .dossier,
-  #sell-form .sell-success) {
+  #sell-form .sell-success
+) {
   position: relative;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg,
+    linear-gradient(
+      160deg,
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.02) 42%,
-      rgba(14, 16, 20, 0.65) 100%) !important;
+      rgba(14, 16, 20, 0.65) 100%
+    ) !important;
   border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.14)) !important;
   -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
   backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
-  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+  box-shadow:
+    0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight) !important;
 }
 
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  :is(.sell-process,
+  :is(
+    .sell-process,
     .sell-rail-card,
     #sell-form .sell-section,
     #sell-form .sell-subblock--price,
     #sell-form .photo-card,
     #sell-form .angle-guide,
     #sell-form .dossier,
-    #sell-form .sell-success)::before {
-    content: "";
+    #sell-form .sell-success
+  )::before {
+    content: '';
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     mask-composite: exclude;
     background:
-      radial-gradient(280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      radial-gradient(
+        280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
         rgba(255, 255, 255, 0.35) 0%,
-        rgba(255, 255, 255, 0) 65%),
-      var(--lg-edge, linear-gradient(145deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.18) 20%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.16) 76%, rgba(255, 255, 255, 0.42) 100%));
+        rgba(255, 255, 255, 0) 65%
+      ),
+      var(
+        --lg-edge,
+        linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.64) 0%,
+          rgba(255, 255, 255, 0.18) 20%,
+          rgba(255, 255, 255, 0.03) 48%,
+          rgba(255, 255, 255, 0.16) 76%,
+          rgba(255, 255, 255, 0.42) 100%
+        )
+      );
     transition: opacity 0.3s ease;
   }
 }
@@ -257,7 +289,7 @@ p, li,
 
 /* Vertical connector between badges */
 .sell-process .sell-step-card:not(:last-child)::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 21px;
   top: 50px;
@@ -393,7 +425,10 @@ p, li,
   letter-spacing: 0.02em;
   color: #b3bac1;
   text-decoration: none;
-  transition: background 0.3s var(--lg-ease), border-color 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s var(--lg-ease),
+    border-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .sell-rail-steps a:hover {
@@ -414,7 +449,10 @@ p, li,
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #c5ccd3;
-  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .sell-rail-steps a.is-active {
@@ -487,7 +525,9 @@ p, li,
   padding: 32px 34px 34px;
   border-radius: var(--lg-radius-lg, 24px);
   scroll-margin-top: 120px;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 #sell-form .sell-section:last-of-type {
@@ -496,7 +536,9 @@ p, li,
 
 #sell-form .sell-section.is-highlight {
   border-color: rgba(255, 255, 255, 0.45) !important;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), 0 40px 84px -48px rgba(0, 0, 0, 0.95) !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.1),
+    0 40px 84px -48px rgba(0, 0, 0, 0.95) !important;
 }
 
 /* Section head */
@@ -578,12 +620,17 @@ p, li,
   margin: 28px 0 0;
   padding: 24px;
   border-radius: 20px;
-  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    border-color 0.35s ease,
+    background 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .sell-subblock--price.is-highlight {
   border-color: rgba(255, 255, 255, 0.42) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 3px rgba(255, 255, 255, 0.1) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -639,7 +686,10 @@ p, li,
   color: #f3f5f7;
   font-family: var(--font-body);
   font-size: 14px;
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 #sell-form .auth-input-dark:hover {
@@ -651,7 +701,9 @@ p, li,
   outline: none;
   border-color: rgba(255, 255, 255, 0.4);
   background-color: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 3px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 #sell-form .auth-input-dark::placeholder {
@@ -666,7 +718,9 @@ p, li,
 
 #sell-form .auth-input-dark.has-error {
   border-color: rgba(248, 113, 113, 0.65) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 3px rgba(248, 113, 113, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 3px rgba(248, 113, 113, 0.15) !important;
 }
 
 #sell-form textarea.auth-input-dark {
@@ -851,7 +905,9 @@ p, li,
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 #sell-form .angle-shot:hover {
@@ -1015,7 +1071,10 @@ p, li,
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
 }
 
 #sell-form .dossier-edit:hover {
@@ -1053,7 +1112,7 @@ p, li,
   font-size: 13.5px;
   font-weight: 600;
   color: #eef1f3;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 #sell-form .dossier-thumbs {
@@ -1087,7 +1146,7 @@ p, li,
   color: #b6bdc4;
 }
 
-#sell-form .sell-consent input[type="checkbox"] {
+#sell-form .sell-consent input[type='checkbox'] {
   width: 20px;
   height: 20px;
   margin-top: 2px;
@@ -1137,12 +1196,14 @@ p, li,
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+  box-shadow:
+    0 14px 34px -16px rgba(255, 255, 255, 0.5),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 6px rgba(0, 0, 0, 0.12);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease;
   will-change: transform;
   cursor: pointer;
 }
@@ -1157,7 +1218,8 @@ p, li,
 #sell-form .sell-actions .btn-auth-white:hover:not(:disabled),
 .sell-actions .btn-auth-white:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48),
+  box-shadow:
+    0 20px 42px -12px rgba(255, 255, 255, 0.48),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 8px rgba(0, 0, 0, 0.16);
 }
@@ -1183,7 +1245,7 @@ p, li,
 /* Specular sweep on hover for white button */
 #sell-form .sell-actions .btn-auth-white::after,
 .sell-actions .btn-auth-white::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -1216,16 +1278,19 @@ p, li,
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 34px -22px rgba(0, 0, 0, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 34px -22px rgba(0, 0, 0, 0.9);
   color: #ffffff;
   font-family: var(--font-label);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease,
-              background 0.24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease,
+    background 0.24s ease;
   will-change: transform;
   cursor: pointer;
 }
@@ -1242,7 +1307,9 @@ p, li,
   transform: translateY(-2px);
   border-color: rgba(255, 255, 255, 0.42);
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 44px -18px rgba(0, 0, 0, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 22px 44px -18px rgba(0, 0, 0, 0.95);
 }
 
 #sell-form .btn-ghost:hover .ph,
@@ -1258,7 +1325,7 @@ p, li,
 /* Specular sweep on hover for ghost button */
 #sell-form .btn-ghost::after,
 .sell-actions .btn-ghost::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -1304,7 +1371,9 @@ p, li,
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 20px 40px -22px rgba(0, 0, 0, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 20px 40px -22px rgba(0, 0, 0, 0.9);
   color: #ffffff;
 }
 
@@ -1414,7 +1483,7 @@ p, li,
     gap: 18px;
   }
 
-  /* Rail becomes a sticky horizontal progress strip above the dossier cards */
+  /* Rail becomes a floating horizontal progress strip above the dossier cards */
   .sell-rail {
     position: sticky;
     top: 68px;
@@ -1422,12 +1491,12 @@ p, li,
     flex-direction: row;
     gap: 8px;
     overflow-x: auto;
-    padding: 10px 16px;
-    margin: 0 -16px 12px;
-    background: rgba(11, 12, 14, 0.88);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 0 12px;
+    margin: 0 0 12px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: none;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -1438,7 +1507,7 @@ p, li,
 
   .sell-rail-card {
     flex: 0 0 auto;
-    padding: 6px;
+    padding: 0;
     border-radius: 9999px;
     background: transparent !important;
     border: none !important;
@@ -1458,22 +1527,28 @@ p, li,
 
   .sell-rail-steps {
     display: flex;
-    gap: 6px;
+    gap: 8px;
   }
 
   .sell-rail-steps a {
     grid-template-columns: auto auto;
-    min-height: 44px;
-    padding: 8px 16px 8px 10px;
+    min-height: 40px;
+    padding: 7px 16px 7px 10px;
     border-radius: 9999px;
     white-space: nowrap;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(18, 20, 24, 0.45);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.4);
   }
 
   .sell-rail-steps a.is-active {
     background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.35);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow:
+      0 6px 20px -4px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
 }
 

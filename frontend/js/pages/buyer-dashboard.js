@@ -8,18 +8,17 @@
   document.addEventListener('DOMContentLoaded', initDashboard);
 
   async function initDashboard() {
-    let currentUser = null;
     if (global.KabuyoApi && global.KabuyoApi.auth) {
       try {
         const authRes = await global.KabuyoApi.auth.me();
         if (authRes && authRes.user) {
-          currentUser = authRes.user;
+          const user = authRes.user;
           const nameEl = document.getElementById('bd-user-name');
-          if (nameEl) nameEl.textContent = currentUser.name || currentUser.email;
+          if (nameEl) nameEl.textContent = user.name || user.email;
           const emailEl = document.getElementById('bd-user-email');
-          if (emailEl) emailEl.textContent = currentUser.email;
+          if (emailEl) emailEl.textContent = user.email;
           const welcomeEl = document.getElementById('bd-welcome-name');
-          if (welcomeEl) welcomeEl.textContent = (currentUser.name || 'Client').split(' ')[0];
+          if (welcomeEl) welcomeEl.textContent = (user.name || 'Client').split(' ')[0];
         } else {
           // Redirect to account required or sign in
           window.location.href = 'account-required.html';
@@ -39,8 +38,14 @@
           setText('bd-metric-holds-val', String(reservations.length));
           if (active && active.car) {
             setText('bd-spotlight-title', active.car.title || 'Reserved Vehicle');
-            setText('bd-spotlight-specs', `Lot #${active.car.stockNo || '088'} • Ref #${active.ref}`);
-            setText('bd-spotlight-price', `₱${Number(active.car.price || 0).toLocaleString('en-PH')}`);
+            setText(
+              'bd-spotlight-specs',
+              `Lot #${active.car.stockNo || '088'} • Ref #${active.ref}`
+            );
+            setText(
+              'bd-spotlight-price',
+              `₱${Number(active.car.price || 0).toLocaleString('en-PH')}`
+            );
             const img = document.getElementById('bd-spotlight-img');
             if (img && active.car.primaryImage) {
               img.src = active.car.primaryImage;
@@ -94,4 +99,3 @@
     if (el) el.textContent = text;
   }
 })(window);
-

@@ -128,7 +128,7 @@
   margin-bottom: 12px;
 }
 
-.detail-action-card a[href="test-drive.html"] {
+.detail-action-card a[href='test-drive.html'] {
   border-radius: 12px !important;
   height: 50px;
   font-family: var(--font-body) !important;
@@ -145,12 +145,12 @@
   font-size: 13px;
   font-weight: 500;
   background: #1c1e21;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .detail-showroom-card {
   background: #111317;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   padding: 18px 22px;
   display: flex;
@@ -321,7 +321,7 @@
 }
 
 .detail-action-card .detail-pair a,
-.detail-action-card a[href="test-drive.html"] {
+.detail-action-card a[href='test-drive.html'] {
   background: rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -351,7 +351,9 @@
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 16px;
   padding: 25px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
 .detail-calc {
@@ -396,8 +398,12 @@
   cursor: pointer;
 }
 
-.detail-arrow--prev { left: 24px; }
-.detail-arrow--next { right: 24px; }
+.detail-arrow--prev {
+  left: 24px;
+}
+.detail-arrow--next {
+  right: 24px;
+}
 
 .detail-counter {
   position: absolute;

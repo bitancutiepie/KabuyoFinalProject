@@ -6,7 +6,8 @@
 
 /* ---------- Base ---------- */
 .admin-body {
-  background: radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 60%),
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 60%),
     radial-gradient(ellipse 60% 50% at 90% 100%, rgba(255, 255, 255, 0.05) 0%, transparent 60%),
     #0a0b0e;
   color: var(--lg-ink);
@@ -39,7 +40,9 @@
   -webkit-backdrop-filter: blur(28px) saturate(170%);
   backdrop-filter: blur(28px) saturate(170%);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 0 80px -40px rgba(255, 255, 255, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 0 80px -40px rgba(255, 255, 255, 0.35),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04);
   z-index: 40;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -79,7 +82,11 @@
   justify-content: center;
   font-size: 18px;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    color 0.2s ease;
   margin-left: auto;
 }
 
@@ -185,28 +192,33 @@ body.adm-drawer-locked {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.3s var(--lg-ease), color 0.3s ease, transform 0.4s var(--lg-spring), box-shadow 0.3s ease, border-color 0.3s ease;
+  transition:
+    background 0.3s var(--lg-ease),
+    color 0.3s ease,
+    transform 0.4s var(--lg-spring),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
   overflow: hidden;
   animation: nav-in 0.5s var(--lg-ease) both;
 }
 
-.adm-nav>.adm-nav-item:nth-child(1) {
+.adm-nav > .adm-nav-item:nth-child(1) {
   animation-delay: 0.05s;
 }
 
-.adm-nav>.adm-nav-item:nth-child(2) {
-  animation-delay: 0.10s;
+.adm-nav > .adm-nav-item:nth-child(2) {
+  animation-delay: 0.1s;
 }
 
-.adm-nav>.adm-nav-item:nth-child(3) {
+.adm-nav > .adm-nav-item:nth-child(3) {
   animation-delay: 0.15s;
 }
 
-.adm-nav>.adm-nav-item:nth-child(4) {
-  animation-delay: 0.20s;
+.adm-nav > .adm-nav-item:nth-child(4) {
+  animation-delay: 0.2s;
 }
 
-.adm-nav>.adm-nav-item:nth-child(5) {
+.adm-nav > .adm-nav-item:nth-child(5) {
   animation-delay: 0.25s;
 }
 
@@ -223,7 +235,7 @@ body.adm-drawer-locked {
 }
 
 .adm-nav-item::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: 50%;
@@ -250,7 +262,9 @@ body.adm-drawer-locked {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.08) 100%);
   border-color: rgba(255, 255, 255, 0.22);
   color: var(--lg-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 28px -14px rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 28px -14px rgba(255, 255, 255, 0.45);
 }
 
 .adm-nav-item.is-active::before {
@@ -261,7 +275,10 @@ body.adm-drawer-locked {
 .adm-nav-item .ph {
   font-size: 19px;
   color: var(--lg-dim);
-  transition: color 0.3s ease, filter 0.3s ease, transform 0.4s var(--lg-spring);
+  transition:
+    color 0.3s ease,
+    filter 0.3s ease,
+    transform 0.4s var(--lg-spring);
 }
 
 .adm-nav-item:hover .material-symbols-outlined,
@@ -292,7 +309,9 @@ body.adm-drawer-locked {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--lg-muted);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .adm-count.is-zero {
@@ -319,7 +338,11 @@ body.adm-drawer-locked {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.3s ease, border-color 0.3s ease, transform 0.4s var(--lg-spring), box-shadow 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.4s var(--lg-spring),
+    box-shadow 0.3s ease;
 }
 
 .adm-signout:hover {
@@ -384,7 +407,10 @@ body.adm-drawer-locked {
   justify-content: center;
   cursor: pointer;
   font-size: 20px;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .adm-menu-toggle:hover {
@@ -444,11 +470,15 @@ body.adm-drawer-locked {
   text-decoration: none;
   position: relative;
   overflow: hidden;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.4s var(--lg-spring), border-color 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.4s var(--lg-spring),
+    border-color 0.25s ease;
 }
 
 .adm-back::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -491,7 +521,9 @@ body.adm-drawer-locked {
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.2s var(--lg-ease), border-color 0.2s var(--lg-ease);
+  transition:
+    background 0.2s var(--lg-ease),
+    border-color 0.2s var(--lg-ease);
 }
 
 .adm-account:hover {
@@ -584,20 +616,32 @@ body.adm-drawer-locked {
   position: relative;
   padding: 18px 20px 16px;
   border-radius: 14px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(12, 13, 16, 0.45) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(12, 13, 16, 0.45) 100%
+  );
   border: 1px solid rgba(255, 255, 255, 0.09);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 16px 36px -20px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
   animation: kpi-in 0.5s var(--lg-ease) both;
 }
 
 .kpi:hover {
   transform: translateY(-2px);
   border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 20px 44px -20px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .kpi-head {
@@ -618,7 +662,9 @@ body.adm-drawer-locked {
   justify-content: center;
   color: #cbd5e1;
   font-size: 16px;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
 }
 
 .kpi:hover .kpi-icon-wrap {
@@ -737,7 +783,11 @@ body.adm-drawer-locked {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    color 0.2s ease;
 }
 
 .btn-ghost:hover,
@@ -775,7 +825,10 @@ body.adm-drawer-locked {
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn-solid:hover {
@@ -848,7 +901,11 @@ body.adm-drawer-locked {
   align-items: center;
   padding: 12px 14px;
   margin-bottom: 18px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -868,7 +925,9 @@ body.adm-drawer-locked {
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9px;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .f-search:focus-within {
@@ -906,7 +965,9 @@ body.adm-drawer-locked {
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9px;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .f-select:focus-within {
@@ -965,12 +1026,18 @@ body.adm-drawer-locked {
 .table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--lg-glass-edge);
   border-radius: var(--lg-radius-md);
-  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 48px -32px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .grid {
@@ -1075,14 +1142,16 @@ body.adm-drawer-locked {
 
 .pill::before,
 .status-pill::before {
-  content: "";
+  content: '';
   display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
   background: currentColor;
-  transition: box-shadow 0.25s ease, background 0.25s ease;
+  transition:
+    box-shadow 0.25s ease,
+    background 0.25s ease;
 }
 
 .pill.is-good {
@@ -1230,7 +1299,11 @@ body.adm-drawer-locked {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.3s var(--lg-spring);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.3s var(--lg-spring);
 }
 
 .pager a:hover,
@@ -1259,12 +1332,19 @@ body.adm-drawer-locked {
 
 /* ---------- Dossier side panel ---------- */
 .dossier {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(12, 13, 16, 0.5) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(12, 13, 16, 0.5) 100%
+  );
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--lg-radius-md);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   padding: 20px;
   animation: dossier-in 0.45s var(--lg-spring) both;
 }
@@ -1310,7 +1390,12 @@ body.adm-drawer-locked {
 
 /* ---------- To-do / activity cards ---------- */
 .todo-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 60%, rgba(12, 13, 16, 0.35) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 60%,
+    rgba(12, 13, 16, 0.35) 100%
+  );
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1354,7 +1439,11 @@ body.adm-drawer-locked {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.07);
   text-decoration: none;
-  transition: background 0.25s ease, transform 0.3s var(--lg-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    background 0.25s ease,
+    transform 0.3s var(--lg-spring),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
   animation: todo-in 0.5s var(--lg-ease) both;
 }
 
@@ -1453,20 +1542,32 @@ body.adm-drawer-locked {
 }
 
 .chart-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(12, 13, 16, 0.45) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(12, 13, 16, 0.45) 100%
+  );
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--lg-radius-md);
   padding: 22px 24px;
-  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 50px -30px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   animation: chart-in 0.7s var(--lg-ease) both;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .chart-card:hover {
   border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .chart-card header {
@@ -1554,13 +1655,18 @@ body.adm-drawer-locked {
   font-size: 12.5px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.3s var(--lg-spring);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.3s var(--lg-spring);
 }
 
 .toolbar-tabs a.is-active {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.12) 100%);
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 16px -8px rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 16px -8px rgba(255, 255, 255, 0.5);
 }
 
 .toolbar-tabs a:hover:not(.is-active) {
@@ -1591,7 +1697,9 @@ body.adm-drawer-locked {
   padding: 12px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
   position: relative;
 }
 
@@ -1604,7 +1712,7 @@ body.adm-drawer-locked {
 }
 
 .mail-item.is-unread::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 6px;
   top: 50%;
@@ -1653,7 +1761,12 @@ body.adm-drawer-locked {
 }
 
 .mail-detail {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 60%, rgba(12, 13, 16, 0.35) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 60%,
+    rgba(12, 13, 16, 0.35) 100%
+  );
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1662,14 +1775,22 @@ body.adm-drawer-locked {
 }
 
 .review-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 60%, rgba(12, 13, 16, 0.35) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 60%,
+    rgba(12, 13, 16, 0.35) 100%
+  );
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--lg-radius-md);
   padding: 18px 20px;
   margin-bottom: 12px;
-  transition: transform 0.3s var(--lg-spring), border-color 0.2s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s var(--lg-spring),
+    border-color 0.2s ease,
+    box-shadow 0.3s ease;
 }
 
 .review-card:hover {
@@ -1680,7 +1801,12 @@ body.adm-drawer-locked {
 
 /* ---------- Loading skeleton ---------- */
 .skeleton {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
   border-radius: 8px;
@@ -1819,7 +1945,10 @@ body.adm-drawer-locked {
   justify-content: center;
   cursor: pointer;
   font-size: 14px;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.3s var(--lg-spring);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.3s var(--lg-spring);
   z-index: 50;
 }
 
@@ -1856,16 +1985,20 @@ body.adm-drawer-locked {
   width: min(720px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: linear-gradient(150deg,
+  background:
+    linear-gradient(
+      150deg,
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.025) 45%,
-      rgba(255, 255, 255, 0.015) 100%),
+      rgba(255, 255, 255, 0.015) 100%
+    ),
     rgba(16, 17, 20, 0.95);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 20px;
-  box-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.95),
+  box-shadow:
+    0 32px 72px -16px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
   z-index: 9999;
 }
@@ -2294,7 +2427,7 @@ body.adm-drawer-locked {
 /* ---------- View sections: CSS Containment ---------- */
 .adm-view {
   content-visibility: auto;
-  contain-intrinsic-size: auto 100% auto 720px;
+  contain-intrinsic-size: auto 1000px auto 720px;
 }
 
 @supports not (content-visibility: auto) {
@@ -2357,7 +2490,11 @@ body.adm-drawer-locked {
 }
 
 .dossier {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
   border: 1px solid var(--lg-glass-edge);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
@@ -2407,7 +2544,11 @@ body.adm-drawer-locked {
 }
 
 .calendar {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
   border: 1px solid var(--lg-glass-edge);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
@@ -2445,7 +2586,6 @@ body.adm-drawer-locked {
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-
   .adm-view,
   .kpi,
   .todo-item,
@@ -2471,7 +2611,6 @@ body.adm-drawer-locked {
 
 /* ---------- No backdrop-filter fallback ---------- */
 @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
-
   .adm-side,
   .adm-top,
   .kpi,

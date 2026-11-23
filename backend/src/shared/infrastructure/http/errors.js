@@ -9,7 +9,6 @@ function notFoundHandler(req, res, next) {
   next(new AppError('NOT_FOUND', `No route for ${req.method} ${req.originalUrl}`, 404));
 }
 
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
   if (err && err.code === 'ER_DUP_ENTRY') {
     const isHold = /uq_reservations_active_car/.test(err.message || '');

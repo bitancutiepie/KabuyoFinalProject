@@ -259,10 +259,9 @@ async function cancel(id, user) {
        WHERE reservation_id = ? AND kind = 'deposit' AND status = 'simulated_paid'`,
       [id]
     );
-    await conn.query(
-      "UPDATE cars SET status = 'available' WHERE id = ? AND status = 'reserved'",
-      [row.car_id]
-    );
+    await conn.query("UPDATE cars SET status = 'available' WHERE id = ? AND status = 'reserved'", [
+      row.car_id,
+    ]);
   });
 
   return byId(id);
@@ -343,7 +342,9 @@ async function summary(userId) {
 function createMysqlReservationRepository(model) {
   const target = model || { create, byId, listForUser };
   if (!target || typeof target.create !== 'function') {
-    throw new Error('createMysqlReservationRepository requires a model with create/byId/listForUser');
+    throw new Error(
+      'createMysqlReservationRepository requires a model with create/byId/listForUser'
+    );
   }
 
   async function placeHold({ carId, userId, buyer }) {

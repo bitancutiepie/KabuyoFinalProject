@@ -21,7 +21,10 @@ GROUP BY DATE_FORMAT(r.updated_at, '%Y-%m')
 async function main() {
   await db.query(SQL);
   const rows = await db.query('SELECT * FROM v_sales_by_month');
-  console.log('v_sales_by_month replaced. Rows now:', rows.length ? JSON.stringify(rows) : '(none yet — no completed sales)');
+  console.log(
+    'v_sales_by_month replaced. Rows now:',
+    rows.length ? JSON.stringify(rows) : '(none yet — no completed sales)'
+  );
   await db.close();
 }
 

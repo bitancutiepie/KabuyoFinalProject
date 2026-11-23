@@ -1,258 +1,349 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Estimator & Loan Calculator | KaBuyo</title>
+    <meta
+      name="description"
+      content="Calculate tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with zero hidden fees."
+    />
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Finance Estimator & Loan Calculator | KaBuyo</title>
-  <meta name="description"
-    content="Calculate tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with zero hidden fees.">
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Google Fonts & Material Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="css/base/styles.css" />
+    <link rel="stylesheet" href="css/pages/loan-calculator.css" />
+    <link rel="stylesheet" href="css/base/motion.css" />
+    <link rel="stylesheet" href="css/base/glass-core.css" />
+    <link rel="stylesheet" href="css/base/page-transitions.css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+      if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');
+    </script>
+  </head>
 
-  <link rel="stylesheet" href="css/base/styles.css">
-  <link rel="stylesheet" href="css/pages/loan-calculator.css">
-  <link rel="stylesheet" href="css/base/motion.css">
-  <link rel="stylesheet" href="css/base/glass-core.css">
-  <link rel="stylesheet" href="css/base/page-transitions.css">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script>if('onpageswap' in window)document.documentElement.classList.add('kb-vt');</script>
-</head>
+  <body class="loan-page-body">
+    <div class="main-site-content site-revealed">
+      <!-- Ambient light field: gives the glass surfaces something to refract. -->
+      <div class="lg-ambient" aria-hidden="true">
+        <span class="lg-orb lg-orb--a"></span>
+        <span class="lg-orb lg-orb--b"></span>
+        <span class="lg-orb lg-orb--c"></span>
+      </div>
 
-<body class="loan-page-body">
-
-  <div class="main-site-content site-revealed">
-
-    <!-- Ambient light field: gives the glass surfaces something to refract. -->
-    <div class="lg-ambient" aria-hidden="true">
-      <span class="lg-orb lg-orb--a"></span>
-      <span class="lg-orb lg-orb--b"></span>
-      <span class="lg-orb lg-orb--c"></span>
-    </div>
-
-    <!-- Master Header -->
-    <header class="site-header loan-header-nav" id="site-header">
-      <div class="loan-nav-inner header-container">
-        <a href="index.html" class="loan-brand brand-logo" id="header-logo">
-          <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="loan-brand-logo">
-          <span class="loan-brand-name brand-name">KaBuyo</span>
-        </a>
-
-        <nav class="loan-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
-          <a href="index.html" class="loan-nav-link">Home</a>
-          <a href="cars.html" class="loan-nav-link active">Buy Cars</a>
-          <a href="sell.html" class="loan-nav-link">Sell Your Car</a>
-          <a href="contact.html" class="loan-nav-link">Contact Us</a>
-        </nav>
-
-        <div class="loan-nav-actions header-actions">
-          <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
-            <span class="btn-pill-auth-text">Sign In</span>
-            <div class="btn-pill-auth-icon">
-              <i class="ph ph-user ph-light lg-icon"></i>
-            </div>
+      <!-- Master Header -->
+      <header class="site-header loan-header-nav" id="site-header">
+        <div class="loan-nav-inner header-container">
+          <a href="index.html" class="loan-brand brand-logo" id="header-logo">
+            <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="loan-brand-logo" />
+            <span class="loan-brand-name brand-name">KaBuyo</span>
           </a>
-          <button type="button" class="glass-nav-toggle" id="glass-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
-            <span class="glass-nav-toggle-bar"></span>
-            <span class="glass-nav-toggle-bar"></span>
-          </button>
-        </div>
-      </div>
-    </header>
 
-  <!-- Hero & Page Titles (Figma 100:1717) -->
-  <section class="loan-hero">
-    <div class="loan-hero-titles">
-      <h1 class="loan-hero-heading">FINANCE ESTIMATOR &amp; LOAN CALCULATOR</h1>
-      <p class="loan-hero-subtitle">
-        Calculate your tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with transparent interest terms and zero hidden appraisal fees.
-      </p>
-      <div class="loan-assurance-tag">
-        <div class="loan-assurance-icon">
-          <span class="ph ph-shield-check" style="font-size: 22px; color: #ffffff;" aria-hidden="true"></span>
-        </div>
-        <div class="loan-assurance-texts">
-          <span class="loan-assurance-eyebrow">ACCREDITATION</span>
-          <span class="loan-assurance-title">BSP-Regulated Rates</span>
-        </div>
-      </div>
-    </div>
-  </section>
+          <nav class="loan-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
+            <a href="index.html" class="loan-nav-link">Home</a>
+            <a href="cars.html" class="loan-nav-link active">Buy Cars</a>
+            <a href="sell.html" class="loan-nav-link">Sell Your Car</a>
+            <a href="contact.html" class="loan-nav-link">Contact Us</a>
+          </nav>
 
-  <!-- Main Calculator Bento Grid (Figma 100:1747) -->
-  <main class="loan-bento-container">
-    <div class="loan-bento-grid">
-
-      <!-- LEFT SIDE: Glass Form Controller (7 cols) -->
-      <div class="loan-glass-card">
-
-        <!-- 1. Car Selector Preset -->
-        <div>
-          <div class="loan-section-header">
-            <h2 class="loan-label-title">SELECT VERIFIED INVENTORY VEHICLE</h2>
-            <span class="loan-label-sub" id="loan-selected-car-name">Custom Amount</span>
-          </div>
-          <div class="loan-car-presets">
-            <button type="button" class="loan-preset-btn is-active" data-price="720000">
-              <span class="loan-preset-badge">SUV</span>
-              <div>
-                <p class="loan-preset-car-name">2021 Isuzu Sportivo X</p>
-                <p class="loan-preset-price">₱720,000</p>
+          <div class="loan-nav-actions header-actions">
+            <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
+              <span class="btn-pill-auth-text">Sign In</span>
+              <div class="btn-pill-auth-icon">
+                <i class="ph ph-user ph-light lg-icon"></i>
               </div>
-            </button>
-            <button type="button" class="loan-preset-btn" data-price="680000">
-              <span class="loan-preset-badge">MPV</span>
-              <div>
-                <p class="loan-preset-car-name">2014 Toyota Innova</p>
-                <p class="loan-preset-price">₱680,000</p>
-              </div>
-            </button>
-            <button type="button" class="loan-preset-btn" data-price="520000">
-              <span class="loan-preset-badge">DIESEL 7-SEATER</span>
-              <div>
-                <p class="loan-preset-car-name">2015 Mitsubishi Adv.</p>
-                <p class="loan-preset-price">₱520,000</p>
-              </div>
+            </a>
+            <button
+              type="button"
+              class="glass-nav-toggle"
+              id="glass-nav-toggle"
+              aria-label="Open navigation"
+              aria-expanded="false"
+              aria-controls="primary-nav"
+            >
+              <span class="glass-nav-toggle-bar"></span>
+              <span class="glass-nav-toggle-bar"></span>
             </button>
           </div>
         </div>
+      </header>
 
-        <!-- 2. Vehicle Price Input & Presets -->
-        <div>
-          <div class="loan-section-header">
-            <h2 class="loan-label-title">VEHICLE CASH VALUATION (PHP)</h2>
-          </div>
-          <div class="loan-input-row">
-            <span class="loan-currency-prefix">₱</span>
-            <input type="text" id="loan-price-input" class="loan-text-input" value="720000" aria-label="Vehicle Price">
-          </div>
-          <div class="loan-chips-wrap">
-            <span class="loan-chip-label">PRESETS:</span>
-            <button type="button" class="loan-chip-btn" data-price="500000">₱500K</button>
-            <button type="button" class="loan-chip-btn" data-price="720000">₱720K</button>
-            <button type="button" class="loan-chip-btn" data-price="1000000">₱1.0M</button>
-            <button type="button" class="loan-chip-btn" data-price="1500000">₱1.5M</button>
-            <button type="button" class="loan-chip-btn" data-price="2000000">₱2.0M</button>
-          </div>
-        </div>
-
-        <!-- 3. Down Payment Slider & Controls -->
-        <div class="loan-slider-box">
-          <div class="loan-section-header">
-            <h2 class="loan-label-title">DOWN PAYMENT CONTRIBUTION</h2>
-            <div style="display: flex; gap: 8px; align-items: baseline;">
-              <span id="readout-dp-pct" style="font-family: 'Lexend', sans-serif; font-weight: 700; font-size: 20px; color: #e3e2e5;">30%</span>
-              <span id="readout-dp-amount" style="font-size: 15px; color: #c4c7c8;">(₱216,000)</span>
+      <!-- Hero & Page Titles (Figma 100:1717) -->
+      <section class="loan-hero">
+        <div class="loan-hero-titles">
+          <h1 class="loan-hero-heading">FINANCE ESTIMATOR &amp; LOAN CALCULATOR</h1>
+          <p class="loan-hero-subtitle">
+            Calculate your tailored monthly amortization across verified partner banks (BDO, BPI,
+            Security Bank, EastWest) with transparent interest terms and zero hidden appraisal fees.
+          </p>
+          <div class="loan-assurance-tag">
+            <div class="loan-assurance-icon">
+              <span
+                class="ph ph-shield-check"
+                style="font-size: 22px; color: #ffffff"
+                aria-hidden="true"
+              ></span>
             </div>
-          </div>
-          <input type="range" id="loan-dp-slider" class="loan-range-slider" min="10" max="60" step="5" value="30" aria-label="Down Payment Percentage">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <div style="display: flex; gap: 6px;">
-              <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="10">10%</button>
-              <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="20">20%</button>
-              <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="30">30%</button>
-              <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="40">40%</button>
-              <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="50">50%</button>
-            </div>
-            <div style="display: flex; gap: 6px; align-items: baseline;">
-              <span style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8; text-transform: uppercase;">NET LOAN PRINCIPAL:</span>
-              <span id="readout-net-principal" style="font-family: 'Lexend', sans-serif; font-weight: 600; font-size: 16px; color: #ffffff;">₱504,000</span>
+            <div class="loan-assurance-texts">
+              <span class="loan-assurance-eyebrow">ACCREDITATION</span>
+              <span class="loan-assurance-title">BSP-Regulated Rates</span>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- 4. Loan Term Selectors -->
-        <div>
-          <div class="loan-section-header">
-            <h2 class="loan-label-title">LOAN TERM (TENURE)</h2>
-            <span class="loan-label-sub">36 Months Recommended</span>
-          </div>
-          <div class="loan-term-grid">
-            <button type="button" class="loan-term-btn" data-months="12">
-              <span class="loan-term-num">12</span>
-              <span class="loan-term-unit">Months</span>
-            </button>
-            <button type="button" class="loan-term-btn" data-months="24">
-              <span class="loan-term-num">24</span>
-              <span class="loan-term-unit">Months</span>
-            </button>
-            <button type="button" class="loan-term-btn is-active" data-months="36">
-              <span class="loan-term-num">36</span>
-              <span class="loan-term-unit">Months</span>
-            </button>
-            <button type="button" class="loan-term-btn" data-months="48">
-              <span class="loan-term-num">48</span>
-              <span class="loan-term-unit">Months</span>
-            </button>
-            <button type="button" class="loan-term-btn" data-months="60">
-              <span class="loan-term-num">60</span>
-              <span class="loan-term-unit">Months</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 5. Interest Rate Slider -->
-        <div class="loan-slider-box">
-          <div class="loan-section-header">
+      <!-- Main Calculator Bento Grid (Figma 100:1747) -->
+      <main class="loan-bento-container">
+        <div class="loan-bento-grid">
+          <!-- LEFT SIDE: Glass Form Controller (7 cols) -->
+          <div class="loan-glass-card">
+            <!-- 1. Car Selector Preset -->
             <div>
-              <h2 class="loan-label-title">ANNUAL INTEREST RATE (APR)</h2>
-              <span style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8;">Fixed Add-on per annum</span>
+              <div class="loan-section-header">
+                <h2 class="loan-label-title">SELECT VERIFIED INVENTORY VEHICLE</h2>
+                <span class="loan-label-sub" id="loan-selected-car-name">Custom Amount</span>
+              </div>
+              <div class="loan-car-presets">
+                <button type="button" class="loan-preset-btn is-active" data-price="720000">
+                  <span class="loan-preset-badge">SUV</span>
+                  <div>
+                    <p class="loan-preset-car-name">2021 Isuzu Sportivo X</p>
+                    <p class="loan-preset-price">₱720,000</p>
+                  </div>
+                </button>
+                <button type="button" class="loan-preset-btn" data-price="680000">
+                  <span class="loan-preset-badge">MPV</span>
+                  <div>
+                    <p class="loan-preset-car-name">2014 Toyota Innova</p>
+                    <p class="loan-preset-price">₱680,000</p>
+                  </div>
+                </button>
+                <button type="button" class="loan-preset-btn" data-price="520000">
+                  <span class="loan-preset-badge">DIESEL 7-SEATER</span>
+                  <div>
+                    <p class="loan-preset-car-name">2015 Mitsubishi Adv.</p>
+                    <p class="loan-preset-price">₱520,000</p>
+                  </div>
+                </button>
+              </div>
             </div>
-            <span id="readout-apr-val" style="font-family: 'Lexend', sans-serif; font-weight: 700; font-size: 20px; color: #e3e2e5;">8.50%</span>
+
+            <!-- 2. Vehicle Price Input & Presets -->
+            <div>
+              <div class="loan-section-header">
+                <h2 class="loan-label-title">VEHICLE CASH VALUATION (PHP)</h2>
+              </div>
+              <div class="loan-input-row">
+                <span class="loan-currency-prefix">₱</span>
+                <input
+                  type="text"
+                  id="loan-price-input"
+                  class="loan-text-input"
+                  value="720000"
+                  aria-label="Vehicle Price"
+                />
+              </div>
+              <div class="loan-chips-wrap">
+                <span class="loan-chip-label">PRESETS:</span>
+                <button type="button" class="loan-chip-btn" data-price="500000">₱500K</button>
+                <button type="button" class="loan-chip-btn" data-price="720000">₱720K</button>
+                <button type="button" class="loan-chip-btn" data-price="1000000">₱1.0M</button>
+                <button type="button" class="loan-chip-btn" data-price="1500000">₱1.5M</button>
+                <button type="button" class="loan-chip-btn" data-price="2000000">₱2.0M</button>
+              </div>
+            </div>
+
+            <!-- 3. Down Payment Slider & Controls -->
+            <div class="loan-slider-box">
+              <div class="loan-section-header">
+                <h2 class="loan-label-title">DOWN PAYMENT CONTRIBUTION</h2>
+                <div style="display: flex; gap: 8px; align-items: baseline">
+                  <span
+                    id="readout-dp-pct"
+                    style="
+                      font-family: 'Lexend', sans-serif;
+                      font-weight: 700;
+                      font-size: 20px;
+                      color: #e3e2e5;
+                    "
+                    >30%</span
+                  >
+                  <span id="readout-dp-amount" style="font-size: 15px; color: #c4c7c8"
+                    >(₱216,000)</span
+                  >
+                </div>
+              </div>
+              <input
+                type="range"
+                id="loan-dp-slider"
+                class="loan-range-slider"
+                min="10"
+                max="60"
+                step="5"
+                value="30"
+                aria-label="Down Payment Percentage"
+              />
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  flex-wrap: wrap;
+                  gap: 12px;
+                "
+              >
+                <div style="display: flex; gap: 6px">
+                  <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="10">10%</button>
+                  <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="20">20%</button>
+                  <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="30">30%</button>
+                  <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="40">40%</button>
+                  <button type="button" class="loan-chip-btn loan-dp-btn" data-pct="50">50%</button>
+                </div>
+                <div style="display: flex; gap: 6px; align-items: baseline">
+                  <span
+                    style="
+                      font-family: 'Lexend', sans-serif;
+                      font-size: 11px;
+                      color: #c4c7c8;
+                      text-transform: uppercase;
+                    "
+                    >NET LOAN PRINCIPAL:</span
+                  >
+                  <span
+                    id="readout-net-principal"
+                    style="
+                      font-family: 'Lexend', sans-serif;
+                      font-weight: 600;
+                      font-size: 16px;
+                      color: #ffffff;
+                    "
+                    >₱504,000</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Loan Term Selectors -->
+            <div>
+              <div class="loan-section-header">
+                <h2 class="loan-label-title">LOAN TERM (TENURE)</h2>
+                <span class="loan-label-sub">36 Months Recommended</span>
+              </div>
+              <div class="loan-term-grid">
+                <button type="button" class="loan-term-btn" data-months="12">
+                  <span class="loan-term-num">12</span>
+                  <span class="loan-term-unit">Months</span>
+                </button>
+                <button type="button" class="loan-term-btn" data-months="24">
+                  <span class="loan-term-num">24</span>
+                  <span class="loan-term-unit">Months</span>
+                </button>
+                <button type="button" class="loan-term-btn is-active" data-months="36">
+                  <span class="loan-term-num">36</span>
+                  <span class="loan-term-unit">Months</span>
+                </button>
+                <button type="button" class="loan-term-btn" data-months="48">
+                  <span class="loan-term-num">48</span>
+                  <span class="loan-term-unit">Months</span>
+                </button>
+                <button type="button" class="loan-term-btn" data-months="60">
+                  <span class="loan-term-num">60</span>
+                  <span class="loan-term-unit">Months</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5. Interest Rate Slider -->
+            <div class="loan-slider-box">
+              <div class="loan-section-header">
+                <div>
+                  <h2 class="loan-label-title">ANNUAL INTEREST RATE (APR)</h2>
+                  <span style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8"
+                    >Fixed Add-on per annum</span
+                  >
+                </div>
+                <span
+                  id="readout-apr-val"
+                  style="
+                    font-family: 'Lexend', sans-serif;
+                    font-weight: 700;
+                    font-size: 20px;
+                    color: #e3e2e5;
+                  "
+                  >8.50%</span
+                >
+              </div>
+              <input
+                type="range"
+                id="loan-rate-slider"
+                class="loan-range-slider"
+                min="6.5"
+                max="12.0"
+                step="0.25"
+                value="8.5"
+                aria-label="Annual Interest Rate"
+              />
+              <div style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8">
+                Partner APR: BDO 8.25% &bull; BPI 8.50% &bull; SecBank 8.75%
+              </div>
+            </div>
           </div>
-          <input type="range" id="loan-rate-slider" class="loan-range-slider" min="6.5" max="12.0" step="0.25" value="8.5" aria-label="Annual Interest Rate">
-          <div style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8;">
-            Partner APR: BDO 8.25% &bull; BPI 8.50% &bull; SecBank 8.75%
-          </div>
+
+          <!-- RIGHT SIDE: Sticky Result Card (5 cols) -->
+          <aside class="loan-result-card">
+            <div>
+              <span class="loan-output-eyebrow">ESTIMATED MONTHLY PAYMENT</span>
+              <div class="loan-output-monthly" id="readout-monthly-main">₱17,570</div>
+              <div class="loan-output-tenure-note" id="readout-tenure-note">
+                Over 36 months at 8.50% p.a.
+              </div>
+            </div>
+
+            <div class="loan-breakdown-box">
+              <div class="loan-breakdown-row">
+                <span class="loan-breakdown-label">Net Principal</span>
+                <span class="loan-breakdown-val" id="readout-summary-principal">₱504,000</span>
+              </div>
+              <div class="loan-breakdown-row">
+                <span class="loan-breakdown-label">Total Estimated Interest</span>
+                <span class="loan-breakdown-val" id="readout-summary-interest">₱128,520</span>
+              </div>
+              <div
+                class="loan-breakdown-row"
+                style="border-top: 1px solid rgba(68, 71, 72, 0.4); padding-top: 8px"
+              >
+                <span class="loan-breakdown-label" style="font-weight: 600; color: #ffffff"
+                  >Total Payable</span
+                >
+                <span
+                  class="loan-breakdown-val"
+                  id="readout-summary-total"
+                  style="font-size: 15px; color: #ffffff"
+                  >₱632,520</span
+                >
+              </div>
+            </div>
+
+            <a href="reserve.html" class="loan-btn-apply">
+              <span class="ph ph-check-circle" style="font-size: 18px" aria-hidden="true"></span>
+              <span>Apply for Pre-Approval</span>
+            </a>
+          </aside>
         </div>
-
-      </div>
-
-      <!-- RIGHT SIDE: Sticky Result Card (5 cols) -->
-      <aside class="loan-result-card">
-        <div>
-          <span class="loan-output-eyebrow">ESTIMATED MONTHLY PAYMENT</span>
-          <div class="loan-output-monthly" id="readout-monthly-main">₱17,570</div>
-          <div class="loan-output-tenure-note" id="readout-tenure-note">Over 36 months at 8.50% p.a.</div>
-        </div>
-
-        <div class="loan-breakdown-box">
-          <div class="loan-breakdown-row">
-            <span class="loan-breakdown-label">Net Principal</span>
-            <span class="loan-breakdown-val" id="readout-summary-principal">₱504,000</span>
-          </div>
-          <div class="loan-breakdown-row">
-            <span class="loan-breakdown-label">Total Estimated Interest</span>
-            <span class="loan-breakdown-val" id="readout-summary-interest">₱128,520</span>
-          </div>
-          <div class="loan-breakdown-row" style="border-top: 1px solid rgba(68, 71, 72, 0.4); padding-top: 8px;">
-            <span class="loan-breakdown-label" style="font-weight: 600; color: #ffffff;">Total Payable</span>
-            <span class="loan-breakdown-val" id="readout-summary-total" style="font-size: 15px; color: #ffffff;">₱632,520</span>
-          </div>
-        </div>
-
-        <a href="reserve.html" class="loan-btn-apply">
-          <span class="ph ph-check-circle" style="font-size: 18px;" aria-hidden="true"></span>
-          <span>Apply for Pre-Approval</span>
-        </a>
-      </aside>
-
+      </main>
     </div>
-  </main>
 
-  </div>
-
-  <script src="js/core/api.js"></script>
-  <script src="js/components/main.js"></script>
-  <script src="js/components/glass-interactions.js"></script>
-  <script src="js/pages/loan-calculator.js"></script>
-  <script src="js/components/transitions.js"></script>
-  <script src="js/components/motion.js"></script>
-</body>
-
+    <script src="js/core/api.js"></script>
+    <script src="js/components/main.js"></script>
+    <script src="js/components/glass-interactions.js"></script>
+    <script src="js/pages/loan-calculator.js"></script>
+    <script src="js/components/transitions.js"></script>
+    <script src="js/components/motion.js"></script>
+  </body>
 </html>

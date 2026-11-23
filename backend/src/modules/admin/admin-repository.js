@@ -232,7 +232,13 @@ async function listTestDrives({ status, limit = 100 } = {}) {
     email: row.email,
     phone: row.phone,
     carTitle: row.model ? [row.model_year, row.brand, row.model].filter(Boolean).join(' ') : null,
-    preferredDate: row.preferred_date_str || (row.preferred_date ? (row.preferred_date instanceof Date ? row.preferred_date.toISOString().slice(0, 10) : String(row.preferred_date).slice(0, 10)) : null),
+    preferredDate:
+      row.preferred_date_str ||
+      (row.preferred_date
+        ? row.preferred_date instanceof Date
+          ? row.preferred_date.toISOString().slice(0, 10)
+          : String(row.preferred_date).slice(0, 10)
+        : null),
     preferredTime: row.preferred_time,
     location: row.location,
     notes: row.notes,

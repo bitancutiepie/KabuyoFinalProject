@@ -30,8 +30,8 @@
      Constants
      ---------------------------------------------------------------------- */
 
-  var HOLD_MS = 48 * 60 * 60 * 1000;          // 48-hour allocation window
-  var EXPIRING_SOON_MS = 6 * 60 * 60 * 1000;  // amber threshold
+  var HOLD_MS = 48 * 60 * 60 * 1000; // 48-hour allocation window
+  var EXPIRING_SOON_MS = 6 * 60 * 60 * 1000; // amber threshold
   var TICK_MS = 1000;
   var DEALER = 'CJM Auto Garage — Batangas Flagship Pavilion';
 
@@ -77,8 +77,11 @@
     if (!stamp) return '—';
     try {
       return new Intl.DateTimeFormat('en-PH', {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: 'numeric', minute: '2-digit'
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
       }).format(new Date(stamp));
     } catch (err) {
       return new Date(stamp).toLocaleString();
@@ -90,7 +93,7 @@
     return {
       hours: Math.floor(total / 3600),
       minutes: Math.floor((total % 3600) / 60),
-      seconds: total % 60
+      seconds: total % 60,
     };
   }
 
@@ -115,7 +118,7 @@
       status: item.status,
       createdAt: item.createdAt,
       expiresAt: item.expiresAt,
-      closedAt: item.closedAt
+      closedAt: item.closedAt,
     };
   }
 
@@ -176,18 +179,20 @@
   }
 
   function sortedForView(now) {
-    return records.filter(function (record) {
-      return matchesFilter(record, now, activeFilter);
-    }).sort(function (a, b) {
-      var zoneA = zoneOf(a, now);
-      var zoneB = zoneOf(b, now);
-      var openA = zoneA === 'active' || zoneA === 'expiring';
-      var openB = zoneB === 'active' || zoneB === 'expiring';
+    return records
+      .filter(function (record) {
+        return matchesFilter(record, now, activeFilter);
+      })
+      .sort(function (a, b) {
+        var zoneA = zoneOf(a, now);
+        var zoneB = zoneOf(b, now);
+        var openA = zoneA === 'active' || zoneA === 'expiring';
+        var openB = zoneB === 'active' || zoneB === 'expiring';
 
-      if (openA && openB) return parseDate(a.expiresAt) - parseDate(b.expiresAt);
-      if (openA !== openB) return openA ? -1 : 1;
-      return (parseDate(b.closedAt) || 0) - (parseDate(a.closedAt) || 0);
-    });
+        if (openA && openB) return parseDate(a.expiresAt) - parseDate(b.expiresAt);
+        if (openA !== openB) return openA ? -1 : 1;
+        return (parseDate(b.closedAt) || 0) - (parseDate(a.closedAt) || 0);
+      });
   }
 
   /* ------------------------------------------------------------------------
@@ -203,47 +208,79 @@
 
   function countdownMarkup(record, zone, remaining) {
     if (zone === 'expired' || zone === 'closed') {
-      var label = zone === 'expired'
-        ? 'Hold expired'
-        : (record.status === STATUS_COMPLETED ? 'Purchase completed' : 'Reservation cancelled');
-      return '<div class="card-countdown" role="timer" aria-live="off" aria-label="' + escapeHtml(label) + '">' +
-        '<span class="countdown-finished">' + escapeHtml(label) + '</span>' +
-        '</div>';
+      var label =
+        zone === 'expired'
+          ? 'Hold expired'
+          : record.status === STATUS_COMPLETED
+            ? 'Purchase completed'
+            : 'Reservation cancelled';
+      return (
+        '<div class="card-countdown" role="timer" aria-live="off" aria-label="' +
+        escapeHtml(label) +
+        '">' +
+        '<span class="countdown-finished">' +
+        escapeHtml(label) +
+        '</span>' +
+        '</div>'
+      );
     }
 
     // Render the real remaining time on first paint, so there is never a frame
     // showing a full 48:00:00 for a hold that is already partly spent.
     var parts = splitDuration(remaining);
 
-    return '<div class="card-countdown" role="timer" aria-live="off" aria-label="Time remaining on this hold">' +
+    return (
+      '<div class="card-countdown" role="timer" aria-live="off" aria-label="Time remaining on this hold">' +
       '<div class="countdown-unit">' +
-      '<span class="countdown-digits" data-unit="hours">' + pad2(parts.hours) + '</span>' +
+      '<span class="countdown-digits" data-unit="hours">' +
+      pad2(parts.hours) +
+      '</span>' +
       '<span class="countdown-label">Hours</span>' +
       '</div>' +
       '<div class="countdown-unit">' +
-      '<span class="countdown-digits" data-unit="minutes">' + pad2(parts.minutes) + '</span>' +
+      '<span class="countdown-digits" data-unit="minutes">' +
+      pad2(parts.minutes) +
+      '</span>' +
       '<span class="countdown-label">Minutes</span>' +
       '</div>' +
       '<div class="countdown-unit">' +
-      '<span class="countdown-digits" data-unit="seconds">' + pad2(parts.seconds) + '</span>' +
+      '<span class="countdown-digits" data-unit="seconds">' +
+      pad2(parts.seconds) +
+      '</span>' +
       '<span class="countdown-label">Seconds</span>' +
       '</div>' +
-      '</div>';
+      '</div>'
+    );
   }
 
   function actionsMarkup(record, zone) {
     var id = escapeHtml(record.id);
-    var viewCar = '<a class="card-action card-action-primary" href="car-details.html?carId=' + escapeHtml(record.carId) + '">View car</a>';
-    var receipt = '<a class="card-action" href="reservation-confirmation.html?ref=' + escapeHtml(record.ref) + '">Receipt</a>';
+    var viewCar =
+      '<a class="card-action card-action-primary" href="car-details.html?carId=' +
+      escapeHtml(record.carId) +
+      '">View car</a>';
+    var receipt =
+      '<a class="card-action" href="reservation-confirmation.html?ref=' +
+      escapeHtml(record.ref) +
+      '">Receipt</a>';
 
     if (zone === 'active' || zone === 'expiring') {
-      return viewCar + receipt +
-        '<button type="button" class="card-action" data-action="complete" data-id="' + id + '">Mark complete</button>' +
-        '<button type="button" class="card-action card-action-danger" data-action="cancel" data-id="' + id + '">Cancel</button>';
+      return (
+        viewCar +
+        receipt +
+        '<button type="button" class="card-action" data-action="complete" data-id="' +
+        id +
+        '">Mark complete</button>' +
+        '<button type="button" class="card-action card-action-danger" data-action="cancel" data-id="' +
+        id +
+        '">Cancel</button>'
+      );
     }
 
     if (zone === 'expired') {
-      return '<a class="card-action card-action-primary" href="cars.html">Reserve again</a>' + receipt;
+      return (
+        '<a class="card-action card-action-primary" href="cars.html">Reserve again</a>' + receipt
+      );
     }
 
     return viewCar + receipt;
@@ -261,35 +298,69 @@
 
     var progressLabel;
     if (zone === 'expired') progressLabel = 'Hold window closed';
-    else if (zone === 'closed') progressLabel = record.status === STATUS_COMPLETED ? 'Completed ' + escapeHtml(dateLabel(record.closedAt)) : 'Cancelled ' + escapeHtml(dateLabel(record.closedAt));
+    else if (zone === 'closed')
+      progressLabel =
+        record.status === STATUS_COMPLETED
+          ? 'Completed ' + escapeHtml(dateLabel(record.closedAt))
+          : 'Cancelled ' + escapeHtml(dateLabel(record.closedAt));
     else progressLabel = percent + '% remaining';
 
-    return '<article class="reservation-card" data-reservation-id="' + escapeHtml(record.id) + '" data-zone="' + zone + '">' +
+    return (
+      '<article class="reservation-card" data-reservation-id="' +
+      escapeHtml(record.id) +
+      '" data-zone="' +
+      zone +
+      '">' +
       '<div class="card-media">' +
-      '<img src="' + escapeHtml(record.image) + '" alt="' + escapeHtml(record.name) + '" loading="lazy">' +
-      '<span class="card-badge">' + escapeHtml(badgeText(record, zone)) + '</span>' +
+      '<img src="' +
+      escapeHtml(record.image) +
+      '" alt="' +
+      escapeHtml(record.name) +
+      '" loading="lazy">' +
+      '<span class="card-badge">' +
+      escapeHtml(badgeText(record, zone)) +
+      '</span>' +
       '</div>' +
       '<div class="card-body">' +
       '<div>' +
-      '<h2 class="card-heading">' + escapeHtml(record.name) + '</h2>' +
-      '<p class="card-meta">' + metaBits.join(' &middot; ') + '</p>' +
+      '<h2 class="card-heading">' +
+      escapeHtml(record.name) +
+      '</h2>' +
+      '<p class="card-meta">' +
+      metaBits.join(' &middot; ') +
+      '</p>' +
       '</div>' +
-      '<p class="card-id">' + escapeHtml(record.ref) + '</p>' +
+      '<p class="card-id">' +
+      escapeHtml(record.ref) +
+      '</p>' +
       countdownMarkup(record, zone, remaining) +
       '<div>' +
       '<div class="card-progress-head">' +
-      '<span>' + (zone === 'closed' ? 'Ledger status' : 'Hold window') + '</span>' +
-      '<span class="progress-remaining">' + progressLabel + '</span>' +
+      '<span>' +
+      (zone === 'closed' ? 'Ledger status' : 'Hold window') +
+      '</span>' +
+      '<span class="progress-remaining">' +
+      progressLabel +
+      '</span>' +
       '</div>' +
-      '<div class="progress-track"><div class="progress-fill" style="width:' + (zone === 'closed' || zone === 'expired' ? 0 : percent) + '%"></div></div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' +
+      (zone === 'closed' || zone === 'expired' ? 0 : percent) +
+      '%"></div></div>' +
       '</div>' +
       '<div class="card-money">' +
-      '<div><span class="money-label">List price</span><span class="money-value">' + escapeHtml(currency(record.price)) + '</span></div>' +
-      '<div><span class="money-label">Deposit held</span><span class="money-value is-muted">' + escapeHtml(currency(record.deposit)) + '</span></div>' +
+      '<div><span class="money-label">List price</span><span class="money-value">' +
+      escapeHtml(currency(record.price)) +
+      '</span></div>' +
+      '<div><span class="money-label">Deposit held</span><span class="money-value is-muted">' +
+      escapeHtml(currency(record.deposit)) +
+      '</span></div>' +
       '</div>' +
-      '<div class="card-actions">' + actionsMarkup(record, zone) + '</div>' +
+      '<div class="card-actions">' +
+      actionsMarkup(record, zone) +
       '</div>' +
-      '</article>';
+      '</div>' +
+      '</article>'
+    );
   }
 
   /* ------------------------------------------------------------------------
@@ -307,7 +378,9 @@
     var visible = sortedForView(now);
 
     recordIndex = Object.create(null);
-    records.forEach(function (record) { recordIndex[record.id] = record; });
+    records.forEach(function (record) {
+      recordIndex[record.id] = record;
+    });
 
     if (!records.length) {
       renderEmptyState();
@@ -318,11 +391,16 @@
     dom.list.hidden = false;
 
     if (!visible.length) {
-      dom.list.innerHTML = '<p class="reservations-summary">Nothing in this view yet — try another tab.</p>';
+      dom.list.innerHTML =
+        '<p class="reservations-summary">Nothing in this view yet — try another tab.</p>';
       return;
     }
 
-    var html = visible.map(function (record) { return cardMarkup(record, now); }).join('');
+    var html = visible
+      .map(function (record) {
+        return cardMarkup(record, now);
+      })
+      .join('');
     dom.list.innerHTML = html;
     updateTimers(now);
   }
@@ -383,7 +461,10 @@
       var zone = zoneOf(record, now);
       counts.all += 1;
       if (zone === 'active') counts.active += 1;
-      if (zone === 'expiring') { counts.expiring += 1; counts.active += 1; }
+      if (zone === 'expiring') {
+        counts.expiring += 1;
+        counts.active += 1;
+      }
       if (zone === 'expired') counts.expired += 1;
       if (zone === 'closed') counts.closed += 1;
     });
@@ -402,7 +483,10 @@
     }
 
     var visible = sortedForView(now).length;
-    setText(dom.summary, 'Showing ' + visible + ' of ' + total + ' reservation' + (total === 1 ? '' : 's'));
+    setText(
+      dom.summary,
+      'Showing ' + visible + ' of ' + total + ' reservation' + (total === 1 ? '' : 's')
+    );
   }
 
   function updateScreenReaderSummary(now) {
@@ -425,9 +509,18 @@
     }, open[0]);
 
     var parts = splitDuration(parseDate(soonest.expiresAt) - now);
-    setText(dom.screenReaderSummary,
-      open.length + ' active reservation' + (open.length === 1 ? '' : 's') + '. ' +
-      'Nearest expires in ' + parts.hours + ' hours ' + parts.minutes + ' minutes.');
+    setText(
+      dom.screenReaderSummary,
+      open.length +
+        ' active reservation' +
+        (open.length === 1 ? '' : 's') +
+        '. ' +
+        'Nearest expires in ' +
+        parts.hours +
+        ' hours ' +
+        parts.minutes +
+        ' minutes.'
+    );
   }
 
   function renderAll() {
@@ -528,19 +621,24 @@
     var record = findRecord(id);
     if (!record) return;
 
-    var ok = false;
+    var ok;
     if (window.KabuyoModal && window.KabuyoModal.confirm) {
       ok = await window.KabuyoModal.confirm({
         title: 'Cancel Reservation ' + record.ref + '?',
-        message: 'The 48-hour hold will be released and the vehicle returns to the public showroom.',
+        message:
+          'The 48-hour hold will be released and the vehicle returns to the public showroom.',
         confirmText: 'Release Hold',
         cancelText: 'Keep Hold',
         tone: 'danger',
         icon: 'ph-warning-circle',
-        confirmIcon: 'ph-x-circle'
+        confirmIcon: 'ph-x-circle',
       });
     } else {
-      ok = window.confirm('Cancel reservation ' + record.ref + '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.');
+      ok = window.confirm(
+        'Cancel reservation ' +
+          record.ref +
+          '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.'
+      );
     }
     if (!ok) return;
 
@@ -558,19 +656,24 @@
     var record = findRecord(id);
     if (!record) return;
 
-    var ok = false;
+    var ok;
     if (window.KabuyoModal && window.KabuyoModal.confirm) {
       ok = await window.KabuyoModal.confirm({
         title: 'Complete Purchase for ' + record.ref + '?',
-        message: 'This finalises the purchase: the hold closes and the vehicle leaves the showroom.',
+        message:
+          'This finalises the purchase: the hold closes and the vehicle leaves the showroom.',
         confirmText: 'Mark Completed',
         cancelText: 'Cancel',
         tone: 'primary',
         icon: 'ph-check-circle',
-        confirmIcon: 'ph-check'
+        confirmIcon: 'ph-check',
       });
     } else {
-      ok = window.confirm('Mark ' + record.ref + ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.');
+      ok = window.confirm(
+        'Mark ' +
+          record.ref +
+          ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.'
+      );
     }
     if (!ok) return;
 
@@ -676,4 +779,4 @@
   } else {
     init();
   }
-}());
+})();

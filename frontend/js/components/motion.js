@@ -40,8 +40,7 @@
     // synthetic Lenis momentum scrolling to allow buttery-smooth native
     // 60/120Hz compositor scrolling without input lag or gesture hijacking.
     const isTouchDevice =
-      window.matchMedia('(hover: none) and (pointer: coarse)').matches ||
-      window.innerWidth <= 1024;
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 1024;
     if (isTouchDevice) return;
 
     // The landing page carries a scroll-scrubbed scene, so Lenis's long glide
@@ -62,7 +61,7 @@
         gestureDirection: 'vertical',
         smooth: true,
         smoothTouch: false,
-        wheelMultiplier: 0.95
+        wheelMultiplier: 0.95,
       });
 
       if (window.gsap && window.ScrollTrigger) {
@@ -88,9 +87,9 @@
   function initScrollReveals() {
     const targets = document.querySelectorAll(
       '.hero-title, .hero-description, .hero-buttons, .hero-filter-bar, ' +
-      '.section-title-wrap, .section-title, .section-desc, ' +
-      '.car-card, .process-card, .feature-box, .testimonial-card, ' +
-      '.detail-headline, .detail-stage, .detail-action-card, .compare-vehicle-col'
+        '.section-title-wrap, .section-title, .section-desc, ' +
+        '.car-card, .process-card, .feature-box, .testimonial-card, ' +
+        '.detail-headline, .detail-stage, .detail-action-card, .compare-vehicle-col'
     );
 
     if (!targets.length) return;

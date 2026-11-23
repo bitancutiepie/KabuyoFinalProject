@@ -65,15 +65,21 @@
 
 /* ---------- Keyframes (two-stop only, so easing is never restarted) ---------- */
 @keyframes kb-drift-up {
-  to { transform: translate3d(0, -6px, 0); }
+  to {
+    transform: translate3d(0, -6px, 0);
+  }
 }
 
 @keyframes kb-rise-in {
-  from { transform: translate3d(0, 14px, 0); }
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
 }
 
 @keyframes kb-fade-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---------- Root choreography ---------- */
@@ -113,13 +119,13 @@
    with the root is visually identical to a morph, with none of the artefacts. */
 
 /* ---------- Navigation feedback ---------- */
-html[data-nav="pending"] {
+html[data-nav='pending'] {
   cursor: progress;
 }
 
-html[data-nav="pending"] a,
-html[data-nav="pending"] button,
-html[data-nav="pending"] [role="button"] {
+html[data-nav='pending'] a,
+html[data-nav='pending'] button,
+html[data-nav='pending'] [role='button'] {
   cursor: progress;
 }
 
@@ -129,7 +135,9 @@ html[data-nav="pending"] [role="button"] {
    `backwards` fill so the animation does NOT keep controlling opacity after it
    finishes; otherwise it would override the `.is-leaving` fade-out below. */
 @keyframes kb-fallback-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 html:not(.kb-vt) body {

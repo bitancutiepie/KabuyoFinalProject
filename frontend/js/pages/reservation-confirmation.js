@@ -55,9 +55,11 @@
     const intro = document.querySelector('h1 + p');
     if (intro) intro.textContent = message;
 
-    document.querySelectorAll('[id^="cd-"], #hold-percent, #expires-at, #created-at').forEach((node) => {
-      if (node.tagName === 'DIV' && node.style.fontSize === '48px') node.textContent = '--';
-    });
+    document
+      .querySelectorAll('[id^="cd-"], #hold-percent, #expires-at, #created-at')
+      .forEach((node) => {
+        if (node.tagName === 'DIV' && node.style.fontSize === '48px') node.textContent = '--';
+      });
 
     const actions = document.querySelector('.btn-auth-white');
     if (actions) {
@@ -98,7 +100,9 @@
     // not the 2% the form previewed.
     if (receipt.payment) {
       const note = document.querySelector('#receipt-deposit + div');
-      if (note) note.textContent = receipt.payment.status === 'void' ? '(Deposit void)' : '(Simulated Deposit)';
+      if (note)
+        note.textContent =
+          receipt.payment.status === 'void' ? '(Deposit void)' : '(Simulated Deposit)';
     }
 
     if (receipt.status !== 'active') {

@@ -22,9 +22,7 @@ const DB = config.db.name;
   console.log(`→ dropping database \`${DB}\``);
   await admin.query(`DROP DATABASE IF EXISTS \`${DB}\``);
   console.log(`→ creating database \`${DB}\``);
-  await admin.query(
-    `CREATE DATABASE \`${DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci`
-  );
+  await admin.query(`CREATE DATABASE \`${DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci`);
   await admin.end();
 
   const conn = await mysql.createConnection(connectionOptions({ database: DB }));
@@ -35,7 +33,9 @@ const DB = config.db.name;
 
   const [[cars]] = await conn.query('SELECT COUNT(*) AS n FROM cars');
   const [[users]] = await conn.query('SELECT COUNT(*) AS n FROM users');
-  const [[holds]] = await conn.query("SELECT COUNT(*) AS n FROM reservations WHERE status = 'active'");
+  const [[holds]] = await conn.query(
+    "SELECT COUNT(*) AS n FROM reservations WHERE status = 'active'"
+  );
   console.log(`\n✔  ready — ${cars.n} cars, ${users.n} users, ${holds.n} active hold(s)`);
   console.log('   accounts: admin@kabuyo.ph / Admin123!   ·   buyer@kabuyo.ph / Buyer123!');
 

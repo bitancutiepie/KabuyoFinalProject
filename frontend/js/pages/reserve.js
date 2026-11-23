@@ -13,7 +13,9 @@
 (function () {
   'use strict';
 
-  const DEPOSIT_RATE = (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) || 0.02;
+  const DEPOSIT_RATE =
+    (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) ||
+    0.02;
   const DEFAULT_CAR_ID = 1;
 
   const form = document.getElementById('reserve-form');
@@ -47,7 +49,8 @@
   function showAlert(message, kind) {
     if (!alertBox) return;
     alertBox.textContent = message;
-    alertBox.className = 'reserve-alert is-visible ' + (kind === 'notice' ? 'is-notice' : 'is-error');
+    alertBox.className =
+      'reserve-alert is-visible ' + (kind === 'notice' ? 'is-notice' : 'is-error');
   }
 
   function clearAlert() {
@@ -119,14 +122,19 @@
   function prefillBuyer(user) {
     currentUser = user;
     if (!user) {
-      showAlert('Sign in to place a 48-hour hold — we need a verified account to hold the vehicle in your name.', 'notice');
+      showAlert(
+        'Sign in to place a 48-hour hold — we need a verified account to hold the vehicle in your name.',
+        'notice'
+      );
       return;
     }
     if (!form.elements.buyerName.value) form.elements.buyerName.value = user.fullName || '';
     if (!form.elements.buyerEmail.value) form.elements.buyerEmail.value = user.email || '';
     if (!form.elements.buyerPhone.value && user.phone) {
       // The +63 is drawn as a fixed prefix, so strip it from the stored value.
-      form.elements.buyerPhone.value = String(user.phone).replace(/^\+?63\s*/, '').replace(/^0+/, '');
+      form.elements.buyerPhone.value = String(user.phone)
+        .replace(/^\+?63\s*/, '')
+        .replace(/^0+/, '');
     }
   }
 
@@ -167,7 +175,8 @@
         notes: form.elements.notes.value.trim(),
       });
 
-      location.href = 'reservation-confirmation.html?ref=' + encodeURIComponent(data.reservation.ref);
+      location.href =
+        'reservation-confirmation.html?ref=' + encodeURIComponent(data.reservation.ref);
     } catch (error) {
       const first = paintFieldErrors(error);
       const message =
@@ -194,7 +203,10 @@
     });
 
     if (!carIdParam) {
-      showAlert('Demo notice: No vehicle ID specified in URL. Displaying demo vehicle from inventory.', 'notice');
+      showAlert(
+        'Demo notice: No vehicle ID specified in URL. Displaying demo vehicle from inventory.',
+        'notice'
+      );
     }
 
     try {

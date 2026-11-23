@@ -1,18 +1,16 @@
 /**
  * KaBuyo Automotive Marketplace
  * Client-Side JavaScript Scaffolding
- * 
+ *
  * Note for Developers:
  * Core design layouts and CSS tokens are established.
  * Implement state management, dynamic filtering, API calls, and authentication handlers here.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('KaBuyo Client Interface initialized.');
-
   // Theme toggle helper (visual only)
   const themeToggles = document.querySelectorAll('.auth-theme-toggle');
-  themeToggles.forEach(toggle => {
+  themeToggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
       document.body.classList.toggle('light-theme');
     });
@@ -20,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Modal close handlers (visual only)
   const closeButtons = document.querySelectorAll('.card-close-btn, [data-close-modal]');
-  closeButtons.forEach(btn => {
+  closeButtons.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       const card = e.target.closest('.compare-vehicle-stage-card, .modal-gate-container');
       if (card) {
@@ -51,10 +49,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const selectedFilters = {
     budget: 'any',
     make: 'all',
-    bodyType: 'all'
+    bodyType: 'all',
   };
 
-  filterDropdowns.forEach(dropdown => {
+  filterDropdowns.forEach((dropdown) => {
     const trigger = dropdown.querySelector('.filter-dropdown-trigger');
     const valueDisplay = dropdown.querySelector('.filter-value');
     const items = dropdown.querySelectorAll('.filter-dropdown-item');
@@ -64,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         const isOpen = dropdown.classList.contains('is-open');
         // Close other dropdowns
-        filterDropdowns.forEach(d => {
+        filterDropdowns.forEach((d) => {
           if (d !== dropdown) {
             d.classList.remove('is-open');
             const otherBtn = d.querySelector('.filter-dropdown-trigger');
@@ -75,12 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
         dropdown.classList.toggle('is-open', !isOpen);
         trigger.setAttribute('aria-expanded', String(!isOpen));
         // Backdrop state
-        const anyOpen = Array.from(filterDropdowns).some(d => d.classList.contains('is-open'));
+        const anyOpen = Array.from(filterDropdowns).some((d) => d.classList.contains('is-open'));
         document.body.classList.toggle('filter-open', anyOpen);
       });
     }
 
-    items.forEach(item => {
+    items.forEach((item) => {
       item.addEventListener('click', (e) => {
         e.stopPropagation();
         const filterKey = item.dataset.filter;
@@ -96,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Update active checkmarks
-        items.forEach(i => i.classList.remove('active'));
+        items.forEach((i) => i.classList.remove('active'));
         item.classList.add('active');
 
         // Close dropdown
@@ -109,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Global click outside to dismiss all filter dropdowns
   document.addEventListener('click', (e) => {
-    filterDropdowns.forEach(dropdown => {
+    filterDropdowns.forEach((dropdown) => {
       if (!dropdown.contains(e.target)) {
         dropdown.classList.remove('is-open');
         const trigger = dropdown.querySelector('.filter-dropdown-trigger');
@@ -175,7 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
         link.setAttribute('title', 'Sign in to KaBuyo');
         if (label) label.textContent = 'Sign In';
       } else {
-        const firstName = String(user.name || user.fullName || '').trim().split(/\s+/)[0] || 'My Account';
+        const firstName =
+          String(user.name || user.fullName || '')
+            .trim()
+            .split(/\s+/)[0] || 'My Account';
         link.href = user.role === 'admin' ? '/admin/index.html' : 'buyer-dashboard.html';
         link.setAttribute('title', `Signed in as ${user.email}`);
         if (label) label.textContent = firstName;
@@ -197,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
       signOut.textContent = 'Sign Out';
       signOut.addEventListener('click', async (event) => {
         event.preventDefault();
-        let ok = true;
+        let ok;
         if (window.KabuyoModal && window.KabuyoModal.confirm) {
           ok = await window.KabuyoModal.confirm({
             title: 'Sign Out?',

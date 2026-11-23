@@ -33,7 +33,10 @@ const FILTERABLE_ENUMS = {
 function toCar(row) {
   const price = Number(row.price);
   const hold = row.hold_expires_at
-    ? { expiresAt: new Date(row.hold_expires_at).toISOString(), hoursLeft: L.hoursLeft(row.hold_expires_at) }
+    ? {
+        expiresAt: new Date(row.hold_expires_at).toISOString(),
+        hoursLeft: L.hoursLeft(row.hold_expires_at),
+      }
     : null;
 
   return {
@@ -91,19 +94,19 @@ function buildWhere(filters) {
     params.push(value);
   }
 
-  if (filters.minPrice != null) {
+  if (filters.minPrice !== null && filters.minPrice !== undefined) {
     where.push('c.price >= ?');
     params.push(filters.minPrice);
   }
-  if (filters.maxPrice != null) {
+  if (filters.maxPrice !== null && filters.maxPrice !== undefined) {
     where.push('c.price <= ?');
     params.push(filters.maxPrice);
   }
-  if (filters.yearFrom != null) {
+  if (filters.yearFrom !== null && filters.yearFrom !== undefined) {
     where.push('c.model_year >= ?');
     params.push(filters.yearFrom);
   }
-  if (filters.yearTo != null) {
+  if (filters.yearTo !== null && filters.yearTo !== undefined) {
     where.push('c.model_year <= ?');
     params.push(filters.yearTo);
   }
@@ -125,15 +128,13 @@ async function list(filters = {}) {
 
   const { clause, params } = buildWhere(filters);
 
-  const [{ total }] = await db.query(
-    `SELECT COUNT(*) AS total FROM cars c ${clause}`,
-    params
-  );
+  const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM cars c ${clause}`, params);
 
-  const rows = await db.query(
-    `${BASE_SELECT} ${clause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
-  );
+  const rows = await db.query(`${BASE_SELECT} ${clause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [
+    ...params,
+    limit,
+    offset,
+  ]);
 
   return {
     items: rows.map(toCar),
@@ -147,14 +148,28 @@ async function list(filters = {}) {
 async function facets() {
   const [brands, bodyTypes, fuels, transmissions, assurances, bands, years, totals] =
     await Promise.all([
-      db.query("SELECT brand AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY brand ORDER BY n DESC, brand ASC"),
-      db.query("SELECT body_type AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY body_type"),
-      db.query("SELECT fuel AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY fuel"),
-      db.query("SELECT transmission AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY transmission"),
-      db.query("SELECT assurance AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY assurance"),
+      db.query(
+        "SELECT brand AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY brand ORDER BY n DESC, brand ASC"
+      ),
+      db.query(
+        "SELECT body_type AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY body_type"
+      ),
+      db.query(
+        "SELECT fuel AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY fuel"
+      ),
+      db.query(
+        "SELECT transmission AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY transmission"
+      ),
+      db.query(
+        "SELECT assurance AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY assurance"
+      ),
       db.query('SELECT band AS value, listings AS n FROM v_price_bands'),
-      db.query("SELECT MIN(model_year) AS minYear, MAX(model_year) AS maxYear FROM cars WHERE status <> 'hidden'"),
-      db.query("SELECT COUNT(*) AS n, SUM(status = 'available') AS available FROM cars WHERE status <> 'hidden'"),
+      db.query(
+        "SELECT MIN(model_year) AS minYear, MAX(model_year) AS maxYear FROM cars WHERE status <> 'hidden'"
+      ),
+      db.query(
+        "SELECT COUNT(*) AS n, SUM(status = 'available') AS available FROM cars WHERE status <> 'hidden'"
+      ),
     ]);
 
   return {
@@ -166,7 +181,11 @@ async function facets() {
       label: L.BODY[r.value] || r.value,
       count: Number(r.n),
     })),
-    fuels: fuels.map((r) => ({ value: r.value, label: L.FUEL[r.value] || r.value, count: Number(r.n) })),
+    fuels: fuels.map((r) => ({
+      value: r.value,
+      label: L.FUEL[r.value] || r.value,
+      count: Number(r.n),
+    })),
     transmissions: transmissions.map((r) => ({
       value: r.value,
       label: L.TRANSMISSION[r.value] || r.value,

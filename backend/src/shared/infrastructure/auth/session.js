@@ -10,11 +10,9 @@ const { config } = require('../config/env.js');
 const { AppError } = require('../http/errors.js');
 
 function signToken(user) {
-  return jwt.sign(
-    { sub: user.id, role: user.role, email: user.email },
-    config.jwt.secret,
-    { expiresIn: config.jwt.expiresIn }
-  );
+  return jwt.sign({ sub: user.id, role: user.role, email: user.email }, config.jwt.secret, {
+    expiresIn: config.jwt.expiresIn,
+  });
 }
 
 function setAuthCookie(res, token) {

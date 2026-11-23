@@ -40,8 +40,6 @@
 
     var hero = document.getElementById('hero');
     var atmosphere = document.querySelector('.cine-atmosphere');
-    var bgCenter = document.querySelector('.page-bg-center');
-    var sellPanel = document.querySelector('.lg-sell-panel');
     var sellPhone = document.querySelector('.sell-cta-phone');
     var sellSection = document.querySelector('.sell-cta');
 
@@ -61,13 +59,16 @@
     }
 
     if (sections.length && 'IntersectionObserver' in window) {
-      var lineObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-drawn');
-          lineObserver.unobserve(entry.target);
-        });
-      }, { rootMargin: '-12% 0px -12% 0px' });
+      var lineObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-drawn');
+            lineObserver.unobserve(entry.target);
+          });
+        },
+        { rootMargin: '-12% 0px -12% 0px' }
+      );
 
       Array.prototype.forEach.call(sections, function (section) {
         lineObserver.observe(section);
@@ -81,79 +82,88 @@
        ------------------------------------------------------------------ */
     var mm = gsap.matchMedia();
 
-    mm.add({
-      isDesktop: '(min-width: 1025px)',
-      isTablet: '(min-width: 768px) and (max-width: 1024px)',
-      isMobile: '(max-width: 767px)'
-    }, function (context) {
-      var conditions = context.conditions;
+    mm.add(
+      {
+        isDesktop: '(min-width: 1025px)',
+        isTablet: '(min-width: 768px) and (max-width: 1024px)',
+        isMobile: '(max-width: 767px)',
+      },
+      function (context) {
+        var conditions = context.conditions;
 
-      // On mobile viewports, bypass continuous scroll-scrubbed calculations
-      // to guarantee zero-overhead, 60/120fps native touch scrolling.
-      if (conditions.isMobile) return;
+        // On mobile viewports, bypass continuous scroll-scrubbed calculations
+        // to guarantee zero-overhead, 60/120fps native touch scrolling.
+        if (conditions.isMobile) return;
 
-      var intensity = conditions.isDesktop ? 1 : 0.55;
+        var intensity = conditions.isDesktop ? 1 : 0.55;
 
-      /* Hero scene ---------------------------------------------------- */
-      if (hero) {
-        ScrollTrigger.create({
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom top',
-          invalidateOnRefresh: true,
-          onUpdate: function (self) {
-            publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
-          },
-          onRefresh: function (self) {
-            publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
-          }
-        });
-      }
-
-      /* Key light. A scrubbed timeline rather than a linear mapping, because
-         the light should pass *through* the middle of the exit and be gone by
-         the time the hero leaves — not brightest exactly as it disappears. */
-      if (atmosphere && hero) {
-        gsap.timeline({
-          scrollTrigger: {
+        /* Hero scene ---------------------------------------------------- */
+        if (hero) {
+          ScrollTrigger.create({
             trigger: hero,
             start: 'top top',
             end: 'bottom top',
-            scrub: true
-          }
-        })
-          .to(atmosphere, {
-            opacity: 0.08 + 0.34 * intensity,
-            ease: 'none',
-            duration: 0.42
-          })
-          .to(atmosphere, { opacity: 0.02, ease: 'none', duration: 0.58 });
-      }
+            invalidateOnRefresh: true,
+            onUpdate: function (self) {
+              publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
+            },
+            onRefresh: function (self) {
+              publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
+            },
+          });
+        }
 
-      /* Sell phone asset — lightweight single-element GPU transform --- */
-      if (sellPhone && sellSection) {
-        gsap.fromTo(sellPhone,
-          { yPercent: 4 },
-          {
-            yPercent: -4,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sellSection,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true
+        /* Key light. A scrubbed timeline rather than a linear mapping, because
+         the light should pass *through* the middle of the exit and be gone by
+         the time the hero leaves — not brightest exactly as it disappears. */
+        if (atmosphere && hero) {
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: hero,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true,
+              },
+            })
+            .to(atmosphere, {
+              opacity: 0.08 + 0.34 * intensity,
+              ease: 'none',
+              duration: 0.42,
+            })
+            .to(atmosphere, { opacity: 0.02, ease: 'none', duration: 0.58 });
+        }
+
+        /* Sell phone asset — lightweight single-element GPU transform --- */
+        if (sellPhone && sellSection) {
+          gsap.fromTo(
+            sellPhone,
+            { yPercent: 4 },
+            {
+              yPercent: -4,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sellSection,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
             }
-          }
-        );
+          );
+        }
       }
-    });
+    );
 
     /* Fonts and the hero video can both resolve after first paint and move
        trigger points. One refresh after load keeps the scene boundaries
        honest without polling. */
-    window.addEventListener('load', function () {
-      ScrollTrigger.refresh();
-    }, { once: true });
+    window.addEventListener(
+      'load',
+      function () {
+        ScrollTrigger.refresh();
+      },
+      { once: true }
+    );
   }
 
   if (document.readyState === 'loading') {
