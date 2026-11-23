@@ -9,9 +9,10 @@
 .testimonial-card,
 .detail-review-card,
 .compare-vehicle-col {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
   will-change: transform;
 }
 
@@ -44,10 +45,11 @@
 .btn-auth-white,
 .btn-card-details,
 .btn-sign-in {
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.2s ease,
-              border-color 0.2s ease,
-              opacity 0.2s ease !important;
+  transition:
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease !important;
   user-select: none;
 }
 
@@ -87,7 +89,9 @@
   max-width: 100%;
   max-height: 400px;
   object-fit: contain;
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -223,7 +227,9 @@
   z-index: 9999999;
   pointer-events: none;
   opacity: 0;
-  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  transition:
+    width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease;
 }
 
 /* 6. Respect Reduced Motion */

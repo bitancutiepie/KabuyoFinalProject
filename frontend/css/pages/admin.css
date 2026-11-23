@@ -20,9 +20,11 @@
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   min-height: 100vh;
-  background-image: repeating-linear-gradient(135deg,
-      rgba(255, 255, 255, 0.014) 0 2px,
-      transparent 2px 7px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.014) 0 2px,
+    transparent 2px 7px
+  );
 }
 
 /* ── Sidebar ───────────────────────────────────────────────────────────── */
@@ -91,7 +93,9 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .adm-count {
@@ -214,9 +218,6 @@
   padding: 0 32px 40px;
 }
 
-
-
-
 .adm-loading {
   padding: 40px 32px;
   color: #8b8f96;
@@ -276,7 +277,10 @@
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition:
+    filter 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .btn-solid .material-symbols-outlined,
@@ -398,7 +402,6 @@
   line-height: 1.4;
   color: #55585e;
 }
-
 
 /* ── Filter bar ────────────────────────────────────────────────────────── */
 
@@ -624,7 +627,7 @@
 }
 
 .pill::before {
-  content: "";
+  content: '';
   width: 5px;
   height: 5px;
   border-radius: 9999px;
@@ -1270,7 +1273,9 @@
   color: #ffffff;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 32px 64px -16px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
   z-index: 9999;
 }
 
@@ -1331,7 +1336,10 @@
   font-family: var(--font-body);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .dialog-grid input:focus,
@@ -1449,7 +1457,9 @@
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
 }
 
 .toast.is-visible {
@@ -1529,7 +1539,6 @@
     grid-template-columns: 1fr;
   }
 }
-
 
 /* Keyboard focus ring (ui-ux-pro-max · Accessibility / Focus Visible). */
 a:focus-visible,

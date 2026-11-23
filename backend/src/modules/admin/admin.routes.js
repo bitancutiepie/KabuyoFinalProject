@@ -41,7 +41,9 @@ const carRules = [
   body('stockNo').trim().isLength({ min: 2, max: 24 }).withMessage('Give the car a stock number.'),
   body('brand').trim().isLength({ min: 1, max: 60 }).withMessage('Enter the make.'),
   body('model').trim().isLength({ min: 1, max: 80 }).withMessage('Enter the model.'),
-  body('year').isInt({ min: 1950, max: new Date().getFullYear() + 1 }).withMessage('Enter a valid model year.'),
+  body('year')
+    .isInt({ min: 1950, max: new Date().getFullYear() + 1 })
+    .withMessage('Enter a valid model year.'),
   body('price').isFloat({ min: 10000 }).withMessage('Enter a price of at least ₱10,000.'),
   body('bodyType')
     .isIn(['sedan', 'suv', 'hatchback', 'pickup', 'mpv', 'van', 'coupe', 'wagon'])
@@ -133,7 +135,13 @@ router.patch(
         ? await reservations.complete(Number(req.params.id), req.user)
         : await reservations.cancel(Number(req.params.id), req.user);
 
-    await audit.log(req.user.id, 'reservation.admin_status', 'reservations', reservation.id, req.body.status);
+    await audit.log(
+      req.user.id,
+      'reservation.admin_status',
+      'reservations',
+      reservation.id,
+      req.body.status
+    );
     return ok(res, { reservation });
   })
 );
@@ -165,7 +173,13 @@ router.patch(
       req.body.adminNotes
     );
     if (!changed) throw AppError.badRequest('Unknown consignment status.');
-    await audit.log(req.user.id, 'consignment.status', 'sell_submissions', Number(req.params.id), req.body.status);
+    await audit.log(
+      req.user.id,
+      'consignment.status',
+      'sell_submissions',
+      Number(req.params.id),
+      req.body.status
+    );
     return ok(res, { updated: true, status: req.body.status });
   })
 );
@@ -186,7 +200,13 @@ router.patch(
   validate,
   asyncHandler(async (req, res) => {
     await admin.setStatus('inquiries', Number(req.params.id), req.body.status);
-    await audit.log(req.user.id, 'inquiry.status', 'inquiries', Number(req.params.id), req.body.status);
+    await audit.log(
+      req.user.id,
+      'inquiry.status',
+      'inquiries',
+      Number(req.params.id),
+      req.body.status
+    );
     return ok(res, { updated: true, status: req.body.status });
   })
 );
@@ -207,7 +227,13 @@ router.patch(
   validate,
   asyncHandler(async (req, res) => {
     await admin.setStatus('test_drives', Number(req.params.id), req.body.status);
-    await audit.log(req.user.id, 'testdrive.status', 'test_drives', Number(req.params.id), req.body.status);
+    await audit.log(
+      req.user.id,
+      'testdrive.status',
+      'test_drives',
+      Number(req.params.id),
+      req.body.status
+    );
     return ok(res, { updated: true, status: req.body.status });
   })
 );
@@ -228,7 +254,13 @@ router.patch(
   validate,
   asyncHandler(async (req, res) => {
     await admin.setStatus('reviews', Number(req.params.id), req.body.status);
-    await audit.log(req.user.id, 'review.status', 'reviews', Number(req.params.id), req.body.status);
+    await audit.log(
+      req.user.id,
+      'review.status',
+      'reviews',
+      Number(req.params.id),
+      req.body.status
+    );
     return ok(res, { updated: true, status: req.body.status });
   })
 );

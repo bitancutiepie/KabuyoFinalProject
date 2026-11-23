@@ -20,12 +20,8 @@
     'rgba(255, 255, 255, 0.08)',
     'rgba(255, 255, 255, 0.18)',
     'rgba(255, 255, 255, 0.32)',
-    'rgba(210, 220, 235, 0.16)'
+    'rgba(210, 220, 235, 0.16)',
   ];
-
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
 
   function Pixel(x, y, color, speed, maxPx, basePhase) {
     this.x = x;
@@ -48,7 +44,7 @@
       var dist = Math.sqrt(dx * dx + dy * dy);
 
       if (dist < radius) {
-        var proximity = 1 - (dist / radius);
+        var proximity = 1 - dist / radius;
         this.hoverInfluence = Math.min(1, this.hoverInfluence + dt * 6 * proximity);
       } else {
         this.hoverInfluence = Math.max(0, this.hoverInfluence - dt * 2.5);
@@ -61,8 +57,9 @@
     this.phase += this.speed * dt * 3.5;
     var ambientPulse = (Math.sin(this.phase) + 1) * 0.5; // 0 to 1
 
-    var targetSize = (this.minSize + ambientPulse * (this.maxSize * 0.45)) * (1 - this.hoverInfluence) +
-                     (this.maxSize * (0.8 + ambientPulse * 0.35)) * this.hoverInfluence;
+    var targetSize =
+      (this.minSize + ambientPulse * (this.maxSize * 0.45)) * (1 - this.hoverInfluence) +
+      this.maxSize * (0.8 + ambientPulse * 0.35) * this.hoverInfluence;
 
     // Smooth lerp
     this.size += (targetSize - this.size) * Math.min(1, dt * 10);
@@ -114,28 +111,38 @@
     window.addEventListener('resize', this.resizeBound);
 
     // Observe stage visibility to pause rendering when not scrolled into page-bg-center
-    var stage = this.canvas.closest('.page-bg-pixel-stage') || this.canvas.closest('.page-bg-center') || this.canvas;
+    var stage =
+      this.canvas.closest('.page-bg-pixel-stage') ||
+      this.canvas.closest('.page-bg-center') ||
+      this.canvas;
     if ('IntersectionObserver' in window && stage) {
-      this.io = new IntersectionObserver(function (entries) {
-        if (entries[0]) {
-          self.isIntersecting = entries[0].isIntersecting;
-        }
-      }, { threshold: 0 });
+      this.io = new IntersectionObserver(
+        function (entries) {
+          if (entries[0]) {
+            self.isIntersecting = entries[0].isIntersecting;
+          }
+        },
+        { threshold: 0 }
+      );
       this.io.observe(stage);
     }
 
     // Pointer tracking
     if (!this.reduceMotion && window.matchMedia('(pointer: fine)').matches) {
-      window.addEventListener('pointermove', function (e) {
-        self.pointerX = e.clientX;
-        self.pointerY = e.clientY;
-        self.hasPointer = true;
+      window.addEventListener(
+        'pointermove',
+        function (e) {
+          self.pointerX = e.clientX;
+          self.pointerY = e.clientY;
+          self.hasPointer = true;
 
-        clearTimeout(self.pointerTimeout);
-        self.pointerTimeout = setTimeout(function () {
-          self.hasPointer = false;
-        }, 2200);
-      }, { passive: true });
+          clearTimeout(self.pointerTimeout);
+          self.pointerTimeout = setTimeout(function () {
+            self.hasPointer = false;
+          }, 2200);
+        },
+        { passive: true }
+      );
 
       window.addEventListener('pointerleave', function () {
         self.hasPointer = false;
@@ -180,7 +187,7 @@
         idx++;
 
         // Base phase staggered across diagonal for wave propagation
-        var basePhase = (x * 0.008 + y * 0.008);
+        var basePhase = x * 0.008 + y * 0.008;
         pxs.push(new Pixel(x, y, color, this.speed, maxPx, basePhase));
       }
     }
@@ -260,4 +267,3 @@
     autoInit();
   }
 })();
-

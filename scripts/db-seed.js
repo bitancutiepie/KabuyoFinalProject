@@ -27,8 +27,17 @@ const force = process.argv.includes('--force');
   if (n > 0) {
     console.log('→ --force: clearing existing rows');
     const order = [
-      'audit_log', 'transactions', 'reviews', 'test_drives', 'inquiries',
-      'sell_photos', 'sell_submissions', 'reservations', 'car_images', 'cars', 'users',
+      'audit_log',
+      'transactions',
+      'reviews',
+      'test_drives',
+      'inquiries',
+      'sell_photos',
+      'sell_submissions',
+      'reservations',
+      'car_images',
+      'cars',
+      'users',
     ];
     for (const table of order) {
       await conn.query(`DELETE FROM \`${table}\``);

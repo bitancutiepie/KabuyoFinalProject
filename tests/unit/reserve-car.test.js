@@ -8,8 +8,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createMemoryReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
-const { createReserveCar } = require('../../backend/src/modules/reservations/application/use-cases/reserve-car.js');
+const {
+  createMemoryReservationRepository,
+} = require('../../backend/src/modules/reservations/adapters/outbound/persistence/memory/reservation-repository.js');
+const {
+  createReserveCar,
+} = require('../../backend/src/modules/reservations/application/use-cases/reserve-car.js');
 const { createHoldPolicy } = require('../../backend/src/modules/reservations/domain/policy.js');
 
 const POLICY = createHoldPolicy({ reservationHours: 48, depositRate: 0.02, commissionRate: 0.065 });
@@ -95,15 +99,27 @@ test('once the hold window closes the next buyer can claim the car', async () =>
 test('sold cars and unknown cars are refused with distinct codes', async () => {
   const { reserveCar } = setup();
 
-  assert.equal((await reserveCar({ carId: 2, userId: 5, buyer: BUYER, policy: POLICY })).code, 'CAR_UNAVAILABLE');
-  assert.equal((await reserveCar({ carId: 99, userId: 5, buyer: BUYER, policy: POLICY })).code, 'CAR_NOT_FOUND');
+  assert.equal(
+    (await reserveCar({ carId: 2, userId: 5, buyer: BUYER, policy: POLICY })).code,
+    'CAR_UNAVAILABLE'
+  );
+  assert.equal(
+    (await reserveCar({ carId: 99, userId: 5, buyer: BUYER, policy: POLICY })).code,
+    'CAR_NOT_FOUND'
+  );
 });
 
 test('the use case rejects malformed input instead of writing a hold', async () => {
   const { reserveCar } = setup();
 
   await assert.rejects(
-    () => reserveCar({ carId: 1, userId: 5, buyer: { ...BUYER, contactMethod: 'carrier-pigeon' }, policy: POLICY }),
+    () =>
+      reserveCar({
+        carId: 1,
+        userId: 5,
+        buyer: { ...BUYER, contactMethod: 'carrier-pigeon' },
+        policy: POLICY,
+      }),
     /Unknown contact method/
   );
   await assert.rejects(

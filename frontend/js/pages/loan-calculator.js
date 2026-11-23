@@ -63,7 +63,9 @@
     // Car preset buttons
     document.querySelectorAll('.loan-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.loan-preset-btn').forEach((b) => b.classList.remove('is-active'));
+        document
+          .querySelectorAll('.loan-preset-btn')
+          .forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         const price = Number(btn.getAttribute('data-price'));
         if (price) {
@@ -131,7 +133,10 @@
     setText('readout-summary-principal', `₱${netPrincipal.toLocaleString('en-PH')}`);
     setText('readout-summary-interest', `₱${totalInterest.toLocaleString('en-PH')}`);
     setText('readout-summary-total', `₱${totalPayable.toLocaleString('en-PH')}`);
-    setText('readout-tenure-note', `Over ${termMonths} months at ${interestRateApr.toFixed(2)}% p.a.`);
+    setText(
+      'readout-tenure-note',
+      `Over ${termMonths} months at ${interestRateApr.toFixed(2)}% p.a.`
+    );
   }
 
   function setText(id, text) {
@@ -139,4 +144,3 @@
     if (el) el.textContent = text;
   }
 })(window);
-

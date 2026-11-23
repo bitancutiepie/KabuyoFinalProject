@@ -31,7 +31,10 @@ for (const file of files) {
   try {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
   } catch (err) {
-    failed.push({ file: path.relative(ROOT, file), message: String(err.stderr || err.message).split('\n')[0] });
+    failed.push({
+      file: path.relative(ROOT, file),
+      message: String(err.stderr || err.message).split('\n')[0],
+    });
   }
 }
 

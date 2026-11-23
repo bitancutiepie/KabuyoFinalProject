@@ -8,7 +8,11 @@
  */
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 const L = require('../../shared/presentation/labels.js');
-const { computeAtv, computeSellThrough, computeFunnelRates } = require('../../shared/domain/analytics.js');
+const {
+  computeAtv,
+  computeSellThrough,
+  computeFunnelRates,
+} = require('../../shared/domain/analytics.js');
 
 /* ── analytics ─────────────────────────────────────────────────────────── */
 
@@ -64,7 +68,9 @@ async function kpis() {
 }
 
 async function salesOverTime() {
-  const rows = await db.query('SELECT month, deals, revenue FROM v_sales_by_month ORDER BY month ASC');
+  const rows = await db.query(
+    'SELECT month, deals, revenue FROM v_sales_by_month ORDER BY month ASC'
+  );
   return rows.map((row) => ({
     month: row.month,
     deals: Number(row.deals),

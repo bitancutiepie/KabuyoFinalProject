@@ -26,21 +26,23 @@
 
 /* Ambient aurora light field layer for rich optical refraction */
 .lg-ambient::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 30%;
   width: 100vmax;
   height: 100vmax;
   margin: -50vmax 0 0 -50vmax;
-  background: conic-gradient(from 90deg at 50% 50%,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.08) 60deg,
-      rgba(143, 216, 255, 0.06) 130deg,
-      rgba(255, 255, 255, 0.05) 200deg,
-      rgba(183, 168, 255, 0.06) 270deg,
-      rgba(255, 255, 255, 0.04) 320deg,
-      rgba(255, 255, 255, 0) 360deg);
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.08) 60deg,
+    rgba(143, 216, 255, 0.06) 130deg,
+    rgba(255, 255, 255, 0.05) 200deg,
+    rgba(183, 168, 255, 0.06) 270deg,
+    rgba(255, 255, 255, 0.04) 320deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mix-blend-mode: screen;
@@ -50,7 +52,9 @@
 }
 
 @keyframes lg-aurora-rev {
-  to { transform: rotate(-360deg); }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -60,7 +64,10 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3, h4,
+h1,
+h2,
+h3,
+h4,
 .loan-hero-heading,
 .loan-label-title,
 .loan-assurance-title,
@@ -68,7 +75,8 @@ h1, h2, h3, h4,
   text-wrap: balance;
 }
 
-p, li,
+p,
+li,
 .loan-hero-subtitle,
 .loan-label-sub,
 .loan-output-tenure-note,
@@ -79,45 +87,69 @@ p, li,
 /* --------------------------------------------------------------------------
    3. Frosted Glass Cards (Glassmorphism 2.0)
    -------------------------------------------------------------------------- */
-:is(.loan-glass-card,
+:is(
+  .loan-glass-card,
   .loan-result-card,
   .loan-slider-box,
   .loan-breakdown-box,
-  .loan-assurance-tag) {
+  .loan-assurance-tag
+) {
   position: relative;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg,
+    linear-gradient(
+      160deg,
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.02) 42%,
-      rgba(14, 16, 20, 0.7) 100%) !important;
+      rgba(14, 16, 20, 0.7) 100%
+    ) !important;
   border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.14)) !important;
   -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
   backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
-  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+  box-shadow:
+    0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight) !important;
 }
 
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  :is(.loan-glass-card,
+  :is(
+    .loan-glass-card,
     .loan-result-card,
     .loan-slider-box,
     .loan-breakdown-box,
-    .loan-assurance-tag)::before {
-    content: "";
+    .loan-assurance-tag
+  )::before {
+    content: '';
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     mask-composite: exclude;
     background:
-      radial-gradient(280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      radial-gradient(
+        280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
         rgba(255, 255, 255, 0.35) 0%,
-        rgba(255, 255, 255, 0) 65%),
-      var(--lg-edge, linear-gradient(145deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.18) 20%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.16) 76%, rgba(255, 255, 255, 0.42) 100%));
+        rgba(255, 255, 255, 0) 65%
+      ),
+      var(
+        --lg-edge,
+        linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.64) 0%,
+          rgba(255, 255, 255, 0.18) 20%,
+          rgba(255, 255, 255, 0.03) 48%,
+          rgba(255, 255, 255, 0.16) 76%,
+          rgba(255, 255, 255, 0.42) 100%
+        )
+      );
     transition: opacity 0.3s ease;
   }
 }
@@ -185,7 +217,9 @@ p, li,
   font-weight: 500;
   color: #b9c0c7;
   text-decoration: none;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .loan-nav-link:hover {
@@ -196,7 +230,8 @@ p, li,
 .loan-nav-link.active {
   color: #0c0d0f;
   background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
-  box-shadow: 0 6px 18px -8px rgba(255, 255, 255, 0.55),
+  box-shadow:
+    0 6px 18px -8px rgba(255, 255, 255, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-weight: 600;
 }
@@ -357,7 +392,10 @@ p, li,
   min-height: 110px;
   cursor: pointer;
   text-align: left;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s var(--lg-ease);
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s var(--lg-ease);
 }
 
 .loan-preset-btn:hover {
@@ -369,7 +407,9 @@ p, li,
 .loan-preset-btn.is-active {
   border-color: rgba(255, 255, 255, 0.6);
   background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 2px rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 2px rgba(255, 255, 255, 0.1);
 }
 
 .loan-preset-badge {
@@ -437,13 +477,18 @@ p, li,
   font-weight: 600;
   outline: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .loan-text-input:focus {
   border-color: rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 .loan-chips-wrap {
@@ -474,7 +519,10 @@ p, li,
   font-weight: 600;
   color: #e3e2e5;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .loan-chip-btn:hover {
@@ -529,10 +577,14 @@ p, li,
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid #0b0c0e;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    0 0 12px rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.6);
   cursor: pointer;
   margin-top: -8px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .loan-range-slider::-webkit-slider-thumb:hover {
@@ -569,7 +621,10 @@ p, li,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
 }
 
 .loan-term-btn:hover {
@@ -581,7 +636,9 @@ p, li,
 .loan-term-btn.is-active {
   border-color: rgba(255, 255, 255, 0.6);
   background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 2px rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 2px rgba(255, 255, 255, 0.1);
 }
 
 .loan-term-num {
@@ -681,12 +738,14 @@ p, li,
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+  box-shadow:
+    0 14px 34px -16px rgba(255, 255, 255, 0.5),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 6px rgba(0, 0, 0, 0.12);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease;
   will-change: transform;
 }
 
@@ -698,7 +757,8 @@ p, li,
 
 .loan-btn-apply:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48),
+  box-shadow:
+    0 20px 42px -12px rgba(255, 255, 255, 0.48),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 8px rgba(0, 0, 0, 0.16);
 }
@@ -713,7 +773,7 @@ p, li,
 
 /* Specular sweep on hover */
 .loan-btn-apply::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;

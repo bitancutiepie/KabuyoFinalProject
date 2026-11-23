@@ -26,21 +26,23 @@
 
 /* Ambient aurora light field layer for rich optical refraction */
 .lg-ambient::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 25%;
   width: 100vmax;
   height: 100vmax;
   margin: -50vmax 0 0 -50vmax;
-  background: conic-gradient(from 90deg at 50% 50%,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.08) 60deg,
-      rgba(143, 216, 255, 0.06) 130deg,
-      rgba(255, 255, 255, 0.05) 200deg,
-      rgba(183, 168, 255, 0.06) 270deg,
-      rgba(255, 255, 255, 0.04) 320deg,
-      rgba(255, 255, 255, 0) 360deg);
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.08) 60deg,
+    rgba(143, 216, 255, 0.06) 130deg,
+    rgba(255, 255, 255, 0.05) 200deg,
+    rgba(183, 168, 255, 0.06) 270deg,
+    rgba(255, 255, 255, 0.04) 320deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mask-image: radial-gradient(circle, #000 0%, transparent 65%);
   mix-blend-mode: screen;
@@ -50,7 +52,9 @@
 }
 
 @keyframes lg-aurora-rev {
-  to { transform: rotate(-360deg); }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -60,7 +64,10 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3, h4,
+h1,
+h2,
+h3,
+h4,
 .bd-welcome-title,
 .bd-hold-title,
 .bd-hold-car-name,
@@ -68,7 +75,8 @@ h1, h2, h3, h4,
   text-wrap: balance;
 }
 
-p, li,
+p,
+li,
 .bd-welcome-subtitle,
 .bd-hold-car-details,
 .bd-metric-note,
@@ -79,45 +87,63 @@ p, li,
 /* --------------------------------------------------------------------------
    3. Frosted Glass Cards (Glassmorphism 2.0)
    -------------------------------------------------------------------------- */
-:is(.bd-sidebar,
-  .bd-metric-card,
-  .bd-hold-spotlight,
-  .bd-hold-car-row,
-  .bd-concierge-card) {
+:is(.bd-sidebar, .bd-metric-card, .bd-hold-spotlight, .bd-hold-car-row, .bd-concierge-card) {
   position: relative;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(160deg,
+    linear-gradient(
+      160deg,
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.02) 42%,
-      rgba(14, 16, 20, 0.72) 100%) !important;
+      rgba(14, 16, 20, 0.72) 100%
+    ) !important;
   border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.14)) !important;
   -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
   backdrop-filter: blur(24px) saturate(150%) brightness(1.04) !important;
-  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), var(--lg-highlight) !important;
+  box-shadow:
+    0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight) !important;
 }
 
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  :is(.bd-sidebar,
+  :is(
+    .bd-sidebar,
     .bd-metric-card,
     .bd-hold-spotlight,
     .bd-hold-car-row,
-    .bd-concierge-card)::before {
-    content: "";
+    .bd-concierge-card
+  )::before {
+    content: '';
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
     pointer-events: none;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     mask-composite: exclude;
     background:
-      radial-gradient(280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      radial-gradient(
+        280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
         rgba(255, 255, 255, 0.35) 0%,
-        rgba(255, 255, 255, 0) 65%),
-      var(--lg-edge, linear-gradient(145deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.18) 20%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.16) 76%, rgba(255, 255, 255, 0.42) 100%));
+        rgba(255, 255, 255, 0) 65%
+      ),
+      var(
+        --lg-edge,
+        linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.64) 0%,
+          rgba(255, 255, 255, 0.18) 20%,
+          rgba(255, 255, 255, 0.03) 48%,
+          rgba(255, 255, 255, 0.16) 76%,
+          rgba(255, 255, 255, 0.42) 100%
+        )
+      );
     transition: opacity 0.3s ease;
   }
 }
@@ -315,7 +341,9 @@ p, li,
   background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 38%, #cfd2d6 100%);
   color: #0b0c0e;
   font-weight: 600;
-  box-shadow: 0 10px 24px -12px rgba(255, 255, 255, 0.45), inset 0 1px 0 #ffffff;
+  box-shadow:
+    0 10px 24px -12px rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 #ffffff;
 }
 
 .bd-nav-item.is-active .ph {
@@ -502,12 +530,14 @@ p, li,
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5),
+  box-shadow:
+    0 14px 34px -16px rgba(255, 255, 255, 0.5),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 6px rgba(0, 0, 0, 0.12);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease;
   will-change: transform;
 }
 
@@ -523,7 +553,8 @@ p, li,
 .bd-concierge-btn:hover,
 .btn-auth-white:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 42px -12px rgba(255, 255, 255, 0.48),
+  box-shadow:
+    0 20px 42px -12px rgba(255, 255, 255, 0.48),
     inset 0 1px 0 #ffffff,
     inset 0 -2px 8px rgba(0, 0, 0, 0.16);
 }
@@ -544,7 +575,7 @@ p, li,
 .bd-hold-btn-receipt::after,
 .bd-concierge-btn::after,
 .btn-auth-white::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -603,8 +634,7 @@ p, li,
   }
 
   .bd-nav-menu {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     gap: 8px;
   }
 

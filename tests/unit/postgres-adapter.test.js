@@ -11,11 +11,19 @@ process.env.DB_USER = process.env.DB_USER || 'root';
 process.env.DB_NAME = process.env.DB_NAME || 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || '012345678901234567890123456789012';
 
-const { PORT_METHODS } = require('../../backend/src/modules/reservations/application/ports/reservation-repository.js');
-const { createPostgresReservationRepository } = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
-const { AppError } = require('../../backend/src/shared/domain/errors.js');
+const {
+  PORT_METHODS,
+} = require('../../backend/src/modules/reservations/application/ports/reservation-repository.js');
+const {
+  createPostgresReservationRepository,
+} = require('../../backend/src/modules/reservations/adapters/outbound/persistence/postgres/reservation-repository.js');
 
-const BUYER = { name: 'Ana Cruz', email: 'ana@example.com', phone: '09171234567', contactMethod: 'phone' };
+const BUYER = {
+  name: 'Ana Cruz',
+  email: 'ana@example.com',
+  phone: '09171234567',
+  contactMethod: 'phone',
+};
 
 /**
  * Build a mock pg pool. `responses` is an array of { rows, rowCount } or Error.
@@ -61,9 +69,7 @@ test('Postgres adapter refuses a sold car', async () => {
 });
 
 test('Postgres adapter refuses an unknown car', async () => {
-  const pool = makeMockPool([
-    { rows: [], rowCount: 0 },
-  ]);
+  const pool = makeMockPool([{ rows: [], rowCount: 0 }]);
   const adapter = createPostgresReservationRepository(pool);
   const outcome = await adapter.placeHold({ carId: 99, userId: 5, buyer: BUYER });
   assert.equal(outcome.ok, false);
@@ -82,7 +88,35 @@ test('Postgres adapter returns the reservation on success', async () => {
     { rowCount: 1 }, // UPDATE car status
     { rowCount: 1 }, // INSERT transaction
     { rows: [], rowCount: 0 }, // COMMIT
-    { rows: [{ id: 7, ref_no: 'KB-RES-0007', status: 'active', car_id: 1, user_id: 5, buyer_name: 'Ana Cruz', buyer_email: 'ana@example.com', buyer_phone: '09171234567', contact_method: 'phone', notes: null, deposit_amount: 20000, created_at: now, expires_at: expires, updated_at: null, brand: 'Toyota', model: 'Vios', variant: 'G', model_year: 2024, price: 1000000, city_hub: 'Manila', car_status: 'reserved', primary_image: null }], rowCount: 1 }, // findById
+    {
+      rows: [
+        {
+          id: 7,
+          ref_no: 'KB-RES-0007',
+          status: 'active',
+          car_id: 1,
+          user_id: 5,
+          buyer_name: 'Ana Cruz',
+          buyer_email: 'ana@example.com',
+          buyer_phone: '09171234567',
+          contact_method: 'phone',
+          notes: null,
+          deposit_amount: 20000,
+          created_at: now,
+          expires_at: expires,
+          updated_at: null,
+          brand: 'Toyota',
+          model: 'Vios',
+          variant: 'G',
+          model_year: 2024,
+          price: 1000000,
+          city_hub: 'Manila',
+          car_status: 'reserved',
+          primary_image: null,
+        },
+      ],
+      rowCount: 1,
+    }, // findById
   ]);
   const adapter = createPostgresReservationRepository(pool);
   const outcome = await adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER });
@@ -92,9 +126,10 @@ test('Postgres adapter returns the reservation on success', async () => {
 });
 
 test('an unexpected adapter error is not swallowed', async () => {
-  const pool = makeMockPool([
-    new Error('connection lost'),
-  ]);
+  const pool = makeMockPool([new Error('connection lost')]);
   const adapter = createPostgresReservationRepository(pool);
-  await assert.rejects(() => adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER }), /connection lost/);
+  await assert.rejects(
+    () => adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER }),
+    /connection lost/
+  );
 });

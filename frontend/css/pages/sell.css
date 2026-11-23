@@ -168,8 +168,13 @@
 }
 
 @keyframes sell-highlight {
-  0%, 100% { background: transparent; }
-  30% { background: rgba(255, 255, 255, 0.04); }
+  0%,
+  100% {
+    background: transparent;
+  }
+  30% {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .sell-section-head {
@@ -331,8 +336,7 @@
   padding: 10px;
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), transparent 68%),
-    #0d0f12;
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), transparent 68%), #0d0f12;
   border: 1px dashed rgba(255, 255, 255, 0.1);
 }
 
@@ -365,7 +369,9 @@
   cursor: pointer;
   padding: 0;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 
 .angle-marker:hover,
@@ -413,7 +419,9 @@
   padding: 5px 6px;
   border: 1px solid transparent;
   border-radius: 8px;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .angle-shot:hover {
@@ -473,7 +481,10 @@
   padding: 0;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .angle-add {
@@ -661,7 +672,7 @@
   color: var(--dossier-text);
   font-weight: 600;
   margin: 0;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .dossier-thumbs {
@@ -1027,7 +1038,7 @@
   gap: 24px;
   max-width: 1184px;
   padding: 22px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   background: rgba(27, 28, 30, 0.55);
 }
@@ -1150,7 +1161,7 @@
   padding: 0 14px;
   border-radius: 8px;
   background: #141518;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 13px;
   color: #ffffff;
 }
@@ -1407,8 +1418,7 @@
 
 .angle-guide-stage {
   background:
-    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 68%),
-    #0d0f12;
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 68%), #0d0f12;
   border: 1px dashed rgba(255, 255, 255, 0.1);
 }
 

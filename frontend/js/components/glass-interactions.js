@@ -36,21 +36,29 @@
       }
       ticking = false;
     }
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      },
+      { passive: true }
+    );
     update();
   }
 
   /* 2. Mobile navigation */
   function initMobileNav() {
-    var toggle = document.getElementById('glass-nav-toggle') ||
-                 document.getElementById('lg-nav-toggle') ||
-                 document.querySelector('.glass-nav-toggle, .lg-nav-toggle');
-    var nav = document.getElementById('primary-nav') ||
-              document.querySelector('.site-nav, .compare-nav-links, .bc-nav-links, .td-nav-links, .loan-nav-links, .res-confirm-nav-links');
+    var toggle =
+      document.getElementById('glass-nav-toggle') ||
+      document.getElementById('lg-nav-toggle') ||
+      document.querySelector('.glass-nav-toggle, .lg-nav-toggle');
+    var nav =
+      document.getElementById('primary-nav') ||
+      document.querySelector(
+        '.site-nav, .compare-nav-links, .bc-nav-links, .td-nav-links, .loan-nav-links, .res-confirm-nav-links'
+      );
     if (!toggle || !nav) return;
 
     function setOpen(open) {
@@ -94,17 +102,21 @@
       card.dataset.spotlightBound = '1';
       card.classList.add('lg-spotlight');
       var frame = 0;
-      card.addEventListener('pointermove', function (event) {
-        if (frame) return;
-        frame = window.requestAnimationFrame(function () {
-          var rect = card.getBoundingClientRect();
-          var x = ((event.clientX - rect.left) / rect.width) * 100;
-          var y = ((event.clientY - rect.top) / rect.height) * 100;
-          card.style.setProperty('--lg-mx', x + '%');
-          card.style.setProperty('--lg-my', y + '%');
-          frame = 0;
-        });
-      }, { passive: true });
+      card.addEventListener(
+        'pointermove',
+        function (event) {
+          if (frame) return;
+          frame = window.requestAnimationFrame(function () {
+            var rect = card.getBoundingClientRect();
+            var x = ((event.clientX - rect.left) / rect.width) * 100;
+            var y = ((event.clientY - rect.top) / rect.height) * 100;
+            card.style.setProperty('--lg-mx', x + '%');
+            card.style.setProperty('--lg-my', y + '%');
+            frame = 0;
+          });
+        },
+        { passive: true }
+      );
     });
   }
 
@@ -130,13 +142,16 @@
       return;
     }
 
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+    );
 
     Array.prototype.forEach.call(targets, function (el) {
       observer.observe(el);

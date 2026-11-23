@@ -46,13 +46,17 @@
   padding: 8px 12px 8px 22px;
   border-radius: 999px;
   border: 1px solid var(--lg-glass-edge);
-  background: linear-gradient(145deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.04) 40%,
-      rgba(255, 255, 255, 0.02) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95), var(--lg-highlight);
+  box-shadow:
+    0 22px 50px -30px rgba(0, 0, 0, 0.95),
+    var(--lg-highlight);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,7 +106,9 @@
   font-size: 13.5px;
   color: #b6bdc4;
   text-decoration: none;
-  transition: color 0.25s ease, background 0.25s ease;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease;
 }
 
 .td-nav-link:hover {
@@ -113,7 +119,8 @@
 .td-nav-link.active {
   color: #0c0d0f;
   background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
-  box-shadow: 0 6px 18px -8px rgba(255, 255, 255, 0.55),
+  box-shadow:
+    0 6px 18px -8px rgba(255, 255, 255, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-weight: 600;
 }
@@ -142,8 +149,11 @@
   text-decoration: none;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 #ffffff;
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
     background 0.24s ease;
   will-change: transform;
@@ -156,7 +166,7 @@
 }
 
 .td-account-btn::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -228,7 +238,6 @@
   font-size: clamp(28px, 4.5vw, 46px);
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: #ffffff;
   background: linear-gradient(110deg, #ffffff 0%, #e3e7ec 55%, #a6aeb7 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -273,8 +282,17 @@
 .td-car-display-card {
   border-radius: var(--lg-radius-lg, 24px);
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 55%),
-    linear-gradient(170deg, rgba(23, 27, 30, 0.85) 0%, rgba(16, 19, 21, 0.88) 55%, rgba(11, 13, 15, 0.92) 100%);
+    radial-gradient(
+      120% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.015) 55%
+    ),
+    linear-gradient(
+      170deg,
+      rgba(23, 27, 30, 0.85) 0%,
+      rgba(16, 19, 21, 0.88) 55%,
+      rgba(11, 13, 15, 0.92) 100%
+    );
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid var(--lg-glass-edge);
@@ -444,7 +462,9 @@
   flex-direction: column;
   gap: 18px;
   margin-top: 24px;
-  box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 16px 36px -16px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .td-protocol-title {
@@ -499,8 +519,17 @@
 .td-engine-card {
   border-radius: var(--lg-radius-lg, 24px);
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 55%),
-    linear-gradient(170deg, rgba(23, 27, 30, 0.85) 0%, rgba(16, 19, 21, 0.88) 55%, rgba(11, 13, 15, 0.92) 100%);
+    radial-gradient(
+      120% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.015) 55%
+    ),
+    linear-gradient(
+      170deg,
+      rgba(23, 27, 30, 0.85) 0%,
+      rgba(16, 19, 21, 0.88) 55%,
+      rgba(11, 13, 15, 0.92) 100%
+    );
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid var(--lg-glass-edge);
@@ -661,12 +690,16 @@
   overflow: hidden;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: transform 0.24s var(--lg-ease, ease), background 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease;
+  transition:
+    transform 0.24s var(--lg-ease, ease),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.24s ease;
   will-change: transform;
 }
 
 .td-slot-btn::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -731,7 +764,10 @@
   outline: none;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .td-form-input:focus {
@@ -764,8 +800,13 @@
   margin-top: 8px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 14px 34px -16px rgba(255, 255, 255, 0.5), inset 0 1px 0 #ffffff;
-  transition: transform 0.24s var(--lg-ease, ease), box-shadow 0.28s var(--lg-ease, ease), background 0.24s ease;
+  box-shadow:
+    0 14px 34px -16px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.24s var(--lg-ease, ease),
+    box-shadow 0.28s var(--lg-ease, ease),
+    background 0.24s ease;
   will-change: transform;
 }
 
@@ -776,7 +817,7 @@
 }
 
 .td-btn-submit::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: -70%;
@@ -885,7 +926,7 @@
 
 /* Compact screens (< 640px down to 320px) */
 @media (max-width: 640px) {
-  #td-booking-form > div[style*="grid-template-columns"] {
+  #td-booking-form > div[style*='grid-template-columns'] {
     grid-template-columns: 1fr !important;
   }
 

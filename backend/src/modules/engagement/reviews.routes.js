@@ -31,9 +31,7 @@ router.post(
   '/reviews',
   [
     body('carId').isInt({ min: 1 }).withMessage('Choose a vehicle to review.'),
-    body('rating')
-      .isInt({ min: 1, max: 5 })
-      .withMessage('Give the vehicle a rating from 1 to 5.'),
+    body('rating').isInt({ min: 1, max: 5 }).withMessage('Give the vehicle a rating from 1 to 5.'),
     body('body')
       .optional({ checkFalsy: true })
       .trim()

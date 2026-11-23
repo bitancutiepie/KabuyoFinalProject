@@ -42,14 +42,17 @@
 
   const esc = KabuyoApi.escapeHtml;
   const peso = KabuyoApi.formatPeso;
-  const dateLabel = (iso) => KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: 'numeric' });
-  const shortDate = (iso) => KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: '2-digit' });
+  const dateLabel = (iso) =>
+    KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: 'numeric' });
+  const shortDate = (iso) =>
+    KabuyoApi.formatDate(iso, { day: '2-digit', month: 'short', year: '2-digit' });
 
   function monthName(month) {
     const [year, mon] = String(month).split('-');
     if (!year || !mon) return month;
-    return new Intl.DateTimeFormat('en-PH', { month: 'short', year: '2-digit' })
-      .format(new Date(Number(year), Number(mon) - 1, 1));
+    return new Intl.DateTimeFormat('en-PH', { month: 'short', year: '2-digit' }).format(
+      new Date(Number(year), Number(mon) - 1, 1)
+    );
   }
 
   let toastTimer = null;
@@ -59,56 +62,129 @@
     box.textContent = message;
     box.className = 'toast is-visible' + (kind === 'error' ? ' is-error' : '');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => { box.className = 'toast'; }, 3000);
+    toastTimer = window.setTimeout(() => {
+      box.className = 'toast';
+    }, 3000);
   }
 
   const STATUS_TONE = {
-    available: 'is-good', active: 'is-good', confirmed: 'is-good', verified: 'is-good', published: 'is-good',
-    replied: 'is-good', requested: 'is-warn', pending: 'is-warn', reserved: 'is-warn', inspection: 'is-warn',
-    sold: 'is-info', completed: 'is-info', listed: 'is-info', cancelled: 'is-bad', rejected: 'is-bad',
-    expired: 'is-neutral', hidden: 'is-neutral', new: 'is-warn', closed: 'is-neutral',
+    available: 'is-good',
+    active: 'is-good',
+    confirmed: 'is-good',
+    verified: 'is-good',
+    published: 'is-good',
+    replied: 'is-good',
+    requested: 'is-warn',
+    pending: 'is-warn',
+    reserved: 'is-warn',
+    inspection: 'is-warn',
+    sold: 'is-info',
+    completed: 'is-info',
+    listed: 'is-info',
+    cancelled: 'is-bad',
+    rejected: 'is-bad',
+    expired: 'is-neutral',
+    hidden: 'is-neutral',
+    new: 'is-warn',
+    closed: 'is-neutral',
   };
 
   const STATUS_WORD = {
-    available: 'Available', reserved: 'Reserved', sold: 'Sold', hidden: 'Hidden',
-    active: 'Holding', completed: 'Finished', cancelled: 'Cancelled', expired: 'Expired',
-    requested: 'Waiting', confirmed: 'Confirmed', pending: 'Waiting', inspection: 'Checking',
-    verified: 'Approved', rejected: 'Rejected', listed: 'Listed', new: 'New', replied: 'Replied',
-    closed: 'Closed', published: 'Live',
+    available: 'Available',
+    reserved: 'Reserved',
+    sold: 'Sold',
+    hidden: 'Hidden',
+    active: 'Holding',
+    completed: 'Finished',
+    cancelled: 'Cancelled',
+    expired: 'Expired',
+    requested: 'Waiting',
+    confirmed: 'Confirmed',
+    pending: 'Waiting',
+    inspection: 'Checking',
+    verified: 'Approved',
+    rejected: 'Rejected',
+    listed: 'Listed',
+    new: 'New',
+    replied: 'Replied',
+    closed: 'Closed',
+    published: 'Live',
   };
 
   function pill(status) {
-    return '<span class="pill ' + (STATUS_TONE[status] || 'is-neutral') + '">' +
-      esc(STATUS_WORD[status] || status) + '</span>';
+    return (
+      '<span class="pill ' +
+      (STATUS_TONE[status] || 'is-neutral') +
+      '">' +
+      esc(STATUS_WORD[status] || status) +
+      '</span>'
+    );
   }
 
   function iconButton(icon, action, id, label, isDanger) {
-    const phClass = icon.startsWith('ph-') ? icon : ('ph-' + icon);
+    const phClass = icon.startsWith('ph-') ? icon : 'ph-' + icon;
     const dangerClass = isDanger ? ' is-danger' : '';
-    return '<button type="button" class="row-btn' + dangerClass + '" data-action="' + action + '" data-id="' + esc(id) +
-      '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
-      '<i class="ph ' + phClass + '" aria-hidden="true"></i></button>';
+    return (
+      '<button type="button" class="row-btn' +
+      dangerClass +
+      '" data-action="' +
+      action +
+      '" data-id="' +
+      esc(id) +
+      '" aria-label="' +
+      esc(label) +
+      '" title="' +
+      esc(label) +
+      '">' +
+      '<i class="ph ' +
+      phClass +
+      '" aria-hidden="true"></i></button>'
+    );
   }
 
   function textButton(label, action, id, primary) {
-    return '<button type="button" class="row-btn row-btn--text' + (primary ? ' is-primary' : '') +
-      '" data-action="' + action + '" data-id="' + esc(id) + '">' + esc(label) + '</button>';
+    return (
+      '<button type="button" class="row-btn row-btn--text' +
+      (primary ? ' is-primary' : '') +
+      '" data-action="' +
+      action +
+      '" data-id="' +
+      esc(id) +
+      '">' +
+      esc(label) +
+      '</button>'
+    );
   }
 
   function kpiCard(card) {
-    const iconHtml = card.icon ? '<div class="kpi-icon-wrap"><i class="ph ' + esc(card.icon) + '"></i></div>' : '';
-    const badgeHtml = card.badge ? '<span class="kpi-trend-pill ' + esc(card.badgeTone || 'is-neutral') + '">' + esc(card.badge) + '</span>' : '';
-    return '<article class="kpi">' +
+    const iconHtml = card.icon
+      ? '<div class="kpi-icon-wrap"><i class="ph ' + esc(card.icon) + '"></i></div>'
+      : '';
+    const badgeHtml = card.badge
+      ? '<span class="kpi-trend-pill ' +
+        esc(card.badgeTone || 'is-neutral') +
+        '">' +
+        esc(card.badge) +
+        '</span>'
+      : '';
+    return (
+      '<article class="kpi">' +
       '<div class="kpi-head">' +
-      '<span class="label">' + esc(card.label) + '</span>' +
+      '<span class="label">' +
+      esc(card.label) +
+      '</span>' +
       iconHtml +
       '</div>' +
       '<div class="kpi-body">' +
-      '<span class="value">' + esc(card.value) + (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') + '</span>' +
+      '<span class="value">' +
+      esc(card.value) +
+      (card.unit ? '<small>' + esc(card.unit) + '</small>' : '') +
+      '</span>' +
       badgeHtml +
       '</div>' +
       (card.hint ? '<span class="hint">' + esc(card.hint) + '</span>' : '') +
-      '</article>';
+      '</article>'
+    );
   }
 
   function renderKpis(target, cards) {
@@ -176,21 +252,23 @@
       type: 'line',
       data: {
         labels: sales.length ? sales.map((row) => monthName(row.month)) : ['No sales recorded'],
-        datasets: [{
-          label: isValue ? 'Revenue (₱)' : 'Deals Closed (Units)',
-          data: sales.map((row) => (isValue ? row.revenue : row.deals)),
-          borderColor: '#ffffff',
-          borderWidth: 2,
-          backgroundColor: salesFill,
-          fill: true,
-          tension: 0.38,
-          pointRadius: 3,
-          pointBackgroundColor: '#ffffff',
-          pointHoverRadius: 6,
-          pointHoverBackgroundColor: '#ffffff',
-          pointHoverBorderColor: '#0a0b0e',
-          pointHoverBorderWidth: 2,
-        }],
+        datasets: [
+          {
+            label: isValue ? 'Revenue (₱)' : 'Deals Closed (Units)',
+            data: sales.map((row) => (isValue ? row.revenue : row.deals)),
+            borderColor: '#ffffff',
+            borderWidth: 2,
+            backgroundColor: salesFill,
+            fill: true,
+            tension: 0.38,
+            pointRadius: 3,
+            pointBackgroundColor: '#ffffff',
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#ffffff',
+            pointHoverBorderColor: '#0a0b0e',
+            pointHoverBorderWidth: 2,
+          },
+        ],
       },
       options: {
         responsive: true,
@@ -204,7 +282,11 @@
                 const s = sales[ctx.dataIndex] || {};
                 return isValue
                   ? ' Revenue: ' + peso(ctx.parsed.y) + ' (' + (s.deals || 0) + ' deals)'
-                  : ' Deals: ' + ctx.parsed.y + ' units (' + (s.revenueLabel || peso(s.revenue || 0)) + ')';
+                  : ' Deals: ' +
+                      ctx.parsed.y +
+                      ' units (' +
+                      (s.revenueLabel || peso(s.revenue || 0)) +
+                      ')';
               },
             },
           },
@@ -241,14 +323,16 @@
       type: 'bar',
       data: {
         labels: steps.length ? steps.map((step) => step.label) : ['No activity yet'],
-        datasets: [{
-          label: 'Count',
-          data: steps.map((step) => step.value),
-          backgroundColor: steps.map((_, i) => funnelColors[i % funnelColors.length]),
-          hoverBackgroundColor: '#ffffff',
-          borderRadius: 6,
-          borderSkipped: false,
-        }],
+        datasets: [
+          {
+            label: 'Count',
+            data: steps.map((step) => step.value),
+            backgroundColor: steps.map((_, i) => funnelColors[i % funnelColors.length]),
+            hoverBackgroundColor: '#ffffff',
+            borderRadius: 6,
+            borderSkipped: false,
+          },
+        ],
       },
       options: {
         indexAxis: 'y',
@@ -264,7 +348,10 @@
                 const top = steps[0]?.value || 1;
                 const pct = Math.round((val / top) * 100);
                 const step = steps[ctx.dataIndex];
-                const convText = step?.rateFromPrevious != null ? ' · ' + step.rateFromPrevious + '% from prev' : '';
+                const convText =
+                  step?.rateFromPrevious !== null && step?.rateFromPrevious !== undefined
+                    ? ' · ' + step.rateFromPrevious + '% from prev'
+                    : '';
                 return ' ' + val + ' units (' + pct + '% of listings' + convText + ')';
               },
             },
@@ -294,13 +381,17 @@
         type: 'doughnut',
         data: {
           labels: inv.map((row) => row.label || statusMap[row.status]?.label || row.status),
-          datasets: [{
-            data: inv.map((row) => (isValue ? row.stockValue : row.listings)),
-            backgroundColor: inv.map((row) => statusMap[row.status]?.color || 'rgba(255, 255, 255, 0.3)'),
-            borderColor: '#0b0c0e',
-            borderWidth: 2,
-            hoverOffset: 4,
-          }],
+          datasets: [
+            {
+              data: inv.map((row) => (isValue ? row.stockValue : row.listings)),
+              backgroundColor: inv.map(
+                (row) => statusMap[row.status]?.color || 'rgba(255, 255, 255, 0.3)'
+              ),
+              borderColor: '#0b0c0e',
+              borderWidth: 2,
+              hoverOffset: 4,
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -325,8 +416,20 @@
                 label: (ctx) => {
                   const row = inv[ctx.dataIndex];
                   return isValue
-                    ? ' ' + ctx.label + ': ' + peso(ctx.parsed) + ' (' + (row?.listings || 0) + ' units)'
-                    : ' ' + ctx.label + ': ' + ctx.parsed + ' units (' + (row?.stockValueLabel || peso(row?.stockValue || 0)) + ')';
+                    ? ' ' +
+                        ctx.label +
+                        ': ' +
+                        peso(ctx.parsed) +
+                        ' (' +
+                        (row?.listings || 0) +
+                        ' units)'
+                    : ' ' +
+                        ctx.label +
+                        ': ' +
+                        ctx.parsed +
+                        ' units (' +
+                        (row?.stockValueLabel || peso(row?.stockValue || 0)) +
+                        ')';
                 },
               },
             },
@@ -343,14 +446,16 @@
         type: 'bar',
         data: {
           labels: topBrands.map((b) => b.brand),
-          datasets: [{
-            label: isValue ? 'Stock Valuation (₱)' : 'Listings',
-            data: topBrands.map((b) => (isValue ? b.listings * (b.avgPrice || 0) : b.listings)),
-            backgroundColor: 'rgba(255, 255, 255, 0.45)',
-            hoverBackgroundColor: '#ffffff',
-            borderRadius: 6,
-            borderSkipped: false,
-          }],
+          datasets: [
+            {
+              label: isValue ? 'Stock Valuation (₱)' : 'Listings',
+              data: topBrands.map((b) => (isValue ? b.listings * (b.avgPrice || 0) : b.listings)),
+              backgroundColor: 'rgba(255, 255, 255, 0.45)',
+              hoverBackgroundColor: '#ffffff',
+              borderRadius: 6,
+              borderSkipped: false,
+            },
+          ],
         },
         options: {
           indexAxis: 'y',
@@ -364,8 +469,19 @@
                 label: (ctx) => {
                   const b = topBrands[ctx.dataIndex];
                   return isValue
-                    ? ' ' + b.brand + ': ' + peso(ctx.parsed.x) + ' (' + b.listings + ' listings · Avg ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0)) + ')'
-                    : ' ' + ctx.parsed.x + ' listings · Avg: ' + (b?.avgPriceLabel || peso(b?.avgPrice || 0));
+                    ? ' ' +
+                        b.brand +
+                        ': ' +
+                        peso(ctx.parsed.x) +
+                        ' (' +
+                        b.listings +
+                        ' listings · Avg ' +
+                        (b?.avgPriceLabel || peso(b?.avgPrice || 0)) +
+                        ')'
+                    : ' ' +
+                        ctx.parsed.x +
+                        ' listings · Avg: ' +
+                        (b?.avgPriceLabel || peso(b?.avgPrice || 0));
                 },
               },
             },
@@ -404,7 +520,11 @@
       {
         label: 'Active lot inventory',
         value: data.kpis.listed,
-        hint: (data.kpis.available || 0) + ' cars ready to retail · ' + (data.kpis.availableValueLabel || peso(data.kpis.availableValue || 0)) + ' value',
+        hint:
+          (data.kpis.available || 0) +
+          ' cars ready to retail · ' +
+          (data.kpis.availableValueLabel || peso(data.kpis.availableValue || 0)) +
+          ' value',
         icon: 'ph-car',
         badge: data.kpis.available + ' available',
         badgeTone: 'is-good',
@@ -428,32 +548,101 @@
       {
         label: 'Avg deal size (ATV)',
         value: data.kpis.atvLabel || peso(data.kpis.atv || 0),
-        hint: (data.kpis.sellThrough != null ? data.kpis.sellThrough + '%' : '0%') + ' inventory sell-through rate',
+        hint:
+          (data.kpis.sellThrough !== null && data.kpis.sellThrough !== undefined
+            ? data.kpis.sellThrough + '%'
+            : '0%') + ' inventory sell-through rate',
         icon: 'ph-chart-line-up',
-        badge: (data.kpis.sellThrough != null ? data.kpis.sellThrough + '%' : '0%') + ' rate',
+        badge:
+          (data.kpis.sellThrough !== null && data.kpis.sellThrough !== undefined
+            ? data.kpis.sellThrough + '%'
+            : '0%') + ' rate',
         badgeTone: 'is-good',
       },
       {
         label: 'Action queue',
-        value: data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews,
+        value:
+          data.kpis.newTestDrives +
+          data.kpis.pendingConsignments +
+          data.kpis.newInquiries +
+          data.kpis.pendingReviews,
         hint: 'Test drives, consignments, inquiries and reviews',
         icon: 'ph-bell-ringing',
-        badge: (data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews > 0 ? 'Action required' : 'All clear'),
-        badgeTone: (data.kpis.newTestDrives + data.kpis.pendingConsignments + data.kpis.newInquiries + data.kpis.pendingReviews > 0 ? 'is-warn' : 'is-good'),
+        badge:
+          data.kpis.newTestDrives +
+            data.kpis.pendingConsignments +
+            data.kpis.newInquiries +
+            data.kpis.pendingReviews >
+          0
+            ? 'Action required'
+            : 'All clear',
+        badgeTone:
+          data.kpis.newTestDrives +
+            data.kpis.pendingConsignments +
+            data.kpis.newInquiries +
+            data.kpis.pendingReviews >
+          0
+            ? 'is-warn'
+            : 'is-good',
       },
     ]);
 
     renderKpis('inv-kpis', [
-      { label: 'All cars', value: data.kpis.listed, hint: 'In the system right now', icon: 'ph-car' },
-      { label: 'Ready to sell', value: data.kpis.available, hint: 'On the website', icon: 'ph-check-circle', badge: 'Retail', badgeTone: 'is-good' },
-      { label: 'On hold', value: data.kpis.reserved, hint: 'Deposit paid, 48 hours', icon: 'ph-hourglass-high', badge: 'Reserved', badgeTone: 'is-warn' },
-      { label: 'Sold', value: data.kpis.sold, hint: 'Handed over', icon: 'ph-check-square-offset', badge: 'Sold', badgeTone: 'is-info' },
+      {
+        label: 'All cars',
+        value: data.kpis.listed,
+        hint: 'In the system right now',
+        icon: 'ph-car',
+      },
+      {
+        label: 'Ready to sell',
+        value: data.kpis.available,
+        hint: 'On the website',
+        icon: 'ph-check-circle',
+        badge: 'Retail',
+        badgeTone: 'is-good',
+      },
+      {
+        label: 'On hold',
+        value: data.kpis.reserved,
+        hint: 'Deposit paid, 48 hours',
+        icon: 'ph-hourglass-high',
+        badge: 'Reserved',
+        badgeTone: 'is-warn',
+      },
+      {
+        label: 'Sold',
+        value: data.kpis.sold,
+        hint: 'Handed over',
+        icon: 'ph-check-square-offset',
+        badge: 'Sold',
+        badgeTone: 'is-info',
+      },
     ]);
 
     renderKpis('res-kpis', [
-      { label: 'All reservations', value: data.kpis.activeHolds + data.kpis.completedSales, hint: 'Holding or finished', icon: 'ph-calendar-check' },
-      { label: 'Holding now', value: data.kpis.activeHolds, hint: '48-hour clock running', icon: 'ph-hourglass-high', badge: '48h Active', badgeTone: 'is-warn' },
-      { label: 'Deposits held', value: peso(data.kpis.depositsHeld), hint: 'Customer security in custody', icon: 'ph-shield-check', badge: 'Escrow', badgeTone: 'is-good' },
+      {
+        label: 'All reservations',
+        value: data.kpis.activeHolds + data.kpis.completedSales,
+        hint: 'Holding or finished',
+        icon: 'ph-calendar-check',
+      },
+      {
+        label: 'Holding now',
+        value: data.kpis.activeHolds,
+        hint: '48-hour clock running',
+        icon: 'ph-hourglass-high',
+        badge: '48h Active',
+        badgeTone: 'is-warn',
+      },
+      {
+        label: 'Deposits held',
+        value: peso(data.kpis.depositsHeld),
+        hint: 'Customer security in custody',
+        icon: 'ph-shield-check',
+        badge: 'Escrow',
+        badgeTone: 'is-good',
+      },
     ]);
 
     renderTodo(data.kpis);
@@ -478,27 +667,68 @@
 
   function renderTodo(kpis) {
     const rows = [
-      { count: kpis.newTestDrives, label: 'Test drive requests waiting for review and confirmation', view: 'testdrives', icon: 'ph-calendar-check', priority: 'high' },
-      { count: kpis.pendingConsignments, label: 'Consignment vehicle proposals awaiting valuation', view: 'sellers', icon: 'ph-tag', priority: 'high' },
-      { count: kpis.newInquiries, label: 'Customer inquiries awaiting specialist response', view: 'messages', icon: 'ph-chat-circle', priority: 'medium' },
-      { count: kpis.pendingReviews, label: 'Client testimonials and vehicle reviews to moderate', view: 'reviews', icon: 'ph-star', priority: 'low' },
+      {
+        count: kpis.newTestDrives,
+        label: 'Test drive requests waiting for review and confirmation',
+        view: 'testdrives',
+        icon: 'ph-calendar-check',
+        priority: 'high',
+      },
+      {
+        count: kpis.pendingConsignments,
+        label: 'Consignment vehicle proposals awaiting valuation',
+        view: 'sellers',
+        icon: 'ph-tag',
+        priority: 'high',
+      },
+      {
+        count: kpis.newInquiries,
+        label: 'Customer inquiries awaiting specialist response',
+        view: 'messages',
+        icon: 'ph-chat-circle',
+        priority: 'medium',
+      },
+      {
+        count: kpis.pendingReviews,
+        label: 'Client testimonials and vehicle reviews to moderate',
+        view: 'reviews',
+        icon: 'ph-star',
+        priority: 'low',
+      },
     ];
 
     const open = rows.filter((row) => row.count > 0);
     const node = $('ov-todo');
 
     if (!open.length) {
-      node.innerHTML = '<div class="todo-item is-clear"><i class="ph ph-check-circle" style="color: #34d399; font-size: 18px;"></i><span style="color: #94a3b8; font-size: 13px;">Nothing is waiting. All action queues are completely up to date.</span></div>';
+      node.innerHTML =
+        '<div class="todo-item is-clear"><i class="ph ph-check-circle" style="color: #34d399; font-size: 18px;"></i><span style="color: #94a3b8; font-size: 13px;">Nothing is waiting. All action queues are completely up to date.</span></div>';
       return;
     }
 
-    node.innerHTML = open.map((row) =>
-      '<a class="todo-item" href="#' + esc(row.view) + '" data-view="' + esc(row.view) + '">' +
-      '<div class="todo-priority ' + esc(row.priority) + '"></div>' +
-      '<div class="todo-text">' +
-      '<strong>' + esc(row.count) + ' ' + (row.count === 1 ? 'task' : 'tasks') + ' · ' + esc(row.label) + '</strong>' +
-      '</div>' +
-      '<span class="todo-action-badge">Review <i class="ph ph-arrow-right"></i></span></a>').join('');
+    node.innerHTML = open
+      .map(
+        (row) =>
+          '<a class="todo-item" href="#' +
+          esc(row.view) +
+          '" data-view="' +
+          esc(row.view) +
+          '">' +
+          '<div class="todo-priority ' +
+          esc(row.priority) +
+          '"></div>' +
+          '<div class="todo-text">' +
+          '<strong>' +
+          esc(row.count) +
+          ' ' +
+          (row.count === 1 ? 'task' : 'tasks') +
+          ' · ' +
+          esc(row.label) +
+          '</strong>' +
+          '</div>' +
+          '<span class="todo-action-badge">Review <i class="ph ph-arrow-right"></i></span></a>'
+      )
+      .join('');
   }
 
   async function loadImages() {
@@ -543,33 +773,68 @@
       : 'all cars';
     const searchTerm = $('inv-search').value.trim();
 
-    $('inv-query').textContent = 'Showing ' + statusText + (searchTerm ? ' matching "' + searchTerm + '"' : '');
-    $('inv-count').textContent = rows.length ? start + 1 + '–' + (start + slice.length) + ' of ' + rows.length : '0 cars';
+    $('inv-query').textContent =
+      'Showing ' + statusText + (searchTerm ? ' matching "' + searchTerm + '"' : '');
+    $('inv-count').textContent = rows.length
+      ? start + 1 + '–' + (start + slice.length) + ' of ' + rows.length
+      : '0 cars';
 
     const body = $('inv-body');
     if (!slice.length) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="9">No cars match that. Try another word or reset.</td></tr>';
+      body.innerHTML =
+        '<tr class="empty-row"><td colspan="9">No cars match that. Try another word or reset.</td></tr>';
     } else {
-      body.innerHTML = slice.map((car) =>
-        '<tr>' +
-        '<td><div class="unit-cell">' +
-        '<img class="unit-thumb" src="' + esc(thumbFor(car.id)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/cars/car-innova.png\';">' +
-        '<div><span class="unit-name">' + esc(car.title) + '</span>' +
-        '<span class="unit-meta">' + esc(car.brand) + ' · ' + esc(car.bodyLabel) + '</span></div></div></td>' +
-        '<td class="num">' + esc(car.stockNo) + '</td>' +
-        '<td class="num">' + esc(car.year) + '</td>' +
-        '<td class="num">' + esc(car.priceLabel) + '</td>' +
-        '<td>' + esc(car.transmissionLabel) + '<span class="cell-muted">' + esc(car.fuelLabel) + '</span></td>' +
-        '<td class="num">' + esc(car.mileageLabel) + '</td>' +
-        '<td>' + pill(car.status) + '</td>' +
-        '<td class="num">' + esc(shortDate(car.createdAt)) + '</td>' +
-        '<td class="ta-right"><div class="row-actions">' +
-        '<a class="row-btn" href="../car-details.html?carId=' + encodeURIComponent(car.id) +
-        '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
-        '<i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>' +
-        iconButton('pencil-simple', 'car-edit', car.id, 'Edit vehicle') +
-        (car.status !== 'hidden' ? iconButton('eye-slash', 'car-hide', car.id, 'Hide listing', true) : '') +
-        '</div></td></tr>').join('');
+      body.innerHTML = slice
+        .map(
+          (car) =>
+            '<tr>' +
+            '<td><div class="unit-cell">' +
+            '<img class="unit-thumb" src="' +
+            esc(thumbFor(car.id)) +
+            '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/cars/car-innova.png\';">' +
+            '<div><span class="unit-name">' +
+            esc(car.title) +
+            '</span>' +
+            '<span class="unit-meta">' +
+            esc(car.brand) +
+            ' · ' +
+            esc(car.bodyLabel) +
+            '</span></div></div></td>' +
+            '<td class="num">' +
+            esc(car.stockNo) +
+            '</td>' +
+            '<td class="num">' +
+            esc(car.year) +
+            '</td>' +
+            '<td class="num">' +
+            esc(car.priceLabel) +
+            '</td>' +
+            '<td>' +
+            esc(car.transmissionLabel) +
+            '<span class="cell-muted">' +
+            esc(car.fuelLabel) +
+            '</span></td>' +
+            '<td class="num">' +
+            esc(car.mileageLabel) +
+            '</td>' +
+            '<td>' +
+            pill(car.status) +
+            '</td>' +
+            '<td class="num">' +
+            esc(shortDate(car.createdAt)) +
+            '</td>' +
+            '<td class="ta-right"><div class="row-actions">' +
+            '<a class="row-btn" href="../car-details.html?carId=' +
+            encodeURIComponent(car.id) +
+            '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
+            '<i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>' +
+            iconButton('pencil-simple', 'car-edit', car.id, 'Edit vehicle') +
+            (car.status !== 'hidden'
+              ? iconButton('eye-slash', 'car-hide', car.id, 'Hide listing', true)
+              : '') +
+            '</div></td></tr>'
+        )
+        .join('');
     }
 
     renderPager('inv-pager', state.carPage, pages, (page) => {
@@ -582,7 +847,12 @@
     const params = {};
     if ($('inv-status').value) params.status = $('inv-status').value;
     const carData = await api().admin.cars(params);
-    state.cars = (carData && Array.isArray(carData.items)) ? carData.items : (Array.isArray(carData) ? carData : []);
+    state.cars =
+      carData && Array.isArray(carData.items)
+        ? carData.items
+        : Array.isArray(carData)
+          ? carData
+          : [];
     state.carPage = 1;
     renderInventory();
   }
@@ -590,11 +860,41 @@
   async function exportCars() {
     if (!state.cars.length) await loadInventory();
     const rows = state.cars.filter(carMatches);
-    const header = ['Stock', 'Car', 'Brand', 'Model', 'Year', 'Price', 'Gearbox', 'Fuel', 'Mileage', 'Status'];
-    const lines = [header.join(',')].concat(rows.map((car) => [
-      car.stockNo, car.title, car.brand, car.model, car.year, car.price,
-      car.transmissionLabel, car.fuelLabel, car.mileageKm, STATUS_WORD[car.status] || car.status,
-    ].map((cell) => '"' + String(cell === null || cell === undefined ? '' : cell).replace(/"/g, '""') + '"').join(',')));
+    const header = [
+      'Stock',
+      'Car',
+      'Brand',
+      'Model',
+      'Year',
+      'Price',
+      'Gearbox',
+      'Fuel',
+      'Mileage',
+      'Status',
+    ];
+    const lines = [header.join(',')].concat(
+      rows.map((car) =>
+        [
+          car.stockNo,
+          car.title,
+          car.brand,
+          car.model,
+          car.year,
+          car.price,
+          car.transmissionLabel,
+          car.fuelLabel,
+          car.mileageKm,
+          STATUS_WORD[car.status] || car.status,
+        ]
+          .map(
+            (cell) =>
+              '"' +
+              String(cell === null || cell === undefined ? '' : cell).replace(/"/g, '""') +
+              '"'
+          )
+          .join(',')
+      )
+    );
 
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
@@ -629,25 +929,49 @@
 
     const body = $('res-body');
     if (!slice.length) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="6">Nothing here. Try clearing the search.</td></tr>';
+      body.innerHTML =
+        '<tr class="empty-row"><td colspan="6">Nothing here. Try clearing the search.</td></tr>';
     } else {
-      body.innerHTML = slice.map((row) => {
-        const selected = state.resSelected === row.id ? ' class="is-selected"' : '';
-        return '<tr data-res="' + row.id + '" tabindex="0"' + selected + ' style="cursor:pointer">' +
-          '<td class="num">' + esc(row.ref) + '</td>' +
-          '<td><span class="cell-strong">' + esc(row.buyerName) + '</span>' +
-          '<span class="cell-muted">' + esc(row.buyerPhone) + '</span></td>' +
-          '<td><span class="cell-strong">' + esc(row.carTitle) + '</span>' +
-          '<span class="cell-muted">' + esc(row.priceLabel) + '</span></td>' +
-          '<td class="num">' + esc(dateLabel(row.createdAt)) + '</td>' +
-          '<td>' + pill(row.status) + '</td>' +
-          '<td class="ta-right"><div class="row-actions">' +
-          textButton('Open', 'res-view', row.id) +
-          (row.status === 'active'
-            ? textButton('Finish', 'res-complete', row.id, true) + textButton('Release', 'res-cancel', row.id)
-            : '') +
-          '</div></td></tr>';
-      }).join('');
+      body.innerHTML = slice
+        .map((row) => {
+          const selected = state.resSelected === row.id ? ' class="is-selected"' : '';
+          return (
+            '<tr data-res="' +
+            row.id +
+            '" tabindex="0"' +
+            selected +
+            ' style="cursor:pointer">' +
+            '<td class="num">' +
+            esc(row.ref) +
+            '</td>' +
+            '<td><span class="cell-strong">' +
+            esc(row.buyerName) +
+            '</span>' +
+            '<span class="cell-muted">' +
+            esc(row.buyerPhone) +
+            '</span></td>' +
+            '<td><span class="cell-strong">' +
+            esc(row.carTitle) +
+            '</span>' +
+            '<span class="cell-muted">' +
+            esc(row.priceLabel) +
+            '</span></td>' +
+            '<td class="num">' +
+            esc(dateLabel(row.createdAt)) +
+            '</td>' +
+            '<td>' +
+            pill(row.status) +
+            '</td>' +
+            '<td class="ta-right"><div class="row-actions">' +
+            textButton('Open', 'res-view', row.id) +
+            (row.status === 'active'
+              ? textButton('Finish', 'res-complete', row.id, true) +
+                textButton('Release', 'res-cancel', row.id)
+              : '') +
+            '</div></td></tr>'
+          );
+        })
+        .join('');
     }
 
     renderPager('res-pager', state.resPage, pages, (page) => {
@@ -673,19 +997,41 @@
 
     $('res-dossier-body').innerHTML =
       '<div class="dossier-vehicle">' +
-      '<img src="' + esc(thumbFor(row.carId)) + '" alt="">' +
-      '<div><strong>' + esc(row.carTitle) + '</strong>' +
-      '<span>' + esc(row.priceLabel) + '</span></div></div>' +
+      '<img src="' +
+      esc(thumbFor(row.carId)) +
+      '" alt="">' +
+      '<div><strong>' +
+      esc(row.carTitle) +
+      '</strong>' +
+      '<span>' +
+      esc(row.priceLabel) +
+      '</span></div></div>' +
       '<h3>Customer</h3><dl>' +
-      '<dt>Name</dt><dd>' + esc(row.buyerName) + '</dd>' +
-      '<dt>Email</dt><dd>' + esc(row.buyerEmail) + '</dd>' +
-      '<dt>Phone</dt><dd>' + esc(row.buyerPhone) + '</dd></dl>' +
+      '<dt>Name</dt><dd>' +
+      esc(row.buyerName) +
+      '</dd>' +
+      '<dt>Email</dt><dd>' +
+      esc(row.buyerEmail) +
+      '</dd>' +
+      '<dt>Phone</dt><dd>' +
+      esc(row.buyerPhone) +
+      '</dd></dl>' +
       '<h3>Hold</h3><dl>' +
-      '<dt>Reference</dt><dd>' + esc(row.ref) + '</dd>' +
-      '<dt>Booked</dt><dd>' + esc(dateLabel(row.createdAt)) + '</dd>' +
-      '<dt>Ends</dt><dd>' + esc(dateLabel(row.expiresAt)) + '</dd>' +
-      '<dt>Time left</dt><dd>' + (row.status === 'active' ? esc(row.hoursLeft) + ' hours' : '—') + '</dd>' +
-      '<dt>Deposit</dt><dd>' + esc(row.depositLabel) + '</dd></dl>';
+      '<dt>Reference</dt><dd>' +
+      esc(row.ref) +
+      '</dd>' +
+      '<dt>Booked</dt><dd>' +
+      esc(dateLabel(row.createdAt)) +
+      '</dd>' +
+      '<dt>Ends</dt><dd>' +
+      esc(dateLabel(row.expiresAt)) +
+      '</dd>' +
+      '<dt>Time left</dt><dd>' +
+      (row.status === 'active' ? esc(row.hoursLeft) + ' hours' : '—') +
+      '</dd>' +
+      '<dt>Deposit</dt><dd>' +
+      esc(row.depositLabel) +
+      '</dd></dl>';
 
     $('res-approve').disabled = row.status !== 'active';
     $('res-cancel').disabled = row.status !== 'active';
@@ -695,7 +1041,12 @@
     const params = {};
     if ($('res-status').value) params.status = $('res-status').value;
     const resData = await api().admin.reservations(params);
-    state.reservations = (resData && Array.isArray(resData.items)) ? resData.items : (Array.isArray(resData) ? resData : []);
+    state.reservations =
+      resData && Array.isArray(resData.items)
+        ? resData.items
+        : Array.isArray(resData)
+          ? resData
+          : [];
     state.resPage = 1;
     if (state.resSelected && !state.reservations.some((r) => r.id === state.resSelected)) {
       state.resSelected = null;
@@ -710,7 +1061,11 @@
     const confirmed = rows.filter((row) => row.status === 'confirmed').length;
     renderKpis('td-kpis', [
       { label: 'Confirmed', value: confirmed, hint: 'Locked in, customer knows when to come' },
-      { label: 'Waiting', value: state.kpis ? state.kpis.newTestDrives : 0, hint: 'Needs a yes from you' },
+      {
+        label: 'Waiting',
+        value: state.kpis ? state.kpis.newTestDrives : 0,
+        hint: 'Needs a yes from you',
+      },
       { label: 'All requests', value: rows.length, hint: 'Every booking on record' },
     ]);
   }
@@ -722,8 +1077,10 @@
     const year = month.getFullYear();
     const mon = month.getMonth();
 
-    $('td-month').textContent = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' })
-      .format(new Date(year, mon, 1));
+    $('td-month').textContent = new Intl.DateTimeFormat('en-PH', {
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(year, mon, 1));
 
     const offset = (new Date(year, mon, 1).getDay() + 6) % 7;
     const days = new Date(year, mon + 1, 0).getDate();
@@ -736,22 +1093,38 @@
     });
 
     let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-      .map((day) => '<div class="cal-col-label">' + day + '</div>').join('');
+      .map((day) => '<div class="cal-col-label">' + day + '</div>')
+      .join('');
 
     for (let i = 0; i < offset; i++) html += '<div class="cal-day is-empty"></div>';
 
     for (let day = 1; day <= days; day++) {
-      const iso = year + '-' + String(mon + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      const iso =
+        year + '-' + String(mon + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
       const events = byDate[iso] || [];
       const classes = ['cal-day'];
       if (events.length) classes.push('has-appt');
       if (iso === todayIso) classes.push('is-today');
 
-      html += '<button type="button" class="' + classes.join(' ') + '" data-day="' + iso + '">' +
-        '<span class="cal-day-num">' + day + '</span>' +
-        events.slice(0, 2).map((event) =>
-          '<span class="cal-event is-' + esc(event.status) + '">' + esc(event.name) + '</span>').join('') +
-        (events.length > 2 ? '<span class="cal-event">+' + (events.length - 2) + ' more</span>' : '') +
+      html +=
+        '<button type="button" class="' +
+        classes.join(' ') +
+        '" data-day="' +
+        iso +
+        '">' +
+        '<span class="cal-day-num">' +
+        day +
+        '</span>' +
+        events
+          .slice(0, 2)
+          .map(
+            (event) =>
+              '<span class="cal-event is-' + esc(event.status) + '">' + esc(event.name) + '</span>'
+          )
+          .join('') +
+        (events.length > 2
+          ? '<span class="cal-event">+' + (events.length - 2) + ' more</span>'
+          : '') +
         '</button>';
     }
 
@@ -764,23 +1137,44 @@
       .filter((row) => !state.tdDay || row.preferredDate === state.tdDay)
       .sort((a, b) => String(a.preferredDate || '').localeCompare(String(b.preferredDate || '')));
 
-    $('td-appt-title').textContent = state.tdDay ? 'Appointments on ' + dateLabel(state.tdDay) : 'Appointments';
+    $('td-appt-title').textContent = state.tdDay
+      ? 'Appointments on ' + dateLabel(state.tdDay)
+      : 'Appointments';
 
     const list = $('td-list');
     if (!rows.length) {
-      list.innerHTML = '<div class="appt"><div class="appt-main"><strong>Nothing booked</strong>' +
+      list.innerHTML =
+        '<div class="appt"><div class="appt-main"><strong>Nothing booked</strong>' +
         '<span>No test drives match this filter.</span></div></div>';
       return;
     }
 
-    list.innerHTML = rows.map((row) =>
-      '<div class="appt' + (state.tdSelected === row.id ? ' is-selected' : '') +
-      '" data-td="' + row.id + '" tabindex="0">' +
-      '<div class="appt-time">' + esc(shortDate(row.preferredDate)) +
-      '<strong>' + esc(row.preferredTime || '—') + '</strong></div>' +
-      '<div class="appt-main"><strong>' + esc(row.name) + '</strong>' +
-      '<span>' + esc(row.carTitle || 'No car chosen') + ' · ' + esc(row.ref) + '</span></div>' +
-      '<div class="appt-actions">' + pill(row.status) + '</div></div>').join('');
+    list.innerHTML = rows
+      .map(
+        (row) =>
+          '<div class="appt' +
+          (state.tdSelected === row.id ? ' is-selected' : '') +
+          '" data-td="' +
+          row.id +
+          '" tabindex="0">' +
+          '<div class="appt-time">' +
+          esc(shortDate(row.preferredDate)) +
+          '<strong>' +
+          esc(row.preferredTime || '—') +
+          '</strong></div>' +
+          '<div class="appt-main"><strong>' +
+          esc(row.name) +
+          '</strong>' +
+          '<span>' +
+          esc(row.carTitle || 'No car chosen') +
+          ' · ' +
+          esc(row.ref) +
+          '</span></div>' +
+          '<div class="appt-actions">' +
+          pill(row.status) +
+          '</div></div>'
+      )
+      .join('');
   }
 
   function renderTdDossier() {
@@ -799,18 +1193,38 @@
     $('td-dossier-body').innerHTML =
       '<div class="dossier-vehicle">' +
       (row.carId ? '<img src="' + esc(thumbFor(row.carId)) + '" alt="">' : '') +
-      '<div><strong>' + esc(row.carTitle || 'No car chosen') + '</strong>' +
-      '<span>' + esc(row.ref) + '</span></div></div>' +
+      '<div><strong>' +
+      esc(row.carTitle || 'No car chosen') +
+      '</strong>' +
+      '<span>' +
+      esc(row.ref) +
+      '</span></div></div>' +
       '<h3>Customer</h3><dl>' +
-      '<dt>Name</dt><dd>' + esc(row.name) + '</dd>' +
-      '<dt>Email</dt><dd>' + esc(row.email) + '</dd>' +
-      '<dt>Phone</dt><dd>' + esc(row.phone) + '</dd></dl>' +
+      '<dt>Name</dt><dd>' +
+      esc(row.name) +
+      '</dd>' +
+      '<dt>Email</dt><dd>' +
+      esc(row.email) +
+      '</dd>' +
+      '<dt>Phone</dt><dd>' +
+      esc(row.phone) +
+      '</dd></dl>' +
       '<h3>Appointment</h3><dl>' +
-      '<dt>Date</dt><dd>' + esc(dateLabel(row.preferredDate)) + '</dd>' +
-      '<dt>Time</dt><dd>' + esc(row.preferredTime || '—') + '</dd>' +
-      '<dt>Where</dt><dd>' + esc(row.location || '—') + '</dd>' +
-      '<dt>Asked on</dt><dd>' + esc(dateLabel(row.createdAt)) + '</dd></dl>' +
-      (row.notes ? '<h3>Notes from the customer</h3><p class="cell-muted">' + esc(row.notes) + '</p>' : '');
+      '<dt>Date</dt><dd>' +
+      esc(dateLabel(row.preferredDate)) +
+      '</dd>' +
+      '<dt>Time</dt><dd>' +
+      esc(row.preferredTime || '—') +
+      '</dd>' +
+      '<dt>Where</dt><dd>' +
+      esc(row.location || '—') +
+      '</dd>' +
+      '<dt>Asked on</dt><dd>' +
+      esc(dateLabel(row.createdAt)) +
+      '</dd></dl>' +
+      (row.notes
+        ? '<h3>Notes from the customer</h3><p class="cell-muted">' + esc(row.notes) + '</p>'
+        : '');
 
     $('td-confirm').disabled = row.status === 'confirmed' || row.status === 'completed';
     $('td-complete').disabled = row.status !== 'confirmed';
@@ -819,7 +1233,8 @@
 
   async function loadTestDrives() {
     const tdData = await api().admin.testDrives({});
-    state.testDrives = (tdData && Array.isArray(tdData.items)) ? tdData.items : (Array.isArray(tdData) ? tdData : []);
+    state.testDrives =
+      tdData && Array.isArray(tdData.items) ? tdData.items : Array.isArray(tdData) ? tdData : [];
     if (state.tdSelected && !state.testDrives.some((r) => r.id === state.tdSelected)) {
       state.tdSelected = null;
     }
@@ -837,16 +1252,24 @@
       columns: 7,
       load: () => api().admin.consignments({}),
       row: (row) => [
-        '<span class="cell-strong num">' + esc(row.ref) + '</span><span class="cell-muted">' + esc(dateLabel(row.createdAt)) + '</span>',
+        '<span class="cell-strong num">' +
+          esc(row.ref) +
+          '</span><span class="cell-muted">' +
+          esc(dateLabel(row.createdAt)) +
+          '</span>',
         '<span class="cell-strong">' + esc(row.vehicle) + '</span>',
         '<span class="num">' + esc(row.askingPriceLabel) + '</span>',
-        '<span class="num">' + esc(row.commissionAmountLabel) + '</span><span class="cell-muted">they get ' + esc(row.netPayoutLabel) + '</span>',
+        '<span class="num">' +
+          esc(row.commissionAmountLabel) +
+          '</span><span class="cell-muted">they get ' +
+          esc(row.netPayoutLabel) +
+          '</span>',
         esc(row.sellerName) + '<span class="cell-muted">' + esc(row.sellerContact) + '</span>',
         pill(row.status),
         '<div class="row-actions">' +
-        textButton('Approve', 'sell-verified', row.id, true) +
-        textButton('Reject', 'sell-rejected', row.id) +
-        '</div>',
+          textButton('Approve', 'sell-verified', row.id, true) +
+          textButton('Reject', 'sell-rejected', row.id) +
+          '</div>',
       ],
     },
     messages: {
@@ -861,9 +1284,9 @@
         esc(dateLabel(row.createdAt)),
         pill(row.status),
         '<div class="row-actions">' +
-        textButton('Replied', 'inq-replied', row.id, true) +
-        textButton('Close', 'inq-closed', row.id) +
-        '</div>',
+          textButton('Replied', 'inq-replied', row.id, true) +
+          textButton('Close', 'inq-closed', row.id) +
+          '</div>',
       ],
     },
     reviews: {
@@ -877,9 +1300,9 @@
         esc(dateLabel(row.createdAt)),
         pill(row.status),
         '<div class="row-actions">' +
-        textButton('Publish', 'rev-published', row.id, true) +
-        textButton('Hide', 'rev-hidden', row.id) +
-        '</div>',
+          textButton('Publish', 'rev-published', row.id, true) +
+          textButton('Hide', 'rev-hidden', row.id) +
+          '</div>',
       ],
     },
   };
@@ -888,18 +1311,34 @@
     const queue = QUEUES[name];
     if (!queue) return;
 
-    $(queue.body).innerHTML = '<tr class="empty-row"><td colspan="' + queue.columns + '">Loading&hellip;</td></tr>';
+    $(queue.body).innerHTML =
+      '<tr class="empty-row"><td colspan="' + queue.columns + '">Loading&hellip;</td></tr>';
 
     try {
       const raw = await queue.load();
-      const items = (raw && Array.isArray(raw.items)) ? raw.items : (Array.isArray(raw) ? raw : []);
+      const items = raw && Array.isArray(raw.items) ? raw.items : Array.isArray(raw) ? raw : [];
       $(queue.body).innerHTML = items.length
-        ? items.map((item) =>
-          '<tr>' + queue.row(item).map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('')
-        : '<tr class="empty-row"><td colspan="' + queue.columns + '">Nothing here right now.</td></tr>';
+        ? items
+            .map(
+              (item) =>
+                '<tr>' +
+                queue
+                  .row(item)
+                  .map((cell) => '<td>' + cell + '</td>')
+                  .join('') +
+                '</tr>'
+            )
+            .join('')
+        : '<tr class="empty-row"><td colspan="' +
+          queue.columns +
+          '">Nothing here right now.</td></tr>';
     } catch (error) {
-      $(queue.body).innerHTML = '<tr class="empty-row"><td colspan="' + queue.columns + '">' +
-        esc(error.message || 'Could not load this page.') + '</td></tr>';
+      $(queue.body).innerHTML =
+        '<tr class="empty-row"><td colspan="' +
+        queue.columns +
+        '">' +
+        esc(error.message || 'Could not load this page.') +
+        '</td></tr>';
     }
   }
 
@@ -909,16 +1348,33 @@
     const node = $(target);
     if (!node) return;
 
-    const parts = ['<button type="button" data-page="' + (current - 1) + '"' +
-      (current === 1 ? ' disabled' : '') + ' aria-label="Previous page">&larr;</button>'];
+    const parts = [
+      '<button type="button" data-page="' +
+        (current - 1) +
+        '"' +
+        (current === 1 ? ' disabled' : '') +
+        ' aria-label="Previous page">&larr;</button>',
+    ];
 
     for (let page = 1; page <= pages; page++) {
-      parts.push('<button type="button" data-page="' + page + '"' +
-        (page === current ? ' class="is-active"' : '') + '>' + page + '</button>');
+      parts.push(
+        '<button type="button" data-page="' +
+          page +
+          '"' +
+          (page === current ? ' class="is-active"' : '') +
+          '>' +
+          page +
+          '</button>'
+      );
     }
 
-    parts.push('<button type="button" data-page="' + (current + 1) + '"' +
-      (current === pages ? ' disabled' : '') + ' aria-label="Next page">&rarr;</button>');
+    parts.push(
+      '<button type="button" data-page="' +
+        (current + 1) +
+        '"' +
+        (current === pages ? ' disabled' : '') +
+        ' aria-label="Next page">&rarr;</button>'
+    );
 
     node.innerHTML = parts.join('');
     node.onclick = (event) => {
@@ -931,7 +1387,15 @@
 
   /* ── view switching (hash based) ─────────────────────────────────────── */
 
-  const VIEWS = ['overview', 'inventory', 'reservations', 'testdrives', 'sellers', 'messages', 'reviews'];
+  const VIEWS = [
+    'overview',
+    'inventory',
+    'reservations',
+    'testdrives',
+    'sellers',
+    'messages',
+    'reviews',
+  ];
 
   const LOADERS = {
     inventory: loadInventory,
@@ -954,7 +1418,7 @@
     document.querySelectorAll('.adm-nav-item[data-view]').forEach((item) => {
       item.classList.toggle('is-active', item.getAttribute('data-view') === name);
     });
-    document.title = (name.charAt(0).toUpperCase() + name.slice(1)) + ' | KaBuyo Admin';
+    document.title = name.charAt(0).toUpperCase() + name.slice(1) + ' | KaBuyo Admin';
 
     if (pushHash !== false && window.location.hash.slice(1) !== name) {
       window.location.hash = name;
@@ -978,13 +1442,19 @@
   /* ── actions ─────────────────────────────────────────────────────────── */
 
   const ACTIONS = {
-    'res-view': (id) => { state.resSelected = Number(id); renderReservations(); },
+    'res-view': (id) => {
+      state.resSelected = Number(id);
+      renderReservations();
+    },
     'res-complete': (id) => api().admin.setReservationStatus(id, 'completed'),
     'res-cancel': (id) => api().admin.setReservationStatus(id, 'cancelled'),
-    'car-edit': (id) => { openCarDialog(Number(id)); },
+    'car-edit': (id) => {
+      openCarDialog(Number(id));
+    },
     'car-hide': (id) => api().admin.hideCar(id),
     'sell-verified': (id) => api().admin.setConsignmentStatus(id, 'verified'),
-    'sell-rejected': (id) => api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the admin page.'),
+    'sell-rejected': (id) =>
+      api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the admin page.'),
     'inq-replied': (id) => api().admin.setInquiryStatus(id, 'replied'),
     'inq-closed': (id) => api().admin.setInquiryStatus(id, 'closed'),
     'rev-published': (id) => api().admin.setReviewStatus(id, 'published'),
@@ -994,7 +1464,8 @@
   const CONFIRM = {
     'car-hide': {
       title: 'Hide Vehicle Listing?',
-      message: 'Hide this vehicle from the public showroom? The listing and its transaction history will be preserved.',
+      message:
+        'Hide this vehicle from the public showroom? The listing and its transaction history will be preserved.',
       confirmText: 'Hide Vehicle',
       tone: 'danger',
       icon: 'ph-eye-slash',
@@ -1014,23 +1485,25 @@
       confirmText: 'Mark Sold',
       tone: 'primary',
       icon: 'ph-check-circle',
-      confirmIcon: 'ph-check'
+      confirmIcon: 'ph-check',
     },
     'res-cancel': {
       title: 'Release Vehicle Hold?',
-      message: 'Release this car? The reservation hold is cancelled and the vehicle returns to the showroom.',
+      message:
+        'Release this car? The reservation hold is cancelled and the vehicle returns to the showroom.',
       confirmText: 'Release Car',
       tone: 'danger',
       icon: 'ph-warning-circle',
-      confirmIcon: 'ph-arrow-counter-clockwise'
+      confirmIcon: 'ph-arrow-counter-clockwise',
     },
     'sell-rejected': {
       title: 'Reject Consignment Request?',
-      message: 'Reject this seller consignment submission? The seller will be notified of the decision.',
+      message:
+        'Reject this seller consignment submission? The seller will be notified of the decision.',
       confirmText: 'Reject Submission',
       tone: 'danger',
       icon: 'ph-x-circle',
-      confirmIcon: 'ph-x'
+      confirmIcon: 'ph-x',
     },
   };
 
@@ -1213,8 +1686,13 @@
     $('inv-export').addEventListener('click', exportCars);
 
     // inventory
-    $('inv-search').addEventListener('input', () => { state.carPage = 1; renderInventory(); });
-    $('inv-status').addEventListener('change', () => loadInventory().catch((e) => toast(e.message, 'error')));
+    $('inv-search').addEventListener('input', () => {
+      state.carPage = 1;
+      renderInventory();
+    });
+    $('inv-status').addEventListener('change', () =>
+      loadInventory().catch((e) => toast(e.message, 'error'))
+    );
     $('inv-reset').addEventListener('click', () => {
       $('inv-search').value = '';
       $('inv-status').value = '';
@@ -1232,8 +1710,13 @@
     });
 
     // reservations
-    $('res-search').addEventListener('input', () => { state.resPage = 1; renderReservations(); });
-    $('res-status').addEventListener('change', () => loadReservations().catch((e) => toast(e.message, 'error')));
+    $('res-search').addEventListener('input', () => {
+      state.resPage = 1;
+      renderReservations();
+    });
+    $('res-status').addEventListener('change', () =>
+      loadReservations().catch((e) => toast(e.message, 'error'))
+    );
     $('res-reset').addEventListener('click', () => {
       $('res-search').value = '';
       $('res-status').value = '';
@@ -1242,7 +1725,10 @@
     });
     $('res-body').addEventListener('click', (event) => {
       const button = event.target.closest('[data-action]');
-      if (button) { runAction(button); return; }
+      if (button) {
+        runAction(button);
+        return;
+      }
       const row = event.target.closest('[data-res]');
       if (row) {
         state.resSelected = Number(row.getAttribute('data-res'));
@@ -1265,16 +1751,18 @@
       const tab = event.target.closest('[data-td-view]');
       if (!tab) return;
       event.preventDefault();
-      document.querySelectorAll('#td-tabs [data-td-view]').forEach((node) =>
-        node.classList.toggle('is-active', node === tab));
+      document
+        .querySelectorAll('#td-tabs [data-td-view]')
+        .forEach((node) => node.classList.toggle('is-active', node === tab));
       const mode = tab.getAttribute('data-td-view');
       $('td-calendar').hidden = mode !== 'calendar';
     });
     $('td-chips').addEventListener('click', (event) => {
       const chip = event.target.closest('[data-td-filter]');
       if (!chip) return;
-      document.querySelectorAll('#td-chips .chip').forEach((node) =>
-        node.classList.toggle('is-active', node === chip));
+      document
+        .querySelectorAll('#td-chips .chip')
+        .forEach((node) => node.classList.toggle('is-active', node === chip));
       state.tdFilter = chip.getAttribute('data-td-filter');
       renderCalendar();
       renderTestDriveList();
@@ -1341,7 +1829,7 @@
     // sign out
     const handleSignOut = async (e) => {
       if (e) e.preventDefault();
-      let ok = true;
+      let ok;
       if (window.KabuyoModal && window.KabuyoModal.confirm) {
         ok = await window.KabuyoModal.confirm({
           title: 'Sign Out of Admin Console?',
@@ -1350,7 +1838,7 @@
           cancelText: 'Stay Signed In',
           tone: 'neutral',
           icon: 'ph-sign-out',
-          confirmIcon: 'ph-sign-out'
+          confirmIcon: 'ph-sign-out',
         });
       } else {
         ok = window.confirm('Sign out of the admin console?');
@@ -1374,13 +1862,13 @@
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const keyMap = {
-        '1': 'overview',
-        '2': 'inventory',
-        '3': 'reservations',
-        '4': 'testdrives',
-        '5': 'sellers',
-        '6': 'messages',
-        '7': 'reviews',
+        1: 'overview',
+        2: 'inventory',
+        3: 'reservations',
+        4: 'testdrives',
+        5: 'sellers',
+        6: 'messages',
+        7: 'reviews',
       };
       if (keyMap[e.key]) {
         e.preventDefault();
@@ -1396,7 +1884,8 @@
 
   async function init() {
     if (!api()) {
-      $('admin-loading').textContent = 'The KaBuyo service could not be reached. Refresh to try again.';
+      $('admin-loading').textContent =
+        'The KaBuyo service could not be reached. Refresh to try again.';
       return;
     }
 
@@ -1404,12 +1893,15 @@
       const session = await api().auth.me();
       const user = session && session.user;
       if (!user) {
-        window.location.href = '../signin.html?next=' + encodeURIComponent(window.location.pathname);
+        window.location.href =
+          '../signin.html?next=' + encodeURIComponent(window.location.pathname);
         return;
       }
       if (user.role !== 'admin') {
         $('admin-loading').textContent = 'This page is for administrators.';
-        window.setTimeout(() => { window.location.href = '../my-reservations.html'; }, 1200);
+        window.setTimeout(() => {
+          window.location.href = '../my-reservations.html';
+        }, 1200);
         return;
       }
       $('admin-who').textContent = user.fullName;

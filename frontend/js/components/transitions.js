@@ -281,6 +281,6 @@
     },
     isPending: function () {
       return pending;
-    }
+    },
   };
 })();
