@@ -43,13 +43,9 @@
       window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 1024;
     if (isTouchDevice) return;
 
-    // The landing page carries a scroll-scrubbed scene, so Lenis's long glide
-    // reads as input lag there rather than as luxury: measured with a single
-    // 240px wheel notch, the page reached 95% of its travel at 636ms and did
-    // not settle until 1292ms. At 0.65s it keeps the momentum feel but stays
-    // under the hand. Scoped to the landing page — every other page keeps the
-    // original 1.1s exactly as it was.
-    const smoothDuration = document.body.classList.contains('landing-page') ? 0.65 : 1.1;
+    // Snappy momentum feel: tuned duration and responsive wheel multiplier
+    // so scrolling tracks closely with the user's hand while remaining smooth.
+    const smoothDuration = document.body.classList.contains('landing-page') ? 0.45 : 0.55;
 
     try {
       lenisInstance = new window.Lenis({
@@ -61,7 +57,7 @@
         gestureDirection: 'vertical',
         smooth: true,
         smoothTouch: false,
-        wheelMultiplier: 0.95,
+        wheelMultiplier: 1.05,
       });
 
       if (window.gsap && window.ScrollTrigger) {
