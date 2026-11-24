@@ -1,64 +1,35 @@
-# KaBuyo — Team Sheet
+# KaBuyo — Team & Ownership Sheet
 
-This file is the source of truth for **who is who** and **which files belong to whom**.
-The `/git` helper reads the block at the bottom every time it runs.
-
-Plain version: you own the house. Everyone else owns a room. Nobody touches another person's room without asking.
+This file records the academic project roster for faculty grading, as well as current repository ownership.
 
 ---
 
-## Who's who
+## Academic Roster (Capstone Final Project)
 
-| Person | GitHub | Role | What they do |
+Preserved for faculty oral defense and academic role evaluation:
+
+| Person | GitHub | Academic Role | Description / Responsibilities |
 |---|---|---|---|
-| Joshua | `bitancutiepie` | **Owner / Integrator** | Owns the shared setup, the server core, login, the admin dashboard. Hands out features, reviews every pull request, merges, releases. |
-| Adrian | `adrianbalbuena26` | **Designer** | Does not code. Pulls the latest version to look at the site and reports what looks wrong. Never creates a branch. |
-| Cejei | `Cejp16` | **Developer** | Builds the features assigned by the owner. Owns only the files listed in that feature's task. |
-| Leann | `leannkirstenn` | **Developer** | Builds the features assigned by the owner. Owns only the files listed in that feature's task. |
+| Joshua | `bitancutiepie` | **Owner / Integrator** | Lead architect, server core, auth, admin dashboard, deployment, repository integration. |
+| Adrian | `adrianbalbuena26` | **Designer** | UI/UX design review, aesthetics evaluation, and design feedback. |
+| Cejei | `Cejp16` | **Developer** | Assisted with assigned features during group phase. |
+| Leann | `leannkirstenn` | **Developer** | Assisted with assigned features during group phase. |
 
-Group of 4. Confirmed allowed for this project.
-
----
-
-## The five rules
-
-1. **`main` and `dev` are read-only for everyone except the owner.** You never push to them. You work on your own branch and send it back as a pull request.
-2. **One task = one branch = one pull request.** When the owner gives you a feature, you start a branch. When it works, you send it. Then you stop and wait.
-3. **You touch only the files the task lists.** If you think another file needs changing, say so — do not edit it.
-4. **New styling or scripting for a feature goes in its own new file**, named after the page: `frontend/css/pages/reserve.css`, `frontend/js/pages/reserve.js`. The big shared `styles.css` and `main.js` stay with the owner.
-5. **Push your branch the same day you create it.** Work that only exists on your laptop is invisible to the owner, cannot be reviewed, and cannot be recovered if your machine breaks. `/git-start` points you at this already — but if you ever work outside the helper, push first, ask questions later.
-
-Why rule 4 matters: the shared files are the only place two people can overwrite each other's work. Separate files make that impossible.
+Group of 4 confirmed allowed for this project.
 
 ---
 
-## How work flows
+## Current Status: Solo Maintainer Phase
 
-```
-task from owner
-   ↓
-you:  /git-start        → your own copy, nobody else affected
-   ↓
-you: build the feature  (with opencode)
-   ↓
-you:  /git-finish       → commit + send for review + link to pull request
-   ↓
-owner: review, then merge
-   ↓
-you:  /git-sync         → clean up, get the latest
-```
-
-Adrian skips all of it and just runs `/git-look`.
+The collaborative group phase is concluded. Joshua (`bitancutiepie`) is the **sole active developer and maintainer** across all modules and files. Multi-person file lockouts and handoff queues are decommissioned.
 
 ---
 
-## When you get stuck
+## Git Workflow (Solo Maintainer)
 
-Never try to fix git by guessing. Run `/git-fix`, paste the exact error, and the helper walks you through it. `git rebase --abort` always puts things back the way they were — it is safe to ask for it.
-
-If a conflict appears in a file you do not own: **do not resolve it.** Send the owner this:
-
-> Conflict in `<file>` — that file is yours, can you take it?
+1. **`dev` (Working Trunk)**: Main line of active development. Routine enhancements, bug fixes, and maintenance can be committed directly to `dev` once local verification passes (`npm run check && npm run test:unit`).
+2. **Feature Branches & PRs (`feat/*`, `fix/*`)**: Used when working on larger, multi-commit features or when desiring isolated GitHub Actions CI checks before integrating into `dev`.
+3. **`main` (Production / Presentation)**: Pristine release branch for faculty demos and production. Synced from `dev`.
 
 ---
 
@@ -69,61 +40,34 @@ repo: bitancutiepie/KabuyoFinalProject
 dev_branch: dev
 release_branch: main
 owner: bitancutiepie
+maintainer_mode: solo
 
-owner_only:
-  - server/app.js
-  - backend/src/**
-  - database/**
-  - scripts/**
-  - frontend/js/core/api.js
-  - package.json
-  - package-lock.json
-  - frontend/css/base/styles.css
-  - frontend/js/components/main.js
-  - AGENTS.md
-  - README.md
-  - docs/**
-  - .github/**
-  - .gitattributes
-  - "**/.env*"
-
-# Per-page files follow the page, not the owner:
-# `frontend/css/pages/<page>.css` and `frontend/js/pages/<page>.js` belong to whoever owns
-# `frontend/<page>.html`. Example: frontend/cars.html + frontend/css/pages/cars.css +
-# frontend/js/pages/cars.js are one task for the same person. The shared base styles
-# and components above stay with the owner.
-
+# Joshua maintains all modules and files
 members:
   - login: bitancutiepie
     name: Joshua
-    role: owner
+    role: owner_and_maintainer
     owns: ["**"]
   - login: adrianbalbuena26
     name: Adrian
-    role: designer
+    role: designer (academic roster)
     owns: []
   - login: Cejp16
     name: Cejei
-    role: developer
+    role: developer (academic roster)
     owns: []
   - login: leannkirstenn
     name: Leann
-    role: developer
+    role: developer (academic roster)
     owns: []
-
-# Developer `owns` lists start empty on purpose.
-# The owner fills them in when handing out a task, or the /git-start flow records
-# the task's file list in .opencode/state/team-git.json.
 ```
 
 ---
 
-## Branch names
+## Branch Naming Convention
 
 | Kind | Pattern | Example |
 |---|---|---|
-| Feature | `feat/<issue>-<slug>` | `feat/12-reservation-form` |
+| Feature | `feat/<slug>` | `feat/admin-dark-mode` |
 | Bug fix | `fix/<slug>` | `fix/compare-drawer-overlap` |
-| Chore | `chore/<slug>` | `chore/seed-car-data` |
-
-No spaces, no capitals, no names in the branch. The `/git` helper builds it for you.
+| Chore / Docs | `chore/<slug>` or `docs/<slug>` | `chore/update-dependencies` |

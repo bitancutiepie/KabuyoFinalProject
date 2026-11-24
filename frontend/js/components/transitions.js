@@ -21,7 +21,7 @@
   var root = document.documentElement;
   var body = document.body;
 
-  var FALLBACK_FADE_MS = 170;
+  var FALLBACK_FADE_MS = 90;
   var PENDING_TIMEOUT_MS = 3000;
   var INTRO_SKIP_KEY = 'kb:intro-skip';
 
