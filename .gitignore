@@ -32,25 +32,21 @@ ehthumbs.db
 *.swo
 *~
 
-# AI Assistant local caches & state
+# AI Assistant local caches, state & skills
 .agents/
 .claude/
 .codex/
 .antigravity/
 .gemini/
+.opencode/
 skills-lock.json
 .github/skills/
 .github/agents/
 .github/hooks/
 
-# OpenCode local cache & extra skills (preserves shared team-git and git commands)
-.opencode/cache/
-.opencode/state/
-.opencode/skills/*
-!.opencode/skills/team-git/
-!.opencode/skills/create-readme/
-.opencode/commands/*
-!.opencode/commands/git*.md
+# Temporary generated artifacts & documentation drafts
+temp_*.docx
+*.tmp
 
 # Local pre-redesign snapshots
 backups/
