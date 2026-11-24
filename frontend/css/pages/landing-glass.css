@@ -544,10 +544,10 @@ body.landing-page {
 }
 
 .landing-page .hero-video-container {
-  border-radius: 0 0 36px 36px;
+  border-radius: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 
 .landing-page .hero-bg-video {
@@ -555,9 +555,8 @@ body.landing-page {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.92;
-  filter: saturate(0.95) contrast(1.06);
-  transition: opacity 0.6s ease;
+  opacity: 1;
+  filter: none;
 }
 
 .landing-page .hero-vignette {
@@ -566,24 +565,17 @@ body.landing-page {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse 75% 85% at 18% 46%,
-      rgba(8, 9, 11, 0.74) 0%,
-      rgba(8, 9, 11, 0.28) 60%,
-      rgba(8, 9, 11, 0) 100%
-    ),
     linear-gradient(
       90deg,
-      rgba(8, 9, 11, 0.86) 0%,
-      rgba(8, 9, 11, 0.52) 46%,
-      rgba(8, 9, 11, 0.36) 100%
+      rgba(8, 9, 11, 0.62) 0%,
+      rgba(8, 9, 11, 0.28) 35%,
+      rgba(8, 9, 11, 0.06) 55%,
+      transparent 75%
     ),
     linear-gradient(
       180deg,
-      rgba(10, 11, 13, 0.62) 0%,
-      rgba(10, 11, 13, 0.12) 32%,
-      rgba(10, 11, 13, 0.65) 80%,
-      rgba(11, 12, 14, 0.3) 100%
+      rgba(8, 9, 11, 0.45) 0%,
+      transparent 16%
     );
 }
 
@@ -3731,7 +3723,7 @@ body.filter-open .brand-strip-section {
     display: none !important;
   }
   .landing-page .cine-plate {
-    background: url('../../assets/media/black_car_cinematic.jpg') center/cover no-repeat !important;
+    background: url('../../assets/media/luxury-sports-car-poster.jpg') center/cover no-repeat !important;
   }
   .lg-hero-card--main,
   .lg-hero-card--float-a,

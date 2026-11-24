@@ -108,15 +108,13 @@
               <video
                 class="hero-bg-video"
                 id="hero-bg-video"
-                poster="assets/media/black_car_cinematic.jpg"
-                autoplay
+                poster="assets/media/luxury-sports-car-poster.jpg"
                 muted
-                loop
                 playsinline
                 preload="metadata"
                 aria-hidden="true"
               >
-                <source src="assets/media/hero-automotive.mp4" type="video/mp4" />
+                <source src="assets/media/luxury-sports-car-cinematic.mp4" type="video/mp4" />
               </video>
             </div>
             <!-- The grade stays locked to the plate, so text contrast never
@@ -852,23 +850,11 @@
           /* private mode: keep the intro */
         }
 
-        function playHeroVideo() {
-          const heroVid = document.querySelector('.hero-bg-video');
-          if (heroVid) {
-            heroVid.muted = true;
-            const promise = heroVid.play();
-            if (promise !== undefined) {
-              promise.catch(function () {});
-            }
-          }
-        }
-
         function dismiss() {
           if (dismissed) return;
           dismissed = true;
           if (loader) loader.classList.add('video-loader--out');
           if (site) site.classList.add('site-revealed');
-          playHeroVideo();
           setTimeout(() => {
             if (loader) loader.remove();
           }, 1900);
@@ -879,7 +865,6 @@
           dismissed = true;
           if (loader) loader.remove();
           if (site) site.classList.add('site-revealed');
-          playHeroVideo();
           return;
         }
 
@@ -895,10 +880,6 @@
 
         // Fallback: auto-dismiss after 8 seconds in case autoplay is paused/blocked
         setTimeout(dismiss, 8000);
-
-        // In case loader is already skipped or on user interaction
-        document.addEventListener('click', playHeroVideo, { once: true });
-        document.addEventListener('touchstart', playHeroVideo, { once: true });
       })();
     </script>
 

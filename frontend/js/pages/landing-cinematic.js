@@ -1,22 +1,16 @@
 /**
  * KaBuyo — Landing page · Cinematic scroll layer
  *
- * Loaded only by index.html, after landing-glass.js. Turns the hero plate
- * into a multi-plane showcase and ties the rest of the page's depth to scroll
- * progress. It owns *scroll* motion only; pointer-tracked refraction and the
- * header/nav behaviour still belong to glass-interactions.js, and the
- * one-shot entrance choreography still belongs to motion.js.
+ * Loaded only by index.html, after landing-glass.js. Drives the cinematic
+ * scroll-scrubbed sports car background, pinning the hero stage and synchronizing
+ * video playback frames directly with scroll depth.
  *
  * Design rules this file obeys:
- *   - Lenis is already normalised into the GSAP ticker by motion.js, so
- *     ScrollTrigger scrubbing is frame-accurate without a second rAF loop.
- *   - One style write per frame per scene. Layers never get their own trigger,
- *     so they cannot disagree about where they are.
- *   - `translate` / `scale` only on elements whose `transform` is already
- *     spoken for by a CSS animation or transition (see landing-cinematic.css).
- *   - prefers-reduced-motion returns before anything is registered.
- *   - View-transition arrivals are left alone: this layer has no entrance
- *     animation, only scrub, so it cannot double up with the page transition.
+ *   - Lenis is already normalised into the GSAP ticker by motion.js.
+ *   - Scroll scrubbing is frame-accurate, checking video.seeking to eliminate buffering stalls.
+ *   - Single unified ScrollTrigger pins the hero scene and drives layers in lockstep.
+ *   - prefers-reduced-motion returns early without pinning or scrubbing.
+ *   - Zero layout shifts, clean GPU-composited translate/opacity.
  */
 (function () {
   'use strict';
@@ -24,7 +18,7 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reduceMotion.matches) return;
 
-  /** Publish a number on an element as a custom property. Single write. */
+  /** Publish a number or string on an element as a custom property. Single write. */
   function publish(el, prop, value) {
     if (el) el.style.setProperty(prop, value);
   }
@@ -39,16 +33,41 @@
     gsap.registerPlugin(ScrollTrigger);
 
     var hero = document.getElementById('hero');
+    var video = document.getElementById('hero-bg-video');
     var atmosphere = document.querySelector('.cine-atmosphere');
+    var heroContent = document.querySelector('.landing-page .hero-content');
+    var filterBar = document.querySelector('.landing-page .hero-filter-bar');
     var sellPhone = document.querySelector('.sell-cta-phone');
     var sellSection = document.querySelector('.sell-cta');
 
     /* ------------------------------------------------------------------
-       1. Section hairlines — drawn once on entry, not scrubbed.
+       1. Video setup & metadata handling
+       ------------------------------------------------------------------ */
+    var targetTime = 0;
+    var videoDuration = 10.03; // Fallback duration until metadata resolves
+    var isVideoReady = false;
 
-       Per-frame writes are precious; a 1.2s transform transition triggered
-       by an IntersectionObserver looks identical and costs one observer
-       callback instead of a scroll read.
+    function onVideoMeta() {
+      if (video && video.duration && !isNaN(video.duration) && video.duration > 0) {
+        videoDuration = video.duration;
+        isVideoReady = true;
+      }
+    }
+
+    if (video) {
+      video.pause();
+      video.muted = true;
+      if (video.readyState >= 1) {
+        onVideoMeta();
+      } else {
+        video.addEventListener('loadedmetadata', onVideoMeta, { once: true });
+        video.addEventListener('loadeddata', onVideoMeta, { once: true });
+        video.addEventListener('canplay', onVideoMeta, { once: true });
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       2. Section hairlines — drawn once on entry, not scrubbed.
        ------------------------------------------------------------------ */
     var sections = document.querySelectorAll('.lg-section');
 
@@ -78,7 +97,7 @@
     }
 
     /* ------------------------------------------------------------------
-       2. Scene progress
+       3. Scene pinning & scroll-driven scrubbing
        ------------------------------------------------------------------ */
     var mm = gsap.matchMedia();
 
@@ -90,48 +109,65 @@
       },
       function (context) {
         var conditions = context.conditions;
+        var scrollDistance = conditions.isMobile ? '+=120%' : conditions.isTablet ? '+=150%' : '+=180%';
 
-        // On mobile viewports, bypass continuous scroll-scrubbed calculations
-        // to guarantee zero-overhead, 60/120fps native touch scrolling.
-        if (conditions.isMobile) return;
-
-        var intensity = conditions.isDesktop ? 1 : 0.55;
-
-        /* Hero scene ---------------------------------------------------- */
         if (hero) {
           ScrollTrigger.create({
             trigger: hero,
             start: 'top top',
-            end: 'bottom top',
+            end: scrollDistance,
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: function (self) {
-              publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
-            },
-            onRefresh: function (self) {
-              publish(hero, '--cine-p', (self.progress * intensity).toFixed(4));
+              var p = self.progress;
+
+              // 1. Publish normalized progress for CSS translations & fades
+              publish(hero, '--cine-p', p.toFixed(4));
+
+              // 2. Map scroll progress to video time (clamped safely inside duration)
+              if (videoDuration > 0) {
+                targetTime = Math.max(0, Math.min(videoDuration - 0.04, p * videoDuration));
+              }
+
+              // 3. Dock opacity curve: visible at start, fades out during deep video reveal,
+              // and smoothly returns as car finishes camera turn.
+              var dockOpacity = 1;
+              var dockY = 0;
+              if (p <= 0.22) {
+                dockOpacity = Math.max(0, 1 - p / 0.18);
+                dockY = (1 - dockOpacity) * 20;
+              } else if (p < 0.75) {
+                dockOpacity = 0;
+                dockY = 20;
+              } else {
+                dockOpacity = Math.min(1, (p - 0.75) / 0.22);
+                dockY = (1 - dockOpacity) * 20;
+              }
+              publish(hero, '--cine-dock-opacity', dockOpacity.toFixed(3));
+              publish(hero, '--cine-dock-y', dockY.toFixed(1) + 'px');
+
+              // 4. Toggle pointer events so faded elements don't block user clicks
+              if (heroContent) {
+                heroContent.style.pointerEvents = p > 0.3 ? 'none' : 'auto';
+              }
+              if (filterBar) {
+                filterBar.style.pointerEvents = dockOpacity > 0.1 ? 'auto' : 'none';
+              }
+
+              // 5. Showroom key light bloom mid-scene
+              if (atmosphere) {
+                var atmoOpacity = 0;
+                if (p < 0.5) {
+                  atmoOpacity = (p / 0.5) * 0.36;
+                } else {
+                  atmoOpacity = Math.max(0, (1 - (p - 0.5) / 0.5) * 0.36);
+                }
+                atmosphere.style.opacity = atmoOpacity.toFixed(3);
+              }
             },
           });
-        }
-
-        /* Key light. A scrubbed timeline rather than a linear mapping, because
-         the light should pass *through* the middle of the exit and be gone by
-         the time the hero leaves — not brightest exactly as it disappears. */
-        if (atmosphere && hero) {
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: hero,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true,
-              },
-            })
-            .to(atmosphere, {
-              opacity: 0.08 + 0.34 * intensity,
-              ease: 'none',
-              duration: 0.42,
-            })
-            .to(atmosphere, { opacity: 0.02, ease: 'none', duration: 0.58 });
         }
 
         /* Sell phone asset — lightweight single-element GPU transform --- */
@@ -154,9 +190,30 @@
       }
     );
 
-    /* Fonts and the hero video can both resolve after first paint and move
-       trigger points. One refresh after load keeps the scene boundaries
-       honest without polling. */
+    /* ------------------------------------------------------------------
+       4. Frame-accurate video scrub loop (GSAP Ticker)
+       Uses !video.seeking gating and deceleration lerp to prevent buffer stalls.
+       ------------------------------------------------------------------ */
+    var lastSeekTime = -1;
+    gsap.ticker.add(function () {
+      if (!video) return;
+      if (video.readyState < 2 && !isVideoReady) return;
+      if (video.seeking) return;
+
+      var diff = targetTime - video.currentTime;
+      if (Math.abs(diff) > 0.025) {
+        // Small scrub delta: snap directly for instantaneous response
+        // Larger delta: lerp with 0.38 factor for fluid cinematic momentum
+        var step = Math.abs(diff) < 0.1 ? diff : diff * 0.38;
+        var nextTime = Math.max(0, Math.min(videoDuration - 0.04, video.currentTime + step));
+        if (Math.abs(nextTime - lastSeekTime) > 0.015) {
+          video.currentTime = nextTime;
+          lastSeekTime = nextTime;
+        }
+      }
+    });
+
+    /* One refresh after load keeps boundaries honest without polling. */
     window.addEventListener(
       'load',
       function () {

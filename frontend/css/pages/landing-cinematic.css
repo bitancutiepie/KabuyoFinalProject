@@ -43,10 +43,35 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* ------------------------------------------------------------------------
-     Scene 1 — Hero
-     Depth order, back to front:
-       plate (slowest) → atmosphere light → halo → fact cards → copy → dock
+     Scene 1 — Hero Cinematic Video Experience
+     Full viewport stage, sticky video container, layered depth
      ------------------------------------------------------------------------ */
+
+  .landing-page .hero-section {
+    position: relative;
+    height: 100vh;
+    min-height: 720px;
+    padding: clamp(76px, 10vh, 100px) var(--section-padding-x) clamp(20px, 3.5vh, 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    isolation: isolate;
+    box-sizing: border-box;
+  }
+
+  /* Full viewport width & height (100vw × 100vh) */
+  .landing-page .hero-video-container {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100%;
+    margin-left: calc(50% - 50vw);
+    z-index: 0;
+    overflow: hidden;
+    border-radius: 0;
+    pointer-events: none;
+  }
 
   /* Scroll plane 1 — the cinematic plate.
      The background video stays firmly anchored in GPU coordinates without
@@ -55,20 +80,31 @@
   .cine-plate {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
+  }
+
+  .landing-page .hero-bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 1;
+    filter: none;
+  }
+
+  /* Left text gradient dissolves as copy fades out, leaving car 100% unobstructed */
+  .landing-page .hero-vignette {
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 3), 1);
+    transition: opacity 0.3s ease;
   }
 
   /* Scroll plane 2 — showroom key light.
      Sits above the vignette on purpose: it is light falling on the grade, not
      a second grade. Its opacity curve is driven from JS (see
      landing-cinematic.js) because it has to bloom mid-scene, not peak at the
-     end. Clipping comes from the container's border-radius.
-
-     No `mix-blend-mode`. Screen blending looked marginally better but forces a
-     full-viewport read-back every frame: measured A/B on this page at 1440×900
-     was 42 fps with it and 60 fps without, with long frames dropping from 16
-     to 4. The gradient stops are raised slightly to hold the same brightness
-     with plain alpha compositing. */
+     end. Clipping comes from the container's border-radius. */
   .cine-atmosphere {
     position: absolute;
     inset: -8% -6%;
@@ -76,8 +112,8 @@
     border-radius: inherit;
     background: radial-gradient(
       58% 44% at 56% 44%,
-      rgba(255, 255, 255, 0.6) 0%,
-      rgba(255, 255, 255, 0.18) 38%,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.14) 38%,
       rgba(255, 255, 255, 0) 72%
     );
     opacity: 0;
@@ -85,11 +121,7 @@
     pointer-events: none;
   }
 
-  /* A single anamorphic streak behind the copy — the motion-blur cue.
-     Opacity is a parabola that peaks at the middle of the scene:
-     (1 - p) * p * 3.4 reaches ~0.85 at p = 0.5, clamped to 0.32 so it never
-     competes with the headline for contrast. It slides left as it fades,
-     matching the direction the copy is travelling. */
+  /* A single anamorphic streak behind the copy — the motion-blur cue. */
   .cine-speed {
     position: absolute;
     top: 41%;
@@ -108,61 +140,51 @@
     pointer-events: none;
   }
 
-  /* Close-up copy (fastest layer). It lifts and thins out as the plate sinks,
-     which is what reads as the camera pulling back through the scene. The
-     floor of 0.4 keeps the headline legible for the whole exit instead of
-     dissolving into the plate. */
+  /* Close-up copy. Floats up and dissolves cleanly between 0% and 32% scroll progress,
+     giving 100% visibility to the luxury sports car. */
   .landing-page .hero-content {
-    translate: 0 calc(var(--cine-p, 0) * -64px);
-    opacity: clamp(0.4, calc(1 - var(--cine-p, 0) * 0.6), 1);
+    translate: 0 calc(var(--cine-p, 0) * -56px);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 3.2), 1);
   }
 
-  /* Fact cards — each on its own plane. Previously all three moved together
-     (one 12% tween on the stack); separating them is what makes the stack
-     read as depth rather than a clump. Their float keyframes still own
-     `transform`; this rides underneath on `translate`. */
+  /* Fact cards float and dissolve in sync with hero copy */
   .landing-page .lg-hero-card--main {
     translate: 0 calc(var(--cine-p, 0) * 34px);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 2.8), 1);
   }
 
   .landing-page .lg-hero-card--float-a {
     translate: 0 calc(var(--cine-p, 0) * 52px);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 2.8), 1);
   }
 
   .landing-page .lg-hero-card--float-b {
     translate: 0 calc(var(--cine-p, 0) * 22px);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 2.8), 1);
   }
 
-  /* The halo is the back-most light behind the car: it opens up and burns out
-     as the scene closes, so the car never looks like it is sitting on a
-     stamped disc. */
+  /* The halo dissolves as scene opens */
   .landing-page .lg-hero-halo {
     translate: 0 calc(var(--cine-p, 0) * 26px);
     scale: calc(1 + var(--cine-p, 0) * 0.14);
-    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 1.15), 1);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 2.5), 1);
   }
 
-  /* Scroll cue retires early — it has done its job by 38% of the scene. */
+  /* Scroll cue retires early */
   .lg-scroll-cue {
     translate: 0 calc(var(--cine-p, 0) * -26px);
-    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 2.6), 1);
+    opacity: clamp(0, calc(1 - var(--cine-p, 0) * 3.5), 1);
   }
 
-  /* The dock stays usable: a shallow 14px lift, no rotation, no fade.
-     `!important` is load-bearing here and nowhere else: motion.js tweens the
-     dock's entrance with GSAP, and GSAP normalises an element's individual
-     transform properties by writing `translate: none` inline. An inline
-     declaration outranks any stylesheet rule, so this is the only way the
-     scroll offset can coexist with the one-shot entrance. The two properties
-     are independent — `transform` is the entrance, `translate` is the scroll
-     offset, and the browser composes them. */
+  /* The dock: fully usable at rest, fades out mid-scrub for clean car view,
+     then fades smoothly back in as the car finishes its turn. */
   .landing-page .hero-filter-bar {
-    translate: 0 calc(var(--cine-p, 0) * -14px) !important;
+    opacity: var(--cine-dock-opacity, 1);
+    translate: 0 var(--cine-dock-y, 0px) !important;
+    transition: opacity 0.15s ease, translate 0.15s ease;
   }
 
-  /* Horizon rule — draws left to right with the scene, like a ground line the
-     car is standing on. 1px, transform-only, sits in the section's own bottom
-     padding so it never crosses the dock. */
+  /* Horizon rule — draws left to right with the scene */
   .cine-rule {
     position: absolute;
     left: var(--section-padding-x);

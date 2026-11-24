@@ -56,62 +56,26 @@
     // is how a layer ends up fighting itself.
   }
 
-  /* 2. Hero video & animation optimization (power, tab visibility & scroll viewport management) */
+  /* 2. Hero video & animation optimization (scroll scrubbing handled in landing-cinematic.js) */
   function initHeroVideo() {
     var video = document.getElementById('hero-bg-video');
     var hero = document.getElementById('hero');
-    if (!video) return;
-
-    if (reduceMotion) {
+    if (video) {
       try {
         video.pause();
-      } catch (_) {
-        // Video pause may fail if playback wasn't initialized
-      }
-      return;
+      } catch (_) {}
     }
 
-    var isTabVisible = !document.hidden;
-    var isHeroVisible = true;
-
-    function syncPlayback() {
-      if (isTabVisible && isHeroVisible) {
-        try {
-          var p = video.play();
-          if (p !== undefined)
-            p.catch(function () {
-              // Ignore browser autoplay rejections
-            });
-        } catch (_) {
-          // Ignore play attempt rejections
-        }
-      } else {
-        try {
-          video.pause();
-        } catch (_) {
-          // Ignore pause attempt failures
-        }
-      }
-    }
-
-    // Pause when tab is backgrounded to save GPU cycles and battery
-    document.addEventListener('visibilitychange', function () {
-      isTabVisible = !document.hidden;
-      syncPlayback();
-    });
-
-    // Pause when hero is scrolled out of view, and pause card animations
+    // Toggle is-offscreen to pause floating card animations when offscreen
     if ('IntersectionObserver' in window && hero) {
       var heroObserver = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
-            isHeroVisible = entry.isIntersecting;
             if (entry.isIntersecting) {
               hero.classList.remove('is-offscreen');
             } else {
               hero.classList.add('is-offscreen');
             }
-            syncPlayback();
           });
         },
         { rootMargin: '60px 0px 60px 0px', threshold: 0 }
@@ -119,9 +83,6 @@
 
       heroObserver.observe(hero);
     }
-
-    // Initial playback start
-    syncPlayback();
   }
 
   function start() {
