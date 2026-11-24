@@ -47,8 +47,9 @@
               `₱${Number(active.car.price || 0).toLocaleString('en-PH')}`
             );
             const img = document.getElementById('bd-spotlight-img');
-            if (img && active.car.primaryImage) {
-              img.src = active.car.primaryImage;
+            const carImg = active.car.primaryImage || active.car.image;
+            if (img && carImg) {
+              img.src = carImg;
             }
             const receiptBtn = document.getElementById('bd-spotlight-receipt-btn');
             if (receiptBtn) {

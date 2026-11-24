@@ -7,7 +7,7 @@
 
   document.addEventListener('DOMContentLoaded', initTestDrivePage);
 
-  let selectedCarId = 4; // Default Isuzu Sportivo
+  let selectedCarId = 1; // Default Isuzu Sportivo
   let selectedDate = '';
   let selectedTime = '10:00 AM';
 

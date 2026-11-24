@@ -43,6 +43,7 @@ function toReservation(row) {
       price,
       priceLabel: L.peso(price),
       image: row.primary_image || null,
+      primaryImage: row.primary_image || null,
       cityHub: row.city_hub,
       status: row.car_status,
     },

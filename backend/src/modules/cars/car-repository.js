@@ -15,7 +15,7 @@ const BASE_SELECT = `
 `;
 
 const SORTS = {
-  newest: 'c.created_at DESC, c.id DESC',
+  newest: "CASE c.status WHEN 'available' THEN 1 WHEN 'reserved' THEN 2 ELSE 3 END, c.created_at DESC, c.id DESC",
   'price-asc': 'c.price ASC',
   'price-desc': 'c.price DESC',
   'year-desc': 'c.model_year DESC',

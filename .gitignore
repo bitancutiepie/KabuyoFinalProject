@@ -31,6 +31,8 @@ ehthumbs.db
 *.swp
 *.swo
 *~
+.obsidian/
+docs/.obsidian/
 
 # AI Assistant local caches, state & skills
 .agents/
