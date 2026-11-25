@@ -1546,6 +1546,8 @@ body.adm-drawer-locked {
 }
 
 .chart-card {
+  min-width: 0;
+  overflow: hidden;
   background: linear-gradient(
     160deg,
     rgba(255, 255, 255, 0.06) 0%,
@@ -2315,11 +2317,10 @@ body.adm-drawer-locked {
   }
 
   .toolbar-chips {
-    overflow-x: auto;
-    padding-bottom: 4px;
     display: flex;
-    flex-wrap: nowrap;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 4px;
   }
 
   .month-bar {
@@ -2430,8 +2431,7 @@ body.adm-drawer-locked {
 
 /* ---------- View sections: CSS Containment ---------- */
 .adm-view {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1000px auto 720px;
+  contain: layout style;
 }
 
 @supports not (content-visibility: auto) {

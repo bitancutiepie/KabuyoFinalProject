@@ -37,7 +37,7 @@
     const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
     const status = car.status || 'available';
     const statusWord = car.statusLabel || status.charAt(0).toUpperCase() + status.slice(1);
-    const assurance = car.assuranceLabel || '160-Point Certified';
+    const assurance = car.assuranceLabel || 'Certified Pre-Owned';
     const depositRate =
       (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) ||
       0.02;

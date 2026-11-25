@@ -519,16 +519,22 @@
 }
 
 .inv-fin {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  align-items: end;
+  gap: 8px 10px;
   margin-bottom: 16px;
-  flex-wrap: wrap;
+}
+
+.inv-fin-left,
+.inv-fin-right {
+  min-width: 0;
 }
 
 .inv-fin-right {
   text-align: right;
+  white-space: nowrap;
 }
 
 .inv-label {

@@ -228,6 +228,13 @@
     if (!canvas) return;
     if (state.chartInstances[key]) state.chartInstances[key].destroy();
     state.chartInstances[key] = new Chart(canvas, config);
+    if (typeof ResizeObserver !== 'undefined' && !canvas.dataset.resizeObserved) {
+      canvas.dataset.resizeObserved = '1';
+      const ro = new ResizeObserver(() => {
+        if (state.chartInstances[key]) state.chartInstances[key].resize();
+      });
+      if (canvas.parentElement) ro.observe(canvas.parentElement);
+    }
   }
 
   function renderOverviewCharts(charts) {
@@ -1501,6 +1508,14 @@
       message:
         'Reject this seller consignment submission? The seller will be notified of the decision.',
       confirmText: 'Reject Submission',
+      tone: 'danger',
+      icon: 'ph-x-circle',
+      confirmIcon: 'ph-x',
+    },
+    'inq-closed': {
+      title: 'Close Inquiry?',
+      message: 'Mark this customer message as closed? You can still view it in the ledger.',
+      confirmText: 'Close Message',
       tone: 'danger',
       icon: 'ph-x-circle',
       confirmIcon: 'ph-x',

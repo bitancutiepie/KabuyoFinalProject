@@ -122,6 +122,8 @@ CREATE TABLE IF NOT EXISTS sell_submissions (
   transmission_other  VARCHAR(40)     DEFAULT NULL,
   fuel                VARCHAR(40)     DEFAULT NULL,
   fuel_other          VARCHAR(40)     DEFAULT NULL,
+  body_type           VARCHAR(40)     DEFAULT NULL,
+  seating_capacity    VARCHAR(16)     DEFAULT NULL,
   condition_text      VARCHAR(60)     DEFAULT NULL,
   accident_history    VARCHAR(120)    DEFAULT NULL,
   owners              VARCHAR(40)     DEFAULT NULL,

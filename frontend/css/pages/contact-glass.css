@@ -116,8 +116,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px 0 8px;
+  padding: 24px 0 18px;
   overflow: visible;
+  perspective: 1200px;
 }
 
 .glass-stack {
@@ -125,50 +126,77 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 220px;
+  min-height: 280px;
 }
 
 .glass-card {
   position: relative;
-  width: 170px;
-  height: 190px;
-  margin: 0 -42px;
+  width: 236px;
+  min-height: 266px;
+  padding: 26px 18px 58px;
+  margin: 0 -22px;
   border-radius: var(--lg-radius-md);
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 10px;
+  text-align: center;
   text-decoration: none;
   color: #ffffff;
-  background: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.05) 36%,
-    rgba(255, 255, 255, 0.02) 62%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  border: 1px solid var(--lg-glass-edge);
+  background:
+    radial-gradient(120% 70% at 50% -15%, rgba(255, 255, 255, 0.22) 0%, transparent 58%),
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.055) 38%,
+      rgba(12, 14, 18, 0.68) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
-    0 34px 70px -34px rgba(0, 0, 0, 0.95),
-    0 12px 28px -18px rgba(0, 0, 0, 0.8),
-    var(--lg-highlight);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+    0 40px 80px -28px rgba(0, 0, 0, 1),
+    0 18px 36px -18px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(28px) saturate(165%) brightness(1.06);
+  backdrop-filter: blur(28px) saturate(165%) brightness(1.06);
   transform: rotate(calc(var(--r, 0) * 1deg));
+  transform-origin: center 75%;
   transition:
-    transform 0.45s var(--lg-ease),
-    margin 0.45s var(--lg-ease),
-    box-shadow 0.35s ease,
+    transform 0.5s var(--lg-ease),
+    margin 0.5s var(--lg-ease),
+    opacity 0.35s ease,
+    box-shadow 0.4s ease,
     border-color 0.35s ease;
   overflow: hidden;
   box-sizing: border-box;
 }
 
 .glass-card .ph {
-  font-size: 2.5em;
+  font-size: 2.35em;
   color: #ffffff;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.28));
   transition:
-    transform 0.35s var(--lg-ease),
-    filter 0.3s ease;
+    transform 0.4s var(--lg-ease),
+    filter 0.35s ease;
+}
+
+.glass-card-title {
+  font-family: var(--font-heading);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.glass-card-detail {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #b6bdc4;
 }
 
 .glass-card::before {
@@ -177,45 +205,60 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 42px;
+  height: 44px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #dfe3e7;
+  color: #eef1f4;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
 }
 
 .glass-card:hover,
 .glass-card:focus-visible {
-  transform: rotate(0deg) translateY(-6px);
-  border-color: rgba(255, 255, 255, 0.36);
+  transform: rotate(0deg) translateY(-14px) scale(1.045);
+  border-color: rgba(255, 255, 255, 0.55);
+  z-index: 5;
   box-shadow:
-    0 44px 90px -40px rgba(0, 0, 0, 1),
-    0 0 32px -12px rgba(255, 255, 255, 0.22),
-    var(--lg-highlight);
+    0 52px 100px -30px rgba(0, 0, 0, 1),
+    0 0 48px -10px rgba(255, 255, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.glass-card:hover::before,
+.glass-card:focus-visible::before {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 .glass-card:hover .ph,
 .glass-card:focus-visible .ph {
-  transform: scale(1.12);
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
+  transform: scale(1.16) translateY(-2px);
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.65));
 }
 
 .glass-stack:hover .glass-card {
   transform: rotate(0deg);
-  margin: 0 12px;
+  margin: 0 14px;
+}
+
+.glass-stack:hover .glass-card:not(:hover) {
+  opacity: 0.62;
+  transform: rotate(0deg) scale(0.96);
 }
 
 .glass-stack:hover .glass-card:hover {
-  transform: rotate(0deg) translateY(-8px);
+  transform: rotate(0deg) translateY(-14px) scale(1.05);
 }
 
 /* Edge ring on hover (monochrome specular refraction) */
@@ -253,11 +296,17 @@
   animation: lg-spin 2.6s linear infinite;
 }
 
-/* Touch devices: default to fanned out horizontal spread */
-@media (hover: none) {
+/* Touch devices & smaller screens: un-fan and wrap cleanly */
+@media (hover: none), (max-width: 960px) {
+  .glass-stack {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
   .glass-stack .glass-card {
     transform: rotate(0deg);
-    margin: 0 8px;
+    margin: 0;
+    width: min(100%, 260px);
   }
 }
 
@@ -265,9 +314,30 @@
    5. Concierge Channel Cards
    -------------------------------------------------------------------------- */
 .contact-channels {
+  display: block;
+}
+
+.channel-panel--unified {
+  min-height: 0;
+}
+
+.channel-unified-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
+}
+
+.channel-unified-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .channel-unified-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 .channel-panel {

@@ -103,6 +103,10 @@ function readSubmission(body) {
 
   const transmissionRaw = pick('transmission');
   const fuelRaw = pick('fuel');
+  const transmissionVal = (transmissionRaw === OTHER ? pick('transmissionOther') : transmissionRaw).slice(0, 40);
+  const fuelVal = (fuelRaw === OTHER ? pick('fuelOther') : fuelRaw).slice(0, 40);
+  const bodyType = pick('bodyType').slice(0, 40);
+  const seatingCapacity = pick('seatingCapacity').slice(0, 16);
 
   const values = {
     brand,
@@ -112,14 +116,16 @@ function readSubmission(body) {
     year,
     price,
     mileage,
-    transmission: transmissionRaw === OTHER ? pick('transmissionOther') : transmissionRaw,
-    transmissionOther: transmissionRaw === OTHER ? pick('transmissionOther') : null,
-    fuel: fuelRaw === OTHER ? pick('fuelOther') : fuelRaw,
-    fuelOther: fuelRaw === OTHER ? pick('fuelOther') : null,
-    condition: pick('condition'),
-    accident: pick('accident'),
-    owners: pick('owners'),
-    records: pick('records'),
+    transmission: transmissionVal,
+    transmissionOther: transmissionRaw === OTHER ? transmissionVal : null,
+    fuel: fuelVal,
+    fuelOther: fuelRaw === OTHER ? fuelVal : null,
+    bodyType: bodyType || null,
+    seatingCapacity: seatingCapacity || null,
+    condition: pick('condition').slice(0, 60),
+    accident: pick('accident').slice(0, 120),
+    owners: pick('owners').slice(0, 40),
+    records: pick('records').slice(0, 120),
     issues: pick('issues').slice(0, 2000),
     sellerName,
     sellerContact,

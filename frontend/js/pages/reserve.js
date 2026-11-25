@@ -138,6 +138,51 @@
     }
   }
 
+  function validatePhoneInput() {
+    const phoneEl = form.elements.buyerPhone;
+    const slot = form.querySelector('[data-error="buyerPhone"]');
+    if (!phoneEl) return true;
+    const val = phoneEl.value.trim();
+    if (val && !/^[0-9+\s()-]+$/.test(val)) {
+      if (slot) slot.textContent = 'Invalid character in mobile number.';
+      phoneEl.classList.add('has-error');
+      return false;
+    }
+    if (slot && slot.textContent === 'Invalid character in mobile number.') {
+      slot.textContent = '';
+    }
+    phoneEl.classList.remove('has-error');
+    return true;
+  }
+
+  function initChannelCards() {
+    const cards = Array.from(document.querySelectorAll('.channel-card'));
+    if (!cards.length) return;
+    function selectCard(target) {
+      cards.forEach((c) => {
+        const active = c === target;
+        c.classList.toggle('is-selected', active);
+        const icon = c.querySelector('.ph-check-circle, .ph-circle');
+        if (icon) {
+          icon.classList.toggle('ph-check-circle', active);
+          icon.classList.toggle('ph-circle', !active);
+          icon.style.color = active ? '#ffffff' : '#7b828a';
+        }
+      });
+    }
+    cards.forEach((card) => {
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.addEventListener('click', () => selectCard(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectCard(card);
+        }
+      });
+    });
+  }
+
   // ── Submit ────────────────────────────────────────────────────────────
   async function submit() {
     clearAlert();
@@ -146,6 +191,11 @@
     if (!currentUser) {
       const next = encodeURIComponent(location.pathname + location.search);
       location.href = 'signin.html?next=' + next;
+      return;
+    }
+
+    if (!validatePhoneInput()) {
+      form.elements.buyerPhone.focus();
       return;
     }
 
@@ -185,9 +235,8 @@
           : first || error.message || 'Could not place your reservation.';
 
       showAlert(message);
-      if (error.code === 'CAR_UNAVAILABLE' || error.code === 'CAR_ALREADY_HELD') {
-        confirmButton.disabled = true;
-      }
+      confirmButton.disabled =
+        error.code === 'CAR_UNAVAILABLE' || error.code === 'CAR_ALREADY_HELD';
       confirmButton.innerHTML = original;
       if (error.status !== 401) return;
       location.href = 'signin.html?next=' + encodeURIComponent(location.pathname + location.search);
@@ -196,6 +245,10 @@
 
   // ── Boot ──────────────────────────────────────────────────────────────
   async function init() {
+    initChannelCards();
+    if (form.elements.buyerPhone) {
+      form.elements.buyerPhone.addEventListener('input', validatePhoneInput);
+    }
     confirmButton.addEventListener('click', submit);
     form.addEventListener('submit', (event) => {
       event.preventDefault();

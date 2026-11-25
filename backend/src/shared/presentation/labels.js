@@ -18,8 +18,8 @@ const TRANSMISSION = { automatic: 'AT', manual: 'MT' };
 const FUEL = { gasoline: 'GASOLINE', diesel: 'DIESEL', hybrid: 'HYBRID', electric: 'ELECTRIC' };
 
 const ASSURANCE = {
-  '160-point': '160-Point Certified',
-  'clean-title': 'Clean Title Only',
+  '160-point': 'Certified Pre-Owned',
+  'clean-title': 'Complete OR/CR',
   none: 'Standard Listing',
 };
 

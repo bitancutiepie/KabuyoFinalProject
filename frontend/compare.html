@@ -142,34 +142,40 @@
               <span class="compare-shortlist-label">YOUR SHORTLIST</span>
               <div class="compare-selector-wrap">
                 <div class="compare-select-field">
-                  <label for="compare-select-1" class="compare-select-label">Vehicle 01</label>
-                  <select
-                    id="compare-select-1"
-                    class="compare-select-dropdown"
-                    aria-label="Select Car 1"
+                  <span class="compare-select-label">Vehicle 01</span>
+                  <button
+                    type="button"
+                    id="compare-slot-trigger-1"
+                    class="compare-slot-trigger"
+                    data-slot="1"
                   >
-                    <option value="">Choose vehicle…</option>
-                  </select>
+                    <span class="compare-slot-trigger-text">Choose vehicle…</span>
+                    <i class="ph ph-squares-four ph-light" aria-hidden="true"></i>
+                  </button>
                 </div>
                 <div class="compare-select-field" style="margin-top: 10px">
-                  <label for="compare-select-2" class="compare-select-label">Vehicle 02</label>
-                  <select
-                    id="compare-select-2"
-                    class="compare-select-dropdown"
-                    aria-label="Select Car 2"
+                  <span class="compare-select-label">Vehicle 02</span>
+                  <button
+                    type="button"
+                    id="compare-slot-trigger-2"
+                    class="compare-slot-trigger"
+                    data-slot="2"
                   >
-                    <option value="">Choose vehicle…</option>
-                  </select>
+                    <span class="compare-slot-trigger-text">Choose vehicle…</span>
+                    <i class="ph ph-squares-four ph-light" aria-hidden="true"></i>
+                  </button>
                 </div>
                 <div class="compare-select-field" style="margin-top: 10px">
-                  <label for="compare-select-3" class="compare-select-label">Vehicle 03</label>
-                  <select
-                    id="compare-select-3"
-                    class="compare-select-dropdown"
-                    aria-label="Select Car 3"
+                  <span class="compare-select-label">Vehicle 03</span>
+                  <button
+                    type="button"
+                    id="compare-slot-trigger-3"
+                    class="compare-slot-trigger"
+                    data-slot="3"
                   >
-                    <option value="">Choose vehicle…</option>
-                  </select>
+                    <span class="compare-slot-trigger-text">Choose vehicle…</span>
+                    <i class="ph ph-squares-four ph-light" aria-hidden="true"></i>
+                  </button>
                 </div>
               </div>
             </div>
@@ -336,20 +342,7 @@
                   <span class="compare-val-empty" id="val-fuel-3">—</span>
                 </div>
               </div>
-              <div class="compare-spec-row">
-                <div class="compare-spec-label-col">
-                  <span class="compare-spec-label">Drivetrain</span>
-                </div>
-                <div class="compare-spec-val-col">
-                  <span class="compare-val-empty" id="val-drivetrain-1">—</span>
-                </div>
-                <div class="compare-spec-val-col">
-                  <span class="compare-val-empty" id="val-drivetrain-2">—</span>
-                </div>
-                <div class="compare-spec-val-col">
-                  <span class="compare-val-empty" id="val-drivetrain-3">—</span>
-                </div>
-              </div>
+              <!-- Row: Drivetrain removed -->
             </div>
           </div>
 
@@ -497,43 +490,22 @@
           <i class="ph ph-x ph-bold"></i>
         </button>
       </div>
-      <div class="sheet-body" id="sheet-selectors-list">
-        <!-- 3 Vehicle Selector Cards -->
-        <div class="sheet-slot-card" data-slot="1">
-          <div class="sheet-slot-header">
-            <span class="sheet-slot-tag">VEHICLE 01</span>
-            <button type="button" class="sheet-slot-clear-btn" data-slot="1" title="Clear slot 1">
-              Clear
-            </button>
-          </div>
-          <select id="sheet-select-1" class="sheet-select-dropdown" aria-label="Select Car 1">
-            <option value="">Choose vehicle 01…</option>
-          </select>
+      <div class="sheet-body" id="sheet-selectors-list" data-lenis-prevent>
+        <div class="sheet-slot-tabs" id="sheet-slot-tabs" role="tablist" aria-label="Comparison slots">
+          <button type="button" class="sheet-slot-tab is-active" data-slot="1" role="tab" aria-selected="true">
+            <span class="sheet-slot-tab-label">Slot 01</span>
+            <span class="sheet-slot-tab-car" id="sheet-tab-car-1">Empty</span>
+          </button>
+          <button type="button" class="sheet-slot-tab" data-slot="2" role="tab" aria-selected="false">
+            <span class="sheet-slot-tab-label">Slot 02</span>
+            <span class="sheet-slot-tab-car" id="sheet-tab-car-2">Empty</span>
+          </button>
+          <button type="button" class="sheet-slot-tab" data-slot="3" role="tab" aria-selected="false">
+            <span class="sheet-slot-tab-label">Slot 03</span>
+            <span class="sheet-slot-tab-car" id="sheet-tab-car-3">Empty</span>
+          </button>
         </div>
-
-        <div class="sheet-slot-card" data-slot="2">
-          <div class="sheet-slot-header">
-            <span class="sheet-slot-tag">VEHICLE 02</span>
-            <button type="button" class="sheet-slot-clear-btn" data-slot="2" title="Clear slot 2">
-              Clear
-            </button>
-          </div>
-          <select id="sheet-select-2" class="sheet-select-dropdown" aria-label="Select Car 2">
-            <option value="">Choose vehicle 02…</option>
-          </select>
-        </div>
-
-        <div class="sheet-slot-card" data-slot="3">
-          <div class="sheet-slot-header">
-            <span class="sheet-slot-tag">VEHICLE 03</span>
-            <button type="button" class="sheet-slot-clear-btn" data-slot="3" title="Clear slot 3">
-              Clear
-            </button>
-          </div>
-          <select id="sheet-select-3" class="sheet-select-dropdown" aria-label="Select Car 3">
-            <option value="">Choose vehicle 03…</option>
-          </select>
-        </div>
+        <div class="sheet-car-grid" id="sheet-car-grid" aria-label="Available vehicles"></div>
       </div>
       <div class="sheet-footer">
         <button type="button" class="sheet-done-btn" id="sheet-done-btn">Done</button>

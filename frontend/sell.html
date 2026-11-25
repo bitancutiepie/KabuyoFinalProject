@@ -318,7 +318,6 @@
                             <option value="">Select transmission</option>
                             <option>Automatic</option>
                             <option>Manual</option>
-                            <option>CVT</option>
                             <option value="__other">Other (not listed)</option>
                           </select>
                           <input
@@ -337,9 +336,7 @@
                             <option>Gasoline</option>
                             <option>Diesel</option>
                             <option>Hybrid</option>
-                            <option>Plug-in Hybrid</option>
-                            <option>Electric (EV)</option>
-                            <option>Lpg</option>
+                            <option>Electric</option>
                             <option value="__other">Other (not listed)</option>
                           </select>
                           <input
@@ -350,6 +347,34 @@
                             placeholder="Type the fuel type"
                             hidden
                           />
+                        </div>
+                      </div>
+
+                      <div class="sell-grid">
+                        <div class="field">
+                          <label class="form-label" for="car-body-type">Body architecture</label>
+                          <select id="car-body-type" name="bodyType" class="auth-input-dark" required>
+                            <option value="">Select body architecture</option>
+                            <option>Sedan</option>
+                            <option>SUV</option>
+                            <option>Hatchback</option>
+                            <option>Pickup</option>
+                            <option>MPV</option>
+                            <option>Van</option>
+                            <option>Coupe</option>
+                            <option>Wagon</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label class="form-label" for="car-seating">Seating capacity</label>
+                          <select id="car-seating" name="seatingCapacity" class="auth-input-dark" required>
+                            <option value="">Select seating capacity</option>
+                            <option value="2">2 Seats</option>
+                            <option value="4">4 Seats</option>
+                            <option value="5">5 Seats</option>
+                            <option value="7">7 Seats</option>
+                            <option value="8+">8+ Seats</option>
+                          </select>
                         </div>
                       </div>
                     </div>
@@ -515,13 +540,14 @@
                     </div>
 
                     <div class="field">
-                      <label class="form-label" for="seller-email">Email address (optional)</label>
+                      <label class="form-label" for="seller-email">Email address</label>
                       <input
                         id="seller-email"
                         name="sellerEmail"
                         type="email"
                         class="auth-input-dark"
                         placeholder="e.g. name@email.com"
+                        required
                       />
                     </div>
                   </section>
