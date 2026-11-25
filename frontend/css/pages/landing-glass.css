@@ -47,28 +47,8 @@
   initial-value: 0deg;
 }
 
-body.landing-page {
-  background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center top;
-}
-
 .landing-page {
   overflow-wrap: break-word;
-  --lg-ink: #f6f7f8;
-  --lg-muted: #a8afb7;
-  --lg-dim: #7b828a;
-
-  /* Surface fill */
-  --lg-glass-tint: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.05) 36%,
-    rgba(255, 255, 255, 0.015) 62%,
-    rgba(255, 255, 255, 0.07) 100%
-  );
 
   /* Edges */
   --lg-glass-edge: rgba(255, 255, 255, 0.16);
@@ -96,10 +76,6 @@ body.landing-page {
 
   --lg-radius-lg: 28px;
   --lg-radius-md: 20px;
-
-  /* Saturate + a touch of brightness keeps the light field vivid under glass. */
-  --lg-blur: blur(24px) saturate(170%) brightness(1.06);
-  --lg-blur-soft: blur(14px) saturate(155%) brightness(1.05);
 
   --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --lg-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -148,129 +124,18 @@ body.landing-page {
 }
 
 /* --------------------------------------------------------------------------
-   1. Ambient light field
+   1. Ambient light field — landing aurora overlay
    --------------------------------------------------------------------------
-   Fixed, pointer-events:none, sits under the content. The orbs are pure
-   gradients (no filter: blur) so they stay cheap on integrated GPUs.
+   Base .lg-ambient, .lg-orb*, and .lg-grid-lines live in glass-core.css.
+   Only the landing-specific aurora conic wash is layered here.
    -------------------------------------------------------------------------- */
-.lg-ambient {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 2s var(--lg-ease);
-}
-
-.site-revealed .lg-ambient {
-  opacity: 1;
-}
-
-.lg-orb {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-
-.lg-orb--a {
-  width: 62vw;
-  height: 62vw;
-  max-width: 900px;
-  max-height: 900px;
-  top: -18vw;
-  right: -14vw;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.1) 34%,
-    rgba(255, 255, 255, 0) 68%
-  );
-  animation: lg-drift-a 15s ease-in-out infinite alternate;
-}
-
-.lg-orb--b {
-  width: 54vw;
-  height: 54vw;
-  max-width: 780px;
-  max-height: 780px;
-  top: 34%;
-  left: -20vw;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.08) 36%,
-    rgba(255, 255, 255, 0) 70%
-  );
-  animation: lg-drift-b 19s ease-in-out infinite alternate;
-}
-
-.lg-orb--c {
-  width: 46vw;
-  height: 46vw;
-  max-width: 660px;
-  max-height: 660px;
-  bottom: -16vw;
-  right: 4vw;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.07) 38%,
-    rgba(255, 255, 255, 0) 70%
-  );
-  animation: lg-drift-c 22s ease-in-out infinite alternate;
-}
-
-@keyframes lg-drift-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-9%, 12%, 0) scale(1.2);
-  }
-}
-
-@keyframes lg-drift-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.04);
-  }
-  to {
-    transform: translate3d(11%, -10%, 0) scale(0.92);
-  }
-}
-
-@keyframes lg-drift-c {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-12%, -9%, 0) scale(1.22);
-  }
-}
-
-/* Faint architectural grid — grounds the glass in a space. */
-.lg-grid-lines {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 120px 120px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 0%, transparent 75%);
-}
-
-/* Aurora mesh — a slow-turning conic wash plus two static gradient pools.
-   Rotation is transform-only, so it stays on the compositor. */
-.lg-ambient {
+.landing-page .lg-ambient {
   background:
     radial-gradient(ellipse 50% 40% at 78% 8%, rgba(255, 255, 255, 0.07), transparent 70%),
     radial-gradient(ellipse 45% 40% at 8% 62%, rgba(255, 255, 255, 0.06), transparent 70%);
 }
 
-.lg-ambient::before {
+.landing-page .lg-ambient::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -605,22 +470,24 @@ body.landing-page {
   letter-spacing: -0.045em;
   margin: 0 0 22px;
   max-width: 660px;
-  background: linear-gradient(105deg, #ffffff 8%, #dfe3e8 38%, #9aa1a9 78%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.65));
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  filter: none;
 }
 
 .landing-page .hero-title .bold-line {
   font-weight: 700;
-  background: linear-gradient(105deg, #ffffff 0%, #e9edf1 42%, #a6adb5 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.18));
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+  filter: none;
 }
 
 .landing-page .hero-description {
@@ -820,11 +687,11 @@ body.landing-page {
 
 .lg-card-kicker {
   font-family: var(--font-label);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #aeb6be;
+  color: #b6bdc4;
 }
 
 .lg-card-metric {
@@ -845,7 +712,7 @@ body.landing-page {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: #9fc7dc;
+  color: #d8dee4;
 }
 
 .lg-card-label {
@@ -866,7 +733,7 @@ body.landing-page {
   font-family: var(--font-body);
   font-size: 12px;
   line-height: 1.6;
-  color: #9aa1a9;
+  color: #b3bac1;
 }
 
 .lg-hero-card--float-a .lg-card-icon,
@@ -909,11 +776,11 @@ body.landing-page {
   gap: 9px;
   z-index: 3;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #7f878f;
+  color: #b6bdc4;
   text-decoration: none;
 }
 
@@ -1011,11 +878,12 @@ body.landing-page {
    -------------------------------------------------------------------------- */
 .landing-page .brand-strip-section {
   position: relative;
+  z-index: 10;
   min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 44px 0 46px;
+  padding: 28px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   background: linear-gradient(
@@ -1031,13 +899,13 @@ body.landing-page {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #6f777f;
+  color: #b6bdc4;
 }
 
 .lg-brand-label span {
@@ -1050,61 +918,148 @@ body.landing-page {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
 }
 
-.landing-page .brand-strip-container {
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  overflow: visible;
-  padding: 2px var(--section-padding-x) 6px;
-  scrollbar-width: none;
+.lg-brand-marquee-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 0 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
 }
 
-.landing-page .brand-strip-container::-webkit-scrollbar {
-  display: none;
+.lg-brand-drift {
+  transform: translate3d(var(--lg-brand-drift, 0), 0, 0);
+  will-change: transform;
+}
+
+.landing-page .brand-strip-container {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  opacity: 1;
+  filter: none;
+  animation: lg-brand-marquee 30s linear infinite;
+  will-change: transform;
+}
+
+.landing-page .brand-strip-container:hover,
+.landing-page .brand-strip-container:focus-within {
+  animation-play-state: paused;
+}
+
+.lg-brand-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+@keyframes lg-brand-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .landing-page .brand-tag {
+  position: relative;
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
   border-radius: 999px;
   height: auto;
-  padding: 11px 20px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  padding: 10px 18px 10px 14px;
+  color: #e6ebf0;
+  background: linear-gradient(145deg, rgba(24, 26, 32, 0.72), rgba(14, 16, 20, 0.65));
+  border: 1px solid rgba(255, 255, 255, 0.13);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition:
-    transform 0.3s var(--lg-ease),
+    transform 0.45s var(--lg-spring),
+    opacity 0.28s ease,
     border-color 0.3s ease,
-    background 0.3s ease;
+    background 0.3s ease,
+    box-shadow 0.4s ease;
 }
 
-.landing-page .brand-tag:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.3);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+.landing-page .brand-tag::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--lg-ease);
+  pointer-events: none;
 }
 
-.landing-page .brand-logo-popover {
-  border-radius: 14px;
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(18, 20, 24, 0.92);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  z-index: 1000;
+.lg-brand-emblem {
+  width: 24px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+  opacity: 0.88;
+  filter: brightness(1.08) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  transition:
+    transform 0.35s var(--lg-ease),
+    opacity 0.28s ease;
 }
 
-/* Raise the hovered brand tag above its neighbours so its glass popover
-   never overlaps or gets clipped by adjacent tags. */
-.landing-page .brand-tag {
-  position: relative;
-  z-index: 1;
-  transition: z-index 0s linear 0.24s;
+.lg-brand-arrow {
+  font-size: 13px;
+  color: #ffffff;
+  opacity: 0.45;
+  transform: translate3d(-2px, 1px, 0);
+  transition:
+    transform 0.35s var(--lg-ease),
+    opacity 0.28s ease;
 }
 
-.landing-page .brand-tag:hover {
-  z-index: 100;
-  transition-delay: 0s;
+.landing-page .brand-strip-container:hover .brand-tag:not(:hover) {
+  opacity: 0.45;
+}
+
+.landing-page .brand-tag:hover,
+.landing-page .brand-tag:focus-visible {
+  z-index: 50;
+  opacity: 1;
+  transform: translateY(-4px) scale(1.04);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  background: linear-gradient(145deg, rgba(36, 40, 48, 0.85), rgba(18, 20, 26, 0.78));
+}
+
+.landing-page .brand-tag:hover::after,
+.landing-page .brand-tag:focus-visible::after {
+  transform: translateX(130%);
+}
+
+.landing-page .brand-tag:hover .lg-brand-emblem,
+.landing-page .brand-tag:focus-visible .lg-brand-emblem {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.landing-page .brand-tag:hover .lg-brand-arrow,
+.landing-page .brand-tag:focus-visible .lg-brand-arrow {
+  opacity: 1;
+  transform: translate3d(2px, -2px, 0);
 }
 
 /* --------------------------------------------------------------------------
@@ -1127,8 +1082,8 @@ body.landing-page {
 }
 
 .landing-page .featured-section {
-  padding-top: 104px;
-  padding-bottom: 104px;
+  padding-top: 56px;
+  padding-bottom: 84px;
 }
 
 .landing-page .section-header {
@@ -1154,15 +1109,25 @@ body.landing-page {
 
 .landing-page .featured-section .section-title,
 .landing-page .testimonials-header .section-title,
-.landing-page .process-copy .headline-hollow,
 .landing-page .process-copy .headline-solid,
 .landing-page .sell-cta-title {
-  background: linear-gradient(105deg, #8b9096 0%, #ffffff 58%, #ffffff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 14px 40px rgba(0, 0, 0, 0.55));
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  filter: none;
+}
+
+.landing-page .process-copy .headline-hollow {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #d8dee4;
+  color: #d8dee4;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  filter: none;
 }
 
 .landing-page .section-link {
@@ -1293,12 +1258,12 @@ body.landing-page {
   border-radius: var(--lg-radius-lg);
   padding: 32px;
   background:
-    radial-gradient(100% 70% at 20% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(100% 70% at 20% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%),
     linear-gradient(
       160deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(255, 255, 255, 0.02) 45%,
-      rgba(12, 13, 16, 0.6) 100%
+      rgba(22, 24, 30, 0.78) 0%,
+      rgba(14, 16, 20, 0.72) 45%,
+      rgba(10, 11, 14, 0.84) 100%
     );
   border: 1px solid rgba(255, 255, 255, 0.14);
   -webkit-backdrop-filter: blur(24px) saturate(145%);
@@ -1412,7 +1377,7 @@ body.landing-page {
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8c949d;
+  color: #b6bdc4;
 }
 
 .spotlight-make-pill {
@@ -1532,7 +1497,7 @@ body.landing-page {
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8c949d;
+  color: #b6bdc4;
 }
 
 .spotlight-spec-capsule .spec-val {
@@ -1625,7 +1590,7 @@ body.landing-page {
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #8c949d;
+  color: #b6bdc4;
   text-transform: uppercase;
 }
 
@@ -1795,7 +1760,7 @@ body.landing-page {
 
 .thumb-specs {
   font-size: 11px;
-  color: #8c949d;
+  color: #a2aab2;
 }
 
 /* Showroom Responsive Adjustments */
@@ -2018,9 +1983,9 @@ body.landing-page {
 .landing-page .process-card .process-num {
   font-size: 46px;
   font-weight: 300;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
-  text-shadow: none;
+  color: #d8dee4;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   letter-spacing: -0.04em;
 }
 
@@ -2135,11 +2100,11 @@ body.landing-page {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   font-family: var(--font-label);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #c3cad1;
+  color: #d8dee4;
 }
 
 .lg-sell-badge .material-symbols-outlined {
@@ -2209,7 +2174,7 @@ body.landing-page {
   justify-content: center;
   text-align: center;
   letter-spacing: 0.08em;
-  color: #7c848c;
+  color: #a2aab2;
 }
 
 /* --------------------------------------------------------------------------
@@ -2357,9 +2322,9 @@ body.landing-page {
     radial-gradient(70% 140% at 0% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
     linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.04) 46%,
-      rgba(255, 255, 255, 0.02) 100%
+      rgba(20, 22, 27, 0.72) 0%,
+      rgba(14, 16, 20, 0.66) 46%,
+      rgba(11, 12, 16, 0.76) 100%
     );
   -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
   backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
@@ -2379,10 +2344,19 @@ body.landing-page {
 }
 
 .landing-page .filter-dropdown-trigger {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(180deg, rgba(20, 22, 27, 0.72), rgba(12, 13, 16, 0.78));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -8px 14px -10px rgba(0, 0, 0, 0.5);
+}
+
+.landing-page .filter-label {
+  font-size: 10.5px;
+  color: #b6bdc4;
+}
+
+.landing-page .filter-chevron {
+  color: #b6bdc4;
 }
 
 .landing-page .filter-dropdown-menu {
@@ -2394,7 +2368,7 @@ body.landing-page {
     0 0 0 1px rgba(255, 255, 255, 0.06);
   max-height: 280px;
   padding: 6px;
-  z-index: 100;
+  z-index: 60;
 }
 
 .landing-page .custom-filter-dropdown {
@@ -2508,9 +2482,9 @@ body.filter-open .brand-strip-section {
     radial-gradient(90% 70% at 0% 100%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
     linear-gradient(
       160deg,
-      rgba(255, 255, 255, 0.09),
-      rgba(255, 255, 255, 0.025) 60%,
-      rgba(12, 13, 16, 0.4)
+      rgba(20, 22, 27, 0.68),
+      rgba(14, 16, 20, 0.62) 60%,
+      rgba(11, 12, 16, 0.74)
     );
   -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
   backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
@@ -2542,7 +2516,7 @@ body.filter-open .brand-strip-section {
       rgba(255, 255, 255, 0.12) var(--lg-sheen),
       transparent calc(var(--lg-sheen) + 22%)
     ),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 20, 24, 0.35) 55%);
+    linear-gradient(160deg, rgba(20, 22, 27, 0.62) 0%, rgba(12, 13, 16, 0.72) 55%);
   -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
   backdrop-filter: blur(18px) saturate(160%) brightness(1.05);
   box-shadow:
@@ -2578,9 +2552,9 @@ body.filter-open .brand-strip-section {
     radial-gradient(60% 80% at 50% 50%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(
       150deg,
-      rgba(255, 255, 255, 0.11) 0%,
-      rgba(255, 255, 255, 0.03) 45%,
-      rgba(255, 255, 255, 0.02) 100%
+      rgba(20, 22, 28, 0.72) 0%,
+      rgba(14, 16, 20, 0.66) 45%,
+      rgba(11, 12, 16, 0.76) 100%
     );
   -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
   backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
@@ -2961,8 +2935,8 @@ body.filter-open .brand-strip-section {
   }
 
   .landing-page .featured-section {
-    padding-top: 76px;
-    padding-bottom: 76px;
+    padding-top: 44px;
+    padding-bottom: 64px;
   }
 
   .landing-page .section-header {
@@ -3071,21 +3045,13 @@ body.filter-open .brand-strip-section {
   }
 
   .landing-page .brand-strip-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 10px;
-    padding-left: var(--section-padding-x, 16px);
-    padding-right: var(--section-padding-x, 16px);
+    animation-duration: 24s;
   }
 
   .landing-page .brand-tag {
-    justify-content: center;
-    text-align: center;
-    width: 100%;
     min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    padding: 10px 14px;
+    padding: 9px 15px 9px 12px;
+    gap: 8px;
   }
 
   .landing-page .process-copy .headline-hollow,
@@ -3227,16 +3193,6 @@ body.filter-open .brand-strip-section {
 @media (max-width: 360px) {
   .landing-page .brand-name {
     display: none;
-  }
-
-  .landing-page .brand-strip-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (hover: none) {
-  .landing-page .brand-logo-popover {
-    display: none !important;
   }
 }
 /* --------------------------------------------------------------------------
@@ -3588,19 +3544,6 @@ body.filter-open .brand-strip-section {
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* Chips — spring lift on the brand tags and section links. */
-.landing-page .brand-tag {
-  transition:
-    transform 0.55s var(--lg-spring),
-    border-color 0.3s ease,
-    background 0.3s ease,
-    box-shadow 0.4s ease;
-}
-
-.landing-page .brand-tag:hover {
-  transform: translateY(-4px) scale(1.04);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-page .btn-browse:hover,
   .landing-page .sell-cta-btn:hover,
@@ -3643,6 +3586,26 @@ body.filter-open .brand-strip-section {
    Placed last so these win over every surface rule above.
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
+  .landing-page .brand-strip-container {
+    animation: none !important;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .lg-brand-track[aria-hidden='true'] {
+    display: none;
+  }
+
+  .lg-brand-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .lg-brand-drift {
+    transform: none !important;
+  }
+
   .lg-ambient::before,
   .lg-ambient::after,
   .lg-hero-card--main,

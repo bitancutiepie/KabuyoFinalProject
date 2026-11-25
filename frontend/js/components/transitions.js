@@ -268,6 +268,20 @@
     if (!supportsViewTransitions) hideProgress();
   });
 
+  /* ---------------- Shared WebGL showroom backdrop ---------------- */
+  (function ensureWebglBackdrop() {
+    if (document.querySelector('script[src*="webgl-backdrop.js"]')) return;
+    var current = document.currentScript;
+    var src = 'js/components/webgl-backdrop.js';
+    if (current && current.src) {
+      src = current.src.replace(/transitions\.js(\?.*)?$/, 'webgl-backdrop.js');
+    }
+    var script = document.createElement('script');
+    script.src = src;
+    script.defer = true;
+    document.head.appendChild(script);
+  })();
+
   /**
    * Scripted navigations (e.g. a redirect after a successful POST) can opt into
    * the same feedback by calling KabuyoNav.go(url).

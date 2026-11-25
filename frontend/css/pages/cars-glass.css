@@ -647,7 +647,7 @@
   opacity: 0.45;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #8c949d;
+  color: var(--lg-muted, #b6bdc4);
   box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;

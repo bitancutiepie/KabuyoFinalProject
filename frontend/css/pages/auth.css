@@ -19,10 +19,6 @@
    -------------------------------------------------------------------------- */
 .auth-body {
   background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center top;
   color: #ffffff;
   min-height: 100vh;
   display: flex;
@@ -305,7 +301,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 .auth-input-wrap {
@@ -335,7 +331,7 @@
 }
 
 .auth-input::placeholder {
-  color: #7b828a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .auth-input:focus {
@@ -658,7 +654,7 @@
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: #a2aab2;
@@ -728,10 +724,6 @@
   min-height: 100vh;
   margin: 0;
   background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -883,7 +875,7 @@
 
 .gate-triad-item span:last-child {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #b6bdc4;
@@ -896,10 +888,6 @@
 .error-page {
   min-height: 100vh;
   background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1176,7 +1164,7 @@
   }
 
   .gate-triad-item span:last-child {
-    font-size: 9px;
+    font-size: 10.5px;
   }
 
   /* Prevent auto-zoom on iOS */

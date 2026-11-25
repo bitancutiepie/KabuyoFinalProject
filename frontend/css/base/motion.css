@@ -109,7 +109,7 @@
 .angle-selector-chip {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
   font-family: var(--font-label, 'Lexend', sans-serif);
   font-size: 11px;
   font-weight: 500;
@@ -213,7 +213,7 @@
   font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 11px;
   line-height: 1.5;
-  color: #8b949e;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 /* 5. Clean Navigation Progress Bar (monochrome, glow-free) */
@@ -224,7 +224,7 @@
   height: 2px;
   width: 0%;
   background: rgba(255, 255, 255, 0.55);
-  z-index: 9999999;
+  z-index: 110;
   pointer-events: none;
   opacity: 0;
   transition:

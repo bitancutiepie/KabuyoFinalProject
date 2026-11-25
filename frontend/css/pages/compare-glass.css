@@ -1478,7 +1478,7 @@
   }
 
   .compare-empty-sub {
-    font-size: 10px;
+    font-size: 10.5px;
   }
 
   .compare-empty-add-btn {
@@ -1535,7 +1535,7 @@
   .compare-info-tip {
     width: 14px;
     height: 14px;
-    font-size: 9.5px;
+    font-size: 10.5px;
   }
 
   .compare-spec-val-col {
@@ -1670,7 +1670,7 @@
 
   .mini-vehicle-price {
     font-family: var(--font-label);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #10b981;
   }
@@ -1684,7 +1684,7 @@
   .compare-board.show-differences .compare-spec-row.is-different .compare-spec-label::after {
     content: 'DIFF';
     margin-left: 6px;
-    font-size: 9px;
+    font-size: 10.5px;
     padding: 1px 5px;
     border-radius: 4px;
     background: #ffffff;

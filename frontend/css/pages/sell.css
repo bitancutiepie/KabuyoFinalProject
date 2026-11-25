@@ -19,7 +19,7 @@
 
 .sell-eyebrow {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #9ca3af;
   margin-bottom: 4px;
@@ -73,9 +73,9 @@
 
 .how-eyebrow {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin-bottom: 6px;
 }
 
@@ -108,7 +108,7 @@
   background: #1c2026;
   color: #fff;
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -287,7 +287,7 @@
 .photo-progress-label {
   font-family: var(--font-label);
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .photo-progress-count {
@@ -361,7 +361,7 @@
   color: #0b0c0e;
   border: 2px solid #0b0c0e;
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -402,7 +402,7 @@
   background: #1f2022;
   color: #bfc8d0;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -545,7 +545,7 @@
   --dossier-thumb-bg: #0d0f12;
   --dossier-thumb-border: rgba(255, 255, 255, 0.1);
   --dossier-missing-bg: rgba(255, 255, 255, 0.03);
-  --dossier-missing-text: #6b7280;
+  --dossier-missing-text: var(--lg-dim, #a2aab2);
 
   background: var(--dossier-bg);
   border: 1px solid var(--dossier-border);
@@ -567,7 +567,7 @@
 
 .dossier-eyebrow {
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--dossier-muted);
 }
@@ -584,7 +584,7 @@
 
 .dossier-status {
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 9999px;
@@ -631,7 +631,7 @@
   border: none;
   color: #ffffff;
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -697,7 +697,7 @@
 }
 
 .dossier-thumb figcaption {
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--dossier-muted);
   padding: 4px 6px;
   line-height: 1.3;
@@ -792,7 +792,7 @@
 
 .draft-status {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin: 10px 0 0;
   min-height: 1em;
 }
@@ -1084,9 +1084,9 @@
 .sell-step {
   display: block;
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin-bottom: 6px;
 }
 
@@ -1094,7 +1094,7 @@
   font-family: var(--font-body);
   font-size: 11px;
   line-height: 1.6;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin: 10px 0 0;
 }
 
@@ -1211,7 +1211,7 @@
   font-family: var(--font-body);
   font-size: 11px;
   line-height: 1.6;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin: 12px 0 0;
 }
 
@@ -1352,7 +1352,7 @@
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  color: #9a9a9a;
+  color: var(--lg-dim, #a2aab2);
   margin-bottom: 8px;
 }
 
@@ -1413,7 +1413,7 @@
 .angle-guide-head p {
   font-family: var(--font-body);
   font-size: 12px;
-  color: #9a9a9a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .angle-guide-stage {
@@ -1492,7 +1492,7 @@
 /* Remove stays destructive, but in the site's red rather than pure crimson. */
 .angle-remove {
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #9a9a9a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .angle-remove:hover {
@@ -1502,11 +1502,11 @@
 
 /* Progress line */
 .photo-progress-label {
-  color: #9a9a9a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .photo-progress-count {
-  color: #9a9a9a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .photo-progress-count strong {

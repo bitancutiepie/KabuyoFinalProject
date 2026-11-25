@@ -707,7 +707,7 @@ li,
 }
 
 #sell-form .auth-input-dark::placeholder {
-  color: #9aa2aa;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 #sell-form .auth-input-dark:disabled {
@@ -1461,7 +1461,7 @@ li,
   font-family: var(--font-label);
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: #9aa2aa;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 /* --------------------------------------------------------------------------
@@ -1741,7 +1741,7 @@ li,
   .sell-rail-num {
     width: 24px;
     height: 24px;
-    font-size: 10px;
+    font-size: 10.5px;
   }
 }
 

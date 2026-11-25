@@ -12,10 +12,6 @@
    -------------------------------------------------------------------------- */
 .buyer-dash-body {
   background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-position: center top;
-  background-attachment: fixed;
   color: #ffffff;
   font-family: var(--font-body, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
   margin: 0;
@@ -288,7 +284,7 @@ li,
 .bd-client-tier {
   display: inline-block;
   font-family: var(--font-label, 'Lexend', sans-serif);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #bde8cf;
   background: rgba(189, 232, 207, 0.1);
@@ -323,7 +319,7 @@ li,
 
 .bd-nav-item .ph {
   font-size: 18px;
-  color: #9aa1a9;
+  color: var(--lg-muted, #b6bdc4);
   transition: color 0.2s ease;
 }
 

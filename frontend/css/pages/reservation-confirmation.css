@@ -4,11 +4,7 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 .res-confirm-body {
-  background-color: #121315;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-position: center top;
-  background-attachment: fixed;
+  background-color: #0b0c0e;
   color: #ffffff;
   font-family:
     Inter,
@@ -211,7 +207,7 @@
   background: rgba(52, 53, 55, 0.8);
   font-family: Lexend, sans-serif;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: #ffffff;
@@ -244,10 +240,10 @@
 .res-timer-label {
   font-family: Lexend, sans-serif;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8e9192;
+  color: var(--lg-dim, #a2aab2);
   margin-top: 6px;
 }
 
@@ -277,7 +273,7 @@
 }
 
 .res-meta-label {
-  color: #8e9192;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .res-meta-val {
@@ -351,7 +347,7 @@
 }
 
 .res-payment-label {
-  color: #8e9192;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .res-payment-val {

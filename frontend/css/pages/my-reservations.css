@@ -7,10 +7,6 @@
 
 .reservations-body {
   background-color: #0b0c0e;
-  background-image: url('../../assets/media/figma-radial-bg.png');
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center top;
 }
 
 /* Ambient aurora light field layer for rich optical refraction */
@@ -238,7 +234,7 @@ li,
 
 .reservations-eyebrow {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 12px;
@@ -318,7 +314,7 @@ li,
 
 .kpi-label {
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -385,7 +381,7 @@ li,
 }
 
 .tab-count {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   padding: 1px 7px;
   border-radius: 9999px;
@@ -515,7 +511,7 @@ li,
   background: rgba(8, 8, 10, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--zone-color, #fff);
   backdrop-filter: blur(8px);
@@ -542,13 +538,13 @@ li,
   flex-wrap: wrap;
   gap: 4px 10px;
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
 .card-id {
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -605,7 +601,7 @@ li,
   justify-content: space-between;
   gap: 8px;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 6px;
@@ -639,7 +635,7 @@ li,
 
 .money-label {
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--text-muted);
   display: block;
@@ -677,7 +673,7 @@ li,
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-primary);
   font-family: var(--font-label);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -833,7 +829,7 @@ li,
   }
 
   .reservations-subheader .breadcrumbs {
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 6px;
   }
 

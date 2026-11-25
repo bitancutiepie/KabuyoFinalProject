@@ -187,7 +187,7 @@
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .detail-specs-grid {
@@ -224,7 +224,7 @@
   font-family: var(--font-body);
   font-style: normal;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
 }
 
 @media (max-width: 900px) {
@@ -253,7 +253,7 @@
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
   margin-bottom: 6px;
 }
 

@@ -153,7 +153,7 @@
 .detail-subtitle {
   font-family: var(--font-body);
   font-size: 14px;
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
   margin: 0;
   letter-spacing: 0.01em;
   text-wrap: pretty;
@@ -180,7 +180,7 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #8e959e;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 .detail-price-value {
@@ -196,7 +196,7 @@
 .detail-price-note {
   font-family: var(--font-body);
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
   margin: 0;
 }
 
@@ -380,7 +380,7 @@
 .angle-selector-chip i,
 .angle-selector-chip .ph {
   font-size: 14px;
-  color: #9aa1a9;
+  color: var(--lg-muted, #b6bdc4);
   transition: color 0.25s ease;
 }
 
@@ -509,7 +509,7 @@
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 500;
@@ -518,7 +518,7 @@
 
 .dossier-badge i {
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 .detail-showroom-card {
@@ -641,7 +641,7 @@
 .dossier-tab i,
 .dossier-tab .ph {
   font-size: 16px;
-  color: #9aa1a9;
+  color: var(--lg-muted, #b6bdc4);
   transition: color 0.25s ease;
 }
 
@@ -737,7 +737,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #8e959e;
+  color: var(--lg-muted, #b6bdc4);
   margin-bottom: 6px;
 }
 
@@ -800,7 +800,7 @@
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 500;
-  color: #8e959e;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 /* Architectural Grid with Hairline Grid Rules (No boxy card nesting) */
@@ -842,7 +842,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #8e959e;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 .detail-spec strong {
@@ -858,7 +858,7 @@
   font-family: var(--font-body);
   font-style: normal;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--lg-dim, #a2aab2);
 }
 
 /* --------------------------------------------------------------------------
@@ -1006,7 +1006,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #8e959e;
+  color: var(--lg-muted, #b6bdc4);
   margin-bottom: 4px;
 }
 
@@ -1020,7 +1020,7 @@
 .detail-calc-label {
   font-family: var(--font-label);
   font-size: 12px;
-  color: #9aa1a9;
+  color: var(--lg-muted, #b6bdc4);
 }
 
 /* Sleek Frosted Sliders with Glowing Track */
@@ -1099,7 +1099,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9aa1a9;
+  color: var(--lg-muted, #b6bdc4);
   margin-bottom: 4px;
 }
 

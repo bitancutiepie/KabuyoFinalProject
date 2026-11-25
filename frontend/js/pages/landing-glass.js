@@ -85,9 +85,55 @@
     }
   }
 
+  /* 3. Scroll-reactive horizontal counter-drift for the Trusted Marques rail */
+  function initBrandDrift() {
+    if (reduceMotion) return;
+    var section = document.getElementById('brands');
+    var driftEl = document.getElementById('brand-drift');
+    if (!section || !driftEl) return;
+
+    var active = true;
+    var scheduled = false;
+
+    function update() {
+      scheduled = false;
+      if (!active) return;
+      var rect = section.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var progress = (vh - rect.top) / (vh + rect.height);
+      var clamped = Math.max(0, Math.min(1, progress));
+      var offset = (clamped - 0.5) * -48;
+      driftEl.style.setProperty('--lg-brand-drift', offset.toFixed(1) + 'px');
+    }
+
+    function requestUpdate() {
+      if (!scheduled && active) {
+        scheduled = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            active = entry.isIntersecting;
+            if (active) requestUpdate();
+          });
+        },
+        { rootMargin: '120px 0px 120px 0px' }
+      );
+      obs.observe(section);
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    requestUpdate();
+  }
+
   function start() {
     initParallax();
     initHeroVideo();
+    initBrandDrift();
   }
 
   if (document.readyState === 'loading') {

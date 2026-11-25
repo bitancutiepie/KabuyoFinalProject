@@ -1088,7 +1088,7 @@ a.channel-heading:hover {
 
 .contact-page input::placeholder,
 .contact-page textarea::placeholder {
-  color: #7b828a;
+  color: var(--lg-dim, #a2aab2);
 }
 
 .contact-page input:focus,
@@ -1251,7 +1251,7 @@ a.channel-heading:hover {
 
   .glass-card::before {
     height: 32px;
-    font-size: 9.5px;
+    font-size: 10.5px;
     letter-spacing: 0.12em;
   }
 
