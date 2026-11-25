@@ -518,45 +518,45 @@
 
     renderKpis('ov-kpis', [
       {
-        label: 'Active lot inventory',
+        label: 'Listed cars',
         value: data.kpis.listed,
         hint:
           (data.kpis.available || 0) +
-          ' cars ready to retail · ' +
+          ' ready to buy · ' +
           (data.kpis.availableValueLabel || peso(data.kpis.availableValue || 0)) +
-          ' value',
+          ' total value',
         icon: 'ph-car',
         badge: data.kpis.available + ' available',
         badgeTone: 'is-good',
       },
       {
-        label: 'Active holds',
+        label: 'Active 48h holds',
         value: data.kpis.activeHolds,
-        hint: peso(data.kpis.depositsHeld) + ' secured in customer escrow',
+        hint: peso(data.kpis.depositsHeld) + ' held in buyer deposits',
         icon: 'ph-hourglass-high',
         badge: '48h Hold',
         badgeTone: data.kpis.activeHolds > 0 ? 'is-warn' : 'is-neutral',
       },
       {
-        label: 'Realized sales',
+        label: 'Completed sales',
         value: data.kpis.completedSales,
-        hint: peso(data.kpis.revenue) + ' gross revenue closed',
+        hint: peso(data.kpis.revenue) + ' total sales closed',
         icon: 'ph-trend-up',
         badge: peso(data.kpis.revenue),
         badgeTone: 'is-good',
       },
       {
-        label: 'Avg deal size (ATV)',
+        label: 'Avg. sale price',
         value: data.kpis.atvLabel || peso(data.kpis.atv || 0),
         hint:
           (data.kpis.sellThrough !== null && data.kpis.sellThrough !== undefined
             ? data.kpis.sellThrough + '%'
-            : '0%') + ' inventory sell-through rate',
+            : '0%') + ' of listed cars sold',
         icon: 'ph-chart-line-up',
         badge:
           (data.kpis.sellThrough !== null && data.kpis.sellThrough !== undefined
             ? data.kpis.sellThrough + '%'
-            : '0%') + ' rate',
+            : '0%') + ' sold',
         badgeTone: 'is-good',
       },
       {

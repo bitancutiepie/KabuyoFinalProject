@@ -1028,8 +1028,8 @@ body.adm-drawer-locked {
   -webkit-overflow-scrolling: touch;
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(255, 255, 255, 0.015) 100%
+    rgba(20, 22, 27, 0.78) 0%,
+    rgba(12, 13, 16, 0.82) 100%
   );
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
@@ -1068,8 +1068,12 @@ body.adm-drawer-locked {
 }
 
 .grid tbody tr {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   transition: background 0.15s ease;
+}
+
+.grid tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.018);
 }
 
 .grid tbody tr:hover {
