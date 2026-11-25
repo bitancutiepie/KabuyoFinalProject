@@ -29,6 +29,7 @@
   align-self: start;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
@@ -899,8 +900,114 @@ li,
 }
 
 .inv-price {
-  font-size: clamp(20px, 3.5vw, 28px);
+  font-size: clamp(18px, 1.8vw, 24px);
   line-height: 1.2;
+}
+
+.spec-filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Segmented Glass Pill Toggles (Transmission & Fuel Type) */
+.spec-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #b6bdc4;
+  margin-bottom: 8px;
+}
+
+.spec-filter-label .ph {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.spec-pill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spec-pill-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #b6bdc4;
+  font-family: var(--font-label);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.spec-pill-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.spec-pill-option input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.spec-pill-option:has(input[type='radio']:checked) {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+  border-color: #ffffff;
+  color: #0b0c0e;
+  box-shadow:
+    0 6px 16px -6px rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.spec-pill-option:has(input[type='radio']:focus-visible) {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Frosted Cockpit Year & Budget Inputs */
+#year-from,
+#year-to {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+}
+
+#year-from:focus,
+#year-to:focus {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 360px) {
+  .spec-filter-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
 
 #results-headline {

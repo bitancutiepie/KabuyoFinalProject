@@ -38,6 +38,8 @@ function toSubmission(row) {
         row.mileage_km === null || row.mileage_km === undefined ? null : Number(row.mileage_km),
       transmission: row.transmission,
       fuel: row.fuel,
+      bodyType: row.body_type || null,
+      seatingCapacity: row.seating_capacity || null,
       condition: row.condition_text,
       owners: row.owners,
     },
@@ -86,10 +88,11 @@ async function create({ values, files, userId }) {
           `INSERT INTO sell_submissions
              (ref_no, user_id, brand, brand_other, model, model_other, model_year,
               mileage_km, transmission, transmission_other, fuel, fuel_other,
+              body_type, seating_capacity,
               condition_text, accident_history, owners, service_records, known_issues,
               asking_price, commission_rate, commission_amount, net_payout,
               seller_name, seller_contact, seller_email, consent, status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
           [
             ref,
             userId || null,
@@ -103,6 +106,8 @@ async function create({ values, files, userId }) {
             values.transmissionOther || null,
             values.fuel || null,
             values.fuelOther || null,
+            values.bodyType || null,
+            values.seatingCapacity || null,
             values.condition || null,
             values.accident || null,
             values.owners || null,

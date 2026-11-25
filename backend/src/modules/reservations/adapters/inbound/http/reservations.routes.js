@@ -42,8 +42,16 @@ const createRules = [
   body('buyerPhone')
     .optional({ checkFalsy: true })
     .trim()
-    .isLength({ min: 7, max: 32 })
-    .withMessage('Enter a contact number we can reach you on.'),
+    .custom((value) => {
+      if (!/^[0-9+\s()-]+$/.test(value)) {
+        throw new Error('Invalid character in mobile number.');
+      }
+      const digits = value.replace(/\D/g, '');
+      if (digits.length < 7 || value.length > 32) {
+        throw new Error('Enter a contact number we can reach you on.');
+      }
+      return true;
+    }),
   body('contactMethod')
     .optional({ checkFalsy: true })
     .isIn(CONTACT_METHODS)

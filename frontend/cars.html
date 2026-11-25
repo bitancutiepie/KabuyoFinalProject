@@ -21,8 +21,8 @@
     <link rel="stylesheet" href="css/pages/cars.css" />
     <link rel="stylesheet" href="css/base/motion.css" />
     <link rel="stylesheet" href="css/base/glass-core.css" />
-    <link rel="stylesheet" href="css/base/page-transitions.css" />
     <link rel="stylesheet" href="css/pages/cars-glass.css" />
+    <link rel="stylesheet" href="css/base/page-transitions.css" />
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
       if ('onpageswap' in window) document.documentElement.classList.add('kb-vt');
@@ -84,7 +84,7 @@
       >
         <div class="inventory-grid-layout" style="grid-template-columns: 320px 1fr; gap: 24px">
           <!-- Left Filters Sidebar -->
-          <aside class="filters-sidebar" id="filters-sidebar">
+          <aside class="filters-sidebar" id="filters-sidebar" data-lenis-prevent>
             <!-- Mobile Filter Toggle (Visible only on mobile < 768px) -->
             <button
               type="button"
@@ -107,9 +107,7 @@
             <div class="filters-collapsible-body" id="filters-collapsible-body">
               <div class="filter-head" style="margin-bottom: 16px">
                 <div style="display: flex; align-items: center; gap: 8px">
-                  <span class="material-symbols-outlined" style="font-size: 18px; color: #fff"
-                    >tune</span
-                  >
+                  <i class="ph ph-sliders-horizontal" style="font-size: 18px; color: #fff" aria-hidden="true"></i>
                   <span class="filter-title" style="font-size: 14px">Filters</span>
                 </div>
                 <a
@@ -140,10 +138,10 @@
                       <input
                         type="checkbox"
                         name="assurance"
-                        value="160-Point Certified"
+                        value="Certified Pre-Owned"
                         style="accent-color: #fff"
                       />
-                      <span>160-Point Certified</span>
+                      <span>Certified Pre-Owned</span>
                     </span>
                     <span style="color: #9ca3af; font-size: 11px">11</span>
                   </label>
@@ -152,10 +150,10 @@
                       <input
                         type="checkbox"
                         name="assurance"
-                        value="Clean Title Only"
+                        value="Complete OR/CR"
                         style="accent-color: #fff"
                       />
-                      <span>Clean Title Only</span>
+                      <span>Complete OR/CR</span>
                     </span>
                     <span style="color: #9ca3af; font-size: 11px">24</span>
                   </label>
@@ -362,71 +360,46 @@
 
               <!-- Transmission & Fuel Type -->
               <div class="filter-block" style="border-bottom: none">
-                <div
-                  style="
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 16px;
-                    margin-bottom: 20px;
-                  "
-                >
+                <div class="spec-filter-grid">
                   <div>
-                    <div
-                      style="
-                        font-family: var(--font-label);
-                        font-size: 11px;
-                        font-weight: 600;
-                        color: #9ca3af;
-                        margin-bottom: 8px;
-                      "
-                    >
-                      Transmission
+                    <div class="spec-filter-label">
+                      <i class="ph ph-gear" aria-hidden="true"></i>
+                      <span>Transmission</span>
                     </div>
 
-                    <label class="filter-option" style="padding: 2px 0">
-                      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px">
-                        <input type="radio" name="trans" style="accent-color: #fff" />
+                    <div class="spec-pill-group">
+                      <label class="spec-pill-option">
+                        <input type="radio" name="trans" />
                         <span>Automatic</span>
-                      </span>
-                    </label>
-                    <label class="filter-option" style="padding: 2px 0">
-                      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px">
-                        <input type="radio" name="trans" style="accent-color: #fff" />
+                      </label>
+                      <label class="spec-pill-option">
+                        <input type="radio" name="trans" />
                         <span>Manual</span>
-                      </span>
-                    </label>
+                      </label>
+                    </div>
                   </div>
 
                   <div>
-                    <div
-                      style="
-                        font-family: var(--font-label);
-                        font-size: 11px;
-                        font-weight: 600;
-                        color: #9ca3af;
-                        margin-bottom: 8px;
-                      "
-                    >
-                      Fuel type
+                    <div class="spec-filter-label">
+                      <i class="ph ph-gas-pump" aria-hidden="true"></i>
+                      <span>Fuel type</span>
                     </div>
 
-                    <label class="filter-option" style="padding: 2px 0">
-                      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px">
-                        <input type="radio" name="fuel" style="accent-color: #fff" />
+                    <div class="spec-pill-group">
+                      <label class="spec-pill-option">
+                        <input type="radio" name="fuel" />
                         <span>Diesel</span>
-                      </span>
-                    </label>
-                    <label class="filter-option" style="padding: 2px 0">
-                      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px">
-                        <input type="radio" name="fuel" style="accent-color: #fff" />
+                      </label>
+                      <label class="spec-pill-option">
+                        <input type="radio" name="fuel" />
                         <span>Gasoline</span>
-                      </span>
-                    </label>
+                      </label>
+                    </div>
                   </div>
                 </div>
 
                 <button
-                  id="refine-btn"
+                  id="reset-filters-btn"
                   type="button"
                   style="
                     width: 100%;
@@ -439,9 +412,14 @@
                     font-size: 11px;
                     font-weight: 600;
                     cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
                   "
                 >
-                  Refine spec matrix
+                  <i class="ph ph-arrow-counter-clockwise ph-light" aria-hidden="true"></i>
+                  <span>Reset all</span>
                 </button>
               </div>
             </div>
@@ -471,11 +449,6 @@
                     <option value="mileage-asc">Mileage: Lowest First</option>
                   </select>
                 </label>
-
-                <div class="results-view">
-                  <span class="material-symbols-outlined is-active">grid_view</span>
-                  <span class="material-symbols-outlined">view_agenda</span>
-                </div>
               </div>
             </div>
 

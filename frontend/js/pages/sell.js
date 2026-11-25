@@ -128,6 +128,8 @@ const DRAFT_FIELDS = [
   'car-transmission-other',
   'car-fuel',
   'car-fuel-other',
+  'car-body-type',
+  'car-seating',
   'car-condition',
   'car-accident',
   'car-owners',
@@ -390,11 +392,14 @@ function missingItems() {
   if (!fieldValue('car-mileage')) items.push('Mileage');
   if (!pickOrOther('car-transmission', 'car-transmission-other')) items.push('Transmission');
   if (!pickOrOther('car-fuel', 'car-fuel-other')) items.push('Fuel type');
+  if (!fieldValue('car-body-type')) items.push('Body architecture');
+  if (!fieldValue('car-seating')) items.push('Seating capacity');
   if (priceValue() <= 0) items.push('Desired selling price');
   const missingPhotos = PHOTO_SHOTS.filter((shot) => !photos[shot.id]).length;
   if (missingPhotos) items.push(`${missingPhotos} required photo${missingPhotos > 1 ? 's' : ''}`);
   if (!fieldValue('seller-name')) items.push('Full name');
   if (!fieldValue('seller-contact')) items.push('Contact number');
+  if (!fieldValue('seller-email')) items.push('Email address');
   if (!$('#sell-consent').checked) items.push('Consent confirmation');
   return items;
 }
@@ -466,6 +471,8 @@ function renderReview() {
         ${dossierRow('Mileage', fieldValue('car-mileage') ? esc(`${fieldValue('car-mileage')} km`) : '')}
         ${dossierRow('Transmission', esc(pickOrOther('car-transmission', 'car-transmission-other')))}
         ${dossierRow('Fuel type', esc(pickOrOther('car-fuel', 'car-fuel-other')))}
+        ${dossierRow('Body architecture', esc(fieldValue('car-body-type')))}
+        ${dossierRow('Seating capacity', fieldValue('car-seating') ? esc(`${fieldValue('car-seating')} Seats`) : '')}
         ${dossierRow('Overall condition', esc(fieldValue('car-condition')))}
         ${dossierRow('Accident history', esc(fieldValue('car-accident')))}
         ${dossierRow('Previous owners', esc(fieldValue('car-owners')))}
@@ -754,6 +761,8 @@ document.addEventListener('DOMContentLoaded', () => {
     'car-mileage',
     'car-transmission-other',
     'car-fuel-other',
+    'car-body-type',
+    'car-seating',
     'car-condition',
     'car-accident',
     'car-owners',

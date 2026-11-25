@@ -48,21 +48,11 @@
     if (!pinnedHeader) return;
 
     pinnedHeader.addEventListener('click', (e) => {
-      const addBtn = e.target.closest('.compare-empty-add-btn');
-      if (addBtn) {
-        const slot = Number(addBtn.dataset.slot);
-        if (slot >= 1 && slot <= 3) {
-          const select = document.getElementById(`compare-select-${slot}`);
-          if (select) {
-            select.focus();
-            if (typeof select.showPicker === 'function') {
-              try {
-                select.showPicker();
-              } catch (_) {
-                // Ignore browser restrictions if showPicker fails
-              }
-            }
-          }
+      const triggerBtn = e.target.closest('.compare-empty-add-btn, .compare-slot-trigger');
+      if (triggerBtn) {
+        const slot = Number(triggerBtn.dataset.slot);
+        if (slot >= 1 && slot <= 3 && typeof window.__openCompareSheet === 'function') {
+          window.__openCompareSheet(slot);
         }
         return;
       }
@@ -396,13 +386,78 @@
     const dots = document.querySelectorAll('#compare-swipe-dots .swipe-dot');
     const swipeHint = document.getElementById('compare-swipe-hint');
 
-    const openSheet = () => {
+    let activeSheetSlot = 1;
+
+    const renderSheetPicker = () => {
+      const grid = document.getElementById('sheet-car-grid');
+      if (!grid) return;
+      const esc =
+        (window.KabuyoApi && window.KabuyoApi.escapeHtml) ||
+        ((v) => String(v === null || v === undefined ? '' : v));
+
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.querySelector(`.sheet-slot-tab[data-slot="${i}"]`);
+        const label = document.getElementById(`sheet-tab-car-${i}`);
+        const car = loadedCars[i - 1];
+        if (tab) {
+          const isActive = i === activeSheetSlot;
+          tab.classList.toggle('is-active', isActive);
+          tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        if (label) {
+          label.textContent = car ? car.title : 'Empty';
+        }
+      }
+
+      const activeCarId = currentSlots[activeSheetSlot - 1];
+      grid.innerHTML = inventoryList
+        .map((car) => {
+          const isSelected = Number(car.id) === Number(activeCarId);
+          const takenSlot = currentSlots.findIndex((id) => Number(id) === Number(car.id));
+          const isTakenElsewhere = takenSlot !== -1 && takenSlot + 1 !== activeSheetSlot;
+          const badge =
+            takenSlot !== -1
+              ? `<span class="sheet-car-slot-badge">${isTakenElsewhere ? `In Slot 0${takenSlot + 1}` : `Slot 0${takenSlot + 1}`}</span>`
+              : '';
+          const iconClass = isSelected
+            ? 'ph-check-circle'
+            : isTakenElsewhere
+              ? 'ph-prohibit'
+              : 'ph-plus-circle';
+          return `
+            <button type="button" class="sheet-car-card${isSelected ? ' is-selected' : ''}${isTakenElsewhere ? ' is-taken' : ''}" data-car-id="${Number(car.id)}"${isTakenElsewhere ? ' disabled aria-disabled="true"' : ''}>
+              <div class="sheet-car-thumb">
+                <img src="${esc(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${esc(car.title)}" loading="lazy" />
+                ${badge}
+              </div>
+              <div class="sheet-car-meta">
+                <div class="sheet-car-title">${esc(car.title)}</div>
+                <div class="sheet-car-sub">${esc([car.year, car.transmissionLabel].filter(Boolean).join(' · '))}</div>
+                <div class="sheet-car-price">${esc(car.priceLabel || '')}</div>
+              </div>
+              <span class="sheet-car-check" aria-hidden="true">
+                <i class="ph ${iconClass}"></i>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    };
+
+    const maxSheetSlots = () => (window.innerWidth <= 768 ? 2 : 3);
+
+    const openSheet = (slot) => {
+      const cap = maxSheetSlots();
+      if (slot >= 1 && slot <= cap) activeSheetSlot = slot;
+      if (activeSheetSlot > cap) activeSheetSlot = 1;
+      renderSheetPicker();
       if (sheet && backdrop) {
         sheet.classList.add('is-open');
         backdrop.classList.add('is-open');
         document.body.style.overflow = 'hidden';
       }
     };
+    window.__openCompareSheet = openSheet;
 
     const closeSheet = () => {
       if (sheet && backdrop) {
@@ -412,10 +467,47 @@
       }
     };
 
-    if (editBtn) editBtn.addEventListener('click', openSheet);
+    if (editBtn) editBtn.addEventListener('click', () => openSheet(1));
     if (closeBtn) closeBtn.addEventListener('click', closeSheet);
     if (doneBtn) doneBtn.addEventListener('click', closeSheet);
     if (backdrop) backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sheet && sheet.classList.contains('is-open')) {
+        closeSheet();
+      }
+    });
+
+    document.querySelectorAll('.sheet-slot-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeSheetSlot = Number(tab.dataset.slot) || 1;
+        renderSheetPicker();
+      });
+    });
+
+    const sheetGrid = document.getElementById('sheet-car-grid');
+    if (sheetGrid) {
+      sheetGrid.addEventListener('click', async (e) => {
+        const card = e.target.closest('.sheet-car-card');
+        if (!card || card.disabled || card.classList.contains('is-taken')) return;
+        const carId = Number(card.dataset.carId);
+        if (!carId) return;
+
+        const targetIdx = activeSheetSlot - 1;
+        if (currentSlots.some((id, idx) => idx !== targetIdx && Number(id) === carId)) return;
+
+        if (Number(currentSlots[targetIdx]) === carId) {
+          await clearSlot(targetIdx);
+        } else {
+          currentSlots[targetIdx] = carId;
+          syncUrlParams();
+          await loadComparedCars();
+          populateCarSelectors();
+          const nextEmpty = currentSlots.slice(0, maxSheetSlots()).findIndex((id) => !id);
+          if (nextEmpty !== -1) activeSheetSlot = nextEmpty + 1;
+        }
+        renderSheetPicker();
+      });
+    }
 
     document.querySelectorAll('.sheet-slot-clear-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -513,7 +605,6 @@
       'engine',
       'trans',
       'fuel',
-      'drivetrain',
       'seats',
       'body',
       'mileage',
@@ -546,30 +637,14 @@
 
   function populateCarSelectors() {
     for (let i = 0; i < 3; i++) {
-      const select = document.getElementById(`compare-select-${i + 1}`);
-      const sheetSelect = document.getElementById(`sheet-select-${i + 1}`);
-
-      [select, sheetSelect].forEach((sel) => {
-        if (!sel) return;
-        sel.innerHTML = `<option value="">Choose vehicle 0${i + 1}…</option>`;
-        inventoryList.forEach((car) => {
-          const opt = document.createElement('option');
-          opt.value = car.id;
-          opt.textContent = `${car.year} ${car.brand} ${car.model} (${car.priceLabel || '₱' + Number(car.price).toLocaleString()})`;
-          if (currentSlots[i] === car.id) {
-            opt.selected = true;
-          }
-          sel.appendChild(opt);
-        });
-
-        sel.onchange = async (e) => {
-          const newId = Number(e.target.value);
-          currentSlots[i] = newId > 0 ? newId : null;
-          syncUrlParams();
-          await loadComparedCars();
-          populateCarSelectors();
-        };
-      });
+      const trigger = document.getElementById(`compare-slot-trigger-${i + 1}`);
+      if (!trigger) continue;
+      const car = loadedCars[i];
+      const textEl = trigger.querySelector('.compare-slot-trigger-text');
+      if (textEl) {
+        textEl.textContent = car ? car.title : 'Choose vehicle…';
+      }
+      trigger.classList.toggle('is-filled', Boolean(car));
     }
   }
 })(window);

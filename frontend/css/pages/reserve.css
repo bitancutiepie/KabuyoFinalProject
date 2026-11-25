@@ -362,13 +362,15 @@
   padding: 12px 18px;
   border-radius: 14px;
   border: 1px solid var(--lg-glass-edge);
-  background: rgba(255, 255, 255, 0.045);
+  background: rgba(20, 22, 27, 0.85);
   color: #ffffff;
   font-family: var(--font-body);
   font-size: 13.5px;
   line-height: 1.6;
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+  user-select: text;
+  -webkit-user-select: text;
+  position: relative;
+  z-index: 2;
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.35),
     var(--lg-highlight);

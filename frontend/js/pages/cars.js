@@ -663,10 +663,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.addEventListener('input', applyFilters);
   });
 
-  // Refine Spec Matrix
-  const refineBtn = document.getElementById('refine-btn');
-  if (refineBtn) {
-    refineBtn.addEventListener('click', applyFilters);
+  // Reset all filters
+  const resetBtn = document.getElementById('reset-filters-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      selectedBodyTypes.clear();
+      document.querySelectorAll('.body-arch-pill.selected').forEach((p) => p.classList.remove('selected'));
+      document
+        .querySelectorAll('input[name="mfr"]:checked, input[name="assurance"]:checked, input[name="trans"]:checked, input[name="fuel"]:checked')
+        .forEach((input) => {
+          input.checked = false;
+        });
+      const budgetMinEl = document.getElementById('budget-range-min');
+      if (budgetMinEl) budgetMinEl.value = budgetMinEl.min || '400000';
+      if (budgetRange) budgetRange.value = budgetRange.max || '2500000';
+      if (budgetMinEl && budgetRange) {
+        syncBudget(budgetMinEl, budgetRange);
+        paintBudgetValues(budgetMinEl, budgetRange);
+      }
+      const yearFrom = document.getElementById('year-from');
+      const yearTo = document.getElementById('year-to');
+      if (yearFrom) yearFrom.value = '2014';
+      if (yearTo) yearTo.value = '2024';
+      const sortEl = document.getElementById('sort-select');
+      if (sortEl) sortEl.value = 'newest';
+      applyFilters();
+    });
   }
 
   const sortSelect = document.getElementById('sort-select');
