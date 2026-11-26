@@ -1050,6 +1050,10 @@
   background: #9ca3af;
 }
 
+.dot.is-cancelled {
+  background: #fca5a5;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

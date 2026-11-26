@@ -17,7 +17,8 @@
 .filters-sidebar {
   position: sticky;
   top: 96px;
-  padding: 20px 18px;
+  padding: 20px 18px 24px;
+  padding-bottom: 24px;
   border-radius: 22px;
   background:
     radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%),
@@ -27,7 +28,7 @@
   backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-shadow), var(--lg-highlight);
   align-self: start;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 216px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -505,6 +506,7 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 112px;
 }
 
 .page-btn {
@@ -964,7 +966,8 @@ li,
   color: #ffffff;
 }
 
-.spec-pill-option input[type='radio'] {
+.spec-pill-option input[type='radio'],
+.spec-pill-option input[type='checkbox'] {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -972,7 +975,7 @@ li,
   pointer-events: none;
 }
 
-.spec-pill-option:has(input[type='radio']:checked) {
+.spec-pill-option:has(input:checked) {
   background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
   border-color: #ffffff;
   color: #0b0c0e;
@@ -981,7 +984,7 @@ li,
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.spec-pill-option:has(input[type='radio']:focus-visible) {
+.spec-pill-option:has(input:focus-visible) {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
@@ -1369,5 +1372,49 @@ li,
     transform: none !important;
     translate: none !important;
     scale: none !important;
+  }
+}
+
+/* Live search input next to Sort */
+.results-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.results-search-wrap .ph-magnifying-glass {
+  position: absolute;
+  left: 12px;
+  font-size: 14px;
+  color: #b6bdc4;
+  pointer-events: none;
+}
+
+.results-search-input {
+  min-height: 40px;
+  padding: 0 14px 0 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 12.5px;
+  width: 210px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.results-search-input::placeholder {
+  color: #a2aab2;
+}
+
+.results-search-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+@media (max-width: 640px) {
+  .results-search-wrap,
+  .results-search-input {
+    width: 100%;
   }
 }

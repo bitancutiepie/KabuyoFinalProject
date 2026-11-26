@@ -359,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
       numbers.join('') +
       arrow('NEXT &gt;', currentPage + 1, currentPage === totalPages, false);
 
-    host.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+    host.querySelectorAll('button[data-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const page = Number(btn.dataset.page);
         if (!page) return;
@@ -447,16 +447,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxBudget = budgetPicked < budgetMax ? budgetPicked : Infinity;
     const yearFrom = Number(document.getElementById('year-from')?.value || 0);
     const yearTo = Number(document.getElementById('year-to')?.value || 9999);
-    const transRaw =
-      document
-        .querySelector('input[name="trans"]:checked')
-        ?.nextElementSibling?.textContent?.trim() || '';
+    const transSelected = [...document.querySelectorAll('input[name="trans"]:checked')]
+      .map((el) => el.nextElementSibling?.textContent?.trim() || '')
+      .filter((t) => t && t !== 'Any');
     const fuelRaw =
       document
         .querySelector('input[name="fuel"]:checked')
         ?.nextElementSibling?.textContent?.trim() || '';
     // "Any" means the person is not filtering on it.
-    const transSelected = transRaw === 'Any' ? '' : transRaw;
     const fuelSelected = fuelRaw === 'Any' ? '' : fuelRaw;
     const selectedMfrs = new Set(
       [...document.querySelectorAll('input[name="mfr"]:checked')].map((i) => i.value)
@@ -465,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
       [...document.querySelectorAll('input[name="assurance"]:checked')].map((i) => i.value)
     );
     const sortMode = document.getElementById('sort-select')?.value || 'newest';
+    const searchQuery = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
 
     const matches = cards.filter((card) => {
       const body = card.dataset.body;
@@ -474,16 +473,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const fuel = card.dataset.fuel;
       const mfr = card.dataset.mfr;
       const assurance = card.dataset.assurance;
+      const titleText = (card.querySelector('.inv-title')?.textContent || '').toLowerCase();
+      const brandText = (mfr || '').toLowerCase();
 
       const bodyOk = selectedBodyTypes.size === 0 || selectedBodyTypes.has(body);
       const priceOk = price >= budgetMin && price <= maxBudget;
       const yearOk = year >= yearFrom && year <= yearTo;
-      const transOk = !transSelected || trans === (transSelected === 'Automatic' ? 'AT' : 'MT');
+      const transOk =
+        transSelected.length === 0 ||
+        transSelected.some((t) => trans === (t === 'Automatic' ? 'AT' : 'MT'));
       const fuelOk = !fuelSelected || fuel === fuelSelected.toUpperCase();
       const mfrOk = selectedMfrs.size === 0 || selectedMfrs.has(mfr);
       const assuranceOk = selectedAssurance.size === 0 || selectedAssurance.has(assurance);
+      const searchOk = !searchQuery || titleText.includes(searchQuery) || brandText.includes(searchQuery);
 
-      return bodyOk && priceOk && yearOk && transOk && fuelOk && mfrOk && assuranceOk;
+      return bodyOk && priceOk && yearOk && transOk && fuelOk && mfrOk && assuranceOk && searchOk;
     });
 
     const ordered = sortCards(matches, sortMode);
@@ -571,7 +575,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .forEach((i) => (i.checked = false));
     } else if (type === 'trans') {
       document.querySelectorAll('input[name="trans"]').forEach((i) => {
-        i.checked = false;
+        const label = i.nextElementSibling?.textContent?.trim();
+        if (!value || label === value) i.checked = false;
       });
     } else if (type === 'fuel') {
       document.querySelectorAll('input[name="fuel"]').forEach((i) => {
@@ -600,10 +605,10 @@ document.addEventListener('DOMContentLoaded', () => {
       .querySelectorAll('input[name="assurance"]:checked')
       .forEach((i) => items.push({ type: 'assurance', value: i.value, label: i.value }));
 
-    const trans = document
-      .querySelector('input[name="trans"]:checked')
-      ?.nextElementSibling?.textContent?.trim();
-    if (trans && trans !== 'Any') items.push({ type: 'trans', value: trans, label: trans });
+    document.querySelectorAll('input[name="trans"]:checked').forEach((i) => {
+      const trans = i.nextElementSibling?.textContent?.trim();
+      if (trans && trans !== 'Any') items.push({ type: 'trans', value: trans, label: trans });
+    });
 
     const fuel = document
       .querySelector('input[name="fuel"]:checked')
@@ -695,6 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sortSelect) {
     sortSelect.addEventListener('change', applyFilters);
   }
+  document.getElementById('inventory-search')?.addEventListener('input', applyFilters);
 
   // Compare drawer
   function updateCompareDrawer() {

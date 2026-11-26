@@ -110,12 +110,6 @@
                   <i class="ph ph-sliders-horizontal" style="font-size: 18px; color: #fff" aria-hidden="true"></i>
                   <span class="filter-title" style="font-size: 14px">Filters</span>
                 </div>
-                <a
-                  href="cars.html"
-                  class="filter-reset-link"
-                  style="color: #9ca3af; font-size: 11px; font-weight: 600"
-                  >Reset all</a
-                >
               </div>
 
               <!-- Active Filter Chips -->
@@ -207,13 +201,73 @@
                     </span>
                     <span style="color: #9ca3af; font-size: 11px">5</span>
                   </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Nissan" style="accent-color: #fff" />
+                      <span>Nissan</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Hyundai" style="accent-color: #fff" />
+                      <span>Hyundai</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Kia" style="accent-color: #fff" />
+                      <span>Kia</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Suzuki" style="accent-color: #fff" />
+                      <span>Suzuki</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Mazda" style="accent-color: #fff" />
+                      <span>Mazda</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Chevrolet" style="accent-color: #fff" />
+                      <span>Chevrolet</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Subaru" style="accent-color: #fff" />
+                      <span>Subaru</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="MG" style="accent-color: #fff" />
+                      <span>MG</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="Geely" style="accent-color: #fff" />
+                      <span>Geely</span>
+                    </span>
+                  </label>
+                  <label class="filter-option">
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <input type="checkbox" name="mfr" value="BYD" style="accent-color: #fff" />
+                      <span>BYD</span>
+                    </span>
+                  </label>
                 </div>
               </details>
 
               <!-- Body Architecture -->
               <div class="filter-block">
                 <div class="filter-head">
-                  <span class="filter-title">Body architecture</span>
+                  <span class="filter-title">Body Style</span>
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap">
                   <span
@@ -326,7 +380,7 @@
               <!-- Model Year Interval -->
               <div class="filter-block">
                 <div class="filter-head">
-                  <span class="filter-title">Model year interval</span>
+                  <span class="filter-title">Model Year</span>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
                   <div>
@@ -369,11 +423,11 @@
 
                     <div class="spec-pill-group">
                       <label class="spec-pill-option">
-                        <input type="radio" name="trans" />
+                        <input type="checkbox" name="trans" />
                         <span>Automatic</span>
                       </label>
                       <label class="spec-pill-option">
-                        <input type="radio" name="trans" />
+                        <input type="checkbox" name="trans" />
                         <span>Manual</span>
                       </label>
                     </div>
@@ -431,7 +485,6 @@
             <!-- Top Results Bar -->
             <div id="results-bar">
               <div class="results-headline-wrap">
-                <span class="results-dot" aria-hidden="true"></span>
                 <div class="results-headline-block">
                   <p id="results-headline">Showing 0 of 0 Certified Vehicles</p>
                   <p class="results-sub">Pre-inspected Philippine fleet units</p>
@@ -439,6 +492,16 @@
               </div>
 
               <div class="results-tools">
+                <div class="results-search-wrap">
+                  <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                  <input
+                    type="search"
+                    id="inventory-search"
+                    class="results-search-input"
+                    placeholder="Search make or model..."
+                    aria-label="Search vehicles by make or model"
+                  />
+                </div>
                 <label class="results-sort">
                   <span class="results-sort-label">Sort:</span>
                   <select id="sort-select">
@@ -562,7 +625,7 @@
                   font-weight: 600;
                   color: #fff;
                 "
-                >Parallel spec matrix</span
+                >Compare Vehicles</span
               >
               <span
                 id="compare-slot-count"

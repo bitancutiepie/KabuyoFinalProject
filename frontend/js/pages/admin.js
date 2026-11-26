@@ -442,6 +442,31 @@
             },
           },
         },
+        plugins: [
+          {
+            id: 'donutNumericLabels',
+            afterDatasetsDraw(chart) {
+              const { ctx } = chart;
+              const meta = chart.getDatasetMeta(0);
+              if (!meta || !meta.data) return;
+              ctx.save();
+              ctx.font = '600 11px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              meta.data.forEach((arc, i) => {
+                const raw = chart.data.datasets[0].data[i];
+                if (!raw) return;
+                const pos = arc.tooltipPosition();
+                ctx.fillStyle = i === 0 ? '#0b0c0e' : '#ffffff';
+                const labelText = isValue
+                  ? '₱' + (raw >= 1e6 ? (raw / 1e6).toFixed(1) + 'M' : Number(raw).toLocaleString('en-PH'))
+                  : String(raw);
+                ctx.fillText(labelText, pos.x, pos.y);
+              });
+              ctx.restore();
+            },
+          },
+        ],
       });
     }
 

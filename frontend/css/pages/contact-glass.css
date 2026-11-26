@@ -900,16 +900,14 @@ a.channel-heading:hover {
    9. FAQ Section
    -------------------------------------------------------------------------- */
 .faq-section {
-  display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 44px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
   text-align: left;
 }
 
 .faq-head {
-  position: sticky;
-  top: 104px;
+  position: static;
 }
 
 .faq-title {

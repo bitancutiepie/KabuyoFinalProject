@@ -691,21 +691,21 @@ body.adm-drawer-locked {
 }
 
 .kpi-trend-pill.is-good {
-  background: rgba(52, 211, 153, 0.1);
-  color: #34d399;
-  border-color: rgba(52, 211, 153, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .kpi-trend-pill.is-warn {
-  background: rgba(251, 191, 36, 0.1);
-  color: #fbbf24;
-  border-color: rgba(251, 191, 36, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d1d5db;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .kpi-trend-pill.is-info {
-  background: rgba(147, 197, 253, 0.1);
-  color: #93c5fd;
-  border-color: rgba(147, 197, 253, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e7eb;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .kpi-trend-pill.is-neutral {
@@ -1159,47 +1159,47 @@ body.adm-drawer-locked {
 }
 
 .pill.is-good {
-  background: rgba(52, 211, 153, 0.09);
-  border-color: rgba(52, 211, 153, 0.26);
-  color: #ecfdf5;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .pill.is-good::before {
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .pill.is-warn {
-  background: rgba(251, 191, 36, 0.09);
-  border-color: rgba(251, 191, 36, 0.26);
-  color: #fffbeb;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
 }
 
 .pill.is-warn::before {
-  background: #fbbf24;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+  background: #d1d5db;
+  box-shadow: none;
 }
 
 .pill.is-info {
-  background: rgba(147, 197, 253, 0.09);
-  border-color: rgba(147, 197, 253, 0.26);
-  color: #eff6ff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
 }
 
 .pill.is-info::before {
-  background: #93c5fd;
-  box-shadow: 0 0 8px rgba(147, 197, 253, 0.7);
+  background: #d1d5db;
+  box-shadow: none;
 }
 
 .pill.is-bad {
-  background: rgba(248, 113, 113, 0.09);
-  border-color: rgba(248, 113, 113, 0.26);
-  color: #fef2f2;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #b6bdc4;
 }
 
 .pill.is-bad::before {
-  background: #f87171;
-  box-shadow: 0 0 8px rgba(248, 113, 113, 0.7);
+  background: #9ca3af;
+  box-shadow: none;
 }
 
 .pill.is-neutral {
