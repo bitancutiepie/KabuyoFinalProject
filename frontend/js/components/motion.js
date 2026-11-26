@@ -184,11 +184,103 @@
     }
   }
 
+  function initTestimonialsCylinder() {
+    const stage = document.getElementById('testimonials-cylinder-stage');
+    const ring = document.getElementById('testimonials-cylinder-ring');
+    if (!stage || !ring || prefersReducedMotion) return;
+
+    const cards = Array.from(ring.querySelectorAll('.testimonial-card'));
+    const total = cards.length;
+    if (!total) return;
+
+    const step = 360 / total;
+    cards.forEach(function (card, i) {
+      card.style.transform = `rotateY(${i * step}deg) translateZ(var(--cyl-radius))`;
+    });
+
+    const BASE_SPEED = -0.009; // deg per ms (~40s per revolution)
+    let angle = 0;
+    let speed = BASE_SPEED;
+    let inertia = 0;
+    let isHovered = false;
+    let isDragging = false;
+    let startX = 0;
+    let lastX = 0;
+    let startAngle = 0;
+    let lastTime = performance.now();
+
+    function updateDepthOpacity() {
+      for (let i = 0; i < total; i++) {
+        const cardDeg = i * step + angle;
+        const rad = (cardDeg * Math.PI) / 180;
+        const facing = Math.cos(rad);
+        const op = facing <= -0.15 ? 0 : Math.max(0.25, Math.min(1, 0.35 + 0.65 * facing));
+        cards[i].style.opacity = op.toFixed(3);
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min(64, now - lastTime);
+      lastTime = now;
+      if (!isDragging) {
+        const accel = dt * 0.00004;
+        speed = isHovered ? Math.min(0, speed + accel) : Math.max(BASE_SPEED, speed - accel);
+        angle += dt * speed + inertia;
+        inertia *= 0.92;
+        if (Math.abs(inertia) < 0.001) inertia = 0;
+      }
+      ring.style.transform = `translateZ(calc(var(--cyl-radius) * -1)) rotateY(${angle.toFixed(3)}deg)`;
+      updateDepthOpacity();
+      window.requestAnimationFrame(frame);
+    }
+
+    stage.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'touch') isHovered = true;
+    });
+    stage.addEventListener('pointerleave', function () {
+      isHovered = false;
+    });
+
+    stage.addEventListener('pointerdown', function (e) {
+      isDragging = true;
+      inertia = 0;
+      startX = e.clientX;
+      lastX = e.clientX;
+      startAngle = angle;
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture(e.pointerId);
+    });
+
+    stage.addEventListener('pointermove', function (e) {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const stepDx = e.clientX - lastX;
+      lastX = e.clientX;
+      inertia = stepDx * 0.18;
+      angle = startAngle + dx * 0.24;
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove('is-dragging');
+      if (e && e.pointerId !== undefined && stage.hasPointerCapture(e.pointerId)) {
+        stage.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    window.requestAnimationFrame(frame);
+  }
+
   // --- 4. Launch Engine ---
   function start() {
     initLenis();
     initScrollReveals();
     initStaggerGrids();
+    initTestimonialsCylinder();
 
     const loadingScreen = document.getElementById('loading-screen');
     const mainSite = document.getElementById('main-site');

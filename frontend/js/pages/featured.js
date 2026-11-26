@@ -30,11 +30,19 @@
   let activeIndex = 0;
   let grainyCarousel = null;
 
+  function toCutoutUrl(url) {
+    const raw = url || 'assets/cars/car-innova.png';
+    const base =
+      raw.startsWith('assets/cars/') && !raw.includes('cutouts/')
+        ? raw.replace('assets/cars/', 'assets/cars/cutouts/')
+        : raw;
+    return base + (base.includes('?') ? '&' : '?') + 'v=2';
+  }
+
   function renderSpotlight(car) {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
     const variant = car.variant ? esc(car.variant) : '';
-    const rawImage = car.primaryImage || 'assets/cars/car-innova.png';
-    const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
+    const image = toCutoutUrl(car.transparentImage || car.primaryImage);
     const status = car.status || 'available';
     const statusWord = car.statusLabel || status.charAt(0).toUpperCase() + status.slice(1);
     const assurance = car.assuranceLabel || 'Certified Pre-Owned';
@@ -50,9 +58,23 @@
       : 'Hand-inspected, verified maintenance history, available for immediate handover.';
 
     const displayVariant = variant && !(car.title || '').includes(car.variant);
+    const modelWord = (
+      car.model ||
+      String(car.title || '')
+        .replace(new RegExp('^\\d{4}\\s+' + (car.brand || '') + '\\s*', 'i'), '')
+        .split(' ')[0] ||
+      car.brand ||
+      ''
+    ).toUpperCase();
 
     return (
       '<div class="spotlight-media-wrap">' +
+      '<span class="spotlight-brand-kicker">' +
+      esc(String(car.brand || '').toUpperCase()) +
+      '</span>' +
+      '<div class="spotlight-watermark" aria-hidden="true">' +
+      esc(modelWord) +
+      '</div>' +
       '<div class="spotlight-figure">' +
       '<img src="' +
       esc(image) +
@@ -153,9 +175,9 @@
 
   function renderThumb(car, index) {
     const title = [car.brand, car.model].filter(Boolean).join(' ');
-    const rawImage = car.primaryImage || 'assets/cars/car-innova.png';
-    const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
+    const image = toCutoutUrl(car.transparentImage || car.primaryImage);
     const isActive = index === activeIndex;
+    const modelWord = (car.model || car.brand || '').split(' ')[0].toUpperCase();
 
     return (
       '<article class="showroom-thumb-card glass-spotlight-target' +
@@ -168,6 +190,9 @@
       esc(title) +
       '">' +
       '<div class="thumb-media">' +
+      '<span class="thumb-watermark" aria-hidden="true">' +
+      esc(modelWord) +
+      '</span>' +
       '<img src="' +
       esc(image) +
       '" alt="' +
@@ -271,8 +296,7 @@
       carousel.classList.add('is-grainy');
       const carouselItems = cars.map(function (c, idx) {
         const title = [c.brand, c.model].filter(Boolean).join(' ');
-        const rawImage = c.primaryImage || 'assets/cars/car-innova.png';
-        const image = rawImage + (rawImage.includes('?') ? '&' : '?') + 'v=fullbleed';
+        const image = toCutoutUrl(c.transparentImage || c.primaryImage);
         return {
           id: c.id,
           title: (c.year ? c.year + ' ' : '') + title,

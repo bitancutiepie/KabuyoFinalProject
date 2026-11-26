@@ -27,6 +27,24 @@
   </head>
 
   <body>
+    <!-- Animated KaBuyo Horse + Tool Vehicle Loader -->
+    <div id="kb-loader" class="kb-loader" role="status" aria-live="polite" aria-label="Loading vehicle">
+      <div class="kb-loader-inner">
+        <div class="kb-loader-emblem">
+          <span class="kb-loader-ring" aria-hidden="true"></span>
+          <img src="assets/ui/logo.png" alt="KaBuyo" class="kb-loader-horse" />
+          <span class="kb-loader-tool kb-loader-gear" aria-hidden="true"><i class="ph ph-gear"></i></span>
+          <span class="kb-loader-tool kb-loader-wrench" aria-hidden="true"><i class="ph ph-wrench"></i></span>
+        </div>
+        <p class="kb-loader-title">KaBuyo Vehicle Dossier</p>
+        <p class="kb-loader-status" id="kb-loader-status">Preparing studio showcase &amp; specs...</p>
+        <div class="kb-loader-track" aria-hidden="true">
+          <div class="kb-loader-bar" id="kb-loader-bar"></div>
+        </div>
+        <span class="kb-loader-pct" id="kb-loader-pct">0%</span>
+      </div>
+    </div>
+
     <div class="main-site-content site-revealed">
       <!-- Ambient light field (decorative) -->
       <div class="lg-ambient" aria-hidden="true">
@@ -83,8 +101,10 @@
               <span>Certified Pre-Owned</span>
             </div>
             <h1 class="detail-title" id="cd-title">&nbsp;</h1>
-            <p class="detail-subtitle" id="cd-subtitle">&nbsp;</p>
+            <div class="detail-meta-chips" id="cd-subtitle">&nbsp;</div>
           </div>
+
+          <div class="detail-headline-divider" aria-hidden="true"></div>
 
           <div class="detail-price">
             <span class="detail-price-label">Cash price guarantee</span>
@@ -101,64 +121,19 @@
           class="panoramic-showcase-grid"
           style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 36px; align-items: start"
         >
-          <!-- Left Column: Editorial Gallery Stage -->
+          <!-- Left Column: Open Studio Stage -->
           <div class="gallery-column">
             <div class="editorial-gallery-stage" id="vehicle-editorial-gallery">
               <div class="editorial-stage-viewport">
-                <img id="cd-hero" src="assets/cars/car-innova.png" alt="Vehicle Showcase Display" />
-
-                <!-- Stage Navigation Arrows -->
-                <button
-                  type="button"
-                  class="detail-arrow detail-arrow--prev"
-                  aria-label="Previous view"
-                >
-                  <i class="ph ph-arrow-left" style="font-size: 18px"></i>
-                </button>
-                <button
-                  type="button"
-                  class="detail-arrow detail-arrow--next"
-                  aria-label="Next view"
-                >
-                  <i class="ph ph-arrow-right" style="font-size: 18px"></i>
-                </button>
-
-                <!-- Counter Badge -->
-                <div class="detail-counter" id="cd-counter">01 / 01</div>
-              </div>
-
-              <!-- Angle Selector Bar -->
-              <div class="editorial-angle-bar" id="editorial-angle-bar">
-                <button type="button" class="angle-selector-chip is-active" data-angle="0">
-                  <i class="ph ph-cube" style="font-size: 14px"></i>
-                  <span>Front 3/4</span>
-                </button>
-                <button type="button" class="angle-selector-chip" data-angle="1">
-                  <i class="ph ph-car" style="font-size: 14px"></i>
-                  <span>Side Profile</span>
-                </button>
-                <button type="button" class="angle-selector-chip" data-angle="2">
-                  <i class="ph ph-armchair" style="font-size: 14px"></i>
-                  <span>Cabin Interior</span>
-                </button>
-                <button type="button" class="angle-selector-chip" data-angle="3">
-                  <i class="ph ph-engine" style="font-size: 14px"></i>
-                  <span>Engine Bay</span>
-                </button>
+                <p class="cd-stage-brand" id="cd-stage-brand">&nbsp;</p>
+                <div class="cd-stage-visual">
+                  <div class="cd-stage-watermark" id="cd-stage-watermark" aria-hidden="true">&nbsp;</div>
+                  <div class="cd-stage-car-wrap">
+                    <img id="cd-hero" src="assets/cars/cutouts/car-innova.png?v=2" alt="Vehicle Showcase Display" />
+                  </div>
+                </div>
               </div>
             </div>
-
-            <!-- 5 Gallery Thumbnails -->
-            <div
-              class="gallery-thumbs-grid"
-              style="
-                display: grid;
-                grid-template-columns: repeat(5, 1fr);
-                gap: 12px;
-                margin-bottom: 36px;
-              "
-              id="cd-thumbs"
-            ></div>
           </div>
 
           <!-- Right Column: Cockpit Command Bar & Driveaway Action Card -->

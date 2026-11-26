@@ -3694,3 +3694,207 @@ body.filter-open .brand-strip-section {
     animation: none !important;
   }
 }
+
+/* Synced Studio Cutout Sizing on Landing Page */
+.spotlight-figure {
+  padding: 18px 20px;
+}
+
+.spotlight-car-img {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  object-fit: contain !important;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.8));
+}
+
+.thumb-media {
+  padding: 10px 12px !important;
+  background: radial-gradient(75% 65% at 50% 55%, rgba(255, 255, 255, 0.06) 0%, #111317 85%) !important;
+}
+
+.thumb-car-img {
+  width: 100%;
+  height: 100%;
+  max-height: 104px;
+  object-fit: contain !important;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.75));
+}
+
+/* Featured Cars Spotlight Studio Box Upgrade */
+.spotlight-media-wrap {
+  justify-content: flex-end !important;
+  background: radial-gradient(65% 55% at 50% 48%, rgba(255, 255, 255, 0.08) 0%, #121418 65%, #0b0c0e 100%) !important;
+}
+
+.spotlight-brand-kicker {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  z-index: 3;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.spotlight-watermark {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 7vw, 6.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  max-width: 94%;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-figure {
+  padding: 28px 24px 48px !important;
+  flex-direction: column;
+}
+
+.spotlight-figure::after {
+  content: '';
+  display: block;
+  width: 74%;
+  height: 24px;
+  margin: -14px auto 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
+  pointer-events: none;
+}
+
+.thumb-watermark {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: 2.3rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.thumb-car-img {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   3D Rotating Cylinder Carousel (#testimonials)
+   ========================================================================== */
+.testimonials-cylinder-stage {
+  --cyl-card-w: 340px;
+  --cyl-card-h: 420px;
+  --cyl-radius: 420px;
+  position: relative;
+  width: 100%;
+  padding: 28px 0 38px;
+  perspective: 1400px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.testimonials-cylinder-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.testimonials-cylinder-ring {
+  position: relative;
+  width: var(--cyl-card-w);
+  height: var(--cyl-card-h);
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.testimonials-cylinder-ring .testimonial-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  margin: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+  translate: 0 0 !important;
+  scale: 1 !important;
+}
+
+.testimonials-cylinder-ring .testimonial-card:hover {
+  translate: 0 0 !important;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+@media (max-width: 1024px) {
+  .testimonials-cylinder-stage {
+    --cyl-card-w: 300px;
+    --cyl-card-h: 400px;
+    --cyl-radius: 330px;
+  }
+}
+
+@media (max-width: 640px) {
+  .testimonials-cylinder-stage {
+    --cyl-card-w: 256px;
+    --cyl-card-h: 370px;
+    --cyl-radius: 270px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonials-cylinder-stage {
+    perspective: none;
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .testimonials-cylinder-ring {
+    width: auto;
+    height: auto;
+    display: flex;
+    gap: 18px;
+    transform: none !important;
+  }
+
+  .testimonials-cylinder-ring .testimonial-card {
+    position: relative;
+    flex: 0 0 300px;
+    height: 400px;
+    transform: none !important;
+  }
+}

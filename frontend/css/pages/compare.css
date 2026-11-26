@@ -195,7 +195,7 @@
 
 .compare-pinned-grid {
   display: grid;
-  grid-template-columns: 216px repeat(3, minmax(280px, 1fr));
+  grid-template-columns: 216px repeat(2, minmax(280px, 1fr));
   align-items: stretch;
 }
 
@@ -417,7 +417,7 @@
 /* Spec Rows (Figma 8032:93, 8032:105, 8032:123) */
 .compare-spec-row {
   display: grid;
-  grid-template-columns: 216px repeat(3, minmax(280px, 1fr));
+  grid-template-columns: 216px repeat(2, minmax(280px, 1fr));
   align-items: center;
   min-height: 64px;
   padding: 0;
@@ -641,7 +641,7 @@
   }
   .compare-pinned-grid,
   .compare-spec-row {
-    grid-template-columns: 160px repeat(3, 260px);
+    grid-template-columns: 160px repeat(2, 260px);
   }
   .compare-board {
     overflow-x: auto;

@@ -264,7 +264,7 @@
   .compare-pinned-grid,
   .compare-spec-row {
     display: grid;
-    grid-template-columns: 216px repeat(3, minmax(0, 1fr));
+    grid-template-columns: 216px repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1246,7 +1246,7 @@
 
 .sheet-slot-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1443,7 +1443,7 @@
   .compare-pinned-grid,
   .compare-spec-row {
     display: grid;
-    grid-template-columns: 180px repeat(3, minmax(260px, 1fr));
+    grid-template-columns: 180px repeat(2, minmax(260px, 1fr));
     min-width: 960px;
     width: max-content;
   }

@@ -96,12 +96,6 @@
 .detail-headline-inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 0 0 24px 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: none !important;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -1217,7 +1211,6 @@ li,
   }
 
   .detail-headline-inner {
-    padding: 0 0 18px 0 !important;
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
@@ -1428,7 +1421,7 @@ li,
 
 @media (max-width: 360px) {
   .detail-headline-inner {
-    padding: 0 0 14px 0 !important;
+    padding: 16px;
   }
 
   .detail-price {
@@ -1458,5 +1451,370 @@ li,
   .detail-inclusions > div:last-child > div img {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Open Studio Stage & Animated KaBuyo Horse + Tool Loader (car-details)
+   ========================================================================== */
+.kb-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(60% 50% at 50% 45%, #191b20 0%, #0c0d0f 100%);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease;
+}
+
+.kb-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kb-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  max-width: 320px;
+  width: 100%;
+}
+
+.kb-loader-emblem {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.kb-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #ffffff;
+  animation: kbGearSpin 1.6s linear infinite;
+}
+
+.kb-loader-horse {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  animation: kbHorseFloat 1.8s ease-in-out infinite;
+}
+
+.kb-loader-tool {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1a1c21;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+
+.kb-loader-gear {
+  top: 4px;
+  right: 2px;
+}
+
+.kb-loader-gear i {
+  animation: kbGearSpin 3.2s linear infinite;
+}
+
+.kb-loader-wrench {
+  bottom: 4px;
+  right: 4px;
+  animation: kbWrenchTune 1.4s ease-in-out infinite;
+}
+
+.kb-loader-title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.kb-loader-status {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: #9ca3af;
+}
+
+.kb-loader-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.kb-loader-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9ca3af 0%, #ffffff 100%);
+  transition: width 0.2s ease;
+}
+
+.kb-loader-pct {
+  margin-top: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: #d1d5db;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes kbGearSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kbHorseFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+@keyframes kbWrenchTune {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+/* Open Studio Stage on Car Details */
+.editorial-gallery-stage {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 12px 0 24px !important;
+}
+
+.editorial-stage-viewport {
+  background: transparent !important;
+  border: none !important;
+  min-height: clamp(280px, 38vw, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible !important;
+}
+
+.cd-stage-brand {
+  margin: 0 0 4px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  position: relative;
+  z-index: 2;
+}
+
+.cd-stage-visual {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0 12px;
+}
+
+.cd-stage-watermark {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 11vw, 9.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cd-stage-car-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 680px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cd-stage-car-wrap::after {
+  content: '';
+  display: block;
+  width: 76%;
+  height: 26px;
+  margin: -14px auto 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
+  pointer-events: none;
+}
+
+#cd-hero {
+  width: 100%;
+  max-height: clamp(220px, 32vw, 340px);
+  object-fit: contain;
+  filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.8));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-loader-ring,
+  .kb-loader-horse,
+  .kb-loader-gear i,
+  .kb-loader-wrench {
+    animation: none;
+  }
+}
+
+/* Glassmorphism 2.0 Headline Banner Hierarchy */
+.detail-headline {
+  background: transparent;
+  padding: 20px 24px 8px;
+}
+
+.detail-headline-inner {
+  max-width: var(--page-max-width, 1280px);
+  margin: 0 auto;
+  padding: 24px 30px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 22px 48px -28px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.detail-headline-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.detail-title {
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 8px 0 10px;
+}
+
+.detail-meta-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-label);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d1d5db;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.detail-price-label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+}
+
+.detail-price-value {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 2px;
+}
+
+.detail-price-note {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d1d5db;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  .detail-headline {
+    padding: 14px 16px 8px;
+  }
+
+  .detail-headline-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 20px;
+    gap: 16px;
+  }
+
+  .detail-headline-divider {
+    width: 100%;
+    height: 1px;
+    align-self: auto;
+  }
+
+  .detail-price {
+    text-align: left;
   }
 }

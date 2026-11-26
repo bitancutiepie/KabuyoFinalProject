@@ -8,10 +8,10 @@
 
   document.addEventListener('DOMContentLoaded', initComparePage);
 
-  // Maintain fixed 3 slots: [carIdOrNull, carIdOrNull, carIdOrNull]
-  let currentSlots = [null, null, null];
+  // Maintain fixed 2 slots: [carIdOrNull, carIdOrNull]
+  let currentSlots = [null, null];
   let inventoryList = [];
-  let loadedCars = [null, null, null];
+  let loadedCars = [null, null];
   let isDiffActive = false;
 
   async function initComparePage() {
@@ -51,7 +51,7 @@
       const triggerBtn = e.target.closest('.compare-empty-add-btn, .compare-slot-trigger');
       if (triggerBtn) {
         const slot = Number(triggerBtn.dataset.slot);
-        if (slot >= 1 && slot <= 3 && typeof window.__openCompareSheet === 'function') {
+        if (slot >= 1 && slot <= 2 && typeof window.__openCompareSheet === 'function') {
           window.__openCompareSheet(slot);
         }
         return;
@@ -60,7 +60,7 @@
       const removeBtn = e.target.closest('.compare-btn-remove');
       if (removeBtn) {
         const slot = Number(removeBtn.dataset.slot);
-        if (slot >= 1 && slot <= 3) {
+        if (slot >= 1 && slot <= 2) {
           clearSlot(slot - 1);
         }
       }
@@ -77,14 +77,11 @@
         .filter((n) => Number.isInteger(n) && n > 0);
       currentSlots[0] = parsed[0] || null;
       currentSlots[1] = parsed[1] || null;
-      currentSlots[2] = parsed[2] || null;
     } else {
       const car1 = Number(params.get('car1'));
-      const car2 = Number(params.get('car2'));
-      const car3 = Number(params.get('car3') || params.get('carId'));
+      const car2 = Number(params.get('car2') || params.get('carId'));
       currentSlots[0] = Number.isInteger(car1) && car1 > 0 ? car1 : null;
       currentSlots[1] = Number.isInteger(car2) && car2 > 0 ? car2 : null;
-      currentSlots[2] = Number.isInteger(car3) && car3 > 0 ? car3 : null;
     }
   }
 
@@ -177,7 +174,7 @@
     };
 
   function renderComparison() {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const car = loadedCars[i];
       const colIndex = i + 1;
       const colEl = document.getElementById(`compare-vehicle-col-${colIndex}`);
@@ -283,18 +280,16 @@
     }
 
     // Update Mobile Status & Controls
-    const isMobile = window.innerWidth <= 768;
     const activeCars = loadedCars.filter(Boolean);
     const countEl = document.getElementById('compare-mobile-count');
     if (countEl) {
-      const activeCount = isMobile ? Math.min(activeCars.length, 2) : activeCars.length;
-      const maxCount = isMobile ? 2 : 3;
-      countEl.textContent = `Comparing ${activeCount} of ${maxCount} Vehicles`;
+      const activeCount = Math.min(activeCars.length, 2);
+      countEl.textContent = `Comparing ${activeCount} of 2 Vehicles`;
     }
 
     const swipeHint = document.getElementById('compare-swipe-hint');
     if (swipeHint) {
-      swipeHint.style.display = !isMobile && activeCars.length >= 3 ? 'inline-flex' : 'none';
+      swipeHint.style.display = 'none';
     }
 
     renderStickyMiniHeader();
@@ -395,7 +390,7 @@
         (window.KabuyoApi && window.KabuyoApi.escapeHtml) ||
         ((v) => String(v === null || v === undefined ? '' : v));
 
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= 2; i++) {
         const tab = document.querySelector(`.sheet-slot-tab[data-slot="${i}"]`);
         const label = document.getElementById(`sheet-tab-car-${i}`);
         const car = loadedCars[i - 1];
@@ -444,7 +439,7 @@
         .join('');
     };
 
-    const maxSheetSlots = () => (window.innerWidth <= 768 ? 2 : 3);
+    const maxSheetSlots = () => 2;
 
     const openSheet = (slot) => {
       const cap = maxSheetSlots();
@@ -512,7 +507,7 @@
     document.querySelectorAll('.sheet-slot-clear-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slot = Number(btn.dataset.slot);
-        if (slot >= 1 && slot <= 3) {
+        if (slot >= 1 && slot <= 2) {
           clearSlot(slot - 1);
         }
       });
@@ -636,7 +631,7 @@
   }
 
   function populateCarSelectors() {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const trigger = document.getElementById(`compare-slot-trigger-${i + 1}`);
       if (!trigger) continue;
       const car = loadedCars[i];

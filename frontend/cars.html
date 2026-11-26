@@ -30,6 +30,24 @@
   </head>
 
   <body>
+    <!-- Animated KaBuyo Horse + Tool Showroom Loader -->
+    <div id="kb-loader" class="kb-loader" role="status" aria-live="polite" aria-label="Loading showroom">
+      <div class="kb-loader-inner">
+        <div class="kb-loader-emblem">
+          <span class="kb-loader-ring" aria-hidden="true"></span>
+          <img src="assets/ui/logo.png" alt="KaBuyo" class="kb-loader-horse" />
+          <span class="kb-loader-tool kb-loader-gear" aria-hidden="true"><i class="ph ph-gear"></i></span>
+          <span class="kb-loader-tool kb-loader-wrench" aria-hidden="true"><i class="ph ph-wrench"></i></span>
+        </div>
+        <p class="kb-loader-title">KaBuyo Showroom</p>
+        <p class="kb-loader-status" id="kb-loader-status">Tuning fleet &amp; caching studio cutouts...</p>
+        <div class="kb-loader-track" aria-hidden="true">
+          <div class="kb-loader-bar" id="kb-loader-bar"></div>
+        </div>
+        <span class="kb-loader-pct" id="kb-loader-pct">0%</span>
+      </div>
+    </div>
+
     <div class="main-site-content site-revealed">
       <!-- Ambient light field (decorative) -->
       <div class="lg-ambient" aria-hidden="true">
@@ -77,21 +95,77 @@
         </div>
       </header>
 
-      <!-- Main Content Area: Sidebar Filters + 3x2 Grid -->
+      <!-- Main Content Area: Top Toolbar + Collapsible Filters + Showroom Stage -->
       <main
         class="page-wrapper main-content-layout"
-        style="padding-top: 24px; padding-bottom: 40px"
+        style="padding-top: 24px; padding-bottom: 120px"
       >
-        <div class="inventory-grid-layout" style="grid-template-columns: 320px 1fr; gap: 24px">
-          <!-- Left Filters Sidebar -->
-          <aside class="filters-sidebar" id="filters-sidebar" data-lenis-prevent>
-            <!-- Mobile Filter Toggle (Visible only on mobile < 768px) -->
+        <div class="inventory-grid-layout showroom-layout">
+          <!-- Top Showroom Toolbar -->
+          <div id="results-bar" class="showroom-topbar">
+            <div class="results-headline-wrap">
+              <button
+                type="button"
+                class="stage-filters-btn"
+                id="stage-filters-toggle"
+                aria-expanded="false"
+                aria-controls="filters-sidebar"
+              >
+                <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+                <span>Filters</span>
+                <span class="stage-filter-count" id="stage-filter-count" hidden>0</span>
+              </button>
+              <button
+                type="button"
+                class="stage-filters-btn vault-cabinet-trigger"
+                id="vault-cabinet-toggle"
+                aria-expanded="false"
+                aria-controls="vault-cabinet"
+              >
+                <i class="ph ph-squares-four" aria-hidden="true"></i>
+                <span id="vault-cabinet-trigger-label">Open Vault Cabinet (0)</span>
+              </button>
+              <div class="results-headline-block">
+                <p id="results-headline">Showing 0 of 0 Certified Vehicles</p>
+                <p class="results-sub">Pre-inspected Philippine fleet units</p>
+              </div>
+            </div>
+
+            <div class="results-tools">
+              <div class="results-search-wrap">
+                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  id="inventory-search"
+                  class="results-search-input"
+                  placeholder="Search make or model..."
+                  aria-label="Search vehicles by make or model"
+                />
+              </div>
+              <label class="results-sort">
+                <span class="results-sort-label">Sort:</span>
+                <select id="sort-select">
+                  <option value="newest">Newest Arrivals</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="year-desc">Year: Newest First</option>
+                  <option value="mileage-asc">Mileage: Lowest First</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Slide-Over Glassmorphic Filters Drawer -->
+          <div class="filters-backdrop" id="filters-backdrop" hidden></div>
+          <aside class="filters-sidebar is-collapsed" id="filters-sidebar" data-lenis-prevent>
+            <!-- Mobile Filter Toggle (kept for compatibility, hidden on stage layout) -->
             <button
               type="button"
               class="mobile-filter-toggle"
               id="mobile-filter-toggle"
               aria-expanded="false"
               aria-controls="filters-collapsible-body"
+              hidden
             >
               <span class="mobile-filter-toggle-main">
                 <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
@@ -103,20 +177,24 @@
               </span>
             </button>
 
-            <!-- Collapsible body on mobile, standard sidebar on desktop -->
             <div class="filters-collapsible-body" id="filters-collapsible-body">
-              <div class="filter-head" style="margin-bottom: 16px">
+              <div class="filter-head" style="margin-bottom: 12px">
                 <div style="display: flex; align-items: center; gap: 8px">
                   <i class="ph ph-sliders-horizontal" style="font-size: 18px; color: #fff" aria-hidden="true"></i>
-                  <span class="filter-title" style="font-size: 14px">Filters</span>
+                  <span class="filter-title" style="font-size: 14px">Refine Inventory</span>
                 </div>
+                <button type="button" class="filters-close-btn" id="filters-close-btn" aria-label="Close filters">
+                  <i class="ph ph-x" aria-hidden="true"></i>
+                </button>
               </div>
 
               <!-- Active Filter Chips -->
               <div
                 id="active-chips"
-                style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px"
+                style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px"
               ></div>
+
+              <div class="filters-drawer-grid">
 
               <!-- Assurance Tier — dropdown, as the frame draws it -->
               <details class="side-filter">
@@ -476,52 +554,90 @@
                   <span>Reset all</span>
                 </button>
               </div>
+              </div>
             </div>
             <!-- /.filters-collapsible-body -->
           </aside>
 
-          <!-- Right Content: Inventory Toolbar + Grid + Pagination -->
-          <div>
-            <!-- Top Results Bar -->
-            <div id="results-bar">
-              <div class="results-headline-wrap">
-                <div class="results-headline-block">
-                  <p id="results-headline">Showing 0 of 0 Certified Vehicles</p>
-                  <p class="results-sub">Pre-inspected Philippine fleet units</p>
+          <!-- Interactive Showroom Stage -->
+          <div class="showroom-main">
+            <section class="showroom-stage" id="showroom-stage" aria-label="Vehicle Showroom Carousel">
+              <button
+                type="button"
+                class="stage-nav stage-nav--prev"
+                id="stage-prev"
+                aria-label="Previous vehicle"
+              >
+                <i class="ph ph-caret-left" aria-hidden="true"></i>
+              </button>
+
+              <div class="stage-viewport" id="stage-viewport">
+                <p class="stage-brand" id="stage-brand">TOYOTA</p>
+                <div class="stage-visual">
+                  <div class="stage-watermark" id="stage-watermark" aria-hidden="true">HILUX</div>
+                  <div class="stage-car-wrap">
+                    <img
+                      id="stage-car-img"
+                      class="stage-car-img showroom-car-img"
+                      src="assets/cars/car-innova.png"
+                      alt="Featured vehicle"
+                    />
+                  </div>
+                </div>
+
+                <div class="stage-info-strip">
+                  <div class="stage-info-primary">
+                    <div class="stage-title-row">
+                      <h1 class="stage-title" id="stage-title">Loading vehicle...</h1>
+                      <span class="inv-badge stage-status" id="stage-status">Available</span>
+                    </div>
+                    <p class="stage-meta">
+                      <span id="stage-specs">—</span>
+                      <span class="stage-meta-sep" aria-hidden="true">|</span>
+                      <span id="stage-location"><i class="ph ph-map-pin" aria-hidden="true"></i>—</span>
+                    </p>
+                  </div>
+
+                  <div class="stage-spec-divider" aria-hidden="true"></div>
+
+                  <div class="stage-info-pricing">
+                    <div class="stage-price-block">
+                      <span class="stage-price-label">All-in Price</span>
+                      <span class="stage-price" id="stage-price">₱0</span>
+                    </div>
+                    <div class="stage-finance-block">
+                      <span class="stage-price-label">Est. Financing</span>
+                      <span class="stage-finance" id="stage-finance">₱0/mo</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stage-actions">
+                  <a href="cars.html" class="stage-btn-primary" id="stage-view-details">
+                    <span>View Details</span>
+                  </a>
+                  <button type="button" class="stage-btn-secondary" id="stage-compare-btn">
+                    <i class="ph ph-plus" aria-hidden="true"></i>
+                    <span>Compare</span>
+                  </button>
                 </div>
               </div>
 
-              <div class="results-tools">
-                <div class="results-search-wrap">
-                  <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-                  <input
-                    type="search"
-                    id="inventory-search"
-                    class="results-search-input"
-                    placeholder="Search make or model..."
-                    aria-label="Search vehicles by make or model"
-                  />
-                </div>
-                <label class="results-sort">
-                  <span class="results-sort-label">Sort:</span>
-                  <select id="sort-select">
-                    <option value="newest">Newest Arrivals</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="year-desc">Year: Newest First</option>
-                    <option value="mileage-asc">Mileage: Lowest First</option>
-                  </select>
-                </label>
-              </div>
-            </div>
+              <button
+                type="button"
+                class="stage-nav stage-nav--next"
+                id="stage-next"
+                aria-label="Next vehicle"
+              >
+                <i class="ph ph-caret-right" aria-hidden="true"></i>
+              </button>
 
-            <!-- 3x2 Car Grid -->
-            <div
-              id="car-grid"
-              style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px"
-            >
-              <!-- Rendered from GET /api/cars by js/cars.js. Do not paste cards back in here:
-                 a card added to the database has to appear without editing this file. -->
+              <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Vehicle slides"></div>
+            </section>
+
+            <!-- Headless inventory store for filtering & compare state -->
+            <div id="car-grid" hidden aria-hidden="true">
+              <!-- Rendered from GET /api/cars by js/cars.js. -->
             </div>
 
             <div
@@ -530,7 +646,7 @@
                 display: none;
                 text-align: center;
                 padding: 56px 24px;
-                background: #111317;
+                background: #1a1a1a;
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 border-radius: 18px;
                 color: #9ca3af;
@@ -561,43 +677,41 @@
               </div>
             </div>
 
-            <!-- Bottom Pagination Bar -->
-            <div
-              id="pagination-bar"
-              style="
-                padding: 16px 24px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-top: 24px;
-              "
-            >
-              <div
-                style="
-                  font-family: var(--font-label);
-                  font-size: 11px;
-                  font-weight: 600;
-                  color: #9ca3af;
-                "
-              >
-                <span id="results-count">Displaying 0 of 0 filtered units</span>
-              </div>
-
-              <div
-                id="pagination-pages"
-                style="
-                  display: flex;
-                  align-items: center;
-                  gap: 8px;
-                  font-family: var(--font-label);
-                  font-size: 12px;
-                  font-weight: 600;
-                "
-              ></div>
+            <!-- Hidden legacy pagination bar (kept for DOM safety) -->
+            <div id="pagination-bar" hidden aria-hidden="true">
+              <span id="results-count"></span>
+              <div id="pagination-pages"></div>
             </div>
           </div>
         </div>
       </main>
+
+      <!-- Expandable Vault Cabinet (Original 3-Column Grid View) -->
+      <div class="vault-cabinet-backdrop" id="vault-cabinet-backdrop" hidden></div>
+      <section
+        class="vault-cabinet"
+        id="vault-cabinet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vault-cabinet-title"
+        data-lenis-prevent
+        hidden
+      >
+        <div class="vault-cabinet-handle" aria-hidden="true"></div>
+        <header class="vault-cabinet-head">
+          <div>
+            <h2 class="vault-cabinet-title" id="vault-cabinet-title">Vault Cabinet</h2>
+            <p class="vault-cabinet-sub" id="vault-cabinet-sub">All certified vehicles matching your filters</p>
+          </div>
+          <button type="button" class="vault-cabinet-close" id="vault-cabinet-close">
+            <i class="ph ph-x" aria-hidden="true"></i>
+            <span>Close Cabinet</span>
+          </button>
+        </header>
+        <div class="vault-cabinet-scroll" id="vault-cabinet-scroll" data-lenis-prevent>
+          <div class="vault-cabinet-grid" id="vault-cabinet-grid"></div>
+        </div>
+      </section>
 
       <!-- Floating Docked Compare Drawer (Docked Bar!) -->
       <div class="docked-compare-drawer">
@@ -637,11 +751,11 @@
                   font-weight: 600;
                   color: #fff;
                 "
-                >0 / 3 Slots</span
+                >0 / 2 Slots</span
               >
             </div>
             <div id="compare-slot-text" style="font-size: 11px; color: #9ca3af">
-              0 of 3 Vehicles Selected for Parallel Audit
+              0 of 2 Vehicles Selected for Comparison
             </div>
           </div>
         </div>

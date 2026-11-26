@@ -142,15 +142,17 @@ app.use('/api', require('./modules/engagement/reviews.routes.js'));
 // ── static: uploaded files + the site itself ─────────────────────────────
 app.use('/uploads', express.static(uploadDir, { maxAge: '1h' }));
 
-// Hashed-in-name assets (video, png, css, js) never change under a fixed name,
-// so they can be cached hard. frontend/ is ~39 MB with several MP4s; without
-// this, every cold visit re-downloads them and free-tier bandwidth (5 GB/mo)
-// evaporates in ~130 page views.
+const isDev = config.env !== 'production';
+
+// Cache static image/video assets cleanly so showroom cutouts load fast on repeat
+// visits while still allowing conditional ETag revalidation in development.
 app.use(
   '/assets',
   express.static(path.join(frontendDir, 'assets'), {
-    maxAge: '30d',
-    immutable: true,
+    maxAge: isDev ? '10m' : '30d',
+    immutable: !isDev,
+    etag: true,
+    lastModified: true,
     fallthrough: true,
   })
 );
@@ -167,7 +169,6 @@ app.use('/assets/:file', (req, res, next) => {
   }
   next();
 });
-const isDev = config.env !== 'production';
 app.use(
   express.static(frontendDir, {
     extensions: ['html'],

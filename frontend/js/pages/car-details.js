@@ -418,7 +418,7 @@
       .then((data) => {
         const others = ((data && data.items) || [])
           .filter((car) => car.id !== currentId)
-          .slice(0, 3);
+          .slice(0, 2);
         if (!others.length) {
           grid.innerHTML = '';
           return;
@@ -464,36 +464,90 @@
       });
   }
 
+  function toCutoutUrl(url) {
+    if (!url) return 'assets/cars/cutouts/car-innova.png?v=2';
+    const base =
+      url.startsWith('assets/cars/') && !url.includes('cutouts/')
+        ? url.replace('assets/cars/', 'assets/cars/cutouts/')
+        : url;
+    return base + (base.includes('?') ? '&' : '?') + 'v=2';
+  }
+
+  function updateLoader(pct, status) {
+    const bar = $('kb-loader-bar');
+    const pctEl = $('kb-loader-pct');
+    const statusEl = $('kb-loader-status');
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (bar) bar.style.width = clamped + '%';
+    if (pctEl) pctEl.textContent = clamped + '%';
+    if (statusEl && status) statusEl.textContent = status;
+  }
+
+  function finishLoader() {
+    const loader = $('kb-loader');
+    if (!loader || loader.classList.contains('is-done')) return;
+    updateLoader(100, 'Dossier ready');
+    window.setTimeout(() => loader.classList.add('is-done'), 180);
+  }
+
   function render(car) {
     document.title = car.title + ' | KaBuyo';
 
     if ($('cd-title')) $('cd-title').textContent = car.title;
+    if ($('cd-stage-brand')) $('cd-stage-brand').textContent = String(car.brand || '').toUpperCase();
+    if ($('cd-stage-watermark')) {
+      const modelWord =
+        car.model ||
+        String(car.title || '')
+          .replace(new RegExp('^\\d{4}\\s+' + (car.brand || '') + '\\s*', 'i'), '')
+          .split(' ')[0] ||
+        car.brand ||
+        '';
+      $('cd-stage-watermark').textContent = String(modelWord).toUpperCase();
+    }
     if ($('cd-subtitle')) {
-      $('cd-subtitle').textContent = [
-        car.variant,
-        car.transmissionLabel,
-        car.fuelLabel,
-        car.bodyLabel,
-      ]
+      const chips = [car.transmissionLabel, car.fuelLabel, car.bodyLabel]
         .filter(Boolean)
-        .join(' · ');
+        .map((label) => '<span class="detail-meta-chip">' + esc(label) + '</span>');
+      if (car.cityHub) {
+        chips.push(
+          '<span class="detail-meta-chip"><i class="ph ph-map-pin" aria-hidden="true"></i>' +
+            esc(car.cityHub) +
+            '</span>'
+        );
+      }
+      $('cd-subtitle').innerHTML = chips.join('');
     }
     if ($('cd-price')) $('cd-price').textContent = car.priceLabel;
     if ($('cd-allin')) $('cd-allin').textContent = car.priceLabel;
     if ($('cd-note')) {
-      $('cd-note').textContent = [
-        car.monthlyEstimate ? 'Est. ' + car.monthlyEstimate + '/mo' : null,
-        car.assuranceLabel,
-        car.cityHub,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+      $('cd-note').textContent = car.monthlyEstimate
+        ? 'Est. ₱' + Number(car.monthlyEstimate).toLocaleString('en-PH') + '/mo'
+        : car.assuranceLabel || '';
     }
 
-    images = (car.images || []).map((image) => image.url).filter(Boolean);
-    if (!images.length && car.primaryImage) images = [car.primaryImage];
+    const rawHero = (car.images && car.images[0] && car.images[0].url) || car.primaryImage || 'assets/cars/car-innova.png';
+    const cutoutHero = toCutoutUrl(rawHero);
+    images = [cutoutHero];
     active = 0;
-    paint();
+
+    const heroEl = $('cd-hero');
+    const heroReady = new Promise((resolve) => {
+      if (!heroEl) return resolve();
+      const done = () => resolve();
+      heroEl.onload = done;
+      heroEl.onerror = () => {
+        if (heroEl.src !== new URL(rawHero, window.location.href).href) {
+          heroEl.src = rawHero;
+        }
+        done();
+      };
+      heroEl.src = cutoutHero;
+      heroEl.alt = car.title;
+      window.setTimeout(done, 4000);
+    });
+
+    updateLoader(65, 'Loading studio cutout & inspection report...');
     renderSpecs(car);
     renderOverview(car);
     renderFacts(car);
@@ -507,6 +561,8 @@
     document.querySelectorAll('a[href^="reserve.html"]').forEach((link) => {
       link.href = 'reserve.html?carId=' + encodeURIComponent(car.id);
     });
+
+    return heroReady;
   }
 
   /**
@@ -691,6 +747,7 @@
     if (title) title.textContent = message;
   }
 
+  updateLoader(20, 'Fetching vehicle dossier...');
   window.KabuyoApi.cars
     .list({ limit: 1, sort: 'newest' })
     .then((data) => {
@@ -698,43 +755,15 @@
       const id = requested || (fallback && fallback.id);
       if (!id) {
         fail('No cars are listed right now.');
+        finishLoader();
         return null;
       }
-      return window.KabuyoApi.cars.get(id).then(render);
+      return window.KabuyoApi.cars.get(id).then(render).then(finishLoader);
     })
-    .catch((error) =>
+    .catch((error) => {
       fail(
         error && error.status === 404 ? 'That car is no longer listed.' : 'Could not load this car.'
-      )
-    );
-
-  document.addEventListener('click', (event) => {
-    const shot = event.target.closest('[data-shot]');
-    if (shot) {
-      active = Number(shot.getAttribute('data-shot')) || 0;
-      paint();
-    }
-
-    const angleBtn = event.target.closest('.angle-selector-chip');
-    if (angleBtn) {
-      const angle = Number(angleBtn.getAttribute('data-angle')) || 0;
-      if (images.length && angle >= 0 && angle < images.length) {
-        active = angle;
-        paint();
-      }
-    }
-  });
-
-  const prev = document.querySelector('.detail-arrow--prev');
-  const next = document.querySelector('.detail-arrow--next');
-  if (prev)
-    prev.addEventListener('click', () => {
-      active = (active - 1 + images.length) % images.length;
-      paint();
-    });
-  if (next)
-    next.addEventListener('click', () => {
-      active = (active + 1) % images.length;
-      paint();
+      );
+      finishLoader();
     });
 })();

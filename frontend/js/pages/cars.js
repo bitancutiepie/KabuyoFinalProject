@@ -26,6 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
       .filter(Boolean)
       .join(' • ');
 
+    const rawImg = car.primaryImage || 'assets/cars/car-innova.png';
+    const cutoutBase =
+      car.transparentImage ||
+      (rawImg.startsWith('assets/cars/') && !rawImg.includes('cutouts/')
+        ? rawImg.replace('assets/cars/', 'assets/cars/cutouts/')
+        : rawImg);
+    const cutoutImg = cutoutBase + (cutoutBase.includes('?') ? '&' : '?') + 'v=2';
+
     return `
       <div class="inventory-card"
            data-body="${escapeHtml(car.bodyLabel)}"
@@ -35,6 +43,16 @@ document.addEventListener('DOMContentLoaded', () => {
            data-trans="${escapeHtml(car.transmissionLabel)}"
            data-fuel="${escapeHtml(String(car.fuelLabel))}"
            data-mfr="${escapeHtml(car.brand)}"
+           data-model="${escapeHtml(car.model || '')}"
+           data-status="${escapeHtml(status)}"
+           data-status-label="${escapeHtml(badgeWord)}"
+           data-price-label="${escapeHtml(car.priceLabel)}"
+           data-finance-label="₱${Number(car.monthlyEstimate || 0).toLocaleString('en-PH')}/mo"
+           data-specs="${escapeHtml(specs)}"
+           data-location="${escapeHtml(car.cityHub || car.bodyLabel)}"
+           data-title="${escapeHtml(car.title)}"
+           data-image="${escapeHtml(rawImg)}"
+           data-transparent-image="${escapeHtml(cutoutImg)}"
            data-assurance="${escapeHtml(car.assuranceLabel)}"
            data-car-id="${Number(car.id)}">
 
@@ -108,26 +126,89 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function updateLoaderProgress(pct, label) {
+    const bar = document.getElementById('kb-loader-bar');
+    const pctEl = document.getElementById('kb-loader-pct');
+    const statusEl = document.getElementById('kb-loader-status');
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (bar) bar.style.width = `${clamped}%`;
+    if (pctEl) pctEl.textContent = `${clamped}%`;
+    if (statusEl && label) statusEl.textContent = label;
+  }
+
+  function finishLoader() {
+    const loader = document.getElementById('kb-loader');
+    if (!loader || loader.classList.contains('is-done')) return;
+    updateLoaderProgress(100, 'Showroom ready');
+    window.setTimeout(() => loader.classList.add('is-done'), 180);
+  }
+
+  function preloadStageAssets(items) {
+    const urls = (items || [])
+      .map((car) => {
+        const rawImg = car.primaryImage || 'assets/cars/car-innova.png';
+        const base =
+          car.transparentImage ||
+          (rawImg.startsWith('assets/cars/') && !rawImg.includes('cutouts/')
+            ? rawImg.replace('assets/cars/', 'assets/cars/cutouts/')
+            : rawImg);
+        return base + (base.includes('?') ? '&' : '?') + 'v=2';
+      })
+      .filter(Boolean);
+
+    if (!urls.length) return Promise.resolve();
+
+    let done = 0;
+    const total = urls.length;
+    const tasks = urls.map(
+      (url) =>
+        new Promise((resolve) => {
+          const img = new Image();
+          const onFinish = () => {
+            done += 1;
+            updateLoaderProgress(25 + (done / total) * 75);
+            resolve();
+          };
+          img.onload = onFinish;
+          img.onerror = onFinish;
+          img.src = url;
+        })
+    );
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 4500));
+    return Promise.race([Promise.allSettled(tasks), timeout]);
+  }
+
   async function loadCars() {
-    if (!carGrid) return;
+    if (!carGrid) {
+      finishLoader();
+      return;
+    }
 
     if (!window.KabuyoApi) {
       carGrid.innerHTML =
         '<p style="color:#9ca3af;font-size:13px;">The inventory could not be reached. Refresh the page to try again.</p>';
+      finishLoader();
       return;
     }
 
+    updateLoaderProgress(15, 'Loading certified inventory...');
+    let items = [];
     try {
       const data = await window.KabuyoApi.cars.list({ limit: 60 });
-      carGrid.innerHTML = (data.items || []).map(cardMarkup).join('');
+      items = data.items || [];
+      carGrid.innerHTML = items.map(cardMarkup).join('');
     } catch (error) {
       carGrid.innerHTML =
         '<p style="color:#9ca3af;font-size:13px;">The inventory could not be loaded. Refresh the page to try again.</p>';
+      finishLoader();
       return;
     }
 
+    updateLoaderProgress(25, 'Preloading studio vehicle cutouts...');
     bindCompareCards();
     applyFilters();
+    await preloadStageAssets(items);
+    finishLoader();
   }
 
   function animateFlyToDock(card) {
@@ -213,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (box.checked) {
             // Count currently checked vehicles
             const checkedBoxes = carGrid.querySelectorAll('input[type="checkbox"]:checked');
-            if (checkedBoxes.length > 3) {
+            if (checkedBoxes.length > 2) {
               e.preventDefault();
               box.checked = false;
               if (label) label.classList.remove('is-selected');
@@ -229,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
               const slotText = document.getElementById('compare-slot-text');
               if (slotText) {
                 const orig = slotText.textContent;
-                slotText.textContent = 'Maximum 3 Vehicles Allowed for Comparison';
+                slotText.textContent = 'Maximum 2 Vehicles Allowed for Comparison';
                 slotText.style.color = '#ffffff';
                 window.setTimeout(() => {
                   slotText.textContent = orig;
@@ -321,6 +402,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Nothing selected means "no filter", never "match nothing".
   const PAGE_SIZE = 6;
   let currentPage = 1;
+  let stageIndex = 0;
+  let stageOrdered = [];
   let lastSig = '';
 
   function sortCards(cards, mode) {
@@ -334,6 +417,324 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!key) return cards;
     return [...cards].sort((a, b) => key(a) - key(b));
   }
+
+  function renderShowroomStage(ordered) {
+    stageOrdered = ordered || [];
+    if (!stageOrdered.length) return;
+    if (stageIndex >= stageOrdered.length) stageIndex = 0;
+    if (stageIndex < 0) stageIndex = stageOrdered.length - 1;
+
+    const card = stageOrdered[stageIndex];
+    const d = card.dataset;
+
+    const brandEl = document.getElementById('stage-brand');
+    const watermarkEl = document.getElementById('stage-watermark');
+    const imgEl = document.getElementById('stage-car-img');
+    const titleEl = document.getElementById('stage-title');
+    const statusEl = document.getElementById('stage-status');
+    const specsEl = document.getElementById('stage-specs');
+    const locationEl = document.getElementById('stage-location');
+    const priceEl = document.getElementById('stage-price');
+    const financeEl = document.getElementById('stage-finance');
+    const viewBtn = document.getElementById('stage-view-details');
+    const compareBtn = document.getElementById('stage-compare-btn');
+
+    if (brandEl) brandEl.textContent = (d.mfr || '').toUpperCase();
+    if (watermarkEl) {
+      const modelWord = d.model || (d.title || '').replace(new RegExp(`^\\d{4}\\s+${d.mfr || ''}\\s*`, 'i'), '').split(' ')[0] || d.mfr || '';
+      watermarkEl.textContent = modelWord.toUpperCase();
+    }
+    if (imgEl) {
+      imgEl.onerror = () => {
+        if (d.image && imgEl.src !== new URL(d.image, window.location.href).href) {
+          imgEl.src = d.image;
+        }
+      };
+      imgEl.src = d.transparentImage || d.image || 'assets/cars/car-innova.png';
+      imgEl.alt = d.title || 'Vehicle';
+    }
+    if (titleEl) titleEl.textContent = d.title || 'Vehicle';
+    if (statusEl) {
+      statusEl.className = `inv-badge stage-status is-${d.status || 'available'}`;
+      statusEl.innerHTML = `<span class="ph ph-check-circle" aria-hidden="true"></span>${escapeHtml(d.statusLabel || 'Available')}`;
+    }
+    if (specsEl) specsEl.textContent = d.specs || '—';
+    if (locationEl) {
+      locationEl.innerHTML = `<i class="ph ph-map-pin" aria-hidden="true"></i>${escapeHtml(d.location || 'Showroom')}`;
+    }
+    if (priceEl) priceEl.textContent = d.priceLabel || '₱0';
+    if (financeEl) financeEl.textContent = d.financeLabel || '₱0/mo';
+    if (viewBtn) viewBtn.href = `car-details.html?carId=${encodeURIComponent(d.carId)}`;
+
+    if (compareBtn) {
+      const cb = card.querySelector('input[type="checkbox"]');
+      const isChecked = Boolean(cb && cb.checked);
+      compareBtn.classList.toggle('is-selected', isChecked);
+      compareBtn.innerHTML = isChecked
+        ? '<i class="ph ph-check" aria-hidden="true"></i><span>In Compare</span>'
+        : '<i class="ph ph-plus" aria-hidden="true"></i><span>Compare</span>';
+    }
+
+    const prevBtn = document.getElementById('stage-prev');
+    const nextBtn = document.getElementById('stage-next');
+    const single = stageOrdered.length <= 1;
+    if (prevBtn) prevBtn.disabled = single;
+    if (nextBtn) nextBtn.disabled = single;
+
+    const dotsEl = document.getElementById('stage-dots');
+    if (dotsEl) {
+      dotsEl.innerHTML = stageOrdered
+        .map(
+          (_, idx) =>
+            `<button type="button" class="stage-dot${idx === stageIndex ? ' is-active' : ''}" data-slide="${idx}" aria-label="Show vehicle ${idx + 1} of ${stageOrdered.length}" aria-selected="${idx === stageIndex}"></button>`
+        )
+        .join('');
+      dotsEl.querySelectorAll('.stage-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const nextIdx = Number(dot.dataset.slide);
+          if (nextIdx === stageIndex) return;
+          goToStage(nextIdx, nextIdx > stageIndex ? 'left' : 'right');
+        });
+      });
+    }
+  }
+
+  function goToStage(nextIdx, direction) {
+    if (!stageOrdered.length) return;
+    const viewport = document.getElementById('stage-viewport');
+    const target = ((nextIdx % stageOrdered.length) + stageOrdered.length) % stageOrdered.length;
+    if (!viewport) {
+      stageIndex = target;
+      renderShowroomStage(stageOrdered);
+      return;
+    }
+    const cls = direction === 'right' ? 'is-leaving-right' : 'is-leaving-left';
+    const enterCls = direction === 'right' ? 'is-entering-left' : 'is-entering-right';
+    viewport.classList.add(cls);
+    window.setTimeout(() => {
+      stageIndex = target;
+      renderShowroomStage(stageOrdered);
+      viewport.classList.remove(cls);
+      viewport.classList.add(enterCls);
+      void viewport.offsetWidth;
+      viewport.classList.remove(enterCls);
+    }, 220);
+  }
+
+  document.getElementById('stage-prev')?.addEventListener('click', () => {
+    goToStage(stageIndex - 1, 'right');
+  });
+  document.getElementById('stage-next')?.addEventListener('click', () => {
+    goToStage(stageIndex + 1, 'left');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, select, textarea')) return;
+    if (e.key === 'ArrowLeft') goToStage(stageIndex - 1, 'right');
+    else if (e.key === 'ArrowRight') goToStage(stageIndex + 1, 'left');
+  });
+
+  // Touch swipe support on stage
+  let touchStartX = 0;
+  const stageElForSwipe = document.getElementById('showroom-stage');
+  stageElForSwipe?.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.clientX || 0;
+  }, { passive: true });
+  stageElForSwipe?.addEventListener('touchend', (e) => {
+    const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+    if (Math.abs(dx) > 48) {
+      goToStage(dx < 0 ? stageIndex + 1 : stageIndex - 1, dx < 0 ? 'left' : 'right');
+    }
+  }, { passive: true });
+
+  document.getElementById('stage-compare-btn')?.addEventListener('click', () => {
+    const card = stageOrdered[stageIndex];
+    if (!card) return;
+    const cb = card.querySelector('input[type="checkbox"]');
+    if (!cb) return;
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    renderShowroomStage(stageOrdered);
+  });
+
+  const stageFiltersToggle = document.getElementById('stage-filters-toggle');
+  const filtersSidebarEl = document.getElementById('filters-sidebar');
+  const filtersBackdropEl = document.getElementById('filters-backdrop');
+  const filtersCloseBtn = document.getElementById('filters-close-btn');
+  function setFiltersDrawerOpen(open) {
+    if (!filtersSidebarEl || !stageFiltersToggle) return;
+    filtersSidebarEl.classList.toggle('is-collapsed', !open);
+    stageFiltersToggle.setAttribute('aria-expanded', String(open));
+    if (filtersBackdropEl) filtersBackdropEl.hidden = !open;
+  }
+  if (stageFiltersToggle && filtersSidebarEl) {
+    stageFiltersToggle.addEventListener('click', () => {
+      setFiltersDrawerOpen(filtersSidebarEl.classList.contains('is-collapsed'));
+    });
+    filtersBackdropEl?.addEventListener('click', () => setFiltersDrawerOpen(false));
+    filtersCloseBtn?.addEventListener('click', () => setFiltersDrawerOpen(false));
+  }
+
+  function renderVaultCabinet(ordered) {
+    const label = document.getElementById('vault-cabinet-trigger-label');
+    if (label) label.textContent = `Open Vault Cabinet (${ordered.length})`;
+
+    const grid = document.getElementById('vault-cabinet-grid');
+    const sub = document.getElementById('vault-cabinet-sub');
+    if (sub) sub.textContent = `${ordered.length} certified vehicle${ordered.length === 1 ? '' : 's'} matching your filters`;
+    if (!grid) return;
+
+    if (!ordered.length) {
+      grid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: #8e9299; padding: 32px 0;">No vehicles match your current filters.</p>';
+      return;
+    }
+
+    grid.innerHTML = ordered
+      .map((card, idx) => {
+        const d = card.dataset;
+        const cb = card.querySelector('input[type="checkbox"]');
+        const isChecked = Boolean(cb && cb.checked);
+        const modelWord = (d.model || (d.title || '').replace(new RegExp(`^\\d{4}\\s+${d.mfr || ''}\\s*`, 'i'), '').split(' ')[0] || d.mfr || '').toUpperCase();
+        return `
+          <article class="vault-card" data-cabinet-idx="${idx}">
+            <div class="vault-card-media">
+              <span class="vault-card-watermark" aria-hidden="true">${escapeHtml(modelWord)}</span>
+              <img src="${escapeHtml(d.transparentImage || d.image)}" alt="${escapeHtml(d.title)}" loading="lazy" />
+              <span class="inv-badge is-${escapeHtml(d.status || 'available')}">${escapeHtml(d.statusLabel || 'Available')}</span>
+              <span class="vault-card-assurance">${escapeHtml(d.assurance || 'Certified')}</span>
+            </div>
+            <div class="vault-card-body">
+              <h3 class="vault-card-title">${escapeHtml(d.title)}</h3>
+              <p class="vault-card-meta">${escapeHtml(d.specs)}</p>
+              <p class="vault-card-meta"><i class="ph ph-map-pin" aria-hidden="true"></i> ${escapeHtml(d.location)}</p>
+              <div class="vault-card-pricing">
+                <span class="vault-card-price">${escapeHtml(d.priceLabel)}</span>
+                <span class="vault-card-finance">Est. ${escapeHtml(d.financeLabel)}</span>
+              </div>
+              <div class="vault-card-actions">
+                <a href="car-details.html?carId=${encodeURIComponent(d.carId)}" class="vault-btn-details">View Details</a>
+                <button type="button" class="vault-btn-compare${isChecked ? ' is-selected' : ''}" data-cabinet-compare="${idx}">
+                  <i class="ph ${isChecked ? 'ph-check' : 'ph-plus'}" aria-hidden="true"></i>
+                  <span>${isChecked ? 'In Compare' : 'Compare'}</span>
+                </button>
+                <button type="button" class="vault-btn-spotlight" data-cabinet-spotlight="${idx}">
+                  <i class="ph ph-sparkle" aria-hidden="true"></i>
+                  <span>Spotlight</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    grid.querySelectorAll('[data-cabinet-compare]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cabinetCompare);
+        const card = ordered[idx];
+        const cb = card?.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change', { bubbles: true }));
+        renderVaultCabinet(ordered);
+      });
+    });
+
+    grid.querySelectorAll('[data-cabinet-spotlight]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cabinetSpotlight);
+        setVaultCabinetOpen(false);
+        stageIndex = idx;
+        renderShowroomStage(ordered);
+        document.getElementById('showroom-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  const vaultToggle = document.getElementById('vault-cabinet-toggle');
+  const vaultCabinet = document.getElementById('vault-cabinet');
+  const vaultBackdrop = document.getElementById('vault-cabinet-backdrop');
+  const vaultClose = document.getElementById('vault-cabinet-close');
+
+  function setVaultCabinetOpen(open) {
+    if (!vaultCabinet) return;
+    if (open) {
+      vaultCabinet.hidden = false;
+      if (vaultBackdrop) vaultBackdrop.hidden = false;
+      document.body.style.overflow = 'hidden';
+      window.requestAnimationFrame(() => vaultCabinet.classList.add('is-open'));
+    } else {
+      vaultCabinet.classList.remove('is-open');
+      document.body.style.overflow = '';
+      window.setTimeout(() => {
+        if (!vaultCabinet.classList.contains('is-open')) {
+          vaultCabinet.hidden = true;
+          if (vaultBackdrop) vaultBackdrop.hidden = true;
+        }
+      }, 320);
+    }
+    vaultToggle?.setAttribute('aria-expanded', String(open));
+  }
+
+  vaultToggle?.addEventListener('click', () => setVaultCabinetOpen(vaultCabinet?.hidden !== false));
+  vaultClose?.addEventListener('click', () => setVaultCabinetOpen(false));
+  vaultBackdrop?.addEventListener('click', () => setVaultCabinetOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && vaultCabinet && !vaultCabinet.hidden) {
+      setVaultCabinetOpen(false);
+    }
+  });
+
+  function initStageParallax() {
+    const stage = document.getElementById('showroom-stage');
+    if (!stage) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = 0;
+
+    function tick() {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+      stage.style.setProperty('--px', currentX.toFixed(4));
+      stage.style.setProperty('--py', currentY.toFixed(4));
+
+      if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function schedule() {
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    }
+
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      targetX = Math.max(-1, Math.min(1, nx));
+      targetY = Math.max(-1, Math.min(1, ny));
+      stage.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+      stage.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+      stage.classList.add('is-pointer-active');
+      schedule();
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      stage.classList.remove('is-pointer-active');
+      schedule();
+    });
+  }
+
+  initStageParallax();
 
   function renderPagination(totalPages) {
     const host = document.getElementById('pagination-pages');
@@ -504,9 +905,11 @@ document.addEventListener('DOMContentLoaded', () => {
       [...selectedMfrs].sort(),
       [...selectedAssurance].sort(),
       sortMode,
+      searchQuery,
     ]);
     if (sig !== lastSig) {
       currentPage = 1;
+      stageIndex = 0;
       lastSig = sig;
     }
 
@@ -535,18 +938,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const noResults = document.getElementById('no-results');
     if (noResults) noResults.style.display = shown === 0 ? 'block' : 'none';
 
-    const resultsBar = document.getElementById('results-bar');
-    if (resultsBar) resultsBar.style.display = shown === 0 ? 'none' : '';
-
-    const paginationBar = document.getElementById('pagination-bar');
-    if (paginationBar) paginationBar.style.display = shown === 0 ? 'none' : '';
-
-    const resultsCount = document.getElementById('results-count');
-    if (resultsCount) {
-      const first = shown === 0 ? 0 : start + 1;
-      const last = Math.min(start + PAGE_SIZE, shown);
-      resultsCount.textContent = `DISPLAYING ${first}-${last} OF ${shown} FILTERED UNITS`;
-    }
+    const stageEl = document.getElementById('showroom-stage');
+    if (stageEl) stageEl.style.display = shown === 0 ? 'none' : '';
 
     const resultsHeadline = document.getElementById('results-headline');
     if (resultsHeadline) {
@@ -555,6 +948,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     paintBudgetValues(budgetMinEl, budgetRange);
 
+    renderShowroomStage(ordered);
+    renderVaultCabinet(ordered);
     renderPagination(totalPages);
     renderActiveChips();
   }
@@ -747,28 +1142,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    if (count) count.textContent = `${selected.length} / 3 Slots`;
-    if (text) text.textContent = `${selected.length} of 3 Vehicles Selected for Parallel Audit`;
+    if (count) count.textContent = `${selected.length} / 2 Slots`;
+    if (text) text.textContent = `${selected.length} of 2 Vehicles Selected for Comparison`;
+    if (stageOrdered.length) {
+      renderShowroomStage(stageOrdered);
+      renderVaultCabinet(stageOrdered);
+    }
 
     if (actionLink && actionText) {
-      if (selected.length === 3) {
+      if (selected.length >= 2) {
         const ids = selected
+          .slice(0, 2)
           .map((s) => s.id)
           .filter(Boolean)
           .join(',');
         actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
         actionLink.classList.remove('is-disabled');
         actionLink.removeAttribute('aria-disabled');
-        actionText.textContent = 'Compare (3 Vehicles - Max)';
-      } else if (selected.length === 2) {
-        const ids = selected
-          .map((s) => s.id)
-          .filter(Boolean)
-          .join(',');
-        actionLink.href = 'compare.html?ids=' + encodeURIComponent(ids);
-        actionLink.classList.remove('is-disabled');
-        actionLink.removeAttribute('aria-disabled');
-        actionText.textContent = 'Compare (2 Vehicles)';
+        actionText.textContent = 'Compare (2 Vehicles - Max)';
       } else if (selected.length === 1) {
         actionLink.href = 'compare.html?ids=' + selected[0].id;
         actionLink.classList.add('is-disabled');
