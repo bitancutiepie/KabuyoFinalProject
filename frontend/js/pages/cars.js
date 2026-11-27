@@ -136,11 +136,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (statusEl && label) statusEl.textContent = label;
   }
 
-  function finishLoader() {
+  function finishLoader(instant) {
     const loader = document.getElementById('kb-loader');
     if (!loader || loader.classList.contains('is-done')) return;
     updateLoaderProgress(100, 'Showroom ready');
-    window.setTimeout(() => loader.classList.add('is-done'), 180);
+    if (instant) {
+      loader.style.transition = 'none';
+      loader.classList.add('is-done');
+      return;
+    }
+    window.setTimeout(() => loader.classList.add('is-done'), 140);
+  }
+
+  function decodeActiveStageImage() {
+    const imgEl = document.getElementById('stage-car-img');
+    if (!imgEl || !imgEl.src) return Promise.resolve();
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      return typeof imgEl.decode === 'function' ? imgEl.decode().catch(() => {}) : Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const done = () => {
+        if (typeof imgEl.decode === 'function') {
+          imgEl.decode().catch(() => {}).finally(resolve);
+        } else {
+          resolve();
+        }
+      };
+      imgEl.addEventListener('load', done, { once: true });
+      imgEl.addEventListener('error', resolve, { once: true });
+      window.setTimeout(resolve, 2500);
+    });
   }
 
   function preloadStageAssets(items) {
@@ -164,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
       (url) =>
         new Promise((resolve) => {
           const img = new Image();
+          img.decoding = 'async';
           const onFinish = () => {
             done += 1;
             updateLoaderProgress(25 + (done / total) * 75);
@@ -174,13 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
           img.src = url;
         })
     );
-    const timeout = new Promise((resolve) => window.setTimeout(resolve, 4500));
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 3500));
     return Promise.race([Promise.allSettled(tasks), timeout]);
   }
 
   async function loadCars() {
     if (!carGrid) {
-      finishLoader();
+      finishLoader(true);
       return;
     }
 
@@ -191,11 +217,41 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const cached = window.KabuyoApi.cache && window.KabuyoApi.cache.get('cars:list:60');
+    if (cached && Array.isArray(cached.items) && cached.items.length) {
+      // Warm render: paint instantly from session cache & skip blocking loader
+      carGrid.innerHTML = cached.items.map(cardMarkup).join('');
+      bindCompareCards();
+      applyFilters();
+      await decodeActiveStageImage();
+      finishLoader(true);
+      // Warm any remaining cutouts and silently revalidate from DB in background
+      preloadStageAssets(cached.items);
+      window.KabuyoApi.cars
+        .list({ limit: 60 })
+        .then((fresh) => {
+          if (!fresh || !Array.isArray(fresh.items)) return;
+          window.KabuyoApi.cache.set('cars:list:60', fresh);
+          const oldSig = JSON.stringify(cached.items.map((c) => [c.id, c.status, c.price]));
+          const newSig = JSON.stringify(fresh.items.map((c) => [c.id, c.status, c.price]));
+          if (oldSig !== newSig) {
+            carGrid.innerHTML = fresh.items.map(cardMarkup).join('');
+            bindCompareCards();
+            applyFilters();
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
     updateLoaderProgress(15, 'Loading certified inventory...');
     let items = [];
     try {
       const data = await window.KabuyoApi.cars.list({ limit: 60 });
-      items = data.items || [];
+      if (data && window.KabuyoApi.cache) {
+        window.KabuyoApi.cache.set('cars:list:60', data);
+      }
+      items = (data && data.items) || [];
       carGrid.innerHTML = items.map(cardMarkup).join('');
     } catch (error) {
       carGrid.innerHTML =
@@ -204,11 +260,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    updateLoaderProgress(25, 'Preloading studio vehicle cutouts...');
+    updateLoaderProgress(40, 'Preparing studio showroom...');
     bindCompareCards();
     applyFilters();
-    await preloadStageAssets(items);
+    // Wait for the visible active car image to decode first, then dismiss loader cleanly
+    await decodeActiveStageImage();
     finishLoader();
+    // Warm remaining cutouts quietly in background
+    preloadStageAssets(items);
   }
 
   function animateFlyToDock(card) {
@@ -418,6 +477,66 @@ document.addEventListener('DOMContentLoaded', () => {
     return [...cards].sort((a, b) => key(a) - key(b));
   }
 
+  function formatPeso(amount) {
+    return '₱' + Math.round(Number(amount) || 0).toLocaleString('en-PH');
+  }
+
+  let activeStagePrice = 0;
+  let finDpPct = 20;
+  let finTermMonths = 60;
+
+  function updateFinancingPopover() {
+    const price = activeStagePrice;
+    const dpAmount = price * (finDpPct / 100);
+    const principal = Math.max(0, price - dpAmount);
+    const annualRate = 0.105;
+    const monthlyRate = annualRate / 12;
+    const monthly =
+      principal > 0
+        ? (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -finTermMonths))
+        : 0;
+    const depositPct = Number(window.KabuyoApi?.business?.depositPercent) || 2;
+    const holdDeposit = price * (depositPct / 100);
+
+    const monthlyEl = document.getElementById('fin-calc-monthly');
+    const dpDisplay = document.getElementById('fin-dp-display');
+    const termDisplay = document.getElementById('fin-term-display');
+    const principalEl = document.getElementById('fin-calc-principal');
+    const holdLabel = document.getElementById('fin-hold-label');
+    const holdEl = document.getElementById('fin-calc-hold');
+
+    if (monthlyEl) monthlyEl.textContent = `${formatPeso(monthly)}/mo`;
+    if (dpDisplay) dpDisplay.textContent = `${finDpPct}% (${formatPeso(dpAmount)})`;
+    if (termDisplay) termDisplay.textContent = `${finTermMonths} months`;
+    if (principalEl) principalEl.textContent = formatPeso(principal);
+    if (holdLabel) holdLabel.textContent = `${depositPct}% Refundable Hold`;
+    if (holdEl) holdEl.textContent = formatPeso(holdDeposit);
+  }
+
+  function updateStageHotspots(d) {
+    const transFull = d.trans === 'AT' ? 'Automatic' : d.trans === 'MT' ? 'Manual' : d.trans || 'Transmission';
+    const fuelText = d.fuel ? d.fuel.charAt(0) + d.fuel.slice(1).toLowerCase() : 'Fuel';
+    const mileageNum = Number(d.mileage || 0);
+    const mileageText = mileageNum > 0 ? `${mileageNum.toLocaleString('en-PH')} km odometer` : 'Verified odometer';
+    const depositPct = Number(window.KabuyoApi?.business?.depositPercent) || 2;
+    const holdHours = Number(window.KabuyoApi?.business?.holdHours) || 48;
+    const holdAmt = formatPeso(Number(d.price || 0) * (depositPct / 100));
+
+    const ptTitle = document.getElementById('hs-powertrain-title');
+    const ptSub = document.getElementById('hs-powertrain-sub');
+    const cbTitle = document.getElementById('hs-cabin-title');
+    const cbSub = document.getElementById('hs-cabin-sub');
+    const inTitle = document.getElementById('hs-inspection-title');
+    const inSub = document.getElementById('hs-inspection-sub');
+
+    if (ptTitle) ptTitle.textContent = `${transFull} • ${fuelText}`;
+    if (ptSub) ptSub.textContent = `${d.body || 'Certified'} architecture`;
+    if (cbTitle) cbTitle.textContent = mileageText;
+    if (cbSub) cbSub.textContent = `${d.year || ''} Model • ${d.location || 'Showroom'}`;
+    if (inTitle) inTitle.textContent = d.assurance || 'KaBuyo Certified';
+    if (inSub) inSub.textContent = `${holdHours}h Hold • ${holdAmt} (${depositPct}% refundable)`;
+  }
+
   function renderShowroomStage(ordered) {
     stageOrdered = ordered || [];
     if (!stageOrdered.length) return;
@@ -426,10 +545,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const card = stageOrdered[stageIndex];
     const d = card.dataset;
+    activeStagePrice = Number(d.price || 0);
 
     const brandEl = document.getElementById('stage-brand');
     const watermarkEl = document.getElementById('stage-watermark');
     const imgEl = document.getElementById('stage-car-img');
+    const reflectionEl = document.getElementById('stage-car-reflection');
     const titleEl = document.getElementById('stage-title');
     const statusEl = document.getElementById('stage-status');
     const specsEl = document.getElementById('stage-specs');
@@ -444,14 +565,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const modelWord = d.model || (d.title || '').replace(new RegExp(`^\\d{4}\\s+${d.mfr || ''}\\s*`, 'i'), '').split(' ')[0] || d.mfr || '';
       watermarkEl.textContent = modelWord.toUpperCase();
     }
+    const stageSrc = d.transparentImage || d.image || 'assets/cars/car-innova.png';
     if (imgEl) {
       imgEl.onerror = () => {
         if (d.image && imgEl.src !== new URL(d.image, window.location.href).href) {
           imgEl.src = d.image;
+          if (reflectionEl) reflectionEl.src = d.image;
         }
       };
-      imgEl.src = d.transparentImage || d.image || 'assets/cars/car-innova.png';
+      imgEl.src = stageSrc;
       imgEl.alt = d.title || 'Vehicle';
+    }
+    if (reflectionEl) {
+      reflectionEl.src = stageSrc;
     }
     if (titleEl) titleEl.textContent = d.title || 'Vehicle';
     if (statusEl) {
@@ -465,6 +591,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (priceEl) priceEl.textContent = d.priceLabel || '₱0';
     if (financeEl) financeEl.textContent = d.financeLabel || '₱0/mo';
     if (viewBtn) viewBtn.href = `car-details.html?carId=${encodeURIComponent(d.carId)}`;
+    if (d.carId && window.KabuyoApi && window.KabuyoApi.cache) {
+      window.KabuyoApi.cache.prefetchCar(d.carId);
+    }
+
+    updateStageHotspots(d);
+    updateFinancingPopover();
 
     if (compareBtn) {
       const cb = card.querySelector('input[type="checkbox"]');
@@ -481,21 +613,48 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prevBtn) prevBtn.disabled = single;
     if (nextBtn) nextBtn.disabled = single;
 
-    const dotsEl = document.getElementById('stage-dots');
-    if (dotsEl) {
-      dotsEl.innerHTML = stageOrdered
-        .map(
-          (_, idx) =>
-            `<button type="button" class="stage-dot${idx === stageIndex ? ' is-active' : ''}" data-slide="${idx}" aria-label="Show vehicle ${idx + 1} of ${stageOrdered.length}" aria-selected="${idx === stageIndex}"></button>`
-        )
+    const filmstripEl = document.getElementById('stage-filmstrip');
+    if (filmstripEl) {
+      filmstripEl.innerHTML = stageOrdered
+        .map((c, idx) => {
+          const cd = c.dataset;
+          const shortName =
+            cd.model ||
+            (cd.title || '').replace(new RegExp(`^\\d{4}\\s+${cd.mfr || ''}\\s*`, 'i'), '').trim() ||
+            cd.title ||
+            'Vehicle';
+          const thumb = cd.transparentImage || cd.image || 'assets/cars/car-innova.png';
+          return `
+            <button
+              type="button"
+              class="filmstrip-item${idx === stageIndex ? ' is-active' : ''}"
+              data-slide="${idx}"
+              role="tab"
+              aria-selected="${idx === stageIndex}"
+              aria-label="Show ${escapeHtml(cd.title || shortName)}"
+            >
+              <img src="${escapeHtml(thumb)}" alt="" loading="lazy" />
+              <span class="filmstrip-name">${escapeHtml(shortName)}</span>
+              <span class="filmstrip-price">${escapeHtml(cd.priceLabel || '')}</span>
+            </button>
+          `;
+        })
         .join('');
-      dotsEl.querySelectorAll('.stage-dot').forEach((dot) => {
-        dot.addEventListener('click', () => {
-          const nextIdx = Number(dot.dataset.slide);
+
+      filmstripEl.querySelectorAll('.filmstrip-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const nextIdx = Number(item.dataset.slide);
           if (nextIdx === stageIndex) return;
           goToStage(nextIdx, nextIdx > stageIndex ? 'left' : 'right');
         });
       });
+
+      const activeItem = filmstripEl.querySelector('.filmstrip-item.is-active');
+      if (activeItem) {
+        const targetScroll =
+          activeItem.offsetLeft - filmstripEl.clientWidth / 2 + activeItem.clientWidth / 2;
+        filmstripEl.scrollLeft = Math.max(0, targetScroll);
+      }
     }
   }
 
@@ -735,6 +894,120 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initStageParallax();
+
+  // Studio Mood Switcher (Showroom / Dark Studio / Blueprint)
+  const showroomStageEl = document.getElementById('showroom-stage');
+  document.querySelectorAll('[data-stage-mood]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mood = btn.dataset.stageMood || 'showroom';
+      if (showroomStageEl) showroomStageEl.dataset.mood = mood;
+      document.querySelectorAll('[data-stage-mood]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+
+  // Toggleable Spec Hotspots
+  const hotspotsWrap = document.getElementById('stage-hotspots');
+  const hotspotsToggle = document.getElementById('stage-hotspots-toggle');
+  if (hotspotsToggle && hotspotsWrap) {
+    hotspotsToggle.addEventListener('click', () => {
+      const willHide = !hotspotsWrap.classList.contains('is-hidden');
+      hotspotsWrap.classList.toggle('is-hidden', willHide);
+      hotspotsToggle.classList.toggle('is-active', !willHide);
+      hotspotsToggle.setAttribute('aria-pressed', String(!willHide));
+      if (willHide) {
+        hotspotsWrap.querySelectorAll('.stage-hotspot.is-open').forEach((h) => {
+          h.classList.remove('is-open');
+          h.querySelector('.stage-hotspot-pin')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  }
+
+  hotspotsWrap?.querySelectorAll('.stage-hotspot-pin').forEach((pin) => {
+    pin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const parent = pin.closest('.stage-hotspot');
+      if (!parent) return;
+      const isOpen = parent.classList.contains('is-open');
+      hotspotsWrap.querySelectorAll('.stage-hotspot.is-open').forEach((h) => {
+        h.classList.remove('is-open');
+        h.querySelector('.stage-hotspot-pin')?.setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        if (financePopover && !financePopover.hidden) {
+          setFinancePopoverOpen(false);
+        }
+        parent.classList.add('is-open');
+        pin.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // Live Financing Calculator Popover
+  const financeTrigger = document.getElementById('stage-finance-trigger');
+  const financePopover = document.getElementById('stage-finance-popover');
+  const financeClose = document.getElementById('fin-pop-close');
+  const finDpSlider = document.getElementById('fin-dp-slider');
+
+  function setFinancePopoverOpen(open) {
+    if (!financePopover || !financeTrigger) return;
+    if (open) {
+      hotspotsWrap?.querySelectorAll('.stage-hotspot.is-open').forEach((h) => {
+        h.classList.remove('is-open');
+        h.querySelector('.stage-hotspot-pin')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+    financePopover.hidden = !open;
+    financeTrigger.setAttribute('aria-expanded', String(open));
+    if (open) updateFinancingPopover();
+  }
+
+  financeTrigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setFinancePopoverOpen(financePopover?.hidden !== false);
+  });
+  financeClose?.addEventListener('click', () => setFinancePopoverOpen(false));
+  financePopover?.addEventListener('click', (e) => e.stopPropagation());
+
+  finDpSlider?.addEventListener('input', () => {
+    finDpPct = Number(finDpSlider.value) || 20;
+    updateFinancingPopover();
+  });
+
+  document.querySelectorAll('.fin-term-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      finTermMonths = Number(pill.dataset.term) || 60;
+      document.querySelectorAll('.fin-term-pill').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      updateFinancingPopover();
+    });
+  });
+
+  document.addEventListener('click', () => {
+    hotspotsWrap?.querySelectorAll('.stage-hotspot.is-open').forEach((h) => {
+      h.classList.remove('is-open');
+      h.querySelector('.stage-hotspot-pin')?.setAttribute('aria-expanded', 'false');
+    });
+    if (financePopover && !financePopover.hidden) {
+      setFinancePopoverOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    hotspotsWrap?.querySelectorAll('.stage-hotspot.is-open').forEach((h) => {
+      h.classList.remove('is-open');
+      h.querySelector('.stage-hotspot-pin')?.setAttribute('aria-expanded', 'false');
+    });
+    if (financePopover && !financePopover.hidden) {
+      setFinancePopoverOpen(false);
+    }
+  });
 
   function renderPagination(totalPages) {
     const host = document.getElementById('pagination-pages');
@@ -1142,6 +1415,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    const dockEl = document.getElementById('docked-compare-drawer') || document.querySelector('.docked-compare-drawer');
+    if (dockEl) {
+      dockEl.classList.toggle('is-empty', selected.length === 0);
+    }
+
     if (count) count.textContent = `${selected.length} / 2 Slots`;
     if (text) text.textContent = `${selected.length} of 2 Vehicles Selected for Comparison`;
     if (stageOrdered.length) {
@@ -1169,7 +1447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         actionLink.href = 'compare.html';
         actionLink.classList.add('is-disabled');
         actionLink.setAttribute('aria-disabled', 'true');
-        actionText.textContent = 'Compare (Select 2 or 3)';
+        actionText.textContent = 'Compare (Select 2)';
       }
     }
   }

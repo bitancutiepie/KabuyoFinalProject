@@ -158,11 +158,158 @@
     });
   }
 
+  /* 5. Seamless Liquid Nav Pill (Cross-Page FLIP + Hover Follower) */
+  function initLiquidNavPill() {
+    var nav = document.querySelector('.site-nav');
+    if (!nav) return;
+
+    var STORAGE_KEY = 'kb:nav-pill-from';
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+    if (!links.length) return;
+
+    var pill = document.createElement('span');
+    pill.className = 'lg-nav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+
+    var hoverPill = document.createElement('span');
+    hoverPill.className = 'lg-nav-hover-pill';
+    hoverPill.setAttribute('aria-hidden', 'true');
+
+    nav.insertBefore(pill, nav.firstChild);
+    nav.insertBefore(hoverPill, nav.firstChild);
+    nav.classList.add('has-liquid-pill');
+
+    function isDesktopNav() {
+      return window.innerWidth > 900;
+    }
+
+    function measureLink(link) {
+      return {
+        x: link.offsetLeft,
+        w: link.offsetWidth,
+      };
+    }
+
+    function setPillGeom(el, geom) {
+      el.style.transform = 'translate3d(' + geom.x.toFixed(1) + 'px, 0, 0)';
+      el.style.width = geom.w.toFixed(1) + 'px';
+    }
+
+    function placeActive(animateFromSaved) {
+      var active = nav.querySelector('a.active');
+      if (!active || !isDesktopNav()) {
+        pill.classList.remove('is-ready');
+        return;
+      }
+
+      var target = measureLink(active);
+      var saved = null;
+      if (animateFromSaved && !reduceMotion) {
+        try {
+          var raw = window.sessionStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            window.sessionStorage.removeItem(STORAGE_KEY);
+            saved = JSON.parse(raw);
+          }
+        } catch (err) {
+          saved = null;
+        }
+      }
+
+      if (
+        saved &&
+        typeof saved.x === 'number' &&
+        typeof saved.w === 'number' &&
+        Math.abs(saved.x - target.x) > 1
+      ) {
+        pill.classList.add('is-instant', 'is-ready');
+        setPillGeom(pill, saved);
+        void pill.offsetWidth;
+
+        var startGlide = function () {
+          pill.classList.remove('is-instant');
+          pill.classList.remove('is-flowing');
+          void pill.offsetWidth;
+          pill.classList.add('is-flowing');
+          setPillGeom(pill, target);
+        };
+
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(startGlide);
+        });
+      } else {
+        pill.classList.add('is-instant', 'is-ready');
+        setPillGeom(pill, target);
+        void pill.offsetWidth;
+        pill.classList.remove('is-instant');
+      }
+    }
+
+    // Save current pill geometry on nav link click + pre-launch glide
+    links.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (!isDesktopNav()) return;
+        var currentActive = nav.querySelector('a.active');
+        if (currentActive && currentActive !== link) {
+          var fromGeom = measureLink(currentActive);
+          try {
+            window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(fromGeom));
+          } catch (err) {
+            /* private mode */
+          }
+          if (!reduceMotion) {
+            currentActive.classList.add('is-pill-leaving');
+            link.classList.add('is-pill-target');
+            pill.classList.remove('is-flowing');
+            void pill.offsetWidth;
+            pill.classList.add('is-flowing');
+            setPillGeom(pill, measureLink(link));
+          }
+        }
+      });
+
+      // Translucent glass hover follower
+      link.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch' || !isDesktopNav()) return;
+        if (link.classList.contains('active')) {
+          hoverPill.classList.remove('is-visible');
+          return;
+        }
+        setPillGeom(hoverPill, measureLink(link));
+        hoverPill.classList.add('is-visible');
+      });
+    });
+
+    nav.addEventListener('pointerleave', function () {
+      hoverPill.classList.remove('is-visible');
+    });
+
+    placeActive(true);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        var active = nav.querySelector('a.active');
+        if (active && isDesktopNav() && !pill.classList.contains('is-flowing')) {
+          pill.classList.add('is-instant');
+          setPillGeom(pill, measureLink(active));
+          void pill.offsetWidth;
+          pill.classList.remove('is-instant');
+        }
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      placeActive(false);
+    });
+  }
+
   function start() {
     initHeader();
     initMobileNav();
     initSpotlight();
     initReveals();
+    initLiquidNavPill();
   }
 
   if (document.readyState === 'loading') {

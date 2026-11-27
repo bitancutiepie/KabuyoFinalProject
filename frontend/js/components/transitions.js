@@ -138,11 +138,30 @@
     }
   }
 
+  function prefetchApiForLink(url) {
+    if (!url || !window.KabuyoApi || !window.KabuyoApi.cache) return;
+    try {
+      var parsed = new URL(url, window.location.href);
+      if (/\/cars\.html$/i.test(parsed.pathname)) {
+        window.KabuyoApi.cache.warmInventory();
+      } else if (/\/car-details\.html$/i.test(parsed.pathname)) {
+        var carId = parsed.searchParams.get('carId');
+        if (carId) window.KabuyoApi.cache.prefetchCar(carId);
+      }
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
   document.addEventListener(
     'pointerover',
     function (event) {
       var anchor = event.target.closest('a');
-      if (anchor) prefetchLink(resolveInternal(anchor));
+      if (anchor) {
+        var resolved = resolveInternal(anchor);
+        prefetchLink(resolved);
+        prefetchApiForLink(resolved);
+      }
     },
     { passive: true }
   );
@@ -151,7 +170,11 @@
     'focusin',
     function (event) {
       var anchor = event.target.closest('a');
-      if (anchor) prefetchLink(resolveInternal(anchor));
+      if (anchor) {
+        var resolved = resolveInternal(anchor);
+        prefetchLink(resolved);
+        prefetchApiForLink(resolved);
+      }
     },
     { passive: true }
   );
@@ -160,6 +183,9 @@
     var links = document.querySelectorAll('.site-nav a, .header-actions a');
     for (var i = 0; i < links.length; i++) {
       prefetchLink(resolveInternal(links[i]));
+    }
+    if (window.KabuyoApi && window.KabuyoApi.cache) {
+      window.KabuyoApi.cache.warmInventory();
     }
   }
 

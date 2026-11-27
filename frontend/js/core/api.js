@@ -62,8 +62,122 @@
     if (!response.ok || (payload && payload.ok === false)) {
       throw new ApiError(payload, response.status);
     }
+    if ((opts.method || 'GET').toUpperCase() !== 'GET') {
+      cache.clear();
+    }
     return payload ? payload.data : null;
   }
+
+  /* ── Short-TTL session cache + background preloader ───────────────────── */
+  const CACHE_PREFIX = 'kb:api-cache:';
+  const DEFAULT_TTL_MS = 60 * 1000;
+  const inflight = Object.create(null);
+  const warmedImages = Object.create(null);
+
+  function toCutoutUrl(rawImg) {
+    const raw = rawImg || 'assets/cars/car-innova.png';
+    const base =
+      raw.startsWith('assets/cars/') && !raw.includes('cutouts/')
+        ? raw.replace('assets/cars/', 'assets/cars/cutouts/')
+        : raw;
+    return base + (base.includes('?') ? '&' : '?') + 'v=2';
+  }
+
+  function warmImageUrl(url) {
+    if (!url || warmedImages[url] || typeof Image === 'undefined') return;
+    warmedImages[url] = true;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  }
+
+  const cache = {
+    toCutoutUrl,
+    get: function (key) {
+      try {
+        const raw = global.sessionStorage.getItem(CACHE_PREFIX + key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || (parsed.exp && Date.now() > parsed.exp)) {
+          global.sessionStorage.removeItem(CACHE_PREFIX + key);
+          return null;
+        }
+        return parsed.data;
+      } catch {
+        return null;
+      }
+    },
+    set: function (key, data, ttlMs) {
+      try {
+        global.sessionStorage.setItem(
+          CACHE_PREFIX + key,
+          JSON.stringify({ data: data, exp: Date.now() + (ttlMs || DEFAULT_TTL_MS) })
+        );
+      } catch {
+        /* quota or private mode */
+      }
+    },
+    clear: function () {
+      try {
+        const toRemove = [];
+        for (let i = 0; i < global.sessionStorage.length; i += 1) {
+          const k = global.sessionStorage.key(i);
+          if (k && k.startsWith(CACHE_PREFIX)) toRemove.push(k);
+        }
+        toRemove.forEach((k) => global.sessionStorage.removeItem(k));
+      } catch {
+        /* ignore */
+      }
+    },
+    warmInventory: function () {
+      const existing = cache.get('cars:list:60');
+      if (existing && existing.items) {
+        existing.items.forEach((c) => warmImageUrl(toCutoutUrl(c.transparentImage || c.primaryImage)));
+        return Promise.resolve(existing);
+      }
+      if (inflight['cars:list:60']) return inflight['cars:list:60'];
+      inflight['cars:list:60'] = api.cars
+        .list({ limit: 60 })
+        .then((data) => {
+          if (data) {
+            cache.set('cars:list:60', data);
+            (data.items || []).forEach((c) =>
+              warmImageUrl(toCutoutUrl(c.transparentImage || c.primaryImage))
+            );
+          }
+          return data;
+        })
+        .catch(() => null)
+        .finally(() => {
+          delete inflight['cars:list:60'];
+        });
+      return inflight['cars:list:60'];
+    },
+    prefetchCar: function (id) {
+      if (!id) return Promise.resolve(null);
+      const key = 'cars:detail:' + id;
+      const existing = cache.get(key);
+      if (existing) {
+        warmImageUrl(toCutoutUrl(existing.transparentImage || existing.primaryImage));
+        return Promise.resolve(existing);
+      }
+      if (inflight[key]) return inflight[key];
+      inflight[key] = api.cars
+        .get(id)
+        .then((car) => {
+          if (car) {
+            cache.set(key, car);
+            warmImageUrl(toCutoutUrl(car.transparentImage || car.primaryImage));
+          }
+          return car;
+        })
+        .catch(() => null)
+        .finally(() => {
+          delete inflight[key];
+        });
+      return inflight[key];
+    },
+  };
 
   function qs(params) {
     if (!params) return '';
@@ -79,6 +193,7 @@
 
   const api = {
     ApiError,
+    cache,
 
     /** Raw access, for anything the namespaces below do not cover yet. */
     request,

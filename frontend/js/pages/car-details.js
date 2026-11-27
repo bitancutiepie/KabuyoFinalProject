@@ -534,17 +534,26 @@
     const heroEl = $('cd-hero');
     const heroReady = new Promise((resolve) => {
       if (!heroEl) return resolve();
-      const done = () => resolve();
-      heroEl.onload = done;
+      const finishDecode = () => {
+        if (typeof heroEl.decode === 'function') {
+          heroEl.decode().catch(() => {}).finally(resolve);
+        } else {
+          resolve();
+        }
+      };
+      heroEl.onload = finishDecode;
       heroEl.onerror = () => {
         if (heroEl.src !== new URL(rawHero, window.location.href).href) {
           heroEl.src = rawHero;
         }
-        done();
+        resolve();
       };
       heroEl.src = cutoutHero;
       heroEl.alt = car.title;
-      window.setTimeout(done, 4000);
+      if (heroEl.complete && heroEl.naturalWidth > 0) {
+        finishDecode();
+      }
+      window.setTimeout(resolve, 3000);
     });
 
     updateLoader(65, 'Loading studio cutout & inspection report...');
@@ -747,23 +756,61 @@
     if (title) title.textContent = message;
   }
 
-  updateLoader(20, 'Fetching vehicle dossier...');
-  window.KabuyoApi.cars
-    .list({ limit: 1, sort: 'newest' })
-    .then((data) => {
-      const fallback = data && data.items && data.items[0];
-      const id = requested || (fallback && fallback.id);
+  function dismissLoaderInstant() {
+    const loader = document.getElementById('kb-loader');
+    if (!loader) return;
+    loader.style.transition = 'none';
+    loader.classList.add('is-done');
+  }
+
+  async function bootCarDetails() {
+    try {
+      let id = requested;
+      if (!id) {
+        updateLoader(20, 'Finding featured vehicle...');
+        const data = await window.KabuyoApi.cars.list({ limit: 1, sort: 'newest' });
+        const fallback = data && data.items && data.items[0];
+        id = fallback && fallback.id;
+      }
       if (!id) {
         fail('No cars are listed right now.');
         finishLoader();
-        return null;
+        return;
       }
-      return window.KabuyoApi.cars.get(id).then(render).then(finishLoader);
-    })
-    .catch((error) => {
+
+      const cache = window.KabuyoApi.cache;
+      const cachedCar = cache && cache.get('cars:detail:' + id);
+      if (cachedCar) {
+        await render(cachedCar);
+        dismissLoaderInstant();
+        // Silently revalidate live status/price in background
+        window.KabuyoApi.cars
+          .get(id)
+          .then((fresh) => {
+            if (!fresh) return;
+            cache.set('cars:detail:' + id, fresh);
+            if (fresh.status !== cachedCar.status || fresh.price !== cachedCar.price) {
+              render(fresh);
+            }
+          })
+          .catch(() => {});
+        return;
+      }
+
+      updateLoader(25, 'Fetching vehicle dossier...');
+      const car = await window.KabuyoApi.cars.get(id);
+      if (car && cache) {
+        cache.set('cars:detail:' + id, car);
+      }
+      await render(car);
+      finishLoader();
+    } catch (error) {
       fail(
         error && error.status === 404 ? 'That car is no longer listed.' : 'Could not load this car.'
       );
       finishLoader();
-    });
+    }
+  }
+
+  bootCarDetails();
 })();

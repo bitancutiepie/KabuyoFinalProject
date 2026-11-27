@@ -561,7 +561,35 @@
 
           <!-- Interactive Showroom Stage -->
           <div class="showroom-main">
-            <section class="showroom-stage" id="showroom-stage" aria-label="Vehicle Showroom Carousel">
+            <section class="showroom-stage" id="showroom-stage" data-mood="showroom" aria-label="Vehicle Showroom Carousel">
+              <!-- Studio Controls Bar: Lighting Mood + Spec Hotspots Toggle -->
+              <div class="stage-controls-bar">
+                <div class="stage-mood-switcher" role="group" aria-label="Studio lighting mood">
+                  <button type="button" class="stage-mood-btn is-active" data-stage-mood="showroom" aria-pressed="true">
+                    <i class="ph ph-sun-dim" aria-hidden="true"></i>
+                    <span>Showroom</span>
+                  </button>
+                  <button type="button" class="stage-mood-btn" data-stage-mood="dark" aria-pressed="false">
+                    <i class="ph ph-moon-stars" aria-hidden="true"></i>
+                    <span>Dark Studio</span>
+                  </button>
+                  <button type="button" class="stage-mood-btn" data-stage-mood="blueprint" aria-pressed="false">
+                    <i class="ph ph-grid-four" aria-hidden="true"></i>
+                    <span>Blueprint</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="stage-hotspot-toggle is-active"
+                  id="stage-hotspots-toggle"
+                  aria-pressed="true"
+                >
+                  <i class="ph ph-crosshair" aria-hidden="true"></i>
+                  <span>Inspect Pins</span>
+                </button>
+              </div>
+
               <button
                 type="button"
                 class="stage-nav stage-nav--prev"
@@ -582,6 +610,49 @@
                       src="assets/cars/car-innova.png"
                       alt="Featured vehicle"
                     />
+                    <img
+                      id="stage-car-reflection"
+                      class="stage-car-reflection"
+                      src="assets/cars/car-innova.png"
+                      alt=""
+                      aria-hidden="true"
+                    />
+
+                    <!-- Interactive Spec Hotspots -->
+                    <div class="stage-hotspots" id="stage-hotspots" aria-label="Vehicle specification hotspots">
+                      <div class="stage-hotspot stage-hotspot--powertrain" data-hotspot="powertrain">
+                        <button type="button" class="stage-hotspot-pin" aria-expanded="false" aria-label="Inspect powertrain specifications">
+                          <span class="stage-hotspot-dot" aria-hidden="true"></span>
+                        </button>
+                        <div class="stage-hotspot-card" role="region" aria-label="Powertrain specifications">
+                          <div class="stage-hotspot-kicker"><i class="ph ph-engine" aria-hidden="true"></i><span>Powertrain</span></div>
+                          <div class="stage-hotspot-title" id="hs-powertrain-title">Automatic • Diesel</div>
+                          <div class="stage-hotspot-sub" id="hs-powertrain-sub">Body architecture</div>
+                        </div>
+                      </div>
+
+                      <div class="stage-hotspot stage-hotspot--cabin" data-hotspot="cabin">
+                        <button type="button" class="stage-hotspot-pin" aria-expanded="false" aria-label="Inspect cabin and odometer history">
+                          <span class="stage-hotspot-dot" aria-hidden="true"></span>
+                        </button>
+                        <div class="stage-hotspot-card" role="region" aria-label="Cabin and odometer history">
+                          <div class="stage-hotspot-kicker"><i class="ph ph-gauge" aria-hidden="true"></i><span>Cabin &amp; History</span></div>
+                          <div class="stage-hotspot-title" id="hs-cabin-title">Verified Odometer</div>
+                          <div class="stage-hotspot-sub" id="hs-cabin-sub">Location &amp; Year</div>
+                        </div>
+                      </div>
+
+                      <div class="stage-hotspot stage-hotspot--inspection" data-hotspot="inspection">
+                        <button type="button" class="stage-hotspot-pin" aria-expanded="false" aria-label="Inspect certification and hold terms">
+                          <span class="stage-hotspot-dot" aria-hidden="true"></span>
+                        </button>
+                        <div class="stage-hotspot-card" role="region" aria-label="180-point inspection and hold deposit">
+                          <div class="stage-hotspot-kicker"><i class="ph ph-shield-check" aria-hidden="true"></i><span>180-Pt Certified</span></div>
+                          <div class="stage-hotspot-title" id="hs-inspection-title">KaBuyo Certified</div>
+                          <div class="stage-hotspot-sub" id="hs-inspection-sub">2% Refundable Hold</div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -606,14 +677,75 @@
                       <span class="stage-price" id="stage-price">₱0</span>
                     </div>
                     <div class="stage-finance-block">
-                      <span class="stage-price-label">Est. Financing</span>
-                      <span class="stage-finance" id="stage-finance">₱0/mo</span>
+                      <button
+                        type="button"
+                        class="stage-finance-trigger"
+                        id="stage-finance-trigger"
+                        aria-expanded="false"
+                        aria-controls="stage-finance-popover"
+                      >
+                        <span class="stage-price-label">
+                          <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+                          <span>Est. Financing</span>
+                        </span>
+                        <span class="stage-finance" id="stage-finance">₱0/mo</span>
+                      </button>
+
+                      <!-- Live Financing Calculator Popover -->
+                      <div
+                        class="stage-finance-popover"
+                        id="stage-finance-popover"
+                        role="dialog"
+                        aria-label="Interactive Financing Estimator"
+                        hidden
+                      >
+                        <div class="fin-pop-head">
+                          <span class="fin-pop-title"><i class="ph ph-calculator" aria-hidden="true"></i><span>Financing Estimator</span></span>
+                          <button type="button" class="fin-pop-close" id="fin-pop-close" aria-label="Close financing estimator">
+                            <i class="ph ph-x" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                        <div class="fin-pop-monthly">
+                          <span class="fin-pop-monthly-label">Estimated Monthly</span>
+                          <strong class="fin-pop-monthly-val" id="fin-calc-monthly">₱0/mo</strong>
+                        </div>
+                        <div class="fin-pop-control">
+                          <div class="fin-pop-row">
+                            <label for="fin-dp-slider">Downpayment</label>
+                            <span id="fin-dp-display">20% (₱0)</span>
+                          </div>
+                          <input type="range" id="fin-dp-slider" min="10" max="50" step="5" value="20" />
+                        </div>
+                        <div class="fin-pop-control">
+                          <div class="fin-pop-row">
+                            <span>Loan Term</span>
+                            <span id="fin-term-display">60 months</span>
+                          </div>
+                          <div class="fin-term-pills" role="group" aria-label="Loan term in months">
+                            <button type="button" class="fin-term-pill" data-term="24">24m</button>
+                            <button type="button" class="fin-term-pill" data-term="36">36m</button>
+                            <button type="button" class="fin-term-pill" data-term="48">48m</button>
+                            <button type="button" class="fin-term-pill is-active" data-term="60">60m</button>
+                          </div>
+                        </div>
+                        <div class="fin-pop-summary">
+                          <div class="fin-pop-row">
+                            <span>Loan Principal</span>
+                            <strong id="fin-calc-principal">₱0</strong>
+                          </div>
+                          <div class="fin-pop-row">
+                            <span id="fin-hold-label">2% Refundable Hold</span>
+                            <strong id="fin-calc-hold">₱0</strong>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div class="stage-actions">
                   <a href="cars.html" class="stage-btn-primary" id="stage-view-details">
+                    <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
                     <span>View Details</span>
                   </a>
                   <button type="button" class="stage-btn-secondary" id="stage-compare-btn">
@@ -632,7 +764,11 @@
                 <i class="ph ph-caret-right" aria-hidden="true"></i>
               </button>
 
-              <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Vehicle slides"></div>
+              <!-- Scrollable Vehicle Filmstrip Selector -->
+              <div class="stage-filmstrip-wrap">
+                <div class="stage-filmstrip" id="stage-filmstrip" role="tablist" aria-label="Select vehicle from showroom filmstrip"></div>
+              </div>
+              <div class="stage-dots" id="stage-dots" hidden aria-hidden="true"></div>
             </section>
 
             <!-- Headless inventory store for filtering & compare state -->
@@ -713,8 +849,8 @@
         </div>
       </section>
 
-      <!-- Floating Docked Compare Drawer (Docked Bar!) -->
-      <div class="docked-compare-drawer">
+      <!-- Floating Docked Compare Drawer (Auto-hides when 0 cars selected) -->
+      <div class="docked-compare-drawer is-empty" id="docked-compare-drawer">
         <div style="display: flex; align-items: center; gap: 12px">
           <div
             style="

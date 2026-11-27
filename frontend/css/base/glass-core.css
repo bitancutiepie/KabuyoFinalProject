@@ -484,6 +484,119 @@ body::before {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
+/* Liquid sliding active pill + translucent hover follower */
+.site-nav.has-liquid-pill a {
+  z-index: 2;
+  transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-nav.has-liquid-pill a:hover {
+  background: transparent;
+}
+
+.site-nav.has-liquid-pill a.active {
+  color: #0c0d0f;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-nav.has-liquid-pill a.is-pill-target {
+  color: #0c0d0f;
+}
+
+.site-nav.has-liquid-pill a.is-pill-leaving {
+  color: #b9c0c7;
+}
+
+.lg-nav-pill,
+.lg-nav-hover-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform, width, opacity;
+}
+
+.lg-nav-pill {
+  z-index: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+  box-shadow:
+    0 6px 20px -6px rgba(255, 255, 255, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  opacity: 0;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1.14, 0.36, 1),
+    width 0.52s cubic-bezier(0.22, 1.14, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.lg-nav-pill.is-ready {
+  opacity: 1;
+}
+
+.lg-nav-pill.is-instant {
+  transition: none !important;
+}
+
+.lg-nav-pill.is-flowing {
+  animation: lg-pill-liquid 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lg-pill-liquid {
+  0% {
+    scale: 1 1;
+  }
+  38% {
+    scale: 1.07 0.89;
+  }
+  72% {
+    scale: 0.98 1.03;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+.lg-nav-hover-pill {
+  z-index: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.lg-nav-hover-pill.is-visible {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .site-nav.has-liquid-pill a.active {
+    color: #0c0d0f;
+    background: linear-gradient(180deg, #ffffff 0%, #dfe1e4 100%);
+    box-shadow:
+      0 6px 18px -8px rgba(255, 255, 255, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .lg-nav-pill,
+  .lg-nav-hover-pill {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-nav-pill,
+  .lg-nav-hover-pill {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 .header-actions {
   position: relative;
   z-index: 1;

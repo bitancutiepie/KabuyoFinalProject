@@ -2822,3 +2822,722 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Full Interactive Showroom Upgrades:
+   Studio Moods, Floor Reflection, Spec Hotspots, Financing Popover,
+   Vehicle Filmstrip, Auto-Hide Compare Dock, Compact Mobile Toolbar
+   ========================================================================== */
+
+/* Studio Controls Bar */
+.stage-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stage-controls-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.stage-mood-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.stage-mood-btn,
+.stage-hotspot-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b6bdc4;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.stage-mood-btn:hover,
+.stage-hotspot-toggle:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.stage-mood-btn.is-active {
+  background: #ffffff;
+  color: #0e0f12;
+  border-color: #ffffff;
+}
+
+.stage-hotspot-toggle {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.stage-hotspot-toggle.is-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Studio Mood Atmospheres */
+.showroom-stage {
+  transition: background 0.45s ease;
+}
+
+.showroom-stage[data-mood='dark'] {
+  background: radial-gradient(62% 52% at 50% 42%, rgba(255, 255, 255, 0.05) 0%, rgba(7, 8, 10, 0.72) 62%, transparent 100%);
+}
+
+.showroom-stage[data-mood='dark'] .showroom-car-img {
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.95)) contrast(1.06) brightness(0.96);
+}
+
+.showroom-stage[data-mood='dark'] .stage-watermark {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.showroom-stage[data-mood='blueprint'] {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center center;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.showroom-stage[data-mood='blueprint'] .stage-watermark {
+  color: transparent;
+  background: none;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.22);
+}
+
+.showroom-stage[data-mood='blueprint'] .showroom-car-img {
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.7)) saturate(0.2) contrast(1.12);
+}
+
+/* Elevated Metallic Watermark */
+.stage-watermark {
+  top: 28%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Directional Drive-In / Drive-Out Car Transitions */
+.stage-viewport.is-leaving-left {
+  opacity: 0;
+  transform: translate3d(-72px, 0, 0) scale(0.97);
+}
+
+.stage-viewport.is-leaving-right {
+  opacity: 0;
+  transform: translate3d(72px, 0, 0) scale(0.97);
+}
+
+.stage-viewport.is-entering-right {
+  opacity: 0;
+  transform: translate3d(72px, 0, 0) scale(0.97);
+}
+
+.stage-viewport.is-entering-left {
+  opacity: 0;
+  transform: translate3d(-72px, 0, 0) scale(0.97);
+}
+
+/* Realistic Floor Reflection */
+.stage-car-reflection {
+  display: block;
+  width: 100%;
+  max-width: min(820px, 88vw);
+  max-height: 82px;
+  margin: -18px auto -24px;
+  object-fit: contain;
+  object-position: bottom center;
+  transform: scaleY(-0.55);
+  opacity: 0.2;
+  filter: blur(2.5px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.showroom-stage[data-mood='blueprint'] .stage-car-reflection {
+  opacity: 0.08;
+}
+
+/* Interactive Spec Hotspots */
+.stage-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.stage-hotspots.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.stage-hotspot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.stage-hotspot--powertrain {
+  left: 73%;
+  top: 45%;
+}
+
+.stage-hotspot--cabin {
+  left: 48%;
+  top: 32%;
+}
+
+.stage-hotspot--inspection {
+  left: 24%;
+  top: 47%;
+}
+
+.stage-hotspot-pin {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(14, 15, 18, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.stage-hotspot-pin::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  animation: hotspotPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+.stage-hotspot-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.stage-hotspot:hover .stage-hotspot-pin,
+.stage-hotspot.is-open .stage-hotspot-pin {
+  transform: scale(1.12);
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.stage-hotspot:hover .stage-hotspot-dot,
+.stage-hotspot.is-open .stage-hotspot-dot {
+  background: #0e0f12;
+}
+
+.stage-hotspot-card {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  min-width: 196px;
+  max-width: 230px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 16, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+  text-align: left;
+  z-index: 12;
+}
+
+.stage-hotspot:hover .stage-hotspot-card,
+.stage-hotspot.is-open .stage-hotspot-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.stage-hotspot-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b6bdc4;
+  margin-bottom: 4px;
+}
+
+.stage-hotspot-title {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.stage-hotspot-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #a2aab2;
+  line-height: 1.35;
+}
+
+@keyframes hotspotPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* Interactive Financing Popover */
+.stage-finance-block {
+  position: relative;
+}
+
+.stage-finance-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 6px 10px;
+  margin: -6px -10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.stage-finance-trigger:hover,
+.stage-finance-trigger[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.stage-finance-trigger .stage-price-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-finance-trigger .stage-finance {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.32);
+  text-underline-offset: 4px;
+}
+
+.stage-finance-popover {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 0;
+  width: min(310px, 86vw);
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(15, 16, 20, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+  z-index: 30;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.fin-pop-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-label);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.fin-pop-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.fin-pop-monthly {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fin-pop-monthly-label {
+  font-size: 11px;
+  color: #b6bdc4;
+}
+
+.fin-pop-monthly-val {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.fin-pop-control {
+  margin-bottom: 12px;
+}
+
+.fin-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #b6bdc4;
+  margin-bottom: 6px;
+}
+
+.fin-pop-row strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.stage-finance-popover input[type='range'] {
+  width: 100%;
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+
+.fin-term-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.fin-term-pill {
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b6bdc4;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.fin-term-pill.is-active {
+  background: #ffffff;
+  color: #0e0f12;
+  border-color: #ffffff;
+}
+
+.fin-pop-summary {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fin-pop-summary .fin-pop-row:last-child {
+  margin-bottom: 0;
+}
+
+/* Scrollable Vehicle Filmstrip */
+.stage-filmstrip-wrap {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 860px;
+  margin: 18px auto 0;
+}
+
+.stage-filmstrip {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 4px 10px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.stage-filmstrip::-webkit-scrollbar {
+  display: none;
+}
+
+.filmstrip-item {
+  flex: 0 0 auto;
+  width: 124px;
+  padding: 8px 10px 9px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #b6bdc4;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.filmstrip-item:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-2px);
+}
+
+.filmstrip-item.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+}
+
+.filmstrip-item img {
+  width: 96px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7));
+}
+
+.filmstrip-name {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.filmstrip-price {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  color: #a2aab2;
+  font-variant-numeric: tabular-nums;
+}
+
+.filmstrip-item.is-active .filmstrip-price {
+  color: #e5e7eb;
+}
+
+/* Auto-Hide Empty Compare Dock */
+.docked-compare-drawer {
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+}
+
+.docked-compare-drawer.is-empty {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 28px);
+}
+
+/* Compact Mobile Toolbar & Responsive Hotspots */
+@media (max-width: 640px) {
+  .main-content-layout {
+    padding-bottom: 56px !important;
+  }
+
+  .showroom-topbar {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .showroom-topbar .results-headline-wrap {
+    display: grid !important;
+    grid-template-columns: auto 1fr;
+    gap: 8px !important;
+    align-items: center;
+  }
+
+  .showroom-topbar .results-headline-wrap .stage-filters-btn {
+    width: auto !important;
+    min-height: 36px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  .results-headline-block {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .results-headline-block .results-sub {
+    display: none;
+  }
+
+  .showroom-topbar .results-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .results-search-input {
+    min-height: 36px !important;
+    font-size: 12px !important;
+  }
+
+  .results-sort {
+    min-height: 36px !important;
+    padding: 0 8px !important;
+  }
+
+  .results-sort-label {
+    display: none;
+  }
+
+  .stage-controls-bar {
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .stage-mood-btn,
+  .stage-hotspot-toggle {
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .stage-car-reflection {
+    max-height: 46px;
+    margin: -10px auto -14px;
+  }
+
+  .stage-hotspot-pin {
+    width: 24px;
+    height: 24px;
+  }
+
+  .stage-hotspot-card {
+    min-width: 164px;
+    max-width: 186px;
+    padding: 10px 12px;
+  }
+
+  .stage-hotspot--powertrain .stage-hotspot-card {
+    left: auto;
+    right: -14px;
+    transform: translateY(6px);
+  }
+
+  .stage-hotspot--powertrain:hover .stage-hotspot-card,
+  .stage-hotspot--powertrain.is-open .stage-hotspot-card {
+    transform: translateY(0);
+  }
+
+  .stage-hotspot--inspection .stage-hotspot-card {
+    left: -14px;
+    transform: translateY(6px);
+  }
+
+  .stage-hotspot--inspection:hover .stage-hotspot-card,
+  .stage-hotspot--inspection.is-open .stage-hotspot-card {
+    transform: translateY(0);
+  }
+
+  .stage-finance-trigger {
+    align-items: flex-start;
+    margin: -4px -6px;
+    padding: 4px 6px;
+  }
+
+  .stage-finance-popover {
+    left: 0;
+    right: auto;
+  }
+
+  .filmstrip-item {
+    width: 106px;
+    padding: 7px 8px;
+  }
+
+  .filmstrip-item img {
+    width: 82px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-hotspot-pin::before {
+    animation: none;
+  }
+}
