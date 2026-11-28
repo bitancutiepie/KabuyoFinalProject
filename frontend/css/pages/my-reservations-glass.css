@@ -1,0 +1,204 @@
+/* ==========================================================================
+   KaBuyo — My Reservations Glassmorphism 2.0 Rehaul
+   ==========================================================================
+   Loaded AFTER buyer-shell.css and BEFORE page-transitions.css.
+   Brings the Reservations ledger into the same monochrome glass language.
+   ========================================================================== */
+
+.buyer-shell-body .reservations-hero {
+  margin-block-end: 0;
+}
+
+.buyer-shell-body .reservations-title {
+  margin: 0 0 6px 0;
+}
+
+.buyer-shell-body .reservations-lede {
+  margin: 0;
+  font-size: 14px;
+  color: #b3bac1;
+}
+
+/* Telemetry Strip KPIs (mirrors buyer-dashboard horizontal glass bar) */
+.buyer-shell-body .reservations-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-radius: 18px;
+  overflow: clip;
+}
+
+.buyer-shell-body .kpi-card {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 18px 20px;
+}
+
+.buyer-shell-body .kpi-card + .kpi-card {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.buyer-shell-body .kpi-label {
+  font-size: 11px;
+  color: #b6bdc4;
+}
+
+.buyer-shell-body .kpi-hint {
+  font-size: 12px;
+  color: #a2aab2;
+}
+
+/* Controls Row */
+.reservations-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.buyer-shell-body .tab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-end: 0;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  align-self: flex-start;
+  overflow: visible;
+}
+
+.buyer-shell-body .tab-btn {
+  min-block-size: 36px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.buyer-shell-body .tab-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+.buyer-shell-body .reservations-toolbar {
+  margin-block-end: 0;
+}
+
+.buyer-shell-body .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 8px 16px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.buyer-shell-body .btn-ghost .ph {
+  font-size: 15px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Cards Grid */
+.buyer-shell-body .reservation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 18px;
+}
+
+.buyer-shell-body .reservation-card {
+  position: relative;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(12, 14, 18, 0.8) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-inline-start: 3px solid var(--zone-color, rgba(255, 255, 255, 0.25));
+  -webkit-backdrop-filter: var(--lg-blur-soft, blur(12px) saturate(140%));
+  backdrop-filter: var(--lg-blur-soft, blur(12px) saturate(140%));
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  transition:
+    transform 0.24s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.24s ease;
+}
+
+.buyer-shell-body .reservation-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.buyer-shell-body .card-media {
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.09), #0d0f13 78%);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 16px;
+}
+
+.buyer-shell-body .card-media img {
+  object-fit: contain;
+}
+
+.buyer-shell-body .card-badge {
+  color: #ffffff;
+  background: rgba(14, 16, 20, 0.85);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.buyer-shell-body .card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+}
+
+.buyer-shell-body .reservations-empty-icon {
+  font-size: 46px;
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .buyer-shell-body .reservations-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buyer-shell-body .kpi-card:nth-child(3),
+  .buyer-shell-body .kpi-card:nth-child(4) {
+    border-block-start: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .buyer-shell-body .kpi-card:nth-child(odd) {
+    border-inline-start: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .buyer-shell-body .tab-strip {
+    border-radius: 16px;
+    inline-size: 100%;
+  }
+
+  .buyer-shell-body .reservations-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .buyer-shell-body .kpi-card + .kpi-card {
+    border-inline-start: none;
+    border-block-start: 1px solid rgba(255, 255, 255, 0.09);
+  }
+}

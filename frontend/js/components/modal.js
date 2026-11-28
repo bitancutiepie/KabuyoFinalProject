@@ -18,7 +18,6 @@
     dialog = document.createElement('dialog');
     dialog.id = DIALOG_ID;
     dialog.className = 'kb-modal-dialog lg-glass';
-    dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'kb-modal-title');
     dialog.setAttribute('aria-describedby', 'kb-modal-desc');
 

@@ -30,7 +30,12 @@
      Constants
      ---------------------------------------------------------------------- */
 
-  var HOLD_MS = 48 * 60 * 60 * 1000; // 48-hour allocation window
+  function getHoldMs() {
+    var hours =
+      (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.reservationHours) ||
+      48;
+    return Number(hours) * 60 * 60 * 1000;
+  }
   var EXPIRING_SOON_MS = 6 * 60 * 60 * 1000; // amber threshold
   var TICK_MS = 1000;
   var DEALER = 'CJM Auto Garage — Batangas Flagship Pavilion';
@@ -111,7 +116,7 @@
       name: car.title || 'Reserved vehicle',
       brand: car.brand || '',
       year: car.year || null,
-      image: car.primaryImage || car.image || 'assets/cars/car-innova.png',
+      image: KabuyoApi.cache.toCutoutUrl(car.primaryImage || car.image || 'assets/cars/car-innova.png'),
       price: Number(car.price) || 0,
       deposit: Number(item.deposit) || 0,
       dealer: DEALER,
@@ -289,7 +294,7 @@
   function cardMarkup(record, now) {
     var zone = zoneOf(record, now);
     var remaining = Math.max(0, parseDate(record.expiresAt) - now);
-    var percent = Math.min(100, Math.round((remaining / HOLD_MS) * 100));
+    var percent = Math.min(100, Math.round((remaining / getHoldMs()) * 100));
     var metaBits = [];
 
     if (record.year) metaBits.push(escapeHtml(record.year));
@@ -416,7 +421,7 @@
 
       var remaining = Math.max(0, parseDate(record.expiresAt) - now);
       var parts = splitDuration(remaining);
-      var percent = Math.min(100, Math.round((remaining / HOLD_MS) * 100));
+      var percent = Math.min(100, Math.round((remaining / getHoldMs()) * 100));
 
       var hoursNode = card.querySelector('[data-unit="hours"]');
       var minutesNode = card.querySelector('[data-unit="minutes"]');
@@ -614,6 +619,7 @@
       button.textContent = label || 'Working…';
     } else {
       button.disabled = false;
+      if (label) button.textContent = label;
     }
   }
 
@@ -621,7 +627,7 @@
     var record = findRecord(id);
     if (!record) return;
 
-    var ok;
+    var ok = false;
     if (window.KabuyoModal && window.KabuyoModal.confirm) {
       ok = await window.KabuyoModal.confirm({
         title: 'Cancel Reservation ' + record.ref + '?',
@@ -633,12 +639,6 @@
         icon: 'ph-warning-circle',
         confirmIcon: 'ph-x-circle',
       });
-    } else {
-      ok = window.confirm(
-        'Cancel reservation ' +
-          record.ref +
-          '?\n\nThe 48-hour hold will be released and the vehicle returns to the public showroom.'
-      );
     }
     if (!ok) return;
 
@@ -656,7 +656,7 @@
     var record = findRecord(id);
     if (!record) return;
 
-    var ok;
+    var ok = false;
     if (window.KabuyoModal && window.KabuyoModal.confirm) {
       ok = await window.KabuyoModal.confirm({
         title: 'Complete Purchase for ' + record.ref + '?',
@@ -668,12 +668,6 @@
         icon: 'ph-check-circle',
         confirmIcon: 'ph-check',
       });
-    } else {
-      ok = window.confirm(
-        'Mark ' +
-          record.ref +
-          ' as completed?\n\nThis finalises the purchase: the hold closes and the vehicle leaves the showroom.'
-      );
     }
     if (!ok) return;
 
@@ -770,6 +764,11 @@
     records = [];
     renderAll();
     bindEvents();
+    if (window.KabuyoApi.config) {
+      window.KabuyoApi.config.get().then(function () {
+        if (records.length) renderAll();
+      });
+    }
     loadLedger();
     startTimer();
   }

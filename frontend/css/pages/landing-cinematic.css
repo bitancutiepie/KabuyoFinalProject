@@ -187,7 +187,7 @@
      then fades smoothly back in as the car finishes its turn. */
   .landing-page .hero-filter-bar {
     opacity: var(--cine-dock-opacity, 1);
-    translate: 0 var(--cine-dock-y, 0px) !important;
+    translate: 0 var(--cine-dock-y, 0) !important;
     transition: opacity 0.15s ease, translate 0.15s ease;
   }
 

@@ -284,6 +284,7 @@ SELECT
   COALESCE(MIN(price), 0)                         AS min_price,
   COALESCE(MAX(price), 0)                         AS max_price
 FROM cars
+WHERE status <> 'hidden'
 GROUP BY brand;
 
 CREATE OR REPLACE VIEW v_price_bands AS
@@ -297,6 +298,7 @@ SELECT
   END AS band,
   COUNT(*) AS listings
 FROM cars
+WHERE status <> 'hidden'
 GROUP BY band;
 
 -- Revenue is counted from completed reservations, not from the transactions

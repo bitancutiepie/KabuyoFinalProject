@@ -11,7 +11,19 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const SKIP = new Set(['node_modules', '.git', 'uploads', '.opencode', 'dist', 'build']);
+const SKIP = new Set([
+  'node_modules',
+  '.git',
+  'uploads',
+  '.opencode',
+  '.agents',
+  '.claude',
+  '.obsidian',
+  '.gemini',
+  '.codex',
+  'dist',
+  'build',
+]);
 const EXT = new Set(['.js', '.cjs', '.mjs']);
 
 function walk(dir, out) {

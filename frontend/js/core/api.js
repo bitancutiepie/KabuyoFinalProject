@@ -88,7 +88,7 @@
     warmedImages[url] = true;
     const img = new Image();
     img.decoding = 'async';
-    img.src = url;
+    img.src = url.startsWith('assets/') ? '/' + url : url;
   }
 
   const cache = {

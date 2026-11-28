@@ -1,0 +1,176 @@
+/* ==========================================================================
+   KaBuyo — Buyer Dashboard Glassmorphism 2.0 Overlay
+   ==========================================================================
+   Loaded AFTER glass-core.css and BEFORE page-transitions.css.
+   Strict monochrome refraction, dual-layer edge rings, tabular motion.
+   ========================================================================== */
+
+.buyer-dash-body .site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 120;
+}
+
+/* Monochrome conic aurora wash */
+.buyer-dash-body .lg-ambient::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 22%;
+  inline-size: 100vmax;
+  block-size: 100vmax;
+  margin-block-start: -50vmax;
+  margin-inline-start: -50vmax;
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.07) 60deg,
+    rgba(255, 255, 255, 0.03) 140deg,
+    rgba(255, 255, 255, 0.06) 220deg,
+    rgba(255, 255, 255, 0.03) 300deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mix-blend-mode: screen;
+  animation: bd-aurora-spin 64s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes bd-aurora-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Layered Frosted Surfaces */
+.buyer-dash-body :is(.bd-rail, .bd-stage, .bd-telemetry-strip, .bd-panel, .bd-concierge-bar) {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(12, 14, 18, 0.78) 100%
+    );
+  border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.16));
+  -webkit-backdrop-filter: var(--lg-blur, blur(18px) saturate(145%) brightness(1.04));
+  backdrop-filter: var(--lg-blur, blur(18px) saturate(145%) brightness(1.04));
+  box-shadow:
+    0 30px 64px -32px rgba(0, 0, 0, 0.92),
+    var(--lg-highlight);
+}
+
+/* Masked 1px specular glass edge ring */
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .buyer-dash-body :is(.bd-rail, .bd-stage, .bd-telemetry-strip, .bd-panel, .bd-concierge-bar)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    background:
+      radial-gradient(
+        260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0) 65%
+      ),
+      var(--lg-edge);
+  }
+}
+
+/* Primary & Glass Button Interactions */
+.buyer-dash-body .bd-btn-primary,
+.buyer-dash-body .bd-btn-glass {
+  transition:
+    transform 0.24s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 0.24s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.buyer-dash-body .bd-btn-primary {
+  box-shadow:
+    0 12px 30px -14px rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 #ffffff;
+}
+
+.buyer-dash-body .bd-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 36px -12px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 #ffffff;
+}
+
+.buyer-dash-body .bd-btn-glass:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.buyer-dash-body .bd-btn-primary:active,
+.buyer-dash-body .bd-btn-glass:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Specular sweep on white primary CTA */
+.buyer-dash-body .bd-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -70%;
+  inline-size: 45%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.14), transparent);
+  transition: inset-inline-start 0.65s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  pointer-events: none;
+}
+
+.buyer-dash-body .bd-btn-primary:hover::after {
+  inset-inline-start: 130%;
+}
+
+/* High-contrast monochrome keyboard focus ring */
+.buyer-dash-body :where(a:any-link, button, [tabindex='-1']):focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.92);
+  outline-offset: 3px;
+}
+
+/* Preserve sticky rail after glass-core.css and layered surface rule */
+.buyer-dash-body .bd-rail {
+  position: sticky;
+  inset-block-start: 92px;
+}
+
+@media (max-width: 1024px) {
+  .buyer-dash-body .bd-rail {
+    position: relative;
+    inset-block-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyer-dash-body .lg-ambient::after {
+    animation: none !important;
+  }
+
+  .buyer-dash-body .bd-btn-primary:hover,
+  .buyer-dash-body .bd-btn-glass:hover {
+    transform: none !important;
+  }
+
+  .buyer-dash-body .bd-btn-primary::after {
+    display: none;
+  }
+}

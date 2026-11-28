@@ -125,6 +125,73 @@ test('Postgres adapter returns the reservation on success', async () => {
   assert.equal(outcome.reservation.deposit, 20000);
 });
 
+test('Postgres adapter voids deposit when expiring a stale hold inline', async () => {
+  const now = new Date();
+  const expires = new Date(now.getTime() + 48 * 3600000);
+  const capturedQueries = [];
+  const responses = [
+    { rows: [], rowCount: 0 }, // BEGIN
+    { rows: [{ id: 1, price: 1000000, status: 'available' }], rowCount: 1 }, // SELECT car FOR UPDATE
+    { rows: [{ id: 42 }], rowCount: 1 }, // UPDATE expired holds RETURNING id
+    { rowCount: 1 }, // UPDATE transactions SET status = 'void'
+    { rows: [], rowCount: 0 }, // SELECT active holds
+    { rows: [{ id: 8 }], rowCount: 1 }, // INSERT ... RETURNING id
+    { rowCount: 1 }, // UPDATE car status
+    { rowCount: 1 }, // INSERT transaction
+    { rows: [], rowCount: 0 }, // COMMIT
+    {
+      rows: [
+        {
+          id: 8,
+          ref_no: 'KB-RES-0008',
+          status: 'active',
+          car_id: 1,
+          user_id: 5,
+          buyer_name: 'Ana Cruz',
+          buyer_email: 'ana@example.com',
+          buyer_phone: '09171234567',
+          contact_method: 'phone',
+          notes: null,
+          deposit_amount: 20000,
+          created_at: now,
+          expires_at: expires,
+          updated_at: null,
+          brand: 'Toyota',
+          model: 'Vios',
+          variant: 'G',
+          model_year: 2024,
+          price: 1000000,
+          city_hub: 'Manila',
+          car_status: 'reserved',
+          primary_image: null,
+        },
+      ],
+      rowCount: 1,
+    },
+  ];
+  const client = {
+    query: async (sql, params) => {
+      capturedQueries.push({ sql, params });
+      return responses.shift() || { rows: [], rowCount: 0 };
+    },
+    release: () => {},
+  };
+  const pool = {
+    connect: async () => client,
+    query: async (sql, params) => {
+      capturedQueries.push({ sql, params });
+      return responses.shift() || { rows: [], rowCount: 0 };
+    },
+  };
+  const adapter = createPostgresReservationRepository(pool);
+  const outcome = await adapter.placeHold({ carId: 1, userId: 5, buyer: BUYER });
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.reservation.id, 8);
+  const voidCall = capturedQueries.find((q) => /UPDATE transactions SET status = 'void'/i.test(q.sql));
+  assert.ok(voidCall, 'expected stale deposit void query');
+  assert.deepEqual(voidCall.params, [[42]]);
+});
+
 test('an unexpected adapter error is not swallowed', async () => {
   const pool = makeMockPool([new Error('connection lost')]);
   const adapter = createPostgresReservationRepository(pool);

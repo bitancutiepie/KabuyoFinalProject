@@ -63,7 +63,9 @@
     if (video) {
       try {
         video.pause();
-      } catch (_) {}
+      } catch (_) {
+        /* ignore pause errors */
+      }
     }
 
     // Toggle is-offscreen to pause floating card animations when offscreen

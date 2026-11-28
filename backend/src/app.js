@@ -159,15 +159,28 @@ app.use(
 
 // Fallback for legacy flat asset URLs (e.g. /assets/car-innova.png -> /assets/cars/car-innova.png)
 const ASSET_SUBDIRS = ['cars', 'details', 'media', 'testimonials', 'ui', 'logos'];
-app.use('/assets/:file', (req, res, next) => {
+app.get('/assets/:file', async (req, res, next) => {
   const filename = req.params.file;
+  if (
+    !filename ||
+    filename !== path.basename(filename) ||
+    filename.includes('..') ||
+    filename.includes('/') ||
+    filename.includes('\\')
+  ) {
+    return next();
+  }
   for (const sub of ASSET_SUBDIRS) {
-    const candidate = path.join(frontendDir, 'assets', sub, filename);
-    if (fs.existsSync(candidate)) {
-      return res.sendFile(candidate);
+    const dir = path.join(frontendDir, 'assets', sub);
+    const candidate = path.join(dir, filename);
+    try {
+      await fs.promises.access(candidate, fs.constants.R_OK);
+      return res.sendFile(filename, { root: dir, dotfiles: 'deny' });
+    } catch {
+      // Try next subdirectory
     }
   }
-  next();
+  return next();
 });
 app.use(
   express.static(frontendDir, {

@@ -9,11 +9,11 @@
       content="Calculate tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with zero hidden fees."
     />
 
-    <!-- Google Fonts & Material Symbols -->
+    <!-- Google Fonts & Phosphor Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/pages/loan-calculator.css" />
     <link rel="stylesheet" href="css/base/motion.css" />
     <link rel="stylesheet" href="css/base/glass-core.css" />
+    <link rel="stylesheet" href="css/components/buyer-shell.css" />
     <link rel="stylesheet" href="css/base/page-transitions.css" />
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
@@ -28,35 +29,39 @@
     </script>
   </head>
 
-  <body class="loan-page-body">
+  <body class="loan-page-body buyer-shell-body">
     <div class="main-site-content site-revealed">
-      <!-- Ambient light field: gives the glass surfaces something to refract. -->
+      <a href="#loan-main" class="skip-link visually-hidden">Skip to main content</a>
+
+      <!-- Ambient light field -->
       <div class="lg-ambient" aria-hidden="true">
         <span class="lg-orb lg-orb--a"></span>
         <span class="lg-orb lg-orb--b"></span>
         <span class="lg-orb lg-orb--c"></span>
+        <span class="lg-grid-lines"></span>
+        <span class="lg-noise"></span>
       </div>
 
-      <!-- Master Header -->
-      <header class="site-header loan-header-nav" id="site-header">
-        <div class="loan-nav-inner header-container">
-          <a href="index.html" class="loan-brand brand-logo" id="header-logo">
-            <img src="assets/ui/logo.png" alt="KaBuyo Logo" class="loan-brand-logo" />
-            <span class="loan-brand-name brand-name">KaBuyo</span>
+      <!-- Unified Header Navigation -->
+      <header class="site-header" id="site-header">
+        <div class="header-container">
+          <a href="index.html" class="brand-logo" id="header-logo">
+            <img src="assets/ui/logo.png" alt="KaBuyo Logo" />
+            <span class="brand-name">KaBuyo</span>
           </a>
 
-          <nav class="loan-nav-links site-nav" id="primary-nav" aria-label="Main Navigation">
-            <a href="index.html" class="loan-nav-link">Home</a>
-            <a href="cars.html" class="loan-nav-link active">Buy Cars</a>
-            <a href="sell.html" class="loan-nav-link">Sell Your Car</a>
-            <a href="contact.html" class="loan-nav-link">Contact Us</a>
+          <nav class="site-nav" id="primary-nav" aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="cars.html" class="active">Buy Cars</a>
+            <a href="sell.html">Sell Your Car</a>
+            <a href="contact.html">Contact Us</a>
           </nav>
 
-          <div class="loan-nav-actions header-actions">
+          <div class="header-actions">
             <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
               <span class="btn-pill-auth-text">Sign In</span>
               <div class="btn-pill-auth-icon">
-                <i class="ph ph-user ph-light lg-icon"></i>
+                <i class="ph ph-user ph-light lg-icon" aria-hidden="true"></i>
               </div>
             </a>
             <button
@@ -74,32 +79,43 @@
         </div>
       </header>
 
-      <!-- Hero & Page Titles (Figma 100:1717) -->
-      <section class="loan-hero">
-        <div class="loan-hero-titles">
-          <h1 class="loan-hero-heading">FINANCE ESTIMATOR &amp; LOAN CALCULATOR</h1>
-          <p class="loan-hero-subtitle">
-            Calculate your tailored monthly amortization across verified partner banks (BDO, BPI,
-            Security Bank, EastWest) with transparent interest terms and zero hidden appraisal fees.
-          </p>
-          <div class="loan-assurance-tag">
-            <div class="loan-assurance-icon">
-              <span
-                class="ph ph-shield-check"
-                style="font-size: 22px; color: #ffffff"
-                aria-hidden="true"
-              ></span>
-            </div>
-            <div class="loan-assurance-texts">
-              <span class="loan-assurance-eyebrow">ACCREDITATION</span>
-              <span class="loan-assurance-title">BSP-Regulated Rates</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div class="bd-shell">
+        <aside
+          class="bd-rail lg-glass glass-spotlight-target"
+          id="bd-buyer-rail"
+          data-active="loan"
+          data-render="shell"
+          aria-label="Account controls"
+        ></aside>
 
-      <!-- Main Calculator Bento Grid (Figma 100:1747) -->
-      <main class="loan-bento-container">
+        <main class="bd-workspace loan-workspace" id="loan-main" tabindex="-1">
+          <!-- Hero & Page Titles -->
+          <section class="loan-hero">
+            <div class="loan-hero-titles">
+              <h1 class="loan-hero-heading">Finance Estimator &amp; Loan Calculator</h1>
+              <p class="loan-hero-subtitle">
+                Calculate your tailored monthly amortization across verified partner banks (BDO, BPI,
+                Security Bank, EastWest) with transparent interest terms and zero hidden appraisal
+                fees.
+              </p>
+              <div class="loan-assurance-tag">
+                <div class="loan-assurance-icon">
+                  <span
+                    class="ph ph-shield-check"
+                    style="font-size: 22px; color: #ffffff"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="loan-assurance-texts">
+                  <span class="loan-assurance-eyebrow">ACCREDITATION</span>
+                  <span class="loan-assurance-title">BSP-Regulated Rates</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Main Calculator Bento Grid -->
+          <div class="loan-bento-container">
         <div class="loan-bento-grid">
           <!-- LEFT SIDE: Glass Form Controller (7 cols) -->
           <div class="loan-glass-card">
@@ -336,10 +352,14 @@
             </a>
           </aside>
         </div>
-      </main>
+        </div>
+        </main>
+      </div>
     </div>
 
     <script src="js/core/api.js"></script>
+    <script src="js/components/modal.js"></script>
+    <script src="js/components/buyer-shell.js"></script>
     <script src="js/components/main.js"></script>
     <script src="js/components/glass-interactions.js"></script>
     <script src="js/pages/loan-calculator.js"></script>

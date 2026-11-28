@@ -22,6 +22,10 @@ const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 
 const router = express.Router();
 
+// Valid 60-character cost-10 bcrypt hash so unknown-email login checks spend the
+// exact same work factor as real accounts (prevents timing enumeration).
+const DUMMY_PASSWORD_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
+
 const lowercase = (value) =>
   String(value || '')
     .trim()
@@ -97,9 +101,7 @@ router.post(
     const user = await users.findByEmail(email);
     // Always run a bcrypt comparison, even when the email is unknown, so the
     // response time does not reveal whether an account exists.
-    const hash = user
-      ? user.password_hash
-      : '$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin';
+    const hash = user ? user.password_hash : DUMMY_PASSWORD_HASH;
     const passwordMatches = await users.verifyPassword(password, hash);
 
     if (!user || !passwordMatches || !user.is_active) {

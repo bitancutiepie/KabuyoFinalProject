@@ -38,7 +38,7 @@
       </div>
 
       <!-- Header Navigation -->
-      <header class="site-header">
+      <header class="site-header" id="site-header">
         <div class="header-container">
           <a href="index.html" class="brand-logo" id="header-logo">
             <img src="assets/ui/logo.png" alt="KaBuyo Logo" />
@@ -320,7 +320,7 @@
                       aria-hidden="true"
                     ></span>
                     <span
-                      class="ph ph-radio-button"
+                      class="ph ph-check-circle"
                       style="font-size: 16px; color: #fff"
                       aria-hidden="true"
                     ></span>
@@ -399,6 +399,7 @@
                     type="checkbox"
                     id="terms"
                     name="terms"
+                    form="reserve-form"
                     checked
                     style="accent-color: #fff; margin-top: 3px"
                   />
@@ -452,7 +453,7 @@
               <div class="reserve-summary-photo-wrap">
                 <img
                   id="summary-image"
-                  src="assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png"
+                  src="assets/cars/cutouts/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png?v=2"
                   alt="2021 Sportivo X"
                 />
                 <div class="reserve-photo-badge-pos">
@@ -555,6 +556,7 @@
     </div>
 
     <script src="js/core/api.js"></script>
+    <script src="js/components/modal.js"></script>
     <script src="js/components/main.js"></script>
     <script src="js/components/glass-interactions.js"></script>
     <script src="js/pages/reserve.js"></script>

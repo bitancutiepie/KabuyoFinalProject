@@ -17,42 +17,51 @@ const {
 /* ── analytics ─────────────────────────────────────────────────────────── */
 
 async function kpis() {
-  const [row] = await db.query(`
-    SELECT
-      (SELECT COUNT(*) FROM cars WHERE status <> 'hidden')                       AS listed,
-      (SELECT COUNT(*) FROM cars WHERE status = 'available')                     AS available,
-      (SELECT COUNT(*) FROM cars WHERE status = 'reserved')                      AS reserved,
-      (SELECT COUNT(*) FROM cars WHERE status = 'sold')                          AS sold,
-      (SELECT COALESCE(SUM(price), 0) FROM cars WHERE status = 'available')      AS available_value,
-      (SELECT COUNT(*) FROM reservations WHERE status = 'active')                AS active_holds,
-      (SELECT COUNT(*) FROM reservations WHERE status = 'completed')             AS completed_sales,
-      (SELECT COALESCE(SUM(price), 0) FROM cars c
-         JOIN reservations r ON r.car_id = c.id AND r.status = 'completed')      AS revenue,
-      (SELECT COALESCE(SUM(deposit_amount), 0) FROM reservations
-         WHERE status = 'active')                                               AS deposits_held,
-      (SELECT COUNT(*) FROM inquiries WHERE status = 'new')                      AS new_inquiries,
-      (SELECT COUNT(*) FROM test_drives WHERE status = 'requested')               AS new_test_drives,
-      (SELECT COUNT(*) FROM sell_submissions WHERE status = 'pending')            AS pending_consignments,
-      (SELECT COUNT(*) FROM reviews WHERE status = 'pending')                     AS pending_reviews
-  `);
+  const [[carStats], [resStats], [queueStats]] = await Promise.all([
+    db.query(`
+      SELECT
+        COALESCE(SUM(status <> 'hidden'), 0)                                  AS listed,
+        COALESCE(SUM(status = 'available'), 0)                                AS available,
+        COALESCE(SUM(status = 'reserved'), 0)                                 AS reserved,
+        COALESCE(SUM(status = 'sold'), 0)                                     AS sold,
+        COALESCE(SUM(CASE WHEN status = 'available' THEN price ELSE 0 END), 0) AS available_value
+      FROM cars
+    `),
+    db.query(`
+      SELECT
+        COALESCE(SUM(r.status = 'active'), 0)                                   AS active_holds,
+        COALESCE(SUM(r.status = 'completed'), 0)                                AS completed_sales,
+        COALESCE(SUM(CASE WHEN r.status = 'completed' THEN c.price ELSE 0 END), 0) AS revenue,
+        COALESCE(SUM(CASE WHEN r.status = 'active' THEN r.deposit_amount ELSE 0 END), 0) AS deposits_held
+      FROM reservations r
+      JOIN cars c ON c.id = r.car_id
+    `),
+    db.query(`
+      SELECT
+        (SELECT COUNT(*) FROM inquiries WHERE status = 'new')            AS new_inquiries,
+        (SELECT COUNT(*) FROM test_drives WHERE status = 'requested')    AS new_test_drives,
+        (SELECT COUNT(*) FROM sell_submissions WHERE status = 'pending') AS pending_consignments,
+        (SELECT COUNT(*) FROM reviews WHERE status = 'pending')          AS pending_reviews
+    `),
+  ]);
 
-  const completedSales = Number(row.completed_sales);
-  const revenue = Number(row.revenue);
+  const completedSales = Number(resStats.completed_sales || 0);
+  const revenue = Number(resStats.revenue || 0);
   const atv = computeAtv(revenue, completedSales);
-  const listed = Number(row.listed);
-  const sold = Number(row.sold);
+  const listed = Number(carStats.listed || 0);
+  const sold = Number(carStats.sold || 0);
   const sellThrough = computeSellThrough(sold, listed);
 
   return {
     listed,
-    available: Number(row.available),
-    reserved: Number(row.reserved),
+    available: Number(carStats.available || 0),
+    reserved: Number(carStats.reserved || 0),
     sold,
-    availableValue: Number(row.available_value),
-    availableValueLabel: L.peso(row.available_value),
-    activeHolds: Number(row.active_holds),
-    depositsHeld: Number(row.deposits_held),
-    depositsHeldLabel: L.peso(row.deposits_held),
+    availableValue: Number(carStats.available_value || 0),
+    availableValueLabel: L.peso(carStats.available_value || 0),
+    activeHolds: Number(resStats.active_holds || 0),
+    depositsHeld: Number(resStats.deposits_held || 0),
+    depositsHeldLabel: L.peso(resStats.deposits_held || 0),
     completedSales,
     revenue,
     revenueLabel: L.peso(revenue),
@@ -60,10 +69,10 @@ async function kpis() {
     atvLabel: L.peso(atv),
     sellThrough,
     sellThroughLabel: sellThrough.toFixed(1) + '%',
-    newInquiries: Number(row.new_inquiries),
-    newTestDrives: Number(row.new_test_drives),
-    pendingConsignments: Number(row.pending_consignments),
-    pendingReviews: Number(row.pending_reviews),
+    newInquiries: Number(queueStats.new_inquiries || 0),
+    newTestDrives: Number(queueStats.new_test_drives || 0),
+    pendingConsignments: Number(queueStats.pending_consignments || 0),
+    pendingReviews: Number(queueStats.pending_reviews || 0),
   };
 }
 

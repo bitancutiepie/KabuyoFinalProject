@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const app = require('../backend/src/app.js');
 const db = require('../backend/src/shared/infrastructure/persistence/mysql/pool.js');
+const { uploadDir } = require('../backend/src/shared/infrastructure/http/upload.js');
 
 let passed = 0;
 const failures = [];
@@ -313,6 +314,33 @@ async function main() {
   check(
     'cancelling twice → 409 RESERVATION_CLOSED',
     cancelTwice.body?.error?.code === 'RESERVATION_CLOSED'
+  );
+
+  // Admin can also release a hold via PATCH /api/admin/reservations/:id.
+  const adminTargetHold = await call(base, '/api/reservations', {
+    method: 'POST',
+    cookie: buyerCookie,
+    body: { carId: 1, buyerPhone: '+63 917 000 0004' },
+  });
+  check('place a hold for admin release test → 201', adminTargetHold.status === 201);
+  const adminReleased = await call(
+    base,
+    `/api/admin/reservations/${adminTargetHold.body?.data?.reservation?.id}`,
+    {
+      method: 'PATCH',
+      cookie: adminLogin.cookie,
+      body: { status: 'cancelled' },
+    }
+  );
+  check('admin PATCH /api/admin/reservations/:id cancel → 200', adminReleased.status === 200);
+  check(
+    'admin cancel marks reservation cancelled',
+    adminReleased.body?.data?.reservation?.status === 'cancelled'
+  );
+  const freeAfterAdminCancel = await call(base, '/api/cars/1');
+  check(
+    'admin cancel returns vehicle to available',
+    freeAfterAdminCancel.body?.data?.status === 'available'
   );
 
   // Reserve again, then finish the purchase, so both terminal states are real.
@@ -725,7 +753,7 @@ async function main() {
       [smokeUser.id]
     );
     uploads.forEach((row) => {
-      const file = path.join(__dirname, '..', 'src', 'uploads', path.basename(row.file_path));
+      const file = path.join(uploadDir, path.basename(row.file_path));
       try {
         fs.unlinkSync(file);
       } catch {

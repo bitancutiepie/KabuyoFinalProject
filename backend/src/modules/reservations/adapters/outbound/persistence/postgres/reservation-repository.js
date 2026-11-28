@@ -91,11 +91,19 @@ function createPostgresReservationRepository(pool) {
         );
       }
 
-      await client.query(
+      const expiredRes = await client.query(
         `UPDATE reservations SET status = 'expired', active_key = NULL
-         WHERE car_id = $1 AND status = 'active' AND expires_at <= now()`,
+         WHERE car_id = $1 AND status = 'active' AND expires_at <= now()
+         RETURNING id`,
         [carId]
       );
+      if (expiredRes && expiredRes.rows && expiredRes.rows.length > 0) {
+        await client.query(
+          `UPDATE transactions SET status = 'void'
+           WHERE reservation_id = ANY($1) AND kind = 'deposit' AND status = 'simulated_paid'`,
+          [expiredRes.rows.map((r) => r.id)]
+        );
+      }
 
       const holdsRes = await client.query(
         `SELECT ref_no, expires_at FROM reservations

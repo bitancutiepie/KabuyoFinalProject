@@ -84,7 +84,13 @@
 
     const image = el('receipt-image');
     if (image && car.image) {
-      image.src = car.image;
+      image.onerror = () => {
+        if (!image.dataset.fb) {
+          image.dataset.fb = '1';
+          image.src = car.image;
+        }
+      };
+      image.src = KabuyoApi.cache.toCutoutUrl(car.image);
       image.alt = car.title || 'Reserved vehicle';
     }
 
@@ -106,8 +112,19 @@
     }
 
     if (receipt.status !== 'active') {
+      const heading = document.querySelector('h1');
+      const statusTextMap = {
+        cancelled: 'Reservation cancelled',
+        completed: 'Reservation completed',
+        expired: 'Hold expired',
+      };
+      if (heading) heading.textContent = statusTextMap[receipt.status] || 'Reservation closed';
+
+      const badgeLabel = document.querySelector('.res-hold-badge span:last-child');
+      if (badgeLabel) badgeLabel.textContent = statusTextMap[receipt.status] || 'Hold Closed';
+
       const label = document.querySelector('#hold-percent');
-      if (label) label.textContent = 'Hold ' + receipt.status;
+      if (label) label.textContent = statusTextMap[receipt.status] || 'Hold ' + receipt.status;
       const intro = document.querySelector('h1 + p');
       if (intro) {
         intro.textContent =
@@ -117,7 +134,15 @@
       }
     }
 
-    if (expiresAt) startCountdown(expiresAt, receipt.status);
+    if (receipt.status === 'active' && expiresAt) {
+      startCountdown(expiresAt, receipt.status);
+    } else {
+      setText('cd-hours', '00');
+      setText('cd-minutes', '00');
+      setText('cd-seconds', '00');
+      const bar = el('hold-bar');
+      if (bar) bar.style.width = '0%';
+    }
   }
 
   function startCountdown(expiresAt, status) {
@@ -126,7 +151,10 @@
     const seconds = el('cd-seconds');
     const percent = el('hold-percent');
     const bar = el('hold-bar');
-    const HOLD_MS = 48 * 60 * 60 * 1000;
+    const holdHours =
+      (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.reservationHours) ||
+      48;
+    const HOLD_MS = Number(holdHours) * 60 * 60 * 1000;
     let handle = null;
 
     function tick() {
@@ -175,7 +203,10 @@
     }
 
     try {
-      const data = await window.KabuyoApi.reservations.receipt(ref);
+      const [, data] = await Promise.all([
+        window.KabuyoApi.config ? window.KabuyoApi.config.get() : Promise.resolve(),
+        window.KabuyoApi.reservations.receipt(ref),
+      ]);
       render(data.receipt);
     } catch (error) {
       showProblem(

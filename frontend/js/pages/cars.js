@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
      adding a car in the admin console shows up here with no code change. */
 
   const escapeHtml = KabuyoApi.escapeHtml;
+  const escapeRegExp = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   function cardMarkup(car) {
     // One status word on the image, tinted so the state reads at a glance.
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
            data-car-id="${Number(car.id)}">
 
         <div class="inv-media">
-          <img src="${escapeHtml(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${escapeHtml(car.title)}" loading="lazy">
+          <img src="${escapeHtml(cutoutImg)}" alt="${escapeHtml(car.title)}" loading="lazy" data-fallback="${escapeHtml(rawImg)}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.fallback;}">
           <span class="inv-badge is-${escapeHtml(status)}">${badge}</span>
         </div>
 
@@ -108,9 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    if (body && budgetRange) {
+    if (body) {
+      const needle = body.toLowerCase();
       document.querySelectorAll('.body-arch-pill').forEach((pill) => {
-        if (pill.dataset.body === body) {
+        if ((pill.dataset.body || '').toLowerCase() === needle) {
           pill.classList.add('selected');
           selectedBodyTypes.add(pill.dataset.body);
         }
@@ -245,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateLoaderProgress(15, 'Loading certified inventory...');
-    let items = [];
+    let items;
     try {
       const data = await window.KabuyoApi.cars.list({ limit: 60 });
       if (data && window.KabuyoApi.cache) {
@@ -394,6 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // figures instead of a typed amount.
   const budgetMinInput = document.getElementById('budget-range-min');
   if (budgetRange && budgetMinInput) {
+    let budgetRaf = 0;
     const onBudget = (event) => {
       const input = event && event.currentTarget;
       const track = input && input.parentElement;
@@ -408,7 +411,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       syncBudget(budgetMinInput, budgetRange);
-      applyFilters();
+      if (!budgetRaf) {
+        budgetRaf = window.requestAnimationFrame(() => {
+          budgetRaf = 0;
+          applyFilters();
+        });
+      }
     };
     budgetRange.addEventListener('input', onBudget);
     budgetMinInput.addEventListener('input', onBudget);
@@ -464,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let stageIndex = 0;
   let stageOrdered = [];
   let lastSig = '';
+  let lastFilmstripSig = '';
 
   function sortCards(cards, mode) {
     const key = {
@@ -481,6 +490,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return '₱' + Math.round(Number(amount) || 0).toLocaleString('en-PH');
   }
 
+  function getBusinessMetrics() {
+    const rawRate = Number(window.KabuyoApi?.business?.depositRate);
+    const depositPct = Number.isFinite(rawRate) ? Number((rawRate * 100).toFixed(2)) : 2;
+    const holdHours = Number(window.KabuyoApi?.business?.reservationHours) || 48;
+    return { depositPct, holdHours };
+  }
+
   let activeStagePrice = 0;
   let finDpPct = 20;
   let finTermMonths = 60;
@@ -495,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
       principal > 0
         ? (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -finTermMonths))
         : 0;
-    const depositPct = Number(window.KabuyoApi?.business?.depositPercent) || 2;
+    const { depositPct } = getBusinessMetrics();
     const holdDeposit = price * (depositPct / 100);
 
     const monthlyEl = document.getElementById('fin-calc-monthly');
@@ -518,8 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fuelText = d.fuel ? d.fuel.charAt(0) + d.fuel.slice(1).toLowerCase() : 'Fuel';
     const mileageNum = Number(d.mileage || 0);
     const mileageText = mileageNum > 0 ? `${mileageNum.toLocaleString('en-PH')} km odometer` : 'Verified odometer';
-    const depositPct = Number(window.KabuyoApi?.business?.depositPercent) || 2;
-    const holdHours = Number(window.KabuyoApi?.business?.holdHours) || 48;
+    const { depositPct, holdHours } = getBusinessMetrics();
     const holdAmt = formatPeso(Number(d.price || 0) * (depositPct / 100));
 
     const ptTitle = document.getElementById('hs-powertrain-title');
@@ -562,7 +577,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (brandEl) brandEl.textContent = (d.mfr || '').toUpperCase();
     if (watermarkEl) {
-      const modelWord = d.model || (d.title || '').replace(new RegExp(`^\\d{4}\\s+${d.mfr || ''}\\s*`, 'i'), '').split(' ')[0] || d.mfr || '';
+      const modelWord =
+        d.model ||
+        (d.title || '')
+          .replace(new RegExp(`^\\d{4}\\s+${escapeRegExp(d.mfr || '')}\\s*`, 'i'), '')
+          .split(' ')[0] ||
+        d.mfr ||
+        '';
       watermarkEl.textContent = modelWord.toUpperCase();
     }
     const stageSrc = d.transparentImage || d.image || 'assets/cars/car-innova.png';
@@ -615,16 +636,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const filmstripEl = document.getElementById('stage-filmstrip');
     if (filmstripEl) {
-      filmstripEl.innerHTML = stageOrdered
-        .map((c, idx) => {
-          const cd = c.dataset;
-          const shortName =
-            cd.model ||
-            (cd.title || '').replace(new RegExp(`^\\d{4}\\s+${cd.mfr || ''}\\s*`, 'i'), '').trim() ||
-            cd.title ||
-            'Vehicle';
-          const thumb = cd.transparentImage || cd.image || 'assets/cars/car-innova.png';
-          return `
+      const filmstripSig = stageOrdered.map((c) => c.dataset.carId).join(',');
+      if (filmstripSig !== lastFilmstripSig) {
+        lastFilmstripSig = filmstripSig;
+        filmstripEl.innerHTML = stageOrdered
+          .map((c, idx) => {
+            const cd = c.dataset;
+            const shortName =
+              cd.model ||
+              (cd.title || '')
+                .replace(new RegExp(`^\\d{4}\\s+${escapeRegExp(cd.mfr || '')}\\s*`, 'i'), '')
+                .trim() ||
+              cd.title ||
+              'Vehicle';
+            const thumb = cd.transparentImage || cd.image || 'assets/cars/car-innova.png';
+            return `
             <button
               type="button"
               class="filmstrip-item${idx === stageIndex ? ' is-active' : ''}"
@@ -638,16 +664,23 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="filmstrip-price">${escapeHtml(cd.priceLabel || '')}</span>
             </button>
           `;
-        })
-        .join('');
+          })
+          .join('');
 
-      filmstripEl.querySelectorAll('.filmstrip-item').forEach((item) => {
-        item.addEventListener('click', () => {
-          const nextIdx = Number(item.dataset.slide);
-          if (nextIdx === stageIndex) return;
-          goToStage(nextIdx, nextIdx > stageIndex ? 'left' : 'right');
+        filmstripEl.querySelectorAll('.filmstrip-item').forEach((item) => {
+          item.addEventListener('click', () => {
+            const nextIdx = Number(item.dataset.slide);
+            if (nextIdx === stageIndex) return;
+            goToStage(nextIdx, nextIdx > stageIndex ? 'left' : 'right');
+          });
         });
-      });
+      } else {
+        filmstripEl.querySelectorAll('.filmstrip-item').forEach((item, idx) => {
+          const isAct = idx === stageIndex;
+          item.classList.toggle('is-active', isAct);
+          item.setAttribute('aria-selected', String(isAct));
+        });
+      }
 
       const activeItem = filmstripEl.querySelector('.filmstrip-item.is-active');
       if (activeItem) {
@@ -752,7 +785,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const d = card.dataset;
         const cb = card.querySelector('input[type="checkbox"]');
         const isChecked = Boolean(cb && cb.checked);
-        const modelWord = (d.model || (d.title || '').replace(new RegExp(`^\\d{4}\\s+${d.mfr || ''}\\s*`, 'i'), '').split(' ')[0] || d.mfr || '').toUpperCase();
+        const modelWord = (
+          d.model ||
+          (d.title || '')
+            .replace(new RegExp(`^\\d{4}\\s+${escapeRegExp(d.mfr || '')}\\s*`, 'i'), '')
+            .split(' ')[0] ||
+          d.mfr ||
+          ''
+        ).toUpperCase();
         return `
           <article class="vault-card" data-cabinet-idx="${idx}">
             <div class="vault-card-media">
@@ -1170,6 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Any change to the controls sends the reader back to the first page.
     const sig = JSON.stringify([
       [...selectedBodyTypes].sort(),
+      budgetMin,
       budgetPicked,
       yearFrom,
       yearTo,
@@ -1191,14 +1232,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const start = (currentPage - 1) * PAGE_SIZE;
     const pageCards = new Set(ordered.slice(start, start + PAGE_SIZE));
 
+    const newlyShown = [];
     cards.forEach((card) => {
       const isVisible = pageCards.has(card);
       if (isVisible) {
         if (card.style.display === 'none') {
           card.classList.remove('filter-transition');
-          // Trigger reflow to restart CSS animation
-          void card.offsetWidth;
-          card.classList.add('filter-transition');
+          newlyShown.push(card);
         }
         card.style.display = '';
       } else {
@@ -1206,6 +1246,10 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.remove('filter-transition');
       }
     });
+    if (newlyShown.length) {
+      void carGrid.offsetWidth;
+      newlyShown.forEach((card) => card.classList.add('filter-transition'));
+    }
 
     const shown = ordered.length;
     const noResults = document.getElementById('no-results');
@@ -1295,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', () => {
     container.innerHTML = items
       .map(
         (it) =>
-          `<span data-type="${it.type}" data-value="${it.value}" style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;"><span>${it.label}</span><span class="chip-x" style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span></span>`
+          `<span data-type="${escapeHtml(it.type)}" data-value="${escapeHtml(it.value)}" style="padding: 4px 10px; background: #1c2026; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 6px;"><span>${escapeHtml(it.label)}</span><span class="chip-x" style="cursor: pointer; font-size: 12px; color: #6b7280;">&times;</span></span>`
       )
       .join('');
 
@@ -1357,7 +1401,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const yearFrom = document.getElementById('year-from');
       const yearTo = document.getElementById('year-to');
       if (yearFrom) yearFrom.value = '2014';
-      if (yearTo) yearTo.value = '2024';
+      if (yearTo) yearTo.value = String(new Date().getFullYear() + 1);
       const sortEl = document.getElementById('sort-select');
       if (sortEl) sortEl.value = 'newest';
       applyFilters();
@@ -1368,7 +1412,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sortSelect) {
     sortSelect.addEventListener('change', applyFilters);
   }
-  document.getElementById('inventory-search')?.addEventListener('input', applyFilters);
+  let searchTimer = 0;
+  document.getElementById('inventory-search')?.addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(applyFilters, 120);
+  });
 
   // Compare drawer
   function updateCompareDrawer() {
@@ -1393,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drawer.innerHTML = selected
       .map(
         (s) =>
-          `<div class="docked-compare-chip"><img src="${s.img}" alt="${s.title}"><span>${s.title}</span><span class="compare-chip-x" style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span></div>`
+          `<div class="docked-compare-chip"><img src="${escapeHtml(s.img)}" alt="${escapeHtml(s.title)}"><span>${escapeHtml(s.title)}</span><span class="compare-chip-x" style="cursor: pointer; color: #6b7280; font-size: 14px;">&times;</span></div>`
       )
       .join('');
 
@@ -1494,6 +1542,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Draw the grid from the database, then put the filter controls in their real
   // state, so the chips and the cards never disagree.
+  if (window.KabuyoApi && window.KabuyoApi.config) {
+    window.KabuyoApi.config.get().then(() => {
+      if (stageOrdered.length && stageOrdered[stageIndex]) {
+        updateStageHotspots(stageOrdered[stageIndex].dataset);
+        updateFinancingPopover();
+      }
+    });
+  }
   applyUrlFilters();
   loadCars();
 });

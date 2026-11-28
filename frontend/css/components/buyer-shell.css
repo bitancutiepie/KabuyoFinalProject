@@ -1,0 +1,605 @@
+/* ==========================================================================
+   KaBuyo — Shared Buyer Workspace Shell & Command Rail
+   ==========================================================================
+   Loaded AFTER glass-core.css so `.buyer-shell-body .bd-rail` overrides
+   `.lg-glass { position: relative }` on desktop sticky positioning.
+   ========================================================================== */
+
+.buyer-shell-body {
+  background-color: #0b0c0e;
+  color: #ffffff;
+  font-family: var(--font-body, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  margin: 0;
+  padding: 0;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+.buyer-shell-body .site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 120;
+}
+
+/* Monochrome conic aurora wash */
+.buyer-shell-body .lg-ambient::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 22%;
+  inline-size: 100vmax;
+  block-size: 100vmax;
+  margin-block-start: -50vmax;
+  margin-inline-start: -50vmax;
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.07) 60deg,
+    rgba(255, 255, 255, 0.03) 140deg,
+    rgba(255, 255, 255, 0.06) 220deg,
+    rgba(255, 255, 255, 0.03) 300deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  mix-blend-mode: screen;
+  animation: bd-aurora-spin 64s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes bd-aurora-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 14px;
+  inset-inline-start: 14px;
+  z-index: 500;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0b0c0e;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   1. Two-Column Dashboard Shell
+   -------------------------------------------------------------------------- */
+.bd-shell {
+  position: relative;
+  z-index: 2;
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding: 28px clamp(16px, 3vw, 40px) 72px;
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   2. Floating Glass Command Rail
+   -------------------------------------------------------------------------- */
+.buyer-shell-body .bd-rail {
+  position: sticky;
+  inset-block-start: 92px;
+  border-radius: 22px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(12, 14, 18, 0.78) 100%
+    );
+  border: 1px solid var(--lg-glass-edge, rgba(255, 255, 255, 0.16));
+  -webkit-backdrop-filter: var(--lg-blur, blur(18px) saturate(145%) brightness(1.04));
+  backdrop-filter: var(--lg-blur, blur(18px) saturate(145%) brightness(1.04));
+  box-shadow:
+    0 30px 64px -32px rgba(0, 0, 0, 0.92),
+    var(--lg-highlight);
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .buyer-shell-body .bd-rail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    background:
+      radial-gradient(
+        260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0) 65%
+      ),
+      var(--lg-edge);
+  }
+}
+
+.bd-rail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+  min-inline-size: 0;
+}
+
+.bd-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.bd-monogram {
+  inline-size: 46px;
+  block-size: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.bd-identity-meta {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bd-client-name {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bd-client-email {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 12px;
+  color: #a2aab2;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bd-client-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: #b6bdc4;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.bd-nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+.bd-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #b3bac1;
+  text-decoration: none;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.bd-nav-item .ph {
+  font-size: 17px;
+  color: #b6bdc4;
+  flex-shrink: 0;
+}
+
+.bd-nav-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.bd-nav-item:hover .ph {
+  color: #ffffff;
+}
+
+.bd-nav-item.is-active {
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 42%, #cfd2d6 100%);
+  color: #0b0c0e;
+  font-weight: 600;
+}
+
+.bd-nav-item.is-active .ph {
+  color: #0b0c0e;
+}
+
+.bd-nav-count {
+  margin-inline-start: auto;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding-inline: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-grid;
+  place-items: center;
+}
+
+.bd-nav-item.is-active .bd-nav-count {
+  background: rgba(11, 12, 14, 0.14);
+  color: #0b0c0e;
+}
+
+.bd-nav-count[hidden] {
+  display: none;
+}
+
+.bd-rail-footer {
+  padding-block-start: 14px;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bd-signout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.bd-signout-compact {
+  display: none;
+}
+
+.bd-signout-btn .ph {
+  font-size: 17px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bd-signout-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   3. Workspace Container & Shared Monochrome Controls
+   -------------------------------------------------------------------------- */
+.bd-workspace {
+  container: bd-bento / inline-size;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bd-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.bd-hero-copy {
+  min-inline-size: 0;
+  max-inline-size: 62ch;
+}
+
+.bd-welcome-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.625rem, 1.15rem + 1.8vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin: 0 0 6px 0;
+  text-wrap: balance;
+}
+
+.bd-welcome-subtitle {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #b3bac1;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.bd-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bd-btn-primary,
+.bd-btn-glass {
+  position: relative;
+  overflow: clip;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  font-family: var(--font-label, 'Lexend', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.24s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 0.24s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.bd-btn-primary {
+  background: linear-gradient(165deg, #ffffff 0%, #f2f3f5 42%, #cfd2d6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #0b0c0e;
+  box-shadow:
+    0 12px 30px -14px rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 #ffffff;
+}
+
+.bd-btn-primary .ph {
+  font-size: 16px;
+  color: #0b0c0e;
+  flex-shrink: 0;
+}
+
+.bd-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 36px -12px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 #ffffff;
+}
+
+.bd-btn-glass {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.bd-btn-glass .ph {
+  font-size: 16px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bd-btn-glass:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   4. Sibling Page Inner Layout Normalization Inside .bd-workspace
+   -------------------------------------------------------------------------- */
+.buyer-shell-body :is(
+  .reservations-page,
+  .res-confirm-grid-container,
+  .td-workspace-container,
+  .bc-grid-container,
+  .loan-bento-container
+) {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+}
+
+.buyer-shell-body :is(.res-confirm-hero, .td-hero, .bc-hero, .loan-hero) {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+  align-items: flex-start;
+}
+
+.buyer-shell-body .res-confirm-pod,
+.buyer-shell-body .bc-pass-badge {
+  margin-inline: 0;
+}
+
+.buyer-shell-body .res-confirm-subtitle,
+.buyer-shell-body .td-hero-sub,
+.buyer-shell-body .bc-hero-sub,
+.buyer-shell-body .loan-hero-subtitle {
+  margin-inline: 0;
+}
+
+@media (max-width: 1180px) {
+  .buyer-shell-body :is(.res-confirm-grid, .td-workspace-grid, .bc-grid, .loan-bento-grid) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .buyer-shell-body .loan-result-card {
+    position: static;
+  }
+}
+
+/* High-contrast monochrome keyboard focus ring */
+.buyer-shell-body :where(a:any-link, button, [tabindex='-1']):focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.92);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Responsive Breakpoints (Tablet <= 1024px, Mobile <= 640px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .bd-shell {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block-start: 20px;
+  }
+
+  .buyer-shell-body .bd-rail {
+    position: relative;
+    inset-block-start: auto;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .bd-rail-top {
+    padding-block-end: 12px;
+  }
+
+  .bd-signout-compact {
+    display: inline-flex;
+    inline-size: auto;
+    flex-shrink: 0;
+  }
+
+  .bd-rail-footer {
+    display: none;
+  }
+
+  .bd-nav-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block-end: 2px;
+  }
+
+  .bd-nav-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bd-nav-item {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .bd-rail-top {
+    flex-wrap: wrap;
+  }
+
+  .bd-hero-actions {
+    inline-size: 100%;
+  }
+
+  .bd-hero-actions > * {
+    flex: 1 1 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyer-shell-body .lg-ambient::after {
+    animation: none !important;
+  }
+
+  .bd-nav-item,
+  .bd-signout-btn,
+  .bd-btn-primary,
+  .bd-btn-glass {
+    transition: none !important;
+  }
+
+  .bd-btn-primary:hover,
+  .bd-btn-glass:hover {
+    transform: none !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .buyer-shell-body .bd-rail {
+    background-color: #14161a !important;
+  }
+}

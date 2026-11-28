@@ -42,7 +42,12 @@ async function boot() {
 async function shutdown(signal) {
   console.log(`\n· ${signal} received, shutting down`);
   stopExpirySweeper();
-  if (server) server.close();
+  if (server) {
+    await Promise.race([
+      new Promise((resolve) => server.close(resolve)),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
+  }
   await db.close().catch(() => {});
   process.exit(0);
 }

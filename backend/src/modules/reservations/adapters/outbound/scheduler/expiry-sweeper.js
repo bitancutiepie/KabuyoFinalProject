@@ -7,13 +7,14 @@
  */
 const db = require('../../../../../shared/infrastructure/persistence/mysql/pool.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
+const { invalidateFacetsCache } = require('../../../../cars/car-repository.js');
 
 let timer = null;
 
 async function sweepExpired() {
-  return db.transaction(async (conn) => {
+  const released = await db.transaction(async (conn) => {
     const [expiring] = await conn.query(
-      "SELECT id, car_id FROM reservations WHERE status = 'active' AND expires_at < NOW()"
+      "SELECT id, car_id FROM reservations WHERE status = 'active' AND expires_at <= NOW() FOR UPDATE"
     );
     if (!expiring.length) return 0;
 
@@ -21,11 +22,18 @@ async function sweepExpired() {
     const carIds = [...new Set(expiring.map((row) => row.car_id))];
 
     await conn.query(
-      "UPDATE reservations SET status = 'expired', active_key = NULL WHERE id IN (?)",
+      "UPDATE reservations SET status = 'expired', active_key = NULL WHERE id IN (?) AND status = 'active'",
       [ids]
     );
     await conn.query(
-      "UPDATE cars SET status = 'available' WHERE id IN (?) AND status = 'reserved'",
+      `UPDATE cars c
+       SET c.status = 'available'
+       WHERE c.id IN (?)
+         AND c.status = 'reserved'
+         AND NOT EXISTS (
+           SELECT 1 FROM reservations r
+           WHERE r.car_id = c.id AND r.status = 'active'
+         )`,
       [carIds]
     );
     // The deposit is released with the hold — an expired reservation must not
@@ -37,6 +45,8 @@ async function sweepExpired() {
     );
     return expiring.length;
   });
+  if (released > 0) invalidateFacetsCache();
+  return released;
 }
 
 function startExpirySweeper() {

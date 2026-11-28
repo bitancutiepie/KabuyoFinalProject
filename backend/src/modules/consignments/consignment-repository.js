@@ -7,11 +7,12 @@
  */
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 const { config } = require('../../shared/infrastructure/config/env.js');
+const { commissionFor } = require('../../shared/domain/money.js');
 const L = require('../../shared/presentation/labels.js');
 
 const SELECT = `
   SELECT s.*,
-         (SELECT COUNT(*) FROM sell_photos p WHERE p.submission_id = s.id) AS photo_count
+         (SELECT COUNT(*) FROM sell_photos p WHERE p.submission_id = s.id AND (p.shot_type IS NULL OR p.shot_type <> 'document')) AS photo_count
   FROM sell_submissions s
 `;
 
@@ -75,8 +76,7 @@ function toSubmission(row) {
 async function create({ values, files, userId }) {
   const asking = Number(values.price);
   const rate = config.business.commissionRate;
-  const commission = Math.round(asking * rate * 100) / 100;
-  const net = Math.round((asking - commission) * 100) / 100;
+  const { amount: commission, netPayout: net } = commissionFor(asking, rate);
 
   return db.transaction(async (conn) => {
     let submissionId = null;
@@ -136,11 +136,18 @@ async function create({ values, files, userId }) {
       throw new Error('Could not allocate a submission reference. Please try again.');
     }
 
-    for (const file of files || []) {
+    if (files && files.length) {
+      const photoRows = files.map((file) => [
+        submissionId,
+        `/uploads/${file.filename}`,
+        file.shotType || null,
+        file.mimetype,
+        file.size,
+      ]);
       await conn.query(
         `INSERT INTO sell_photos (submission_id, file_path, shot_type, mime_type, size_bytes)
-         VALUES (?, ?, ?, ?, ?)`,
-        [submissionId, `/uploads/${file.filename}`, file.shotType || null, file.mimetype, file.size]
+         VALUES ?`,
+        [photoRows]
       );
     }
 

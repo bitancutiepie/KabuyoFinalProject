@@ -28,6 +28,8 @@ const rules = [
   body('carId').optional({ checkFalsy: true }).isInt({ min: 1 }),
   body('preferredDate')
     .optional({ checkFalsy: true })
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .withMessage('Use a date like 2026-12-01.')
     .isISO8601()
     .withMessage('Use a date like 2026-12-01.')
     .custom((value) => {

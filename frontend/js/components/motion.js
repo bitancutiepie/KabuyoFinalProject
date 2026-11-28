@@ -208,6 +208,8 @@
     let lastX = 0;
     let startAngle = 0;
     let lastTime = performance.now();
+    let isVisible = true;
+    let rafId = 0;
 
     function updateDepthOpacity() {
       for (let i = 0; i < total; i++) {
@@ -220,6 +222,10 @@
     }
 
     function frame(now) {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(64, now - lastTime);
       lastTime = now;
       if (!isDragging) {
@@ -231,8 +237,32 @@
       }
       ring.style.transform = `translateZ(calc(var(--cyl-radius) * -1)) rotateY(${angle.toFixed(3)}deg)`;
       updateDepthOpacity();
-      window.requestAnimationFrame(frame);
+      rafId = window.requestAnimationFrame(frame);
     }
+
+    function startCylinder() {
+      if (!rafId && isVisible && !document.hidden) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(frame);
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        function (entries) {
+          if (entries[0]) {
+            isVisible = entries[0].isIntersecting;
+            if (isVisible) startCylinder();
+          }
+        },
+        { threshold: 0 }
+      );
+      obs.observe(stage);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) startCylinder();
+    });
 
     stage.addEventListener('pointerenter', function (e) {
       if (e.pointerType !== 'touch') isHovered = true;
@@ -272,7 +302,7 @@
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
 
-    window.requestAnimationFrame(frame);
+    startCylinder();
   }
 
   // --- 4. Launch Engine ---

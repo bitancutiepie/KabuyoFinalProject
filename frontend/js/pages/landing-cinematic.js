@@ -133,8 +133,8 @@
 
               // 3. Dock opacity curve: visible at start, fades out during deep video reveal,
               // and smoothly returns as car finishes camera turn.
-              var dockOpacity = 1;
-              var dockY = 0;
+              var dockOpacity;
+              var dockY;
               if (p <= 0.22) {
                 dockOpacity = Math.max(0, 1 - p / 0.18);
                 dockY = (1 - dockOpacity) * 20;
@@ -158,7 +158,7 @@
 
               // 5. Showroom key light bloom mid-scene
               if (atmosphere) {
-                var atmoOpacity = 0;
+                var atmoOpacity;
                 if (p < 0.5) {
                   atmoOpacity = (p / 0.5) * 0.36;
                 } else {

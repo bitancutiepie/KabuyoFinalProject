@@ -11,136 +11,11 @@
   if (!window.KabuyoApi) return;
 
   const $ = (id) => document.getElementById(id);
-  const esc = (value) =>
-    String(value === null || value === undefined ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  const esc = window.KabuyoApi.escapeHtml;
+  const escapeRegExp = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   const params = new URLSearchParams(window.location.search);
   const requested = Number(params.get('carId')) || null;
-
-  let images = [];
-  let active = 0;
-
-  function renderAngleBar() {
-    const bar = $('editorial-angle-bar');
-    if (!bar) return;
-    if (images.length <= 1) {
-      bar.style.display = 'none';
-      return;
-    }
-    bar.style.display = 'flex';
-    const angleConfigs = [
-      { label: 'Front 3/4', icon: 'ph-cube' },
-      { label: 'Side Profile', icon: 'ph-car' },
-      { label: 'Cabin Interior', icon: 'ph-armchair' },
-      { label: 'Engine Bay', icon: 'ph-engine' },
-      { label: 'Rear 3/4', icon: 'ph-camera' },
-      { label: 'Details', icon: 'ph-magnifying-glass' },
-    ];
-    bar.innerHTML = images
-      .map((url, idx) => {
-        const config = angleConfigs[idx] || { label: 'Angle ' + (idx + 1), icon: 'ph-image' };
-        const isActive = idx === active;
-        return (
-          '<button type="button" class="angle-selector-chip' +
-          (isActive ? ' is-active' : '') +
-          '" data-angle="' +
-          idx +
-          '" aria-label="' +
-          esc(config.label) +
-          '">' +
-          '<i class="ph ' +
-          config.icon +
-          '" aria-hidden="true"></i> ' +
-          '<span>' +
-          esc(config.label) +
-          '</span>' +
-          '</button>'
-        );
-      })
-      .join('');
-  }
-
-  function paint() {
-    const hero = $('cd-hero');
-    if (!hero) return;
-    const image = images[active] || '';
-
-    if (window.gsap) {
-      window.gsap.to(hero, {
-        opacity: 0.25,
-        scale: 0.98,
-        duration: 0.16,
-        ease: 'power2.in',
-        onComplete: function () {
-          hero.src = image;
-          hero.alt = images.length ? 'Photo ' + (active + 1) : '';
-          window.gsap.to(hero, {
-            opacity: 1,
-            scale: 1,
-            duration: 0.35,
-            ease: 'power2.out',
-          });
-        },
-      });
-    } else {
-      hero.src = image;
-      hero.alt = images.length ? 'Photo ' + (active + 1) : '';
-    }
-
-    const counter = $('cd-counter');
-    if (counter) {
-      if (images.length <= 1) {
-        counter.style.display = 'none';
-      } else {
-        counter.style.display = 'block';
-        counter.textContent =
-          String(active + 1).padStart(2, '0') +
-          ' / ' +
-          String(Math.max(1, images.length)).padStart(2, '0');
-      }
-    }
-
-    const prev = document.querySelector('.detail-arrow--prev');
-    const next = document.querySelector('.detail-arrow--next');
-    if (prev && next) {
-      const showArrows = images.length > 1;
-      prev.style.display = showArrows ? 'flex' : 'none';
-      next.style.display = showArrows ? 'flex' : 'none';
-    }
-
-    renderAngleBar();
-
-    const thumbs = $('cd-thumbs');
-    if (thumbs) {
-      if (images.length <= 1) {
-        thumbs.style.display = 'none';
-      } else {
-        thumbs.style.display = 'grid';
-        thumbs.innerHTML = images
-          .slice(0, 5)
-          .map(
-            (url, index) =>
-              '<div data-shot="' +
-              index +
-              '" style="height: 68px; border-radius: 10px; overflow: hidden; cursor: pointer;' +
-              ' border: ' +
-              (index === active ? '2px solid #fff' : '1px solid rgba(255,255,255,0.1)') +
-              ';' +
-              ' opacity: ' +
-              (index === active ? '1' : '0.6') +
-              ';">' +
-              '<img src="' +
-              esc(url) +
-              '" alt="" style="width: 100%; height: 100%; object-fit: cover;"></div>'
-          )
-          .join('');
-      }
-    }
-  }
 
   function specRow(label, value) {
     if (!value) return '';
@@ -159,7 +34,7 @@
 
     const facts = [
       ['Assurance', car.assuranceLabel || 'Listed'],
-      ['Condition', car.conditionType === 'new' ? 'Brand new' : 'Used'],
+      ['Condition', car.conditionType === 'certified' ? 'Certified' : 'Used'],
       ['Viewing hub', car.cityHub || 'Batangas'],
     ];
 
@@ -430,13 +305,13 @@
               encodeURIComponent(car.id) +
               '"' +
               ' style="text-decoration: none; display: block;">' +
-              '<div style="position: relative; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 14px;">' +
+              '<div style="position: relative; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">' +
               '<img src="' +
-              esc(car.primaryImage || 'assets/cars/car-innova.png') +
+              esc(toCutoutUrl(car.primaryImage || 'assets/cars/car-innova.png')) +
               '" alt="' +
               esc(car.title) +
               '"' +
-              ' style="width: 100%; height: 100%; object-fit: cover;">' +
+              ' style="width: 100%; height: 100%; object-fit: contain; padding: 10px;">' +
               '<span style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6);' +
               ' padding: 2px 6px; border-radius: 4px; font-size: 9px; color: #fff;">' +
               esc(car.mileageLabel) +
@@ -499,7 +374,7 @@
       const modelWord =
         car.model ||
         String(car.title || '')
-          .replace(new RegExp('^\\d{4}\\s+' + (car.brand || '') + '\\s*', 'i'), '')
+          .replace(new RegExp('^\\d{4}\\s+' + escapeRegExp(car.brand || '') + '\\s*', 'i'), '')
           .split(' ')[0] ||
         car.brand ||
         '';
@@ -528,8 +403,6 @@
 
     const rawHero = (car.images && car.images[0] && car.images[0].url) || car.primaryImage || 'assets/cars/car-innova.png';
     const cutoutHero = toCutoutUrl(rawHero);
-    images = [cutoutHero];
-    active = 0;
 
     const heroEl = $('cd-hero');
     const heroReady = new Promise((resolve) => {

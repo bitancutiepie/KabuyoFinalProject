@@ -10,27 +10,18 @@
   const grid = document.getElementById('featured-grid');
   if (!grid || !window.KabuyoApi) return;
 
-  const esc =
-    window.KabuyoApi.escapeHtml ||
-    function (v) {
-      return String(v === null || v === undefined ? '' : v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    };
-
-  const formatPeso =
-    window.KabuyoApi.formatPeso ||
-    function (v) {
-      return '₱' + Number(v || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 });
-    };
+  const esc = window.KabuyoApi.escapeHtml;
+  const formatPeso = window.KabuyoApi.formatPeso;
+  const escapeRegExp = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   let cars = [];
   let activeIndex = 0;
   let grainyCarousel = null;
 
   function toCutoutUrl(url) {
+    if (window.KabuyoApi && window.KabuyoApi.cache && window.KabuyoApi.cache.toCutoutUrl) {
+      return window.KabuyoApi.cache.toCutoutUrl(url);
+    }
     const raw = url || 'assets/cars/car-innova.png';
     const base =
       raw.startsWith('assets/cars/') && !raw.includes('cutouts/')
@@ -61,7 +52,7 @@
     const modelWord = (
       car.model ||
       String(car.title || '')
-        .replace(new RegExp('^\\d{4}\\s+' + (car.brand || '') + '\\s*', 'i'), '')
+        .replace(new RegExp('^\\d{4}\\s+' + escapeRegExp(car.brand || '') + '\\s*', 'i'), '')
         .split(' ')[0] ||
       car.brand ||
       ''
@@ -121,8 +112,8 @@
       '</div>' +
       '<div class="spotlight-deposit">' +
       '<i class="ph ph-shield-check ph-light"></i>' +
-      '<span>2% Hold Deposit: ' +
-      esc(depositLabel) +
+      '<span>' +
+      esc(Number((depositRate * 100).toFixed(2)) + '% Hold Deposit: ' + depositLabel) +
       '</span>' +
       '</div>' +
       '</div>' +
@@ -379,6 +370,9 @@
     document.dispatchEvent(new CustomEvent('kb:content-rendered'));
   }
 
+  if (window.KabuyoApi.config) {
+    window.KabuyoApi.config.get();
+  }
   window.KabuyoApi.cars
     .list({ limit: 6, sort: 'newest' })
     .then(function (data) {

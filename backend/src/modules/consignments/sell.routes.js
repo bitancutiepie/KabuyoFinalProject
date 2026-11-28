@@ -20,7 +20,6 @@ const audit = require('../../shared/infrastructure/audit/audit-log.js');
 const router = express.Router();
 
 const OTHER = '__other';
-const CURRENT_YEAR = new Date().getFullYear();
 
 /** Multer leaves files on disk even when the request is rejected; clean up. */
 function discardUploads(req) {
@@ -60,9 +59,10 @@ function readSubmission(body) {
   if (brand.length > 60) fields.brand = 'That make name is too long.';
   if (model.length > 80) fields.model = 'That model name is too long.';
 
+  const currentYear = new Date().getFullYear();
   const year = Number(pick('year'));
-  if (!Number.isInteger(year) || year < 1950 || year > CURRENT_YEAR + 1) {
-    fields.year = `Enter a model year between 1950 and ${CURRENT_YEAR + 1}.`;
+  if (!Number.isInteger(year) || year < 1950 || year > currentYear + 1) {
+    fields.year = `Enter a model year between 1950 and ${currentYear + 1}.`;
   }
 
   const price = Number(digits(pick('price')));
@@ -146,7 +146,7 @@ router.post(
 
     const { values, fields } = readSubmission(req.body || {});
 
-    if (!Object.keys(fields).length && photos.length === 0) {
+    if (photos.length === 0) {
       fields.photos = 'Add at least one photo of the car.';
     }
 
@@ -157,10 +157,16 @@ router.post(
 
     // shotTypes arrives as a repeated field, aligned with the photo order.
     const shotTypes = [].concat(req.body.shotTypes || []);
-    const files = photos.map((file, index) => ({
-      ...file,
-      shotType: shotTypes[index] || null,
-    }));
+    const files = [
+      ...photos.map((file, index) => ({
+        ...file,
+        shotType: shotTypes[index] || null,
+      })),
+      ...documents.map((file) => ({
+        ...file,
+        shotType: 'document',
+      })),
+    ];
 
     let submission;
     try {

@@ -486,6 +486,9 @@
     this.snapAnim = null;
     this.isIntersecting = true;
     this.isTabVisible = !document.hidden;
+    this._lastScrollX = NaN;
+    this._lastActiveIndex = -1;
+    this._lastScale = NaN;
 
     this.drag = { active: false, id: -1, last: 0, x0: 0, y0: 0, click: true };
 
@@ -763,38 +766,46 @@
         visualScale = 1 - ratio * self.zoom;
       }
 
-      // --- 1. Compose 2D strip ---
-      var stripCtx = self.stripCtx;
-      if (stripCtx) {
-        stripCtx.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
-        stripCtx.clearRect(0, 0, self.vw, self.vh);
+      // --- 1. Compose 2D strip (only when scroll/index/scale/images changed) ---
+      var needsTextureUpdate =
+        self.requestRender ||
+        Math.abs(self.scrollX - self._lastScrollX) > 0.05 ||
+        self.activeIndex !== self._lastActiveIndex ||
+        Math.abs(visualScale - self._lastScale) > 0.0005;
 
-        if (self.items.length) {
-          stripCtx.save();
-          if (visualScale !== 1) {
-            stripCtx.translate(self.vw / 2, self.vh / 2);
-            stripCtx.scale(visualScale, visualScale);
-            stripCtx.translate(-self.vw / 2, -self.vh / 2);
-          }
+      if (needsTextureUpdate) {
+        var stripCtx = self.stripCtx;
+        if (stripCtx) {
+          stripCtx.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
+          stripCtx.clearRect(0, 0, self.vw, self.vh);
 
-          var y = (self.vh - drawH) / 2;
-          var wrapped = self.scrollX % total;
-          if (wrapped < 0) wrapped += total;
-          var x = -wrapped;
-          var leftBound = -self.vw * 1.5;
-          var rightBound = self.vw * 2.5;
-
-          while (x < rightBound) {
-            for (var i = 0; i < self.items.length; i++) {
-              var px = x + i * self.itemWidth;
-              if (px + drawW > leftBound && px < rightBound) {
-                var isActive = i === self.activeIndex;
-                drawCard(stripCtx, self.items[i], px, y, drawW, drawH, self.rounded, isActive);
-              }
+          if (self.items.length) {
+            stripCtx.save();
+            if (visualScale !== 1) {
+              stripCtx.translate(self.vw / 2, self.vh / 2);
+              stripCtx.scale(visualScale, visualScale);
+              stripCtx.translate(-self.vw / 2, -self.vh / 2);
             }
-            x += total;
+
+            var y = (self.vh - drawH) / 2;
+            var wrapped = self.scrollX % total;
+            if (wrapped < 0) wrapped += total;
+            var x = -wrapped;
+            var leftBound = -self.vw * 1.5;
+            var rightBound = self.vw * 2.5;
+
+            while (x < rightBound) {
+              for (var i = 0; i < self.items.length; i++) {
+                var px = x + i * self.itemWidth;
+                if (px + drawW > leftBound && px < rightBound) {
+                  var isActive = i === self.activeIndex;
+                  drawCard(stripCtx, self.items[i], px, y, drawW, drawH, self.rounded, isActive);
+                }
+              }
+              x += total;
+            }
+            stripCtx.restore();
           }
-          stripCtx.restore();
         }
       }
 
@@ -802,7 +813,9 @@
       var gl = self.gl;
       if (gl && self.hasGL) {
         gl.bindTexture(gl.TEXTURE_2D, self.tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, self.strip);
+        if (needsTextureUpdate) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, self.strip);
+        }
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -814,13 +827,20 @@
         gl.uniform1f(self.uGrainAmount, self.grainAmount);
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
-      } else {
+      } else if (needsTextureUpdate) {
         var fb = self.fallbackCanvas.getContext('2d');
         if (fb) {
           fb.setTransform(1, 0, 0, 1, 0, 0);
           fb.clearRect(0, 0, self.fallbackCanvas.width, self.fallbackCanvas.height);
           fb.drawImage(self.strip, 0, 0);
         }
+      }
+
+      if (needsTextureUpdate) {
+        self.requestRender = false;
+        self._lastScrollX = self.scrollX;
+        self._lastActiveIndex = self.activeIndex;
+        self._lastScale = visualScale;
       }
     }
 

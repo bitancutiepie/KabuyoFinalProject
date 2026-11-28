@@ -15,6 +15,7 @@ const { AppError } = require('../../shared/infrastructure/http/errors.js');
 const { validate } = require('../../shared/infrastructure/http/validate.js');
 const { requireRole } = require('../../shared/infrastructure/auth/session.js');
 const admin = require('./admin-repository.js');
+const reservations = require('../reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
 
 const router = express.Router();
@@ -22,6 +23,11 @@ const router = express.Router();
 router.use(requireRole('admin'));
 
 const idRule = [param('id').isInt({ min: 1 }).withMessage('Unknown record.')];
+
+function isValidModelYear(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1950 && n <= new Date().getFullYear() + 1;
+}
 
 // ── inventory ────────────────────────────────────────────────────────────
 router.get(
@@ -31,7 +37,7 @@ router.get(
       status: req.query.status,
       brand: req.query.brand,
       q: req.query.q,
-      limit: Math.min(200, Number(req.query.limit) || 100),
+      limit: Math.max(1, Math.min(200, Number(req.query.limit) || 100)),
     });
     return ok(res, { items });
   })
@@ -41,9 +47,7 @@ const carRules = [
   body('stockNo').trim().isLength({ min: 2, max: 24 }).withMessage('Give the car a stock number.'),
   body('brand').trim().isLength({ min: 1, max: 60 }).withMessage('Enter the make.'),
   body('model').trim().isLength({ min: 1, max: 80 }).withMessage('Enter the model.'),
-  body('year')
-    .isInt({ min: 1950, max: new Date().getFullYear() + 1 })
-    .withMessage('Enter a valid model year.'),
+  body('year').custom(isValidModelYear).withMessage('Enter a valid model year.'),
   body('price').isFloat({ min: 10000 }).withMessage('Enter a price of at least ₱10,000.'),
   body('bodyType')
     .isIn(['sedan', 'suv', 'hatchback', 'pickup', 'mpv', 'van', 'coupe', 'wagon'])
@@ -54,6 +58,28 @@ const carRules = [
   body('assurance').optional().isIn(['160-point', 'clean-title', 'none']),
   body('status').optional().isIn(['available', 'reserved', 'sold', 'hidden']),
   body('mileageKm').optional().isInt({ min: 0 }),
+];
+
+const patchCarRules = [
+  body('brand').optional().trim().isLength({ min: 1, max: 60 }).withMessage('Enter the make.'),
+  body('model').optional().trim().isLength({ min: 1, max: 80 }).withMessage('Enter the model.'),
+  body('variant').optional({ values: 'null' }).trim().isLength({ max: 80 }),
+  body('year').optional().custom(isValidModelYear).withMessage('Enter a valid model year.'),
+  body('price').optional().isFloat({ min: 10000 }).withMessage('Enter a price of at least ₱10,000.'),
+  body('bodyType')
+    .optional()
+    .isIn(['sedan', 'suv', 'hatchback', 'pickup', 'mpv', 'van', 'coupe', 'wagon'])
+    .withMessage('Choose a body type.'),
+  body('transmission').optional().isIn(['automatic', 'manual']),
+  body('fuel').optional().isIn(['gasoline', 'diesel', 'hybrid', 'electric']),
+  body('conditionType').optional().isIn(['used', 'certified']),
+  body('assurance').optional().isIn(['160-point', 'clean-title', 'none']),
+  body('status').optional().isIn(['available', 'reserved', 'sold', 'hidden']),
+  body('mileageKm').optional().isInt({ min: 0 }),
+  body('color').optional({ values: 'null' }).trim().isLength({ max: 32 }),
+  body('cityHub').optional({ values: 'null' }).trim().isLength({ max: 80 }),
+  body('badgeText').optional({ values: 'null' }).trim().isLength({ max: 48 }),
+  body('description').optional({ values: 'null' }).trim().isLength({ max: 5000 }),
 ];
 
 router.post(
@@ -70,6 +96,8 @@ router.post(
 router.patch(
   '/cars/:id',
   idRule,
+  patchCarRules,
+  validate,
   asyncHandler(async (req, res) => {
     const existing = await admin.carById(Number(req.params.id));
     if (!existing) throw AppError.notFound('That vehicle does not exist.');
@@ -104,6 +132,7 @@ router.patch(
 router.delete(
   '/cars/:id',
   idRule,
+  validate,
   asyncHandler(async (req, res) => {
     const car = await admin.hideCar(Number(req.params.id));
     if (!car) throw AppError.notFound('That vehicle does not exist.');
@@ -129,7 +158,6 @@ router.patch(
   asyncHandler(async (req, res) => {
     // Route finalising a hold through the same model the buyer uses, so the car
     // status and the deposit are updated in exactly one place.
-    const reservations = require('../../../../reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
     const reservation =
       req.body.status === 'completed'
         ? await reservations.complete(Number(req.params.id), req.user)
@@ -172,7 +200,7 @@ router.patch(
       req.body.status,
       req.body.adminNotes
     );
-    if (!changed) throw AppError.badRequest('Unknown consignment status.');
+    if (!changed) throw AppError.notFound('That consignment submission does not exist.');
     await audit.log(
       req.user.id,
       'consignment.status',
@@ -199,7 +227,8 @@ router.patch(
   [body('status').isIn(admin.STATUS_SETS.inquiries).withMessage('Unknown inquiry status.')],
   validate,
   asyncHandler(async (req, res) => {
-    await admin.setStatus('inquiries', Number(req.params.id), req.body.status);
+    const changed = await admin.setStatus('inquiries', Number(req.params.id), req.body.status);
+    if (!changed) throw AppError.notFound('That inquiry does not exist.');
     await audit.log(
       req.user.id,
       'inquiry.status',
@@ -226,7 +255,8 @@ router.patch(
   [body('status').isIn(admin.STATUS_SETS.test_drives).withMessage('Unknown test drive status.')],
   validate,
   asyncHandler(async (req, res) => {
-    await admin.setStatus('test_drives', Number(req.params.id), req.body.status);
+    const changed = await admin.setStatus('test_drives', Number(req.params.id), req.body.status);
+    if (!changed) throw AppError.notFound('That test drive request does not exist.');
     await audit.log(
       req.user.id,
       'testdrive.status',
@@ -253,7 +283,8 @@ router.patch(
   [body('status').isIn(admin.STATUS_SETS.reviews).withMessage('Unknown review status.')],
   validate,
   asyncHandler(async (req, res) => {
-    await admin.setStatus('reviews', Number(req.params.id), req.body.status);
+    const changed = await admin.setStatus('reviews', Number(req.params.id), req.body.status);
+    if (!changed) throw AppError.notFound('That review does not exist.');
     await audit.log(
       req.user.id,
       'review.status',

@@ -24,6 +24,7 @@ const { AppError } = require('../../../../../../shared/infrastructure/http/error
 const L = require('../../../../../../shared/presentation/labels.js');
 const { depositFor } = require('../../../../../../shared/domain/money.js');
 const { canClaim } = require('../../../../domain/claim.js');
+const { invalidateFacetsCache } = require('../../../../../cars/car-repository.js');
 
 const SELECT = `
   SELECT r.*,
@@ -115,11 +116,25 @@ async function create({ carId, userId, buyerName, buyerEmail, buyerPhone, contac
     // A hold that ran out but that the sweeper has not reached yet is simply
     // over. Releasing it here keeps the car from being frozen for up to a
     // minute after its window closed.
-    await conn.query(
-      `UPDATE reservations SET status = 'expired', active_key = NULL
-       WHERE car_id = ? AND status = 'active' AND expires_at <= NOW()`,
+    const [stale] = await conn.query(
+      `SELECT id FROM reservations
+       WHERE car_id = ? AND status = 'active' AND expires_at <= NOW()
+       FOR UPDATE`,
       [carId]
     );
+    if (stale.length) {
+      const staleIds = stale.map((row) => row.id);
+      await conn.query(
+        `UPDATE reservations SET status = 'expired', active_key = NULL
+         WHERE id IN (?) AND status = 'active'`,
+        [staleIds]
+      );
+      await conn.query(
+        `UPDATE transactions SET status = 'void'
+         WHERE reservation_id IN (?) AND kind = 'deposit' AND status = 'simulated_paid'`,
+        [staleIds]
+      );
+    }
 
     const [holds] = await conn.query(
       `SELECT ref_no, expires_at FROM reservations
@@ -188,6 +203,7 @@ async function create({ carId, userId, buyerName, buyerEmail, buyerPhone, contac
     return reservationId;
   });
 
+  invalidateFacetsCache();
   return byId(id);
 }
 
@@ -265,6 +281,7 @@ async function cancel(id, user) {
     ]);
   });
 
+  invalidateFacetsCache();
   return byId(id);
 }
 
@@ -292,6 +309,7 @@ async function complete(id, user) {
     await conn.query("UPDATE cars SET status = 'sold' WHERE id = ?", [row.car_id]);
   });
 
+  invalidateFacetsCache();
   return byId(id);
 }
 

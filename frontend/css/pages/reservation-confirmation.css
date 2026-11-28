@@ -305,8 +305,9 @@
   width: 140px;
   height: 90px;
   border-radius: 8px;
-  object-fit: cover;
-  background: #18191b;
+  object-fit: contain;
+  padding: 6px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.08), #141619 80%);
 }
 
 .res-vehicle-info {
@@ -363,23 +364,28 @@
 
 .res-actions-wrap {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 8px;
 }
 
 .res-btn-white {
-  flex: 1;
-  height: 48px;
+  flex: 1 1 auto;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 0 18px;
+  gap: 8px;
   background: #ffffff;
   color: #132019;
   border-radius: 8px;
   font-family: Lexend, sans-serif;
   font-weight: 600;
   font-size: 13px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -389,8 +395,11 @@
 }
 
 .res-btn-dark {
-  flex: 1;
-  height: 48px;
+  flex: 1 1 auto;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 0 18px;
+  gap: 8px;
   background: #1f2022;
   border: 1px solid rgba(68, 71, 72, 0.6);
   color: #ffffff;
@@ -398,10 +407,11 @@
   font-family: Lexend, sans-serif;
   font-weight: 500;
   font-size: 13px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 

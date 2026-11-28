@@ -10,10 +10,12 @@ router.use(requireRole('admin'));
 router.get(
   '/summary',
   asyncHandler(async (req, res) => {
-    const [kpis, sales, brands, inventory, bands, funnel] = await Promise.all([
+    const [kpis, sales, brands] = await Promise.all([
       analytics.kpis(),
       analytics.salesOverTime(),
       analytics.topBrands(),
+    ]);
+    const [inventory, bands, funnel] = await Promise.all([
       analytics.inventoryBreakdown(),
       analytics.priceBands(),
       analytics.funnel(),

@@ -6,14 +6,14 @@
     <title>Buyer Dashboard | KaBuyo Certified Automotive</title>
     <meta
       name="description"
-      content="Manage your active reservations, dynamic test drives, saved vehicles, and concierge preferences on KaBuyo."
+      content="Manage your active 48-hour vehicle holds, reservation history, sell requests, and showroom picks on KaBuyo."
     />
 
-    <!-- Google Fonts & Material Symbols -->
+    <!-- Google Fonts & Phosphor Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="css/pages/buyer-dashboard.css" />
     <link rel="stylesheet" href="css/base/motion.css" />
     <link rel="stylesheet" href="css/base/glass-core.css" />
+    <link rel="stylesheet" href="css/components/buyer-shell.css" />
+    <link rel="stylesheet" href="css/pages/buyer-dashboard-glass.css" />
     <link rel="stylesheet" href="css/base/page-transitions.css" />
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
@@ -28,170 +30,378 @@
     </script>
   </head>
 
-  <body class="buyer-dash-body">
+  <body class="buyer-dash-body buyer-shell-body">
     <div class="main-site-content site-revealed">
-      <!-- Ambient light field: gives the glass surfaces something to refract. -->
+      <a href="#bd-main" class="skip-link visually-hidden">Skip to main content</a>
+
+      <!-- Ambient light field -->
       <div class="lg-ambient" aria-hidden="true">
         <span class="lg-orb lg-orb--a"></span>
         <span class="lg-orb lg-orb--b"></span>
         <span class="lg-orb lg-orb--c"></span>
+        <span class="lg-grid-lines"></span>
+        <span class="lg-noise"></span>
       </div>
 
-      <!-- Top Navigation (Figma 7958:1430) -->
-      <header class="bd-header site-header" id="site-header">
-        <div class="bd-header-inner header-container">
-          <a href="index.html" class="bd-back-link">
-            <span class="ph ph-arrow-left" style="font-size: 18px" aria-hidden="true"></span>
-            <span>Back to Home</span>
+      <!-- Unified Header Navigation -->
+      <header class="site-header" id="site-header">
+        <div class="header-container">
+          <a href="index.html" class="brand-logo" id="header-logo">
+            <img src="assets/ui/logo.png" alt="KaBuyo Logo" />
+            <span class="brand-name">KaBuyo</span>
           </a>
 
-          <div class="bd-account-btn">
-            <span class="bd-account-text" id="bd-user-email">buyer@kabuyo.ph</span>
-            <div class="bd-account-avatar">
-              <span class="ph ph-user-circle" style="font-size: 18px" aria-hidden="true"></span>
-            </div>
+          <nav class="site-nav" id="primary-nav" aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="cars.html">Buy Cars</a>
+            <a href="sell.html">Sell Your Car</a>
+            <a href="contact.html">Contact Us</a>
+          </nav>
+
+          <div class="header-actions">
+            <a href="signin.html" class="btn-pill-auth" id="btn-signin" title="Sign in to KaBuyo">
+              <span class="btn-pill-auth-text">Sign In</span>
+              <div class="btn-pill-auth-icon">
+                <i class="ph ph-user ph-light lg-icon" aria-hidden="true"></i>
+              </div>
+            </a>
+            <button
+              type="button"
+              class="glass-nav-toggle"
+              id="glass-nav-toggle"
+              aria-label="Open navigation"
+              aria-expanded="false"
+              aria-controls="primary-nav"
+            >
+              <span class="glass-nav-toggle-bar"></span>
+              <span class="glass-nav-toggle-bar"></span>
+            </button>
           </div>
         </div>
       </header>
 
-      <!-- Two-Column Layout (Figma 7958:1444) -->
-      <div class="bd-layout-container">
-        <!-- Left Sidebar (Figma 7958:1445) -->
-        <aside class="bd-sidebar">
-          <div>
-            <div class="bd-client-id-pill">
-              <div class="bd-client-avatar">
-                <span class="ph ph-shield-check" style="font-size: 24px" aria-hidden="true"></span>
-              </div>
-              <div>
+      <div class="bd-shell">
+        <!-- Floating Glass Command Rail -->
+        <aside
+          class="bd-rail lg-glass glass-spotlight-target"
+          id="bd-buyer-rail"
+          data-active="overview"
+          aria-label="Account controls"
+        >
+          <div class="bd-rail-top">
+            <div class="bd-identity">
+              <div class="bd-monogram" id="bd-user-initials" aria-hidden="true">KB</div>
+              <div class="bd-identity-meta">
                 <h2 class="bd-client-name" id="bd-user-name">Client Account</h2>
-                <span class="bd-client-tier">TIER-1 VERIFIED BUYER</span>
+                <p class="bd-client-email" id="bd-user-email">Loading account…</p>
+                <span class="bd-client-tier">
+                  <span class="ph ph-seal-check" aria-hidden="true"></span>
+                  <span>Verified Buyer</span>
+                </span>
               </div>
             </div>
 
-            <nav class="bd-nav-menu" id="primary-nav" aria-label="Buyer Navigation">
-              <a href="buyer-dashboard.html" class="bd-nav-item is-active">
-                <span class="ph ph-squares-four" aria-hidden="true"></span>
-                <span>Account Overview</span>
-              </a>
-              <a href="my-reservations.html" class="bd-nav-item">
-                <span class="ph ph-lock-key" aria-hidden="true"></span>
-                <span>My Reservations</span>
-              </a>
-              <a href="test-drive.html" class="bd-nav-item">
-                <span class="ph ph-steering-wheel" aria-hidden="true"></span>
-                <span>My Test Drives</span>
-              </a>
-              <a href="cars.html" class="bd-nav-item">
-                <span class="ph ph-car" aria-hidden="true"></span>
-                <span>Browse Fleet</span>
-              </a>
-              <a href="sell.html" class="bd-nav-item">
-                <span class="ph ph-tag" aria-hidden="true"></span>
-                <span>Sell a Car</span>
-              </a>
-            </nav>
+            <button type="button" class="bd-signout-btn bd-signout-compact" id="bd-signout-btn-compact">
+              <span class="ph ph-sign-out" aria-hidden="true"></span>
+              <span>Sign Out</span>
+            </button>
           </div>
 
-          <div class="bd-sidebar-footer">
+          <nav class="bd-nav-menu" aria-label="Buyer workspace">
+            <a href="buyer-dashboard.html" class="bd-nav-item is-active" aria-current="page">
+              <span class="ph ph-squares-four" aria-hidden="true"></span>
+              <span>Overview</span>
+            </a>
+            <a href="my-reservations.html" class="bd-nav-item">
+              <span class="ph ph-lock-key" aria-hidden="true"></span>
+              <span>My Reservations</span>
+              <span class="bd-nav-count" id="bd-nav-holds-count">0</span>
+            </a>
+            <a href="test-drive.html" class="bd-nav-item">
+              <span class="ph ph-steering-wheel" aria-hidden="true"></span>
+              <span>Book Test Drive</span>
+            </a>
+            <a href="compare.html" class="bd-nav-item">
+              <span class="ph ph-scales" aria-hidden="true"></span>
+              <span>Compare Vehicles</span>
+            </a>
+            <a href="loan-calculator.html" class="bd-nav-item">
+              <span class="ph ph-calculator" aria-hidden="true"></span>
+              <span>Loan Calculator</span>
+            </a>
+            <a href="cars.html" class="bd-nav-item">
+              <span class="ph ph-car" aria-hidden="true"></span>
+              <span>Browse Fleet</span>
+            </a>
+            <a href="sell.html" class="bd-nav-item">
+              <span class="ph ph-tag" aria-hidden="true"></span>
+              <span>Sell a Car</span>
+            </a>
+          </nav>
+
+          <div class="bd-rail-footer">
             <button type="button" class="bd-signout-btn" id="bd-signout-btn">
-              <span class="ph ph-sign-out" style="font-size: 18px" aria-hidden="true"></span>
+              <span class="ph ph-sign-out" aria-hidden="true"></span>
               <span>Sign Out</span>
             </button>
           </div>
         </aside>
 
-        <!-- Right Main Content (Figma 7958:1470) -->
-        <main class="bd-main-content">
-          <div class="bd-welcome-banner">
-            <div>
-              <h1 class="bd-welcome-title">
+        <!-- Main Workspace -->
+        <main class="bd-workspace">
+          <p class="visually-hidden" id="bd-live-status" aria-live="polite" aria-atomic="true"></p>
+
+          <!-- Editorial Welcome Header -->
+          <div class="bd-hero-head">
+            <div class="bd-hero-copy">
+              <h1 id="bd-main" tabindex="-1" class="bd-welcome-title">
                 Welcome back, <span id="bd-welcome-name">Client</span>
               </h1>
               <p class="bd-welcome-subtitle">
-                Here is an overview of your active automotive allocations and atelier appointments.
+                Track your active vehicle holds, review reservation history, and explore certified units.
               </p>
             </div>
-          </div>
-
-          <!-- Metrics -->
-          <div class="bd-metrics-row">
-            <div class="bd-metric-card">
-              <span class="bd-metric-label">ACTIVE 48-HR HOLDS</span>
-              <div class="bd-metric-val" id="bd-metric-holds-val">0</div>
-              <span class="bd-metric-note">Under exclusive pavilion allocation</span>
+            <div class="bd-hero-actions">
+              <a href="cars.html" class="bd-btn-primary">
+                <span class="ph ph-car-profile" aria-hidden="true"></span>
+                <span>Browse Fleet</span>
+              </a>
+              <a href="compare.html" class="bd-btn-glass">
+                <span class="ph ph-scales" aria-hidden="true"></span>
+                <span>Compare Units</span>
+              </a>
             </div>
           </div>
 
-          <!-- Active Hold Spotlight Card -->
-          <section class="bd-hold-spotlight">
-            <div class="bd-hold-header">
-              <h2 class="bd-hold-title">Current Exclusive Reservation Hold</h2>
-              <span
-                style="
-                  font-family: 'Lexend', sans-serif;
-                  font-size: 11px;
-                  color: #bde8cf;
-                  background: rgba(189, 232, 207, 0.1);
-                  padding: 4px 10px;
-                  border-radius: 4px;
-                "
-                >48-HOUR ATELIER LOCK ACTIVE</span
-              >
+          <!-- Centerpiece: Hero Showroom Hold Stage -->
+          <section
+            class="bd-stage lg-glass glass-spotlight-target"
+            id="bd-stage"
+            aria-labelledby="bd-stage-heading"
+          >
+            <!-- Active / Latest Reservation View -->
+            <div id="bd-stage-active">
+              <div class="bd-stage-head">
+                <div class="bd-stage-title-group">
+                  <h2 class="bd-stage-heading" id="bd-stage-heading">Active Hold</h2>
+                  <span class="bd-status-pill" id="bd-stage-status">
+                    <span class="ph ph-clock-countdown" aria-hidden="true"></span>
+                    <span id="bd-stage-status-text">Checking hold…</span>
+                  </span>
+                </div>
+                <span class="bd-ref-pill" id="bd-stage-ref">Ref #—</span>
+              </div>
+
+              <div class="bd-stage-grid">
+                <div class="bd-stage-visual">
+                  <span class="bd-stage-watermark" id="bd-stage-watermark" aria-hidden="true">KABUYO</span>
+                  <div class="bd-stage-car-frame">
+                    <img
+                      src="assets/cars/cutouts/car-innova.png?v=2"
+                      alt="Reserved vehicle"
+                      id="bd-spotlight-img"
+                      class="bd-stage-car"
+                    />
+                    <span class="bd-stage-shadow" aria-hidden="true"></span>
+                  </div>
+                </div>
+
+                <div class="bd-stage-details">
+                  <div>
+                    <h3 class="bd-stage-car-name" id="bd-spotlight-title">Loading reservation…</h3>
+                    <p class="bd-stage-car-specs" id="bd-spotlight-specs">
+                      Syncing your reserved vehicle details
+                    </p>
+                  </div>
+
+                  <!-- Live Ticking Countdown -->
+                  <div class="bd-countdown-box" id="bd-stage-countdown-wrap">
+                    <div class="bd-countdown-top">
+                      <span class="bd-countdown-label">Hold window remaining</span>
+                      <span class="bd-countdown-expires" id="bd-stage-expires">—</span>
+                    </div>
+                    <div class="bd-countdown-clock" id="bd-stage-timer">--:--:--</div>
+                    <div
+                      class="bd-progress-track"
+                      id="bd-stage-progress"
+                      role="progressbar"
+                      aria-label="Hold window remaining"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="100"
+                    >
+                      <div class="bd-progress-fill" id="bd-stage-progress-fill"></div>
+                    </div>
+                  </div>
+
+                  <!-- Financial Ledger -->
+                  <dl class="bd-stage-ledger">
+                    <div class="bd-ledger-cell">
+                      <dt class="bd-ledger-label">Cash price</dt>
+                      <dd class="bd-ledger-value" id="bd-spotlight-price">₱0</dd>
+                    </div>
+                    <div class="bd-ledger-cell">
+                      <dt class="bd-ledger-label">Deposit held</dt>
+                      <dd class="bd-ledger-value" id="bd-spotlight-deposit">₱0</dd>
+                    </div>
+                    <div class="bd-ledger-cell">
+                      <dt class="bd-ledger-label">Balance due</dt>
+                      <dd class="bd-ledger-value" id="bd-spotlight-balance">₱0</dd>
+                    </div>
+                  </dl>
+
+                  <!-- Actions -->
+                  <div class="bd-stage-actions">
+                    <a
+                      href="my-reservations.html"
+                      id="bd-spotlight-receipt-btn"
+                      class="bd-btn-primary"
+                    >
+                      <span class="ph ph-receipt" aria-hidden="true"></span>
+                      <span>View Hold Receipt</span>
+                    </a>
+                    <a href="test-drive.html" id="bd-stage-testdrive-btn" class="bd-btn-glass">
+                      <span class="ph ph-steering-wheel" aria-hidden="true"></span>
+                      <span>Book Test Drive</span>
+                    </a>
+                    <button
+                      type="button"
+                      id="bd-stage-release-btn"
+                      class="bd-btn-glass"
+                      hidden
+                    >
+                      <span class="ph ph-x-circle" aria-hidden="true"></span>
+                      <span>Release Hold</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="bd-hold-car-row">
-              <img
-                src="assets/cars/car_2021_Isuzu_Sportivo_X_2_5_Ddi_.png"
-                alt="Reserved Car"
-                id="bd-spotlight-img"
-                class="bd-hold-img"
-              />
-              <div>
-                <h3 class="bd-hold-car-name" id="bd-spotlight-title">
-                  2021 Isuzu Sportivo X 2.5 Ddi
-                </h3>
-                <div class="bd-hold-car-details" id="bd-spotlight-specs">
-                  Lot #088 &bull; Ref #KB-RES-89211 &bull; 4JA1 Turbo Diesel
-                </div>
-                <div
-                  style="
-                    font-family: 'Manrope', sans-serif;
-                    font-weight: 700;
-                    font-size: 22px;
-                    color: #ffffff;
-                  "
-                  id="bd-spotlight-price"
-                >
-                  ₱720,000
-                </div>
+            <!-- Empty Hold View -->
+            <div id="bd-stage-empty" class="bd-stage-empty" hidden>
+              <div class="bd-empty-emblem" aria-hidden="true">
+                <span class="ph ph-garage"></span>
               </div>
-              <div>
-                <a
-                  href="my-reservations.html"
-                  id="bd-spotlight-receipt-btn"
-                  class="bd-hold-btn-receipt btn-auth-white"
-                >
-                  <span class="ph ph-receipt" style="font-size: 17px" aria-hidden="true"></span>
-                  <span>View Hold Receipt</span>
-                </a>
-              </div>
+              <h2 class="bd-empty-title">No active vehicle holds</h2>
+              <p class="bd-empty-copy" id="bd-empty-copy">
+                Reserve any certified vehicle for 48 hours with a 2% refundable holding deposit to take it off the public showroom.
+              </p>
+              <a href="cars.html" class="bd-btn-primary">
+                <span class="ph ph-magnifying-glass" aria-hidden="true"></span>
+                <span>Explore Certified Fleet</span>
+              </a>
             </div>
           </section>
 
-          <!-- Quick Concierge Banner -->
-          <section class="bd-concierge-card">
-            <div>
-              <h3 class="bd-concierge-title">
-                Need immediate vehicle transfer or financing assistance?
-              </h3>
+          <!-- Compact Horizontal Telemetry Strip -->
+          <section class="bd-telemetry-strip lg-glass" aria-label="Account summary metrics">
+            <div class="bd-telemetry-item">
+              <span class="bd-telemetry-label">Active holds</span>
+              <span class="bd-telemetry-val" id="bd-metric-holds-val">0</span>
+              <span class="bd-telemetry-note" id="bd-metric-holds-note">48-hour showroom locks</span>
+            </div>
+            <div class="bd-telemetry-item">
+              <span class="bd-telemetry-label">Deposit escrowed</span>
+              <span class="bd-telemetry-val" id="bd-metric-escrow-val">₱0</span>
+              <span class="bd-telemetry-note">Across active reservations</span>
+            </div>
+            <div class="bd-telemetry-item">
+              <span class="bd-telemetry-label">Total activity</span>
+              <span class="bd-telemetry-val" id="bd-metric-total-val">0</span>
+              <span class="bd-telemetry-note">Holds and sell requests</span>
+            </div>
+          </section>
+
+          <!-- Asymmetric 2-Column Bento -->
+          <div class="bd-bento">
+            <!-- Left (7fr): Account Activity Ledger -->
+            <section class="bd-panel lg-glass glass-spotlight-target" aria-labelledby="bd-activity-heading">
+              <div class="bd-panel-head">
+                <h2 class="bd-panel-title" id="bd-activity-heading">Account Activity</h2>
+                <div class="bd-tablist" role="tablist" aria-label="Account activity views">
+                  <button
+                    type="button"
+                    role="tab"
+                    id="bd-tab-holds"
+                    class="bd-tab is-active"
+                    aria-selected="true"
+                    aria-controls="bd-panel-holds"
+                  >
+                    <span>Reservations</span>
+                    <span class="bd-tab-count" id="bd-tab-holds-count">0</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="bd-tab-sells"
+                    class="bd-tab"
+                    aria-selected="false"
+                    aria-controls="bd-panel-sells"
+                    tabindex="-1"
+                  >
+                    <span>Sell Requests</span>
+                    <span class="bd-tab-count" id="bd-tab-sells-count">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="bd-panel-holds"
+                class="bd-ledger-panel"
+                role="tabpanel"
+                aria-labelledby="bd-tab-holds"
+              >
+                <ul class="bd-activity-list" id="bd-holds-list"></ul>
+              </div>
+
+              <div
+                id="bd-panel-sells"
+                class="bd-ledger-panel"
+                role="tabpanel"
+                aria-labelledby="bd-tab-sells"
+                hidden
+              >
+                <ul class="bd-activity-list" id="bd-sells-list"></ul>
+              </div>
+
+              <div class="bd-panel-foot">
+                <a href="my-reservations.html" class="bd-inline-link" id="bd-ledger-footer-link">
+                  <span class="ph ph-arrow-right" aria-hidden="true"></span>
+                  <span>View all in My Reservations</span>
+                </a>
+              </div>
+            </section>
+
+            <!-- Right (5fr): Showroom Picks -->
+            <section class="bd-panel lg-glass glass-spotlight-target" aria-labelledby="bd-picks-heading">
+              <div class="bd-panel-head">
+                <h2 class="bd-panel-title" id="bd-picks-heading">Available Now</h2>
+                <a href="cars.html" class="bd-inline-link">
+                  <span class="ph ph-squares-four" aria-hidden="true"></span>
+                  <span>View Fleet</span>
+                </a>
+              </div>
+
+              <ul class="bd-picks-list" id="bd-picks-list"></ul>
+            </section>
+          </div>
+
+          <!-- Quiet Specialist Utility Bar -->
+          <section class="bd-concierge-bar lg-glass glass-spotlight-target" aria-label="Specialist support">
+            <div class="bd-concierge-copy">
+              <h2 class="bd-concierge-title">Need transfer or financing guidance?</h2>
               <p class="bd-concierge-sub">
-                Our dedicated specialist desk is available 7 days a week.
+                Our CJM Auto Garage specialists respond 7 days a week for inspections, handovers, and financing questions.
               </p>
             </div>
-            <div style="display: flex; gap: 12px">
-              <a href="contact.html" class="bd-concierge-btn btn-auth-white">
-                <span class="ph ph-chats-circle" style="font-size: 17px" aria-hidden="true"></span>
+            <div class="bd-concierge-actions">
+              <a href="loan-calculator.html" class="bd-btn-glass">
+                <span class="ph ph-calculator" aria-hidden="true"></span>
+                <span>Estimate Monthly</span>
+              </a>
+              <a href="contact.html" class="bd-btn-primary">
+                <span class="ph ph-chats-circle" aria-hidden="true"></span>
                 <span>Contact Specialist</span>
               </a>
             </div>
@@ -205,6 +415,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="js/core/api.js"></script>
     <script src="js/components/modal.js"></script>
+    <script src="js/components/buyer-shell.js"></script>
     <script src="js/components/main.js"></script>
     <script src="js/components/glass-interactions.js"></script>
     <script src="js/pages/buyer-dashboard.js"></script>

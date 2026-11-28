@@ -18,6 +18,7 @@ module.exports = [
       '**/.github/**',
       '**/.opencode/**',
       '**/.vscode/**',
+      '**/.obsidian/**',
       '**/scratch/**',
       '**/*.min.js',
     ],

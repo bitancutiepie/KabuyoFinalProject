@@ -13,9 +13,6 @@
 (function () {
   'use strict';
 
-  const DEPOSIT_RATE =
-    (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) ||
-    0.02;
   const DEFAULT_CAR_ID = 1;
 
   const form = document.getElementById('reserve-form');
@@ -30,6 +27,10 @@
   let car = null;
   let currentUser = null;
 
+  const depositRate = () =>
+    (window.KabuyoApi && window.KabuyoApi.business && window.KabuyoApi.business.depositRate) ||
+    0.02;
+
   /** The field shows the local number; the API stores it with the country code. */
   const toE164 = (value) => {
     const raw = String(value || '').trim();
@@ -39,7 +40,7 @@
   };
 
   const peso = KabuyoApi.formatPeso;
-  const depositFor = (price) => Math.round(Number(price || 0) * DEPOSIT_RATE);
+  const depositFor = (price) => Math.round(Number(price || 0) * depositRate());
   const el = (id) => document.getElementById(id);
   const setText = (id, text) => {
     const node = el(id);
@@ -100,7 +101,14 @@
 
     const image = el('summary-image');
     if (image && data.primaryImage) {
-      image.src = data.primaryImage;
+      const cutout = KabuyoApi.cache.toCutoutUrl(data.primaryImage);
+      image.onerror = () => {
+        if (!image.dataset.fb) {
+          image.dataset.fb = '1';
+          image.src = data.primaryImage;
+        }
+      };
+      image.src = cutout;
       image.alt = data.title;
     }
 
@@ -201,7 +209,8 @@
 
     if (!form.reportValidity()) return;
 
-    if (!form.elements.terms.checked) {
+    const termsBox = form.elements.terms || document.getElementById('terms');
+    if (!termsBox || !termsBox.checked) {
       showAlert('Please confirm you understand the 48-hour window before continuing.');
       return;
     }
@@ -263,7 +272,11 @@
     }
 
     try {
-      renderCar(await window.KabuyoApi.cars.get(carId));
+      const [, carData] = await Promise.all([
+        window.KabuyoApi.config ? window.KabuyoApi.config.get() : Promise.resolve(),
+        window.KabuyoApi.cars.get(carId),
+      ]);
+      renderCar(carData);
     } catch (error) {
       showAlert(
         error.status === 404

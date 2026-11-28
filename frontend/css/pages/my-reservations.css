@@ -22,9 +22,9 @@
     from 90deg at 50% 50%,
     rgba(255, 255, 255, 0) 0deg,
     rgba(255, 255, 255, 0.08) 60deg,
-    rgba(143, 216, 255, 0.06) 130deg,
+    rgba(255, 255, 255, 0.04) 130deg,
     rgba(255, 255, 255, 0.05) 200deg,
-    rgba(183, 168, 255, 0.06) 270deg,
+    rgba(255, 255, 255, 0.04) 270deg,
     rgba(255, 255, 255, 0.04) 320deg,
     rgba(255, 255, 255, 0) 360deg
   );
@@ -282,9 +282,9 @@ li,
   margin-bottom: 24px;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(229, 185, 88, 0.35);
-  background: rgba(229, 185, 88, 0.08);
-  color: #f0d9a4;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e7eb;
   font-family: var(--font-body);
   font-size: 12px;
   line-height: 1.6;
@@ -439,13 +439,13 @@ li,
 }
 
 .btn-ghost-danger {
-  color: #f0a4a4;
-  border-color: rgba(229, 72, 77, 0.35);
+  color: #e5e7eb;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .btn-ghost-danger:hover {
-  background: rgba(229, 72, 77, 0.14);
-  border-color: rgba(229, 72, 77, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 /* --------------------------------------------------------------------------
@@ -470,19 +470,19 @@ li,
 }
 
 .reservation-card[data-zone='active'] {
-  --zone-color: var(--accent-green);
+  --zone-color: rgba(255, 255, 255, 0.85);
 }
 
 .reservation-card[data-zone='expiring'] {
-  --zone-color: #e5b958;
+  --zone-color: rgba(255, 255, 255, 0.5);
 }
 
 .reservation-card[data-zone='expired'] {
-  --zone-color: #e5484d;
+  --zone-color: rgba(255, 255, 255, 0.25);
 }
 
 .reservation-card[data-zone='closed'] {
-  --zone-color: rgba(255, 255, 255, 0.18);
+  --zone-color: rgba(255, 255, 255, 0.14);
 }
 
 .card-media {
@@ -590,7 +590,7 @@ li,
   font-family: var(--font-label);
   font-size: 12px;
   font-weight: 600;
-  color: #f0a4a4;
+  color: #b6bdc4;
   padding: 6px 0;
 }
 
@@ -700,13 +700,13 @@ li,
 }
 
 .card-action-danger {
-  color: #f0a4a4;
-  border-color: rgba(229, 72, 77, 0.32);
+  color: #e5e7eb;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .card-action-danger:hover {
-  background: rgba(229, 72, 77, 0.12);
-  border-color: rgba(229, 72, 77, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 /* --------------------------------------------------------------------------

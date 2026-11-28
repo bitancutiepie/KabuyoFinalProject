@@ -853,6 +853,8 @@
 }
 
 .landing-page .filter-dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
   background: #14161a;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
@@ -2360,6 +2362,8 @@
 }
 
 .landing-page .filter-dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
   background: #14161a;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;

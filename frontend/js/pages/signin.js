@@ -8,9 +8,21 @@
   const form = document.getElementById('signin-form');
   if (!form) return;
 
+  function safeNext(raw) {
+    if (!raw) return 'index.html';
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.origin !== window.location.origin) return 'index.html';
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'index.html';
+      return url.pathname + url.search + url.hash;
+    } catch {
+      return 'index.html';
+    }
+  }
+
   const alertBox = document.getElementById('signin-alert');
   const button = form.querySelector('button[type="submit"]');
-  const next = new URLSearchParams(location.search).get('next') || 'index.html';
+  const next = safeNext(new URLSearchParams(location.search).get('next'));
 
   function showAlert(message) {
     if (!alertBox) return;

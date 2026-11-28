@@ -34,13 +34,23 @@
         if (car) {
           setText('td-car-title', car.title);
           setText('td-val-cash', car.priceLabel || `₱${Number(car.price).toLocaleString()}`);
-          setText(
-            'td-val-finance',
-            car.monthlyEstimate ? `Est. ${car.monthlyEstimate}/mo` : 'Est. ₱14,850/mo'
-          );
+          const estLabel = car.monthlyEstimate
+            ? `Est. ${
+                global.KabuyoApi.formatPeso
+                  ? global.KabuyoApi.formatPeso(car.monthlyEstimate)
+                  : '₱' + Number(car.monthlyEstimate).toLocaleString('en-PH')
+              }/mo`
+            : 'Est. ₱14,850/mo';
+          setText('td-val-finance', estLabel);
           const img = document.getElementById('td-car-img');
           if (img && car.primaryImage) {
-            img.src = car.primaryImage;
+            img.onerror = () => {
+              if (!img.dataset.fb) {
+                img.dataset.fb = '1';
+                img.src = car.primaryImage;
+              }
+            };
+            img.src = KabuyoApi.cache.toCutoutUrl(car.primaryImage);
           }
           const specsEl = document.getElementById('td-car-specs');
           if (specsEl) {
@@ -64,7 +74,7 @@
       const d = new Date(today);
       d.setDate(today.getDate() + i);
 
-      const iso = d.toISOString().split('T')[0];
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const dayNum = String(d.getDate()).padStart(2, '0');
 
       const btn = document.createElement('button');

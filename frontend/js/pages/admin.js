@@ -777,9 +777,13 @@
 
   const thumbFor = (carId) => {
     const raw = state.images[carId];
-    if (!raw) return '/assets/cars/car-innova.png';
-    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
-    return '/' + raw;
+    if (!raw) return '/assets/cars/cutouts/car-innova.png?v=2';
+    const resolved =
+      window.KabuyoApi && window.KabuyoApi.cache ? window.KabuyoApi.cache.toCutoutUrl(raw) : raw;
+    if (resolved.startsWith('http://') || resolved.startsWith('https://') || resolved.startsWith('/')) {
+      return resolved;
+    }
+    return '/' + resolved;
   };
 
   /* ── inventory ───────────────────────────────────────────────────────── */
@@ -1116,7 +1120,13 @@
 
     const offset = (new Date(year, mon, 1).getDay() + 6) % 7;
     const days = new Date(year, mon + 1, 0).getDate();
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayIso =
+      now.getFullYear() +
+      '-' +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(now.getDate()).padStart(2, '0');
 
     const byDate = {};
     state.testDrives.filter(tdMatches).forEach((row) => {
@@ -1553,7 +1563,7 @@
     if (window.KabuyoModal && window.KabuyoModal.confirm) {
       return await window.KabuyoModal.confirm(config);
     }
-    return window.confirm(config.message || config.title);
+    return false;
   }
 
   async function runAction(button) {
@@ -1869,7 +1879,7 @@
     // sign out
     const handleSignOut = async (e) => {
       if (e) e.preventDefault();
-      let ok;
+      let ok = false;
       if (window.KabuyoModal && window.KabuyoModal.confirm) {
         ok = await window.KabuyoModal.confirm({
           title: 'Sign Out of Admin Console?',
@@ -1880,8 +1890,6 @@
           icon: 'ph-sign-out',
           confirmIcon: 'ph-sign-out',
         });
-      } else {
-        ok = window.confirm('Sign out of the admin console?');
       }
       if (!ok) return;
 

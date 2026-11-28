@@ -10,7 +10,8 @@ const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 const { AppError } = require('../../shared/infrastructure/http/errors.js');
 const { makeRef } = require('../../shared/infrastructure/ids/ref.js');
 
-const CURRENT_DATE = () => new Date().toISOString().slice(0, 10);
+const CURRENT_DATE = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
 
 async function carExists(carId) {
   if (!carId) return true; // a general inquiry need not name a vehicle

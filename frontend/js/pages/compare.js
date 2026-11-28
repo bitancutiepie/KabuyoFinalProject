@@ -120,7 +120,7 @@
   async function loadComparedCars() {
     const activeIds = currentSlots.filter((id) => Number.isInteger(id) && id > 0);
     if (!activeIds.length) {
-      loadedCars = [null, null, null];
+      loadedCars = [null, null];
       renderComparison();
       return;
     }
@@ -193,11 +193,12 @@
         continue;
       }
 
-      const img = car.primaryImage || 'assets/cars/car-innova.png';
+      const img = window.KabuyoApi && window.KabuyoApi.cache
+        ? window.KabuyoApi.cache.toCutoutUrl(car.primaryImage || 'assets/cars/car-innova.png')
+        : car.primaryImage || 'assets/cars/car-innova.png';
       const yearBrand = `${car.year || ''} · ${escapeHtml(car.brand || '')}`;
-      const name =
-        `${escapeHtml(car.model || '')} ${escapeHtml(car.variant || '')}`.trim() ||
-        escapeHtml(car.title || '');
+      const rawName = `${car.model || ''} ${car.variant || ''}`.trim() || car.title || '';
+      const name = escapeHtml(rawName);
       const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
       const isReserved = car.status === 'reserved' || car.status === 'sold';
 
@@ -208,14 +209,14 @@
       colEl.innerHTML = `
         <div class="compare-vehicle-topbar">
           <span class="compare-vehicle-year-brand">${yearBrand}</span>
-          <button type="button" class="compare-btn-remove" data-slot="${colIndex}" title="Remove vehicle from comparison" aria-label="Remove ${escapeHtml(name)} from comparison">
+          <button type="button" class="compare-btn-remove" data-slot="${colIndex}" title="Remove vehicle from comparison" aria-label="Remove ${name} from comparison">
             <i class="ph ph-x ph-bold"></i><span>Remove</span>
           </button>
         </div>
         <div class="compare-vehicle-photo-wrap">
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="compare-vehicle-photo" onerror="this.src='assets/cars/car-innova.png'">
+          <img src="${escapeHtml(img)}" alt="${name}" class="compare-vehicle-photo" onerror="this.src='assets/cars/car-innova.png'">
         </div>
-        <h2 class="compare-vehicle-name" title="${escapeHtml(name)}">${name}</h2>
+        <h2 class="compare-vehicle-name" title="${name}">${name}</h2>
         <p class="compare-vehicle-price">${price}</p>
         ${reserveCta}
       `;
@@ -252,12 +253,11 @@
       );
 
       // 03 Cabin
+      const bodyKey = String(car.bodyType || car.bodyLabel || '').toUpperCase();
       updateSpecValue(
         `val-seats-${colIndex}`,
         car.seatingCapacity ||
-          (car.bodyLabel === 'SUV' ||
-          car.bodyLabel === 'MPV' ||
-          String(car.bodyLabel || '').toLowerCase() === 'suv'
+          (bodyKey.includes('SUV') || bodyKey.includes('MPV') || bodyKey.includes('VAN')
             ? '7–8 Seats'
             : '5 Seats'),
         'compare-val-secondary'
@@ -309,7 +309,9 @@
           </div>
         `;
         }
-        const img = car.primaryImage || 'assets/cars/car-innova.png';
+        const img = window.KabuyoApi && window.KabuyoApi.cache
+        ? window.KabuyoApi.cache.toCutoutUrl(car.primaryImage || 'assets/cars/car-innova.png')
+        : car.primaryImage || 'assets/cars/car-innova.png';
         const name = `${car.brand || ''} ${car.model || ''}`.trim() || car.title || 'Vehicle';
         const price = car.priceLabel || `₱${Number(car.price || 0).toLocaleString('en-PH')}`;
         return `
@@ -422,7 +424,7 @@
           return `
             <button type="button" class="sheet-car-card${isSelected ? ' is-selected' : ''}${isTakenElsewhere ? ' is-taken' : ''}" data-car-id="${Number(car.id)}"${isTakenElsewhere ? ' disabled aria-disabled="true"' : ''}>
               <div class="sheet-car-thumb">
-                <img src="${esc(car.primaryImage || 'assets/cars/car-innova.png')}" alt="${esc(car.title)}" loading="lazy" />
+                <img src="${esc(window.KabuyoApi && window.KabuyoApi.cache ? window.KabuyoApi.cache.toCutoutUrl(car.primaryImage || 'assets/cars/car-innova.png') : car.primaryImage || 'assets/cars/car-innova.png')}" alt="${esc(car.title)}" loading="lazy" />
                 ${badge}
               </div>
               <div class="sheet-car-meta">
@@ -600,6 +602,7 @@
       'engine',
       'trans',
       'fuel',
+      'drivetrain',
       'seats',
       'body',
       'mileage',

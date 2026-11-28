@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadApi(callback) {
     if (window.KabuyoApi) return callback(window.KabuyoApi);
     const script = document.createElement('script');
-    script.src = 'js/api.js';
+    script.src = 'js/core/api.js';
     script.onload = function () {
       callback(window.KabuyoApi);
     };
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
       signOut.textContent = 'Sign Out';
       signOut.addEventListener('click', async (event) => {
         event.preventDefault();
-        let ok;
+        let ok = false;
         if (window.KabuyoModal && window.KabuyoModal.confirm) {
           ok = await window.KabuyoModal.confirm({
             title: 'Sign Out?',
@@ -209,8 +209,6 @@ document.addEventListener('DOMContentLoaded', () => {
             icon: 'ph-sign-out',
             confirmIcon: 'ph-sign-out',
           });
-        } else {
-          ok = window.confirm('Sign out of your KaBuyo account?');
         }
         if (!ok) return;
 

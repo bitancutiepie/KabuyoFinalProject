@@ -120,6 +120,13 @@ function buildWhere(filters) {
   return { clause: `WHERE ${where.join(' AND ')}`, params };
 }
 
+const FACETS_TTL_MS = 30 * 1000;
+let facetsCache = { value: null, expiresAt: 0 };
+
+function invalidateFacetsCache() {
+  facetsCache = { value: null, expiresAt: 0 };
+}
+
 async function list(filters = {}) {
   const page = Math.max(1, Number(filters.page) || 1);
   const limit = Math.min(60, Math.max(1, Number(filters.limit) || 12));
@@ -128,12 +135,13 @@ async function list(filters = {}) {
 
   const { clause, params } = buildWhere(filters);
 
-  const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM cars c ${clause}`, params);
-
-  const rows = await db.query(`${BASE_SELECT} ${clause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [
-    ...params,
-    limit,
-    offset,
+  const [[{ total }], rows] = await Promise.all([
+    db.query(`SELECT COUNT(*) AS total FROM cars c ${clause}`, params),
+    db.query(`${BASE_SELECT} ${clause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [
+      ...params,
+      limit,
+      offset,
+    ]),
   ]);
 
   return {
@@ -146,35 +154,40 @@ async function list(filters = {}) {
 }
 
 async function facets() {
-  const [brands, bodyTypes, fuels, transmissions, assurances, bands, years, totals] =
-    await Promise.all([
-      db.query(
-        "SELECT brand AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY brand ORDER BY n DESC, brand ASC"
-      ),
-      db.query(
-        "SELECT body_type AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY body_type"
-      ),
-      db.query(
-        "SELECT fuel AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY fuel"
-      ),
-      db.query(
-        "SELECT transmission AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY transmission"
-      ),
-      db.query(
-        "SELECT assurance AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY assurance"
-      ),
-      db.query('SELECT band AS value, listings AS n FROM v_price_bands'),
-      db.query(
-        "SELECT MIN(model_year) AS minYear, MAX(model_year) AS maxYear FROM cars WHERE status <> 'hidden'"
-      ),
-      db.query(
-        "SELECT COUNT(*) AS n, SUM(status = 'available') AS available FROM cars WHERE status <> 'hidden'"
-      ),
-    ]);
+  if (facetsCache.value && Date.now() < facetsCache.expiresAt) {
+    return facetsCache.value;
+  }
 
-  return {
-    total: Number(totals[0]?.n || 0),
-    available: Number(totals[0]?.available || 0),
+  // Run in two small batches of <= 4 queries so a single request never saturates DB_POOL=5.
+  const [brands, bodyTypes, fuels, transmissions] = await Promise.all([
+    db.query(
+      "SELECT brand AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY brand ORDER BY n DESC, brand ASC"
+    ),
+    db.query(
+      "SELECT body_type AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY body_type"
+    ),
+    db.query(
+      "SELECT fuel AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY fuel"
+    ),
+    db.query(
+      "SELECT transmission AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY transmission"
+    ),
+  ]);
+
+  const [assurances, bands, summaryRows] = await Promise.all([
+    db.query(
+      "SELECT assurance AS value, COUNT(*) AS n FROM cars WHERE status <> 'hidden' GROUP BY assurance"
+    ),
+    db.query('SELECT band AS value, listings AS n FROM v_price_bands'),
+    db.query(
+      "SELECT COUNT(*) AS n, SUM(status = 'available') AS available, MIN(model_year) AS minYear, MAX(model_year) AS maxYear FROM cars WHERE status <> 'hidden'"
+    ),
+  ]);
+
+  const summary = summaryRows[0] || {};
+  const result = {
+    total: Number(summary.n || 0),
+    available: Number(summary.available || 0),
     brands: brands.map((r) => ({ value: r.value, label: r.value, count: Number(r.n) })),
     bodyTypes: bodyTypes.map((r) => ({
       value: r.value,
@@ -197,22 +210,27 @@ async function facets() {
       count: Number(r.n),
     })),
     priceBands: bands.map((r) => ({ value: r.value, label: r.value, count: Number(r.n) })),
-    years: { min: years[0]?.minYear || null, max: years[0]?.maxYear || null },
+    years: { min: summary.minYear || null, max: summary.maxYear || null },
   };
+
+  facetsCache = { value: result, expiresAt: Date.now() + FACETS_TTL_MS };
+  return result;
 }
 
 async function byId(id) {
-  const row = await db.one(`${BASE_SELECT} WHERE c.id = ?`, [id]);
+  const row = await db.one(`${BASE_SELECT} WHERE c.id = ? AND c.status <> 'hidden'`, [id]);
   if (!row) return null;
 
-  const images = await db.query(
-    'SELECT url, sort_order, is_primary FROM car_images WHERE car_id = ? ORDER BY sort_order ASC, id ASC',
-    [id]
-  );
-  const [reviewStats] = await db.query(
-    "SELECT COUNT(*) AS count, COALESCE(AVG(rating), 0) AS avgRating FROM reviews WHERE car_id = ? AND status = 'published'",
-    [id]
-  );
+  const [images, [reviewStats]] = await Promise.all([
+    db.query(
+      'SELECT url, sort_order, is_primary FROM car_images WHERE car_id = ? ORDER BY sort_order ASC, id ASC',
+      [id]
+    ),
+    db.query(
+      "SELECT COUNT(*) AS count, COALESCE(AVG(rating), 0) AS avgRating FROM reviews WHERE car_id = ? AND status = 'published'",
+      [id]
+    ),
+  ]);
 
   return {
     ...toCar(row),
@@ -226,10 +244,10 @@ async function byId(id) {
 
 async function byIds(ids) {
   if (!ids.length) return [];
-  const rows = await db.query(`${BASE_SELECT} WHERE c.id IN (?)`, [ids]);
+  const rows = await db.query(`${BASE_SELECT} WHERE c.id IN (?) AND c.status <> 'hidden'`, [ids]);
   const byIdMap = new Map(rows.map((row) => [Number(row.id), toCar(row)]));
   // Preserve the order the caller asked for (matters on the compare page).
   return ids.map((id) => byIdMap.get(Number(id))).filter(Boolean);
 }
 
-module.exports = { list, facets, byId, byIds, toCar };
+module.exports = { list, facets, invalidateFacetsCache, byId, byIds, toCar };

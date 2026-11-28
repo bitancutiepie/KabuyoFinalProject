@@ -3,7 +3,7 @@
  */
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
 const L = require('../../shared/presentation/labels.js');
-const { toCar } = require('../cars/car-repository.js');
+const { toCar, invalidateFacetsCache } = require('../cars/car-repository.js');
 
 /* ── inventory ─────────────────────────────────────────────────────────── */
 
@@ -104,6 +104,7 @@ async function createCar(payload) {
       payload.description || null,
     ]
   );
+  invalidateFacetsCache();
   return carById(result.insertId);
 }
 
@@ -111,6 +112,7 @@ async function updateCar(id, payload) {
   const { columns, values } = toColumns(payload);
   if (!columns.length) return carById(id);
   await db.execute(`UPDATE cars SET ${columns.join(', ')} WHERE id = ?`, [...values, id]);
+  invalidateFacetsCache();
   return carById(id);
 }
 
@@ -123,6 +125,7 @@ async function hideCar(id) {
   const before = await carById(id);
   if (!before) return null;
   await db.execute("UPDATE cars SET status = 'hidden' WHERE id = ?", [id]);
+  invalidateFacetsCache();
   return carById(id);
 }
 
@@ -284,16 +287,15 @@ async function setStatus(table, id, status, adminNotes) {
   if (!isKnownStatus(table, status)) return false;
 
   if (table === 'sell_submissions' && adminNotes !== undefined) {
-    await db.execute('UPDATE sell_submissions SET status = ?, admin_notes = ? WHERE id = ?', [
-      status,
-      adminNotes || null,
-      id,
-    ]);
-    return true;
+    const result = await db.execute(
+      'UPDATE sell_submissions SET status = ?, admin_notes = ? WHERE id = ?',
+      [status, adminNotes || null, id]
+    );
+    return result.affectedRows > 0;
   }
 
-  await db.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, id]);
-  return true;
+  const result = await db.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, id]);
+  return result.affectedRows > 0;
 }
 
 module.exports = {

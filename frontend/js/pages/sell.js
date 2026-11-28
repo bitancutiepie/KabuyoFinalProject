@@ -11,7 +11,10 @@
  * Shared files (styles.css / main.js) are intentionally untouched.
  */
 
-const VEHICLE_DATA = {
+(function () {
+  'use strict';
+
+  const VEHICLE_DATA = {
   Toyota: [
     'Vios',
     'Innova',
@@ -151,19 +154,7 @@ const preparedDate = new Date().toLocaleDateString('en-PH', {
 
 const $ = (selector) => document.querySelector(selector);
 
-function esc(value) {
-  return String(value === null || value === undefined ? '' : value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[c]
-  );
-}
+const esc = KabuyoApi.escapeHtml;
 
 function makeRef() {
   const d = new Date();
@@ -342,8 +333,8 @@ function handlePhoto(shotId, row, input) {
     input.value = '';
     return;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    setDraftStatus('That photo is over 10 MB. Please choose a smaller one.');
+  if (file.size > 5 * 1024 * 1024) {
+    setDraftStatus('That photo is over 5 MB. Please choose a smaller one.');
     input.value = '';
     return;
   }
@@ -488,7 +479,7 @@ function renderReview() {
       </div>
       <dl class="dossier-rows">
         ${dossierRow('Desired selling price', peso(gross))}
-        ${dossierRow('KaBuyo commission (6.5%)', '− ' + peso(commission))}
+        ${dossierRow('KaBuyo commission (' + Number((commRate * 100).toFixed(1)) + '%)', '− ' + peso(commission))}
         ${dossierRow('You receive', peso(net))}
       </dl>
     </section>
@@ -799,7 +790,14 @@ document.addEventListener('DOMContentLoaded', () => {
     submitSubmission($('#sell-submit'));
   });
 
-  loadDraft();
-  updatePrice();
-  renderReview();
-});
+    loadDraft();
+    updatePrice();
+    renderReview();
+    if (window.KabuyoApi && window.KabuyoApi.config) {
+      window.KabuyoApi.config.get().then(() => {
+        updatePrice();
+        renderReview();
+      });
+    }
+  });
+})();

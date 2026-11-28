@@ -473,7 +473,8 @@
 .compare-vehicle-photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 8px;
   display: block;
   transform-origin: center center;
   transition: transform 0.5s var(--lg-ease);
@@ -1406,6 +1407,7 @@
 .sheet-done-btn {
   width: 100%;
   height: 44px;
+  padding: 0 20px;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid #ffffff;
@@ -2279,6 +2281,7 @@
   .sheet-done-btn {
     width: 100%;
     height: 44px;
+    padding: 0 20px;
     border-radius: 999px;
     background: #ffffff;
     border: 1px solid #ffffff;
