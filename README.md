@@ -11,7 +11,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white)
 ![Database](https://img.shields.io/badge/Database-MySQL%20%2F%20TiDB%20%26%20PostgreSQL-4479a1?style=flat-square&logo=mysql&logoColor=white)
-![Unit Tests](https://img.shields.io/badge/tests-34%20passed-brightgreen?style=flat-square)
+![Unit Tests](https://img.shields.io/badge/tests-52%20passed-brightgreen?style=flat-square)
 ![Architecture](https://img.shields.io/badge/architecture-hexagonal-informational?style=flat-square)
 
 [Quickstart](#quickstart) • [Visual Showcase](#visual-showcase) • [Core Capabilities](#core-capabilities) • [Architecture](#architecture) • [Verification](#verification) • [Configuration](#configuration) • [Team](#academic-team--maintainer) • [Troubleshooting](#troubleshooting)
@@ -59,7 +59,7 @@ Open **`http://localhost:5000/index.html`** in your browser.
 | Role | Email | Password | Access / Capabilities |
 |---|---|---|---|
 | **Admin** | `admin@kabuyo.ph` | `Admin123!` | Management console (`/admin/index.html`), inventory CRUD, analytics |
-| **Buyer** | `buyer@kabuyo.ph` | `Buyer123!` | Catalog search, 3-car comparison, test drive bookings, 48-hr holds |
+| **Buyer** | `buyer@kabuyo.ph` | `Buyer123!` | Catalog search, 2-car comparison, test drive bookings, 48-hr holds |
 
 ---
 
@@ -80,6 +80,8 @@ Open **`http://localhost:5000/index.html`** in your browser.
 | [![Consignment Flow](docs/screenshots/sell.png)](docs/screenshots/sell.png) | [![Admin Analytics](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png) |
 | *Structured intake with 10-angle photo guidance & server-computed 6.5% commission* | *Live showroom telemetry: KPI counters, pending action queues & SQL-fed trends* |
 
+> Full desktop (`1440×900`) and mobile (`390×844`) captures for all 14 pages are in [`docs/screenshots/desktop/`](docs/screenshots/desktop/) and [`docs/screenshots/mobile/`](docs/screenshots/mobile/). For the capstone presentation plan, see [`docs/PRESENTATION_GUIDE.docx`](docs/PRESENTATION_GUIDE.docx).
+
 ---
 
 ## Core Capabilities
@@ -87,7 +89,7 @@ Open **`http://localhost:5000/index.html`** in your browser.
 ### 1. Discovery & Comparison
 - **Faceted Inventory Search**: Instant filtering across body architecture, brand, fuel, transmission, and price with automatic URL synchronization.
 - **Grainy GLSL Shader Showcase**: Hardware-accelerated WebGL carousel featuring procedural film grain and specular refraction.
-- **Side-by-Side Audit Matrix**: Desktop 4-column spec comparison and an optimized mobile 2-column view (`< 768px`) with sticky mini-headers and a difference highlighter.
+- **Side-by-Side Audit Matrix**: Desktop 2-vehicle spec comparison and an optimized mobile view (`< 768px`) with sticky mini-headers and a difference highlighter.
 - **3D Fly-to-Dock Animation**: Selecting a vehicle launches an animated clone along a 3D parabolic arc into the floating dock.
 
 ### 2. Reservations & Domain Invariants
@@ -145,10 +147,10 @@ backend/src/
 The test suite runs with zero database dependencies and validates syntax, domain policies, and persistence adapters in milliseconds:
 
 ```bash
-# 1. Syntax check 104 JavaScript files (no DB required)
+# 1. Syntax check 90 JavaScript files (no DB required)
 npm run check
 
-# 2. Fast in-memory unit tests (34 tests: domain logic, policies, and both DB adapters)
+# 2. Fast in-memory unit tests (52 tests: domain logic, policies, and both DB adapters)
 npm run test:unit
 
 # 3. End-to-end integration smoke tests (requires reachable DB)
@@ -186,7 +188,7 @@ Settings are declared in `.env` at the project root. Missing required keys fail 
 |---|---|
 | `npm run dev` | Starts server with `nodemon` live reload |
 | `npm start` | Starts server in production mode |
-| `npm run check` | Validates syntax across all 104 shipped JavaScript files |
+| `npm run check` | Validates syntax across all 90 shipped JavaScript files |
 | `npm run test:unit` | Runs Node's native test runner on in-memory domain and adapter suites |
 | `npm run smoke` | Boots an ephemeral instance to test database integration and invariants |
 | `npm test` | Runs the full verification pipeline sequentially (`check` → `test:unit` → `smoke`) |
