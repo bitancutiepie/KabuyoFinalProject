@@ -167,8 +167,19 @@
         esc(card.badge) +
         '</span>'
       : '';
+    const jumpAttrs = card.jumpView
+      ? ' data-jump-view="' +
+        esc(card.jumpView) +
+        '"' +
+        (card.jumpSelector ? ' data-jump-selector="' + esc(card.jumpSelector) + '"' : '') +
+        ' tabindex="0" role="button"'
+      : '';
     return (
-      '<article class="kpi">' +
+      '<article class="kpi' +
+      (card.jumpView ? ' is-clickable' : '') +
+      '"' +
+      jumpAttrs +
+      '>' +
       '<div class="kpi-head">' +
       '<span class="label">' +
       esc(card.label) +
@@ -686,6 +697,7 @@
         icon: 'ph-car',
         badge: data.kpis.available + ' available',
         badgeTone: 'is-good',
+        jumpView: 'inventory',
       },
       {
         label: 'Active 48h holds',
@@ -694,6 +706,7 @@
         icon: 'ph-hourglass-high',
         badge: '48h Hold',
         badgeTone: data.kpis.activeHolds > 0 ? 'is-warn' : 'is-neutral',
+        jumpView: 'reservations',
       },
       {
         label: 'Completed sales',
@@ -702,6 +715,7 @@
         icon: 'ph-trend-up',
         badge: peso(data.kpis.revenue),
         badgeTone: 'is-good',
+        jumpView: 'reservations',
       },
       {
         label: 'Avg. sale price',
@@ -922,8 +936,23 @@
       .some((value) => String(value).toLowerCase().includes(term));
   }
 
+  function sortRows(rows, sortState) {
+    if (!sortState || !sortState.key) return rows;
+    const dir = sortState.dir === 'desc' ? -1 : 1;
+    const key = sortState.key;
+    return rows.slice().sort((a, b) => {
+      const av = a[key];
+      const bv = b[key];
+      if (av === bv) return 0;
+      if (av === null || av === undefined) return 1;
+      if (bv === null || bv === undefined) return -1;
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+      return String(av).localeCompare(String(bv)) * dir;
+    });
+  }
+
   function renderInventory() {
-    const rows = state.cars.filter(carMatches);
+    const rows = sortRows(state.cars.filter(carMatches), state.invSort);
     const per = state.carPerPage;
     const pages = Math.max(1, Math.ceil(rows.length / per));
     if (state.carPage > pages) state.carPage = pages;
@@ -950,7 +979,7 @@
         .map(
           (car) =>
             '<tr>' +
-            '<td><div class="unit-cell">' +
+            '<td data-label="Car"><div class="unit-cell">' +
             '<img class="unit-thumb" src="' +
             esc(thumbFor(car.id)) +
             '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/cars/car-innova.png\';">' +
@@ -962,30 +991,30 @@
             ' · ' +
             esc(car.bodyLabel) +
             '</span></div></div></td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Stock #">' +
             esc(car.stockNo) +
             '</td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Year">' +
             esc(car.year) +
             '</td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Price">' +
             esc(car.priceLabel) +
             '</td>' +
-            '<td>' +
+            '<td data-label="Gearbox">' +
             esc(car.transmissionLabel) +
             '<span class="cell-muted">' +
             esc(car.fuelLabel) +
             '</span></td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Mileage">' +
             esc(car.mileageLabel) +
             '</td>' +
-            '<td>' +
+            '<td data-label="Status">' +
             pill(car.status) +
             '</td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Added">' +
             esc(shortDate(car.createdAt)) +
             '</td>' +
-            '<td class="ta-right"><div class="row-actions">' +
+            '<td class="ta-right" data-label="Actions"><div class="row-actions">' +
             '<a class="row-btn" href="../car-details.html?carId=' +
             encodeURIComponent(car.id) +
             '" target="_blank" rel="noopener" aria-label="Open the public page" title="Open the public page">' +
@@ -1087,7 +1116,7 @@
   }
 
   function renderReservations() {
-    const rows = state.reservations.filter(reservationMatches);
+    const rows = sortRows(state.reservations.filter(reservationMatches), state.resSort);
     const per = state.resPerPage;
     const pages = Math.max(1, Math.ceil(rows.length / per));
     if (state.resPage > pages) state.resPage = pages;
@@ -1112,25 +1141,25 @@
             '" tabindex="0"' +
             selected +
             ' style="cursor:pointer">' +
-            '<td class="num">' +
+            '<td class="num" data-label="Reference">' +
             esc(row.ref) +
             '</td>' +
-            '<td><span class="cell-strong">' +
+            '<td data-label="Customer"><span class="cell-strong">' +
             esc(row.buyerName) +
             '</span>' +
             '<span class="cell-muted">' +
             esc(row.buyerPhone) +
             '</span></td>' +
-            '<td><span class="cell-strong">' +
+            '<td data-label="Car"><span class="cell-strong">' +
             esc(row.carTitle) +
             '</span>' +
             '<span class="cell-muted">' +
             esc(row.priceLabel) +
             '</span></td>' +
-            '<td class="num">' +
+            '<td class="num" data-label="Booked">' +
             esc(dateLabel(row.createdAt)) +
             '</td>' +
-            '<td>' +
+            '<td data-label="Status">' +
             pill(row.status) +
             (row.status === 'active' && row.expiresAt
               ? '<span class="cell-muted num res-countdown" data-expires="' +
@@ -1140,7 +1169,7 @@
                 ' left</span>'
               : '') +
             '</td>' +
-            '<td class="ta-right"><div class="row-actions">' +
+            '<td class="ta-right" data-label="Actions"><div class="row-actions">' +
             textButton('Open', 'res-view', row.id) +
             (row.status === 'active'
               ? textButton('10s Demo', 'res-simulate-expiry', row.id) +
@@ -1161,15 +1190,38 @@
     renderResDossier();
   }
 
+  function syncDrawerBackdrop() {
+    const backdrop = $('adm-drawer-backdrop');
+    if (!backdrop) return;
+    const resOpen = $('res-dossier') && !$('res-dossier').hidden;
+    const tdOpen = $('td-dossier') && !$('td-dossier').hidden;
+    backdrop.hidden = !(resOpen || tdOpen);
+  }
+
+  function closeDossiers() {
+    if (state.resSelected !== null) {
+      state.resSelected = null;
+      renderReservations();
+    }
+    if (state.tdSelected !== null) {
+      state.tdSelected = null;
+      renderTestDriveList();
+      renderTdDossier();
+    }
+    syncDrawerBackdrop();
+  }
+
   function renderResDossier() {
     const panel = $('res-dossier');
     const row = state.reservations.find((r) => r.id === state.resSelected);
     if (!row) {
       panel.hidden = true;
+      syncDrawerBackdrop();
       return;
     }
 
     panel.hidden = false;
+    syncDrawerBackdrop();
     const statusPill = $('res-dossier-status');
     statusPill.className = 'pill ' + (STATUS_TONE[row.status] || 'is-neutral');
     statusPill.textContent = STATUS_WORD[row.status] || row.status;
@@ -1367,10 +1419,12 @@
     const row = state.testDrives.find((r) => r.id === state.tdSelected);
     if (!row) {
       panel.hidden = true;
+      syncDrawerBackdrop();
       return;
     }
 
     panel.hidden = false;
+    syncDrawerBackdrop();
     const statusPill = $('td-dossier-status');
     statusPill.className = 'pill ' + (STATUS_TONE[row.status] || 'is-neutral');
     statusPill.textContent = STATUS_WORD[row.status] || row.status;
@@ -1435,6 +1489,7 @@
     sellers: {
       body: 'sell-body',
       columns: 7,
+      labels: ['Reference', 'Vehicle', 'Asking', 'Commission', 'Seller', 'Status', 'Actions'],
       load: () => api().admin.consignments({}),
       row: (row) => [
         '<span class="cell-strong num">' +
@@ -1460,6 +1515,7 @@
     messages: {
       body: 'inq-body',
       columns: 7,
+      labels: ['Reference', 'Sender', 'Car', 'Topic', 'Received', 'Status', 'Actions'],
       load: () => api().admin.inquiries({}),
       row: (row) => [
         '<span class="cell-strong num">' + esc(row.ref) + '</span>',
@@ -1477,6 +1533,7 @@
     reviews: {
       body: 'rev-body',
       columns: 6,
+      labels: ['Author', 'Car', 'Rating', 'Submitted', 'Status', 'Actions'],
       load: () => api().admin.reviews({}),
       row: (row) => [
         esc(row.authorName),
@@ -1509,7 +1566,10 @@
                 '<tr>' +
                 queue
                   .row(item)
-                  .map((cell) => '<td>' + cell + '</td>')
+                  .map((cell, idx) => {
+                    const lbl = queue.labels && queue.labels[idx] ? ' data-label="' + esc(queue.labels[idx]) + '"' : '';
+                    return '<td' + lbl + '>' + cell + '</td>';
+                  })
                   .join('') +
                 '</tr>'
             )
@@ -2082,6 +2142,75 @@
         }
       });
     }
+
+    // Collapsible desktop sidebar
+    const admRoot = document.querySelector('.adm');
+    const collapseBtn = $('adm-collapse-toggle');
+    try {
+      if (admRoot && window.localStorage.getItem('kb:adm-collapsed') === '1') {
+        admRoot.classList.add('is-collapsed');
+      }
+    } catch {
+      /* ignore */
+    }
+    if (collapseBtn && admRoot) {
+      collapseBtn.addEventListener('click', () => {
+        const collapsed = admRoot.classList.toggle('is-collapsed');
+        collapseBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+        try {
+          window.localStorage.setItem('kb:adm-collapsed', collapsed ? '1' : '0');
+        } catch {
+          /* ignore */
+        }
+      });
+    }
+
+    // Click-to-jump KPI cards
+    document.addEventListener('click', (e) => {
+      const kpi = e.target.closest('.kpi[data-jump-view]');
+      if (!kpi) return;
+      const view = kpi.getAttribute('data-jump-view');
+      if (view) showView(view);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDossiers();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.kpi[data-jump-view]')) {
+        e.preventDefault();
+        const view = e.target.getAttribute('data-jump-view');
+        if (view) showView(view);
+      }
+    });
+
+    // Slide-over drawer close & backdrop (mount at body root so no view stacking context traps them)
+    ['adm-drawer-backdrop', 'res-dossier', 'td-dossier'].forEach((id) => {
+      const node = $(id);
+      if (node && node.parentElement !== document.body) {
+        document.body.appendChild(node);
+      }
+    });
+    document.querySelectorAll('[data-dossier-close]').forEach((btn) => {
+      btn.addEventListener('click', closeDossiers);
+    });
+    const drawerBackdrop = $('adm-drawer-backdrop');
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDossiers);
+
+    // Sortable table headers (Inventory & Reservations)
+    document.querySelectorAll('.th-sort[data-sort-table]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const table = th.getAttribute('data-sort-table');
+        const key = th.getAttribute('data-sort');
+        const prop = table === 'inv' ? 'invSort' : 'resSort';
+        const prev = state[prop] || {};
+        const dir = prev.key === key && prev.dir === 'asc' ? 'desc' : 'asc';
+        state[prop] = { key, dir };
+        document.querySelectorAll('.th-sort[data-sort-table="' + table + '"]').forEach((node) => {
+          node.classList.remove('is-asc', 'is-desc');
+        });
+        th.classList.add(dir === 'asc' ? 'is-asc' : 'is-desc');
+        if (table === 'inv') renderInventory();
+        else renderReservations();
+      });
+    });
 
     // Keyboard presenter shortcuts: 1-6 switches views when not typing in inputs
     document.addEventListener('keydown', (e) => {

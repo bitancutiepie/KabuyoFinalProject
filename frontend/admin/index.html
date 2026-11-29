@@ -47,6 +47,15 @@
           </a>
           <button
             type="button"
+            class="adm-collapse-toggle"
+            id="adm-collapse-toggle"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            <i class="ph ph-sidebar-simple ph-light"></i>
+          </button>
+          <button
+            type="button"
             class="adm-drawer-close"
             id="adm-drawer-close"
             aria-label="Close navigation menu"
@@ -299,14 +308,14 @@
               <table class="grid">
                 <thead>
                   <tr>
-                    <th>Car</th>
-                    <th>Stock #</th>
-                    <th>Year</th>
-                    <th>Price</th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="title">Car <i class="ph ph-arrows-down-up"></i></th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="stockNo">Stock # <i class="ph ph-arrows-down-up"></i></th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="year">Year <i class="ph ph-arrows-down-up"></i></th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="price">Price <i class="ph ph-arrows-down-up"></i></th>
                     <th>Gearbox</th>
-                    <th>Mileage</th>
-                    <th>Status</th>
-                    <th>Added</th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="mileage">Mileage <i class="ph ph-arrows-down-up"></i></th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="status">Status <i class="ph ph-arrows-down-up"></i></th>
+                    <th class="th-sort" data-sort-table="inv" data-sort="createdAt">Added <i class="ph ph-arrows-down-up"></i></th>
                     <th class="ta-right">Actions</th>
                   </tr>
                 </thead>
@@ -372,11 +381,11 @@
                   <table class="grid">
                     <thead>
                       <tr>
-                        <th>Reference</th>
-                        <th>Customer</th>
-                        <th>Car</th>
-                        <th>Booked</th>
-                        <th>Status</th>
+                        <th class="th-sort" data-sort-table="res" data-sort="ref">Reference <i class="ph ph-arrows-down-up"></i></th>
+                        <th class="th-sort" data-sort-table="res" data-sort="buyerName">Customer <i class="ph ph-arrows-down-up"></i></th>
+                        <th class="th-sort" data-sort-table="res" data-sort="carTitle">Car <i class="ph ph-arrows-down-up"></i></th>
+                        <th class="th-sort" data-sort-table="res" data-sort="createdAt">Booked <i class="ph ph-arrows-down-up"></i></th>
+                        <th class="th-sort" data-sort-table="res" data-sort="status">Status <i class="ph ph-arrows-down-up"></i></th>
                         <th class="ta-right">Actions</th>
                       </tr>
                     </thead>
@@ -393,6 +402,9 @@
                 <header class="dossier-head">
                   <h2>Booking details</h2>
                   <span class="pill" id="res-dossier-status">&mdash;</span>
+                  <button type="button" class="icon-btn dossier-close" data-dossier-close aria-label="Close details">
+                    <i class="ph ph-x"></i>
+                  </button>
                 </header>
                 <div id="res-dossier-body"></div>
                 <div class="dossier-actions">
@@ -469,6 +481,9 @@
                 <header class="dossier-head">
                   <h2>Appointment</h2>
                   <span class="pill" id="td-dossier-status">&mdash;</span>
+                  <button type="button" class="icon-btn dossier-close" data-dossier-close aria-label="Close details">
+                    <i class="ph ph-x"></i>
+                  </button>
                 </header>
                 <div id="td-dossier-body"></div>
                 <div class="dossier-actions">
@@ -582,6 +597,7 @@
           </section>
         </main>
       </div>
+      <div class="adm-drawer-backdrop" id="adm-drawer-backdrop" hidden></div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
