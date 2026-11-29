@@ -16,6 +16,7 @@ const { validate } = require('../../shared/infrastructure/http/validate.js');
 const { requireRole } = require('../../shared/infrastructure/auth/session.js');
 const admin = require('./admin-repository.js');
 const reservations = require('../reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
+const { sweepExpired } = require('../reservations/adapters/outbound/scheduler/expiry-sweeper.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
 
 const router = express.Router();
@@ -171,6 +172,45 @@ router.patch(
       req.body.status
     );
     return ok(res, { reservation });
+  })
+);
+
+router.post(
+  '/reservations/sweep',
+  asyncHandler(async (req, res) => {
+    const released = await sweepExpired();
+    if (released > 0) {
+      await audit.log(req.user.id, 'reservation.sweep', 'reservations', null, String(released));
+    }
+    return ok(res, { released });
+  })
+);
+
+router.post(
+  '/reservations/:id/simulate-expiry',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const reservation = await admin.simulateReservationExpiry(Number(req.params.id), 10);
+    if (!reservation) {
+      throw AppError.badRequest('Only active reservations can be simulated.');
+    }
+    await audit.log(
+      req.user.id,
+      'reservation.simulate_expiry',
+      'reservations',
+      reservation.id,
+      '10s'
+    );
+    return ok(res, { reservation });
+  })
+);
+
+router.post(
+  '/demo/reset',
+  asyncHandler(async (req, res) => {
+    await admin.resetDemoData();
+    return ok(res, { reset: true });
   })
 );
 

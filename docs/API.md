@@ -460,6 +460,9 @@ Management:
 | `DELETE /api/admin/cars/:id` | **hides** the listing, keeps its history |
 | `GET /api/admin/reservations?status=` | hold ledger |
 | `PATCH /api/admin/reservations/:id` | `completed` (car sold) · `cancelled` (car freed) |
+| `POST /api/admin/reservations/:id/simulate-expiry` | fast-forward active hold to expire in 10 seconds (demo) |
+| `POST /api/admin/reservations/sweep` | run expiry sweeper immediately, freeing expired holds |
+| `POST /api/admin/demo/reset` | restore starter demo seed data |
 | `GET/PATCH /api/admin/sell-submissions` | consignment queue + `adminNotes` |
 | `GET/PATCH /api/admin/inquiries` · `/test-drives` | inbox |
 | `GET/PATCH /api/admin/reviews` | moderation: `pending` · `published` · `hidden` |

@@ -146,6 +146,71 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
   'use strict';
 
+  let sessionChecked = false;
+  let sessionUser = null;
+
+  const GUEST_BLOCKED_PAGES = [
+    { match: /(?:^|\/)reserve\.html(?:[?#]|$)/i, label: 'reserve a vehicle' },
+    { match: /(?:^|\/)sell\.html(?:[?#]|$)/i, label: 'submit a car for sale' },
+    { match: /(?:^|\/)buyer-dashboard\.html(?:[?#]|$)/i, label: 'view your buyer dashboard' },
+    { match: /(?:^|\/)my-reservations\.html(?:[?#]|$)/i, label: 'view your reservations' },
+  ];
+
+  async function promptGuestSignIn(opts) {
+    const options = opts || {};
+    const actionLabel = options.actionLabel || 'continue';
+    const targetHref = options.targetHref || 'index.html';
+    const cancelText = options.cancelText || 'Stay Here';
+    const nextUrl = 'signin.html?next=' + encodeURIComponent(targetHref);
+
+    if (window.KabuyoModal && window.KabuyoModal.confirm) {
+      const goSignIn = await window.KabuyoModal.confirm({
+        title: 'Sign In Required',
+        message:
+          'Guest accounts cannot ' +
+          actionLabel +
+          '. Sign in or create a free account so none of your time is wasted.',
+        confirmText: 'Sign In',
+        cancelText: cancelText,
+        tone: 'primary',
+        icon: 'ph-lock-key',
+        confirmIcon: 'ph-sign-in',
+      });
+      if (goSignIn) {
+        window.location.href = nextUrl;
+      } else if (options.cancelHref) {
+        window.location.href = options.cancelHref;
+      }
+      return;
+    }
+    window.location.href = nextUrl;
+  }
+
+  window.KabuyoGuestGuard = {
+    promptSignIn: promptGuestSignIn,
+    isGuest: function () {
+      return sessionChecked && !sessionUser;
+    },
+  };
+
+  // Intercept guest clicks on account-only links before page transitions run.
+  document.addEventListener(
+    'click',
+    function (event) {
+      if (!sessionChecked || sessionUser) return;
+      const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      const rule = GUEST_BLOCKED_PAGES.find((r) => r.match.test(href));
+      if (!rule) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      promptGuestSignIn({ targetHref: href, actionLabel: rule.label });
+    },
+    true
+  );
+
   function loadApi(callback) {
     if (window.KabuyoApi) return callback(window.KabuyoApi);
     const script = document.createElement('script');
@@ -228,7 +293,9 @@ document.addEventListener('DOMContentLoaded', () => {
       api.auth
         .me()
         .then(function (data) {
-          applySession(api, data && data.user);
+          sessionChecked = true;
+          sessionUser = (data && data.user) || null;
+          applySession(api, sessionUser);
         })
         .catch(function () {
           /* offline or API down — leave the static header alone */

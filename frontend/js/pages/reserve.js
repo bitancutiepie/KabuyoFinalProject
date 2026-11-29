@@ -130,10 +130,19 @@
   function prefillBuyer(user) {
     currentUser = user;
     if (!user) {
+      confirmButton.disabled = true;
       showAlert(
         'Sign in to place a 48-hour hold — we need a verified account to hold the vehicle in your name.',
         'notice'
       );
+      if (window.KabuyoGuestGuard && window.KabuyoGuestGuard.promptSignIn) {
+        window.KabuyoGuestGuard.promptSignIn({
+          targetHref: location.pathname + location.search,
+          actionLabel: 'reserve a vehicle',
+          cancelText: 'Browse Cars',
+          cancelHref: 'cars.html',
+        });
+      }
       return;
     }
     if (!form.elements.buyerName.value) form.elements.buyerName.value = user.fullName || '';

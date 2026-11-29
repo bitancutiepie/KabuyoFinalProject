@@ -799,5 +799,25 @@ document.addEventListener('DOMContentLoaded', () => {
         renderReview();
       });
     }
+    if (window.KabuyoApi && window.KabuyoApi.auth) {
+      window.KabuyoApi.auth
+        .me()
+        .then((session) => {
+          if (session && session.user) return;
+          const submitBtn = $('#sell-submit');
+          if (submitBtn) submitBtn.disabled = true;
+          if (window.KabuyoGuestGuard && window.KabuyoGuestGuard.promptSignIn) {
+            window.KabuyoGuestGuard.promptSignIn({
+              targetHref: location.pathname + location.search,
+              actionLabel: 'submit a car for sale',
+              cancelText: 'Browse Cars',
+              cancelHref: 'cars.html',
+            });
+          }
+        })
+        .catch(() => {
+          /* offline: submit will report connectivity */
+        });
+    }
   });
 })();

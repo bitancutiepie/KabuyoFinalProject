@@ -1,7 +1,12 @@
 ﻿/**
  * Admin (back-office) queries: inventory management and the work queues.
  */
+const path = require('path');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+
+const execFileAsync = promisify(execFile);
 const L = require('../../shared/presentation/labels.js');
 const { toCar, invalidateFacetsCache } = require('../cars/car-repository.js');
 
@@ -298,6 +303,28 @@ async function setStatus(table, id, status, adminNotes) {
   return result.affectedRows > 0;
 }
 
+async function simulateReservationExpiry(id, seconds = 10) {
+  const sec = Math.max(1, Math.min(300, Math.floor(Number(seconds) || 10)));
+  const result = await db.execute(
+    "UPDATE reservations SET expires_at = DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE id = ? AND status = 'active'",
+    [sec, id]
+  );
+  if (!result.affectedRows) return null;
+  const rows = await db.query('SELECT id, expires_at FROM reservations WHERE id = ?', [id]);
+  const row = rows[0];
+  return row ? { id: row.id, expiresAt: new Date(row.expires_at).toISOString() } : null;
+}
+
+async function resetDemoData() {
+  const seedScript = path.resolve(__dirname, '../../../../scripts/db-seed.js');
+  await execFileAsync(process.execPath, [seedScript, '--force'], {
+    cwd: path.resolve(__dirname, '../../../..'),
+    timeout: 60000,
+  });
+  invalidateFacetsCache();
+  return true;
+}
+
 module.exports = {
   listCars,
   carById,
@@ -305,6 +332,8 @@ module.exports = {
   updateCar,
   hideCar,
   listReservations,
+  simulateReservationExpiry,
+  resetDemoData,
   listConsignments,
   listInquiries,
   listTestDrives,

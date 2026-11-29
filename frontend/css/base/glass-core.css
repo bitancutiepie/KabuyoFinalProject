@@ -1137,8 +1137,8 @@ body::before {
       rgba(255, 255, 255, 0.045) 40%,
       rgba(255, 255, 255, 0.025) 100%
     );
-  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
-  backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(145%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(145%) brightness(1.06);
   box-shadow:
     0 22px 50px -30px rgba(0, 0, 0, 0.95),
     var(--lg-highlight);
@@ -1170,8 +1170,8 @@ body::before {
       rgba(255, 255, 255, 0.04) 46%,
       rgba(255, 255, 255, 0.02) 100%
     );
-  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
-  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  -webkit-backdrop-filter: blur(16px) saturate(145%) brightness(1.05);
+  backdrop-filter: blur(16px) saturate(145%) brightness(1.05);
   box-shadow:
     0 30px 60px -34px rgba(0, 0, 0, 1),
     0 0 80px -48px rgba(255, 255, 255, 0.3),
@@ -1203,8 +1203,8 @@ body::before {
       transparent calc(var(--lg-sheen) + 22%)
     ),
     linear-gradient(160deg, rgba(34, 38, 46, 0.9) 0%, rgba(14, 16, 20, 0.94) 100%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
   box-shadow:
     0 28px 60px -20px rgba(0, 0, 0, 1),
     var(--lg-highlight);
@@ -1275,8 +1275,8 @@ body.filter-open .brand-strip-section {
       rgba(255, 255, 255, 0.03) 42%,
       rgba(12, 13, 16, 0.5) 100%
     );
-  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
-  backdrop-filter: blur(22px) saturate(170%) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(140%) brightness(1.05);
+  backdrop-filter: blur(16px) saturate(140%) brightness(1.05);
   box-shadow:
     0 30px 60px -34px rgba(0, 0, 0, 0.95),
     var(--lg-highlight);
@@ -1337,8 +1337,8 @@ body.filter-open .brand-strip-section {
       rgba(255, 255, 255, 0.025) 60%,
       rgba(12, 13, 16, 0.4)
     );
-  -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
-  backdrop-filter: blur(20px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(14px) saturate(140%) brightness(1.05);
+  backdrop-filter: blur(14px) saturate(140%) brightness(1.05);
   box-shadow:
     0 24px 50px -30px rgba(0, 0, 0, 0.95),
     var(--lg-highlight);
@@ -1409,8 +1409,8 @@ body.filter-open .brand-strip-section {
       rgba(255, 255, 255, 0.03) 45%,
       rgba(255, 255, 255, 0.02) 100%
     );
-  -webkit-backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
-  backdrop-filter: blur(28px) saturate(175%) brightness(1.07);
+  -webkit-backdrop-filter: blur(16px) saturate(145%) brightness(1.05);
+  backdrop-filter: blur(16px) saturate(145%) brightness(1.05);
   box-shadow:
     0 50px 100px -50px rgba(0, 0, 0, 1),
     0 0 120px -60px rgba(255, 255, 255, 0.3),
@@ -1519,8 +1519,8 @@ body.filter-open .brand-strip-section {
       transparent calc(var(--lg-sheen) + 22%)
     ),
     linear-gradient(150deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
-  backdrop-filter: blur(20px) saturate(170%) brightness(1.06);
+  -webkit-backdrop-filter: blur(14px) saturate(140%) brightness(1.05);
+  backdrop-filter: blur(14px) saturate(140%) brightness(1.05);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -8px 16px -10px rgba(255, 255, 255, 0.28),
@@ -1862,9 +1862,6 @@ body.filter-open .brand-strip-section {
   );
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 60%);
   mask-image: radial-gradient(circle, #000 0%, transparent 60%);
-  mix-blend-mode: screen;
-  will-change: transform;
-  animation: lg-aurora-rev 56s linear infinite;
 }
 
 @keyframes lg-aurora-rev {
@@ -1883,23 +1880,17 @@ body.filter-open .brand-strip-section {
   }
 }
 
-/* Hero cards: float + a sheen that glides across on its own. */
+/* Hero cards: GPU transform float only (no continuous sheen repaints). */
 .lg-hero-card--main {
-  animation:
-    lg-float-main 9s ease-in-out infinite,
-    lg-sheen 8s ease-in-out infinite;
+  animation: lg-float-main 9s ease-in-out infinite;
 }
 
 .lg-hero-card--float-a {
-  animation:
-    lg-float-a 7.5s ease-in-out infinite,
-    lg-sheen 9s ease-in-out -3s infinite;
+  animation: lg-float-a 7.5s ease-in-out infinite;
 }
 
 .lg-hero-card--float-b {
-  animation:
-    lg-float-b 8.5s ease-in-out infinite,
-    lg-sheen 10s ease-in-out -6s infinite;
+  animation: lg-float-b 8.5s ease-in-out infinite;
 }
 
 /* Edge light flows around any rim on hover. */

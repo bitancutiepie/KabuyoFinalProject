@@ -197,14 +197,131 @@
   const AXIS = {
     x: {
       grid: { color: 'rgba(255,255,255,0.04)', drawTicks: false },
-      ticks: { color: '#8e959e', font: { family: 'Inter', size: 10 } },
+      ticks: { color: '#8e959e', padding: 10, font: { family: 'Inter', size: 10 } },
       border: { display: false },
     },
     y: {
       beginAtZero: true,
       grid: { color: 'rgba(255,255,255,0.04)', drawTicks: false },
-      ticks: { color: '#8e959e', font: { family: 'Inter', size: 10 } },
+      ticks: { color: '#8e959e', padding: 10, font: { family: 'Inter', size: 10 } },
       border: { display: false },
+    },
+  };
+
+  const plugin3dLine = {
+    id: 'kabuyo3dLine',
+    beforeDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 8;
+    },
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.restore();
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+      ctx.save();
+      meta.data.forEach((pt) => {
+        const g = ctx.createRadialGradient(pt.x - 1.5, pt.y - 1.5, 0.5, pt.x, pt.y, 4.5);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.65, '#cbd5e1');
+        g.addColorStop(1, '#475569');
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+      });
+      ctx.restore();
+    },
+  };
+
+  const plugin3dBars = {
+    id: 'kabuyo3dBars',
+    beforeDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+      ctx.save();
+      meta.data.forEach((bar) => {
+        const left = Math.min(bar.base, bar.x);
+        const width = Math.abs(bar.x - bar.base);
+        if (width < 2) return;
+        const top = bar.y - bar.height / 2;
+        const h = bar.height;
+        const depth = 5;
+
+        // Cast shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(left + 2, top + depth + 2, width, h, 6);
+        ctx.fill();
+
+        // 3D bottom extrusion face
+        ctx.fillStyle = 'rgba(20, 23, 30, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(left + 4, top + h);
+        ctx.lineTo(left + width, top + h);
+        ctx.lineTo(left + width + depth, top + h + depth);
+        ctx.lineTo(left + 4 + depth, top + h + depth);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3D right side bevel
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(left + width, top + 2);
+        ctx.lineTo(left + width + depth, top + 2 + depth);
+        ctx.lineTo(left + width + depth, top + h + depth);
+        ctx.lineTo(left + width, top + h);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    },
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+      ctx.save();
+      meta.data.forEach((bar) => {
+        const left = Math.min(bar.base, bar.x);
+        const width = Math.abs(bar.x - bar.base);
+        if (width < 8) return;
+        const top = bar.y - bar.height / 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(left + 6, top + 0.5);
+        ctx.lineTo(left + width - 6, top + 0.5);
+        ctx.stroke();
+      });
+      ctx.restore();
+    },
+  };
+
+  const plugin3dDonut = {
+    id: 'kabuyo3dDonut',
+    beforeDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data || !meta.data.length) return;
+      const depth = 7;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      meta.data.forEach((arc) => {
+        if (arc.circumference <= 0) return;
+        ctx.beginPath();
+        ctx.arc(arc.x, arc.y + depth, arc.outerRadius, arc.startAngle, arc.endAngle);
+        ctx.arc(arc.x, arc.y + depth, arc.innerRadius, arc.endAngle, arc.startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(18, 21, 27, 0.95)';
+        ctx.fill();
+      });
+      ctx.restore();
     },
   };
 
@@ -314,6 +431,7 @@
           },
         },
       },
+      plugins: [plugin3dLine],
     });
 
     // 2. Conversion Funnel (Horizontal bars)
@@ -372,6 +490,7 @@
           },
         },
       },
+      plugins: [plugin3dBars],
     });
 
     // 3. Inventory Distribution (Donut Chart)
@@ -403,6 +522,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 18, bottom: 8, left: 24, right: 24 } },
           cutout: '70%',
           plugins: {
             legend: {
@@ -443,6 +563,7 @@
           },
         },
         plugins: [
+          plugin3dDonut,
           {
             id: 'donutNumericLabels',
             afterDatasetsDraw(chart) {
@@ -456,12 +577,15 @@
               meta.data.forEach((arc, i) => {
                 const raw = chart.data.datasets[0].data[i];
                 if (!raw) return;
-                const pos = arc.tooltipPosition();
-                ctx.fillStyle = i === 0 ? '#0b0c0e' : '#ffffff';
+                const angle = (arc.startAngle + arc.endAngle) / 2;
+                const r = arc.outerRadius + 18;
+                const lx = arc.x + Math.cos(angle) * r;
+                const ly = arc.y + Math.sin(angle) * r;
+                ctx.fillStyle = '#e2e8f0';
                 const labelText = isValue
                   ? '₱' + (raw >= 1e6 ? (raw / 1e6).toFixed(1) + 'M' : Number(raw).toLocaleString('en-PH'))
                   : String(raw);
-                ctx.fillText(labelText, pos.x, pos.y);
+                ctx.fillText(labelText, lx, ly);
               });
               ctx.restore();
             },
@@ -493,6 +617,7 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 16 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -537,6 +662,7 @@
             },
           },
         },
+        plugins: [plugin3dBars],
       });
     }
   }
@@ -951,6 +1077,15 @@
       .some((value) => String(value).toLowerCase().includes(term));
   }
 
+  function formatCountdown(iso) {
+    if (!iso) return '00:00:00';
+    const diff = Math.max(0, Math.floor((new Date(iso).getTime() - Date.now()) / 1000));
+    const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+    const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+    const s = String(diff % 60).padStart(2, '0');
+    return h + ':' + m + ':' + s;
+  }
+
   function renderReservations() {
     const rows = state.reservations.filter(reservationMatches);
     const per = state.resPerPage;
@@ -997,11 +1132,19 @@
             '</td>' +
             '<td>' +
             pill(row.status) +
+            (row.status === 'active' && row.expiresAt
+              ? '<span class="cell-muted num res-countdown" data-expires="' +
+                esc(row.expiresAt) +
+                '">' +
+                formatCountdown(row.expiresAt) +
+                ' left</span>'
+              : '') +
             '</td>' +
             '<td class="ta-right"><div class="row-actions">' +
             textButton('Open', 'res-view', row.id) +
             (row.status === 'active'
-              ? textButton('Finish', 'res-complete', row.id, true) +
+              ? textButton('10s Demo', 'res-simulate-expiry', row.id) +
+                textButton('Finish', 'res-complete', row.id, true) +
                 textButton('Release', 'res-cancel', row.id)
               : '') +
             '</div></td></tr>'
@@ -1490,6 +1633,10 @@
     },
     'res-complete': (id) => api().admin.setReservationStatus(id, 'completed'),
     'res-cancel': (id) => api().admin.setReservationStatus(id, 'cancelled'),
+    'res-simulate-expiry': async (id) => {
+      await api().admin.simulateReservationExpiry(id);
+      toast('Hold set to expire in 10s');
+    },
     'car-edit': (id) => {
       openCarDialog(Number(id));
     },
@@ -1905,6 +2052,37 @@
     const topSignout = $('admin-top-signout');
     if (topSignout) topSignout.addEventListener('click', handleSignOut);
 
+    const demoResetBtn = $('adm-demo-reset');
+    if (demoResetBtn) {
+      demoResetBtn.addEventListener('click', async () => {
+        let ok = false;
+        if (window.KabuyoModal && window.KabuyoModal.confirm) {
+          ok = await window.KabuyoModal.confirm({
+            title: 'Reset Demo Data?',
+            message:
+              'Restore all cars, reservations, test drives, and analytics to the clean starter seed?',
+            confirmText: 'Reset Demo',
+            cancelText: 'Cancel',
+            tone: 'danger',
+            icon: 'ph-arrows-counter-clockwise',
+            confirmIcon: 'ph-arrows-counter-clockwise',
+          });
+        }
+        if (!ok) return;
+        demoResetBtn.disabled = true;
+        try {
+          await api().admin.resetDemoData();
+          toast('Demo data restored');
+          await loadSummary();
+          if (LOADERS[state.view]) await LOADERS[state.view]();
+        } catch (err) {
+          toast(err.message || 'Could not reset demo data.', 'error');
+        } finally {
+          demoResetBtn.disabled = false;
+        }
+      });
+    }
+
     // Keyboard presenter shortcuts: 1-6 switches views when not typing in inputs
     document.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
@@ -1968,6 +2146,36 @@
 
     $('admin-loading').hidden = true;
     $('admin-content').hidden = false;
+
+    let sweeping = false;
+    window.setInterval(async () => {
+      const nodes = document.querySelectorAll('.res-countdown[data-expires]');
+      if (!nodes.length) return;
+      let hitZero = false;
+      nodes.forEach((el) => {
+        const iso = el.getAttribute('data-expires');
+        const label = formatCountdown(iso);
+        el.textContent = label + ' left';
+        if (label === '00:00:00') hitZero = true;
+      });
+      if (hitZero && !sweeping) {
+        sweeping = true;
+        try {
+          const res = await api().admin.sweepReservations();
+          if (res && res.released > 0) {
+            toast('Hold expired — car returned to Available');
+            await loadSummary();
+            if (state.view === 'reservations' || state.view === 'inventory') {
+              await LOADERS[state.view]();
+            }
+          }
+        } catch {
+          /* next tick retries if needed */
+        } finally {
+          sweeping = false;
+        }
+      }
+    }, 1000);
 
     await showView(window.location.hash.slice(1) || 'overview');
   }

@@ -138,11 +138,12 @@
   let rafId = 0;
   let startTime = performance.now();
   let pausedAt = 0;
+  let lastDraw = 0;
 
   function resize() {
     const width = window.innerWidth || 1;
     const height = window.innerHeight || 1;
-    const maxDpr = width <= 768 ? 1.0 : 1.5;
+    const maxDpr = width <= 768 ? 0.65 : 0.75;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const nextW = Math.max(1, Math.floor(width * dpr));
     const nextH = Math.max(1, Math.floor(height * dpr));
@@ -167,7 +168,10 @@
   }
 
   function tick(now) {
-    drawFrame(now);
+    if (now - lastDraw >= 33) {
+      lastDraw = now;
+      drawFrame(now);
+    }
     if (!reducedMotion && !document.hidden) {
       rafId = requestAnimationFrame(tick);
     } else {

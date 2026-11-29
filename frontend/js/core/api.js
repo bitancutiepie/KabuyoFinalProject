@@ -318,6 +318,17 @@
           body: { status: status },
         });
       },
+      simulateReservationExpiry: function (id) {
+        return request('/admin/reservations/' + encodeURIComponent(id) + '/simulate-expiry', {
+          method: 'POST',
+        });
+      },
+      sweepReservations: function () {
+        return request('/admin/reservations/sweep', { method: 'POST' });
+      },
+      resetDemoData: function () {
+        return request('/admin/demo/reset', { method: 'POST' });
+      },
       consignments: function (params) {
         return request('/admin/sell-submissions' + qs(params));
       },
