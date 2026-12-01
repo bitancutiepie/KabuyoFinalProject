@@ -365,6 +365,14 @@
           body: { status: status },
         });
       },
+      demoExpireReservation: function (id) {
+        return request('/admin/reservations/' + encodeURIComponent(id) + '/demo-expire', {
+          method: 'POST',
+        });
+      },
+      simulateReservationExpiry: function (id) {
+        return api.admin.demoExpireReservation(id);
+      },
     },
 
     config: {
@@ -424,6 +432,46 @@
       const node = form.querySelector('[data-error="' + name + '"]');
       if (node) node.textContent = entry[1];
     });
+  };
+
+  api.clearCache = function () {
+    cache.clear();
+  };
+
+  // ── Live SSE updates across devices ────────────────────────────────────
+  let liveSource = null;
+  const liveListeners = new Set();
+
+  function ensureLiveSource() {
+    if (liveSource || typeof global.EventSource !== 'function') return;
+    liveSource = new global.EventSource(BASE + '/events');
+    liveSource.addEventListener('car:updated', function (ev) {
+      cache.clear();
+      let payload = null;
+      try {
+        payload = JSON.parse(ev.data || '{}');
+      } catch {
+        payload = {};
+      }
+      liveListeners.forEach(function (fn) {
+        try {
+          fn(payload);
+        } catch (err) {
+          console.warn('Live event listener error:', err);
+        }
+      });
+    });
+  }
+
+  api.live = {
+    subscribe: function (fn) {
+      if (typeof fn !== 'function') return function () {};
+      liveListeners.add(fn);
+      ensureLiveSource();
+      return function () {
+        liveListeners.delete(fn);
+      };
+    },
   };
 
   global.KabuyoApi = api;

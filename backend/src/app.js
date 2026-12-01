@@ -19,6 +19,7 @@ const { attachUser } = require('./shared/infrastructure/auth/session.js');
 const { notFoundHandler, errorHandler } = require('./shared/infrastructure/http/errors.js');
 const { ok, fail } = require('./shared/infrastructure/http/respond.js');
 const { uploadDir } = require('./shared/infrastructure/http/upload.js');
+const liveEvents = require('./shared/infrastructure/events/live-events.js');
 
 const app = express();
 app.disable('x-powered-by');
@@ -116,6 +117,8 @@ app.get('/api/config', (req, res) => {
     },
   });
 });
+
+app.get('/api/events', liveEvents.sseHandler);
 
 // ── API ──────────────────────────────────────────────────────────────────
 // Rate limiting is skipped under NODE_ENV=test so the smoke suite stays

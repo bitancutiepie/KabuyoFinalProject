@@ -36,7 +36,7 @@
           <span class="kb-loader-tool kb-loader-gear" aria-hidden="true"><i class="ph ph-gear"></i></span>
           <span class="kb-loader-tool kb-loader-wrench" aria-hidden="true"><i class="ph ph-wrench"></i></span>
         </div>
-        <p class="kb-loader-title">KaBuyo Vehicle Dossier</p>
+        <p class="kb-loader-title">KaBuyo Vehicle Details</p>
         <p class="kb-loader-status" id="kb-loader-status">Preparing studio showcase &amp; specs...</p>
         <div class="kb-loader-track" aria-hidden="true">
           <div class="kb-loader-bar" id="kb-loader-bar"></div>
@@ -259,7 +259,7 @@
         <!-- Unified Vehicle Technical Dossier (Executive Segmented Showcase) -->
         <section class="vehicle-dossier" id="vehicle-dossier" style="margin-top: 40px">
           <!-- Standard Segmented Tablist -->
-          <div class="dossier-tabs" focusgroup="tablist" aria-label="Vehicle Technical Dossier">
+          <div class="dossier-tabs" focusgroup="tablist" aria-label="Vehicle Details">
             <button
               type="button"
               class="dossier-tab is-active"
@@ -303,18 +303,13 @@
               aria-controls="panel-finance"
             >
               <i class="ph ph-calculator"></i>
-              <span>Financing Terminal</span>
+              <span>Loan Estimator</span>
             </button>
           </div>
 
-          <!-- Tab Panel 1: Specifications, Overview & Provenance Data -->
+          <!-- Tab Panel 1: Specifications, Overview & History -->
           <div class="dossier-panel" id="panel-specs" role="tabpanel" aria-labelledby="tab-specs">
             <div class="detail-condition">
-              <div class="dossier-badge-row">
-                <span class="dossier-badge"
-                  ><i class="ph ph-file-text"></i> Curator Provenance</span
-                >
-              </div>
               <h2 class="detail-section-title">Vehicle overview &amp; condition report</h2>
 
               <div
@@ -346,7 +341,7 @@
             <div class="detail-specs">
               <div class="detail-specs-head">
                 <h2>Vehicle specifications</h2>
-                <span>Verified provenance data</span>
+                <span>Verified vehicle details</span>
               </div>
 
               <div class="detail-specs-grid" id="cd-specs"></div>
@@ -366,7 +361,7 @@
                 <div>
                   <h2 class="inspection-dossier-title">
                     <i class="ph ph-clipboard-text" style="font-size: 24px; color: #ffffff"></i>
-                    <span>160-Point Mechanical Inspection Dossier</span>
+                    <span>160-Point Mechanical Inspection Report</span>
                   </h2>
                   <p
                     style="
@@ -440,7 +435,7 @@
                 <div class="inspection-item">
                   <i class="ph ph-check-circle inspection-item-icon"></i>
                   <div>
-                    <div class="inspection-item-label">LTO Provenance &amp; Clean Title</div>
+                    <div class="inspection-item-label">LTO Papers &amp; Clean Title</div>
                     <div class="inspection-item-desc">
                       Original OR/CR verified against the LTO registry. Clean title guarantee with
                       zero police alarm.
@@ -461,10 +456,7 @@
           >
             <div class="detail-inclusions">
               <div class="detail-section-head">
-                <div class="dossier-badge-row">
-                  <span class="dossier-badge"><i class="ph ph-star"></i> Factory Equipment</span>
-                </div>
-                <h2 class="detail-section-title">Certified inclusions &amp; factory equipment</h2>
+                <h2 class="detail-section-title">Included items &amp; factory features</h2>
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px">
@@ -696,13 +688,8 @@
                 "
               >
                 <div>
-                  <div class="dossier-badge-row" style="margin-bottom: 4px">
-                    <span class="dossier-badge"
-                      ><i class="ph ph-bank"></i> Prime Philippine Bank Rates</span
-                    >
-                  </div>
                   <h2 class="detail-section-title" style="margin: 0; font-size: 20px">
-                    Direct bank term estimator
+                    Monthly payment estimator
                   </h2>
                 </div>
                 <div style="font-size: 11px; color: #9ca3af">
@@ -762,7 +749,7 @@
                       margin-bottom: 8px;
                     "
                   >
-                    <span class="detail-calc-label">Term horizon</span>
+                    <span class="detail-calc-label">Loan Length</span>
                     <strong style="color: #fff" id="cd-term-label">36 Months</strong>
                   </div>
                   <input
@@ -797,8 +784,8 @@
                       margin-bottom: 8px;
                     "
                   >
-                    <span class="detail-calc-label">Annual add-on</span>
-                    <strong style="color: #fff" id="cd-rate-label">6.5% p.a.</strong>
+                    <span class="detail-calc-label">Yearly interest rate</span>
+                    <strong style="color: #fff" id="cd-rate-label">6.5% per year</strong>
                   </div>
                   <input
                     type="range"

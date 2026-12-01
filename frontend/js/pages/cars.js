@@ -1552,4 +1552,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   applyUrlFilters();
   loadCars();
+
+  if (window.KabuyoApi && window.KabuyoApi.live) {
+    window.KabuyoApi.live.subscribe(() => {
+      loadCars();
+    });
+  }
 });

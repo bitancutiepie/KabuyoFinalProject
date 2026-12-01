@@ -13,7 +13,7 @@
  */
 const { canClaim } = require('../../domain/claim.js');
 
-const CONTACT_METHODS = Object.freeze(['phone', 'whatsapp', 'email']);
+const CONTACT_METHODS = Object.freeze(['phone', 'email']);
 
 /**
  * @param {{ repository: import('../ports/reservation-repository').ReservationRepository,

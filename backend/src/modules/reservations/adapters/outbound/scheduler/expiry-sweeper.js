@@ -8,15 +8,16 @@
 const db = require('../../../../../shared/infrastructure/persistence/mysql/pool.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
 const { invalidateFacetsCache } = require('../../../../cars/car-repository.js');
+const liveEvents = require('../../../../../shared/infrastructure/events/live-events.js');
 
 let timer = null;
 
 async function sweepExpired() {
-  const released = await db.transaction(async (conn) => {
+  const result = await db.transaction(async (conn) => {
     const [expiring] = await conn.query(
       "SELECT id, car_id FROM reservations WHERE status = 'active' AND expires_at <= NOW() FOR UPDATE"
     );
-    if (!expiring.length) return 0;
+    if (!expiring.length) return { count: 0, carIds: [] };
 
     const ids = expiring.map((row) => row.id);
     const carIds = [...new Set(expiring.map((row) => row.car_id))];
@@ -37,16 +38,26 @@ async function sweepExpired() {
       [carIds]
     );
     // The deposit is released with the hold — an expired reservation must not
-    // keep counting as money held in escrow.
+    // keep counting as money held in safe hold.
     await conn.query(
       `UPDATE transactions SET status = 'void'
        WHERE reservation_id IN (?) AND kind = 'deposit' AND status = 'simulated_paid'`,
       [ids]
     );
-    return expiring.length;
+    return { count: expiring.length, carIds };
   });
-  if (released > 0) invalidateFacetsCache();
-  return released;
+  if (result.count > 0) {
+    invalidateFacetsCache();
+    for (const carId of result.carIds) {
+      liveEvents.broadcast('car:updated', {
+        type: 'expired',
+        carId: Number(carId),
+        status: 'available',
+        expiresAt: null,
+      });
+    }
+  }
+  return result.count;
 }
 
 function startExpirySweeper() {

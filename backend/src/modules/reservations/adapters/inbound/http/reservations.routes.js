@@ -20,6 +20,7 @@ const {
 const { CONTACT_METHODS } = require('../../../application/use-cases/reserve-car.js');
 const users = require('../../../../users/user-repository.js');
 const audit = require('../../../../../shared/infrastructure/audit/audit-log.js');
+const liveEvents = require('../../../../../shared/infrastructure/events/live-events.js');
 const { config } = require('../../../../../shared/infrastructure/config/env.js');
 
 const router = express.Router();
@@ -130,6 +131,12 @@ router.post(
       reservation.id,
       reservation.ref
     );
+    liveEvents.broadcast('car:updated', {
+      type: 'reserved',
+      carId: Number(reservation.carId),
+      status: 'reserved',
+      expiresAt: reservation.expiresAt || null,
+    });
     return ok(res, { reservation }, 201);
   })
 );
@@ -162,6 +169,12 @@ router.patch(
       reservation.id,
       reservation.ref
     );
+    liveEvents.broadcast('car:updated', {
+      type: 'released',
+      carId: Number(reservation.carId),
+      status: 'available',
+      expiresAt: null,
+    });
     return ok(res, { reservation });
   })
 );
@@ -181,6 +194,12 @@ router.patch(
       reservation.id,
       reservation.ref
     );
+    liveEvents.broadcast('car:updated', {
+      type: 'sold',
+      carId: Number(reservation.carId),
+      status: 'sold',
+      expiresAt: null,
+    });
     return ok(res, { reservation });
   })
 );

@@ -303,5 +303,78 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  let liveCountdownTimer = null;
+
+  function formatCountdown(expiresAtIso) {
+    if (!expiresAtIso) return '';
+    const diffMs = new Date(expiresAtIso).getTime() - Date.now();
+    if (diffMs <= 0) return '00:00';
+    const totalSec = Math.ceil(diffMs / 1000);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return hrs + 'h ' + String(mins).padStart(2, '0') + 'm';
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+
+  function applyLiveCarAvailability(data, ev) {
+    if (liveCountdownTimer) {
+      window.clearInterval(liveCountdownTimer);
+      liveCountdownTimer = null;
+    }
+    const status = (ev && ev.status) || (data && data.status) || 'available';
+    const expiresAt =
+      (ev && ev.expiresAt !== undefined ? ev.expiresAt : data && data.hold && data.hold.expiresAt) ||
+      null;
+
+    if (status === 'reserved' || status === 'sold') {
+      confirmButton.disabled = true;
+      const paint = () => {
+        if (status === 'sold') {
+          showAlert('This vehicle was just marked as sold.', 'notice');
+        } else {
+          const left = expiresAt ? ' (' + formatCountdown(expiresAt) + ' left)' : '';
+          showAlert(
+            'Another buyer is holding this vehicle right now' +
+              left +
+              '. It returns to the showroom automatically if that hold expires.',
+            'notice'
+          );
+        }
+      };
+      paint();
+      if (status === 'reserved' && expiresAt) {
+        liveCountdownTimer = window.setInterval(paint, 1000);
+      }
+    } else {
+      if (currentUser) {
+        confirmButton.disabled = false;
+      }
+      if (ev && (ev.type === 'released' || ev.type === 'expired')) {
+        showAlert(
+          'Good news — this vehicle just became available again! You can reserve it now.',
+          'notice'
+        );
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    init();
+    if (window.KabuyoApi && window.KabuyoApi.live) {
+      window.KabuyoApi.live.subscribe((ev) => {
+        if (!ev || !car || Number(ev.carId) !== Number(car.id)) return;
+        window.KabuyoApi.cars
+          .get(car.id)
+          .then((fresh) => {
+            if (!fresh) return;
+            car = fresh;
+            applyLiveCarAvailability(fresh, ev);
+          })
+          .catch(() => {
+            applyLiveCarAvailability(car, ev);
+          });
+      });
+    }
+  });
 })();

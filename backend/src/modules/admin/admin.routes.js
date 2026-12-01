@@ -18,6 +18,8 @@ const admin = require('./admin-repository.js');
 const reservations = require('../reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
 const { sweepExpired } = require('../reservations/adapters/outbound/scheduler/expiry-sweeper.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
+const db = require('../../shared/infrastructure/persistence/mysql/pool.js');
+const liveEvents = require('../../shared/infrastructure/events/live-events.js');
 
 const router = express.Router();
 
@@ -171,7 +173,52 @@ router.patch(
       reservation.id,
       req.body.status
     );
+    liveEvents.broadcast('car:updated', {
+      type: req.body.status === 'completed' ? 'sold' : 'released',
+      carId: Number(reservation.carId),
+      status: req.body.status === 'completed' ? 'sold' : 'available',
+      expiresAt: null,
+    });
     return ok(res, { reservation });
+  })
+);
+
+router.post(
+  '/reservations/:id/demo-expire',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const rows = await db.query(
+      "SELECT id, car_id, status FROM reservations WHERE id = ? LIMIT 1",
+      [id]
+    );
+    if (!rows.length) {
+      throw new AppError('NOT_FOUND', 'Reservation not found.', 404);
+    }
+    if (rows[0].status !== 'active') {
+      throw new AppError('RESERVATION_CLOSED', 'Only active holds can be fast-forwarded.', 409);
+    }
+    await db.query(
+      "UPDATE reservations SET expires_at = DATE_ADD(NOW(), INTERVAL 10 SECOND) WHERE id = ? AND status = 'active'",
+      [id]
+    );
+    const updated = await db.query('SELECT expires_at FROM reservations WHERE id = ? LIMIT 1', [id]);
+    const expiresAt = updated[0] && updated[0].expires_at ? new Date(updated[0].expires_at).toISOString() : new Date(Date.now() + 10000).toISOString();
+
+    await audit.log(req.user.id, 'reservation.demo_expire', 'reservations', id, '10s');
+    liveEvents.broadcast('car:updated', {
+      type: 'hold-expiring',
+      carId: Number(rows[0].car_id),
+      status: 'reserved',
+      expiresAt,
+    });
+    const t = setTimeout(() => {
+      sweepExpired().catch(() => {});
+    }, 10500);
+    if (t.unref) t.unref();
+
+    return ok(res, { id, carId: Number(rows[0].car_id), expiresAt });
   })
 );
 

@@ -615,7 +615,7 @@
           labels: topBrands.map((b) => b.brand),
           datasets: [
             {
-              label: isValue ? 'Stock Valuation (₱)' : 'Listings',
+              label: isValue ? 'Stock Value (₱)' : 'Listings',
               data: topBrands.map((b) => (isValue ? b.listings * (b.avgPrice || 0) : b.listings)),
               backgroundColor: 'rgba(255, 255, 255, 0.45)',
               hoverBackgroundColor: '#ffffff',
@@ -810,9 +810,9 @@
       {
         label: 'Deposits held',
         value: peso(data.kpis.depositsHeld),
-        hint: 'Customer security in custody',
+        hint: 'Protected customer deposits',
         icon: 'ph-shield-check',
-        badge: 'Escrow',
+        badge: 'Safe Hold',
         badgeTone: 'is-good',
       },
     ]);
@@ -848,7 +848,7 @@
       },
       {
         count: kpis.pendingConsignments,
-        label: 'Consignment vehicle proposals awaiting valuation',
+        label: 'Seller car offers waiting for price review',
         view: 'sellers',
         icon: 'ph-tag',
         priority: 'high',
@@ -1266,6 +1266,7 @@
 
     $('res-approve').disabled = row.status !== 'active';
     $('res-cancel').disabled = row.status !== 'active';
+    if ($('res-demo-expire')) $('res-demo-expire').disabled = row.status !== 'active';
   }
 
   async function loadReservations() {
@@ -2002,6 +2003,18 @@
     });
     $('res-approve').addEventListener('click', () => setReservation('completed'));
     $('res-cancel').addEventListener('click', () => setReservation('cancelled'));
+    if ($('res-demo-expire')) {
+      $('res-demo-expire').addEventListener('click', async () => {
+        if (!state.resSelected) return;
+        try {
+          await api().admin.demoExpireReservation(state.resSelected);
+          toast('Hold set to expire in 10 seconds (Demo)');
+          await loadReservations();
+        } catch (err) {
+          toast((err && err.message) || 'Could not fast-forward hold.');
+        }
+      });
+    }
 
     // test drives
     $('td-tabs').addEventListener('click', (event) => {
@@ -2277,6 +2290,13 @@
     $('admin-content').hidden = false;
 
     let sweeping = false;
+    if (api() && api().live) {
+      api().live.subscribe(() => {
+        if (state.view === 'reservations') loadReservations();
+        else if (state.view === 'inventory') loadInventory();
+        else if (state.view === 'overview') loadOverview();
+      });
+    }
     window.setInterval(async () => {
       const nodes = document.querySelectorAll('.res-countdown[data-expires]');
       if (!nodes.length) return;

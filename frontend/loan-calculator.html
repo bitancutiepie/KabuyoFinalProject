@@ -6,7 +6,7 @@
     <title>Finance Estimator & Loan Calculator | KaBuyo</title>
     <meta
       name="description"
-      content="Calculate tailored monthly amortization across verified partner banks (BDO, BPI, Security Bank, EastWest) with zero hidden fees."
+      content="Calculate your estimated monthly car payment across partner banks (BDO, BPI, Security Bank, EastWest) with no hidden fees."
     />
 
     <!-- Google Fonts & Phosphor Icons -->
@@ -94,9 +94,8 @@
             <div class="loan-hero-titles">
               <h1 class="loan-hero-heading">Finance Estimator &amp; Loan Calculator</h1>
               <p class="loan-hero-subtitle">
-                Calculate your tailored monthly amortization across verified partner banks (BDO, BPI,
-                Security Bank, EastWest) with transparent interest terms and zero hidden appraisal
-                fees.
+                Estimate your monthly car payment with our partner banks (BDO, BPI, Security Bank,
+                EastWest) with clear interest rates and no hidden fees.
               </p>
               <div class="loan-assurance-tag">
                 <div class="loan-assurance-icon">
@@ -107,8 +106,8 @@
                   ></span>
                 </div>
                 <div class="loan-assurance-texts">
-                  <span class="loan-assurance-eyebrow">ACCREDITATION</span>
-                  <span class="loan-assurance-title">BSP-Regulated Rates</span>
+                  <span class="loan-assurance-eyebrow">TRUSTED BANKS</span>
+                  <span class="loan-assurance-title">Bank-Approved Rates</span>
                 </div>
               </div>
             </div>
@@ -122,38 +121,23 @@
             <!-- 1. Car Selector Preset -->
             <div>
               <div class="loan-section-header">
-                <h2 class="loan-label-title">SELECT VERIFIED INVENTORY VEHICLE</h2>
-                <span class="loan-label-sub" id="loan-selected-car-name">Custom Amount</span>
+                <h2 class="loan-label-title">CHOOSE A CAR IN STOCK</h2>
+                <span class="loan-label-sub" id="loan-selected-car-name">Loading inventory...</span>
               </div>
-              <div class="loan-car-presets">
-                <button type="button" class="loan-preset-btn is-active" data-price="720000">
-                  <span class="loan-preset-badge">SUV</span>
-                  <div>
-                    <p class="loan-preset-car-name">2021 Isuzu Sportivo X</p>
-                    <p class="loan-preset-price">₱720,000</p>
-                  </div>
-                </button>
-                <button type="button" class="loan-preset-btn" data-price="680000">
-                  <span class="loan-preset-badge">MPV</span>
-                  <div>
-                    <p class="loan-preset-car-name">2014 Toyota Innova</p>
-                    <p class="loan-preset-price">₱680,000</p>
-                  </div>
-                </button>
-                <button type="button" class="loan-preset-btn" data-price="520000">
-                  <span class="loan-preset-badge">DIESEL 7-SEATER</span>
-                  <div>
-                    <p class="loan-preset-car-name">2015 Mitsubishi Adv.</p>
-                    <p class="loan-preset-price">₱520,000</p>
-                  </div>
-                </button>
-              </div>
+              <select
+                id="loan-car-select"
+                class="loan-select-input"
+                aria-label="Choose a car in stock"
+              >
+                <option value="">Loading cars...</option>
+              </select>
+              <div class="loan-car-presets" id="loan-car-presets"></div>
             </div>
 
             <!-- 2. Vehicle Price Input & Presets -->
             <div>
               <div class="loan-section-header">
-                <h2 class="loan-label-title">VEHICLE CASH VALUATION (PHP)</h2>
+                <h2 class="loan-label-title">CAR PRICE (PHP)</h2>
               </div>
               <div class="loan-input-row">
                 <span class="loan-currency-prefix">₱</span>
@@ -229,7 +213,7 @@
                       color: #c4c7c8;
                       text-transform: uppercase;
                     "
-                    >NET LOAN PRINCIPAL:</span
+                    >AMOUNT TO BORROW:</span
                   >
                   <span
                     id="readout-net-principal"
@@ -248,7 +232,7 @@
             <!-- 4. Loan Term Selectors -->
             <div>
               <div class="loan-section-header">
-                <h2 class="loan-label-title">LOAN TERM (TENURE)</h2>
+                <h2 class="loan-label-title">LOAN LENGTH</h2>
                 <span class="loan-label-sub">36 Months Recommended</span>
               </div>
               <div class="loan-term-grid">
@@ -279,9 +263,9 @@
             <div class="loan-slider-box">
               <div class="loan-section-header">
                 <div>
-                  <h2 class="loan-label-title">ANNUAL INTEREST RATE (APR)</h2>
+                  <h2 class="loan-label-title">YEARLY INTEREST RATE</h2>
                   <span style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8"
-                    >Fixed Add-on per annum</span
+                    >Fixed rate per year</span
                   >
                 </div>
                 <span
@@ -306,7 +290,7 @@
                 aria-label="Annual Interest Rate"
               />
               <div style="font-family: 'Lexend', sans-serif; font-size: 11px; color: #c4c7c8">
-                Partner APR: BDO 8.25% &bull; BPI 8.50% &bull; SecBank 8.75%
+                Bank Rates: BDO 8.25% &bull; BPI 8.50% &bull; SecBank 8.75%
               </div>
             </div>
           </div>
@@ -317,13 +301,13 @@
               <span class="loan-output-eyebrow">ESTIMATED MONTHLY PAYMENT</span>
               <div class="loan-output-monthly" id="readout-monthly-main">₱17,570</div>
               <div class="loan-output-tenure-note" id="readout-tenure-note">
-                Over 36 months at 8.50% p.a.
+                Over 36 months at 8.50% per year
               </div>
             </div>
 
             <div class="loan-breakdown-box">
               <div class="loan-breakdown-row">
-                <span class="loan-breakdown-label">Net Principal</span>
+                <span class="loan-breakdown-label">Amount to Borrow</span>
                 <span class="loan-breakdown-val" id="readout-summary-principal">₱504,000</span>
               </div>
               <div class="loan-breakdown-row">
@@ -335,7 +319,7 @@
                 style="border-top: 1px solid rgba(68, 71, 72, 0.4); padding-top: 8px"
               >
                 <span class="loan-breakdown-label" style="font-weight: 600; color: #ffffff"
-                  >Total Payable</span
+                  >Total to Pay</span
                 >
                 <span
                   class="loan-breakdown-val"
@@ -346,7 +330,7 @@
               </div>
             </div>
 
-            <a href="reserve.html" class="loan-btn-apply">
+            <a href="reserve.html" id="loan-apply-btn" class="loan-btn-apply">
               <span class="ph ph-check-circle" style="font-size: 18px" aria-hidden="true"></span>
               <span>Apply for Pre-Approval</span>
             </a>

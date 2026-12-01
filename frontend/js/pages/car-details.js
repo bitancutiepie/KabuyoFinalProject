@@ -77,13 +77,25 @@
       if ($('cd-dp-label'))
         $('cd-dp-label').textContent = fmt((price * downPct) / 100) + ' (' + downPct + '%)';
       if ($('cd-term-label')) $('cd-term-label').textContent = months + ' Months';
-      if ($('cd-rate-label')) $('cd-rate-label').textContent = annual.toFixed(1) + '% p.a.';
+      if ($('cd-rate-label')) $('cd-rate-label').textContent = annual.toFixed(1) + '% per year';
       if ($('cd-principal')) $('cd-principal').textContent = fmt(principal);
       if ($('cd-monthly')) {
         $('cd-monthly').innerHTML =
           fmt(monthly) +
           ' <span style="font-size: 14px; font-weight: 400; color: #9ca3af;">/ month</span>';
       }
+
+      document.querySelectorAll('a[href^="loan-calculator.html"]').forEach((link) => {
+        link.href =
+          'loan-calculator.html?carId=' +
+          encodeURIComponent(car.id) +
+          '&dp=' +
+          encodeURIComponent(downPct) +
+          '&term=' +
+          encodeURIComponent(months) +
+          '&rate=' +
+          encodeURIComponent(annual);
+      });
     }
 
     [dp, term, rate].forEach((input) => input.addEventListener('input', update));
@@ -361,7 +373,7 @@
   function finishLoader() {
     const loader = $('kb-loader');
     if (!loader || loader.classList.contains('is-done')) return;
-    updateLoader(100, 'Dossier ready');
+    updateLoader(100, 'Details ready');
     window.setTimeout(() => loader.classList.add('is-done'), 180);
   }
 
@@ -665,17 +677,22 @@
             if (fresh.status !== cachedCar.status || fresh.price !== cachedCar.price) {
               render(fresh);
             }
+            updateLiveStatus(fresh);
           })
           .catch(() => {});
+        updateLiveStatus(cachedCar);
+        subscribeLive(id);
         return;
       }
 
-      updateLoader(25, 'Fetching vehicle dossier...');
+      updateLoader(25, 'Loading vehicle details...');
       const car = await window.KabuyoApi.cars.get(id);
       if (car && cache) {
         cache.set('cars:detail:' + id, car);
       }
       await render(car);
+      updateLiveStatus(car);
+      subscribeLive(id);
       finishLoader();
     } catch (error) {
       fail(
@@ -683,6 +700,91 @@
       );
       finishLoader();
     }
+  }
+
+  let liveCountdownTimer = null;
+
+  function formatHoldRemaining(expiresAtIso) {
+    if (!expiresAtIso) return '';
+    const diffMs = new Date(expiresAtIso).getTime() - Date.now();
+    if (diffMs <= 0) return 'Expiring...';
+    const totalSec = Math.ceil(diffMs / 1000);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return hrs + 'h ' + String(mins).padStart(2, '0') + 'm left';
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + ' left';
+  }
+
+  function updateLiveStatus(car, overridePayload) {
+    if (!car) return;
+    if (liveCountdownTimer) {
+      window.clearInterval(liveCountdownTimer);
+      liveCountdownTimer = null;
+    }
+
+    const status = (overridePayload && overridePayload.status) || car.status || 'available';
+    const expiresAt =
+      (overridePayload && overridePayload.expiresAt !== undefined
+        ? overridePayload.expiresAt
+        : car.hold && car.hold.expiresAt) || null;
+
+    const tagSpan = document.querySelector('.detail-provenance-tag span');
+    const reserveLinks = document.querySelectorAll('a[href^="reserve.html"]');
+
+    const paint = () => {
+      if (status === 'reserved') {
+        const left = expiresAt ? formatHoldRemaining(expiresAt) : '48h hold';
+        if (tagSpan) tagSpan.textContent = 'Reserved • ' + left;
+        reserveLinks.forEach((link) => {
+          link.setAttribute('aria-disabled', 'true');
+          link.style.pointerEvents = 'none';
+          link.style.opacity = '0.5';
+          const label = link.querySelector('span');
+          if (label) label.textContent = 'Currently Reserved';
+        });
+      } else if (status === 'sold') {
+        if (tagSpan) tagSpan.textContent = 'Sold';
+        reserveLinks.forEach((link) => {
+          link.setAttribute('aria-disabled', 'true');
+          link.style.pointerEvents = 'none';
+          link.style.opacity = '0.5';
+          const label = link.querySelector('span');
+          if (label) label.textContent = 'Sold';
+        });
+      } else {
+        if (tagSpan) tagSpan.textContent = 'Certified Pre-Owned • Available';
+        reserveLinks.forEach((link) => {
+          link.removeAttribute('aria-disabled');
+          link.style.pointerEvents = '';
+          link.style.opacity = '';
+          const label = link.querySelector('span');
+          if (label) label.textContent = 'Reserve This Car';
+        });
+      }
+    };
+
+    paint();
+    if (status === 'reserved' && expiresAt) {
+      liveCountdownTimer = window.setInterval(paint, 1000);
+    }
+  }
+
+  function subscribeLive(carId) {
+    if (!window.KabuyoApi || !window.KabuyoApi.live) return;
+    window.KabuyoApi.live.subscribe((ev) => {
+      if (!ev || Number(ev.carId) !== Number(carId)) return;
+      window.KabuyoApi.cars
+        .get(carId)
+        .then((fresh) => {
+          if (!fresh) return;
+          if (window.KabuyoApi.cache) window.KabuyoApi.cache.set('cars:detail:' + carId, fresh);
+          updateLiveStatus(fresh, ev);
+        })
+        .catch(() => {
+          updateLiveStatus({ status: ev.status, hold: { expiresAt: ev.expiresAt } }, ev);
+        });
+    });
   }
 
   bootCarDetails();
