@@ -10,9 +10,15 @@
   var currentSellSubmissions = [];
   var currentPicks = [];
   var currentHoldHours = 48;
+  var showReleasedHistory = false;
 
   document.addEventListener('DOMContentLoaded', initDashboard);
   window.addEventListener('pagehide', stopHoldTimer);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && global.KabuyoApi) {
+      loadBuyerData().catch(function () {});
+    }
+  });
 
   async function initDashboard() {
     var api = global.KabuyoApi;
@@ -127,12 +133,12 @@
     setText('bd-metric-escrow-val', api.formatPeso(totalEscrowed));
     setText(
       'bd-metric-total-val',
-      String(currentReservations.length + currentSellSubmissions.length)
+      String(activeHolds.length + currentSellSubmissions.length)
     );
-    setText('bd-tab-holds-count', String(currentReservations.length));
+    setText('bd-tab-holds-count', String(activeHolds.length));
     setText('bd-tab-sells-count', String(currentSellSubmissions.length));
 
-    renderHeroStage(activeHolds[0] || currentReservations[0] || null);
+    renderHeroStage(activeHolds[0] || null);
     renderReservationsList(currentReservations);
     renderSellSubmissionsList(currentSellSubmissions);
     renderAvailablePicks(currentPicks, activeHolds);
@@ -259,6 +265,7 @@
       if (remainingMs <= 0) {
         stopHoldTimer();
         setText('bd-stage-status-text', 'Hold Expired');
+        loadBuyerData().catch(function () {});
       }
     }
 
@@ -279,62 +286,90 @@
     var api = global.KabuyoApi;
     var esc = api.escapeHtml;
 
-    if (!items.length) {
+    var activeItems = items.filter(isLiveHold);
+    var historyCount = Math.max(0, items.length - activeItems.length);
+    var visible = showReleasedHistory ? items : activeItems;
+
+    var toggleHtml = historyCount
+      ? '<li class="bd-list-toggle" style="padding: 8px 0 0; text-align: right;">' +
+        '<button type="button" id="bd-toggle-history" class="bd-inline-link" style="background: transparent; border: none; cursor: pointer; font-size: 12px; color: #b6bdc4;">' +
+        '<span class="ph ph-clock-counter-clockwise" aria-hidden="true"></span>' +
+        '<span>' +
+        (showReleasedHistory
+          ? 'Hide released / expired'
+          : 'Show released / expired (' + historyCount + ')') +
+        '</span></button></li>'
+      : '';
+
+    if (!visible.length) {
       list.innerHTML =
         '<li class="bd-list-empty">' +
-        '<p>You have no vehicle reservations yet.</p>' +
+        '<p>' +
+        (historyCount
+          ? 'No active vehicle holds. Released and expired holds are hidden.'
+          : 'You have no vehicle reservations yet.') +
+        '</p>' +
         '<a href="cars.html" class="bd-inline-link">' +
         '<span class="ph ph-car" aria-hidden="true"></span>' +
         '<span>Browse Certified Fleet</span>' +
-        '</a></li>';
-      return;
+        '</a></li>' +
+        toggleHtml;
+    } else {
+      list.innerHTML =
+        visible
+          .slice(0, 6)
+          .map(function (item) {
+            var car = item.car || {};
+            var rawImg = car.primaryImage || car.image || 'assets/cars/car-innova.png';
+            var cutoutImg = api.cache.toCutoutUrl(rawImg);
+            var live = isLiveHold(item);
+            var href = item.ref
+              ? 'reservation-confirmation.html?ref=' + encodeURIComponent(item.ref)
+              : 'my-reservations.html';
+            return (
+              '<li><a class="bd-activity-row" href="' +
+              esc(href) +
+              '">' +
+              '<div class="bd-row-thumb">' +
+              '<img src="' +
+              esc(cutoutImg) +
+              '" alt="' +
+              esc(car.title || 'Vehicle') +
+              '" loading="lazy" data-fallback="' +
+              esc(rawImg) +
+              '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.fallback;}" />' +
+              '</div>' +
+              '<div class="bd-row-body">' +
+              '<h3 class="bd-row-title">' +
+              esc(car.title || 'Reserved Vehicle') +
+              '</h3>' +
+              '<p class="bd-row-meta">' +
+              esc('Ref #' + (item.ref || '—') + ' · ' + api.formatDate(item.createdAt)) +
+              '</p>' +
+              '</div>' +
+              '<div class="bd-row-aside">' +
+              '<span class="bd-row-price">' +
+              esc(api.formatPeso(item.deposit || car.price || 0)) +
+              '</span>' +
+              '<span class="bd-row-badge' +
+              (live ? ' is-active' : '') +
+              '">' +
+              esc(statusLabel(live ? 'active' : item.status)) +
+              '</span>' +
+              '</div>' +
+              '</a></li>'
+            );
+          })
+          .join('') + toggleHtml;
     }
 
-    list.innerHTML = items
-      .slice(0, 6)
-      .map(function (item) {
-        var car = item.car || {};
-        var rawImg = car.primaryImage || car.image || 'assets/cars/car-innova.png';
-        var cutoutImg = api.cache.toCutoutUrl(rawImg);
-        var live = isLiveHold(item);
-        var href = item.ref
-          ? 'reservation-confirmation.html?ref=' + encodeURIComponent(item.ref)
-          : 'my-reservations.html';
-        return (
-          '<li><a class="bd-activity-row" href="' +
-          esc(href) +
-          '">' +
-          '<div class="bd-row-thumb">' +
-          '<img src="' +
-          esc(cutoutImg) +
-          '" alt="' +
-          esc(car.title || 'Vehicle') +
-          '" loading="lazy" data-fallback="' +
-          esc(rawImg) +
-          '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.fallback;}" />' +
-          '</div>' +
-          '<div class="bd-row-body">' +
-          '<h3 class="bd-row-title">' +
-          esc(car.title || 'Reserved Vehicle') +
-          '</h3>' +
-          '<p class="bd-row-meta">' +
-          esc('Ref #' + (item.ref || '—') + ' · ' + api.formatDate(item.createdAt)) +
-          '</p>' +
-          '</div>' +
-          '<div class="bd-row-aside">' +
-          '<span class="bd-row-price">' +
-          esc(api.formatPeso(item.deposit || car.price || 0)) +
-          '</span>' +
-          '<span class="bd-row-badge' +
-          (live ? ' is-active' : '') +
-          '">' +
-          esc(statusLabel(live ? 'active' : item.status)) +
-          '</span>' +
-          '</div>' +
-          '</a></li>'
-        );
-      })
-      .join('');
+    var toggleBtn = document.getElementById('bd-toggle-history');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        showReleasedHistory = !showReleasedHistory;
+        renderReservationsList(currentReservations);
+      });
+    }
   }
 
   function renderSellSubmissionsList(items) {

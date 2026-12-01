@@ -50,7 +50,7 @@
 
   var records = [];
   var recordIndex = Object.create(null); // id -> record, rebuilt on render
-  var activeFilter = 'all';
+  var activeFilter = 'active';
   var timerHandle = null;
   var lastScreenReaderMinute = -1;
   var loading = false;
@@ -771,6 +771,9 @@
     }
     loadLedger();
     startTimer();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') loadLedger();
+    });
   }
 
   if (document.readyState === 'loading') {
