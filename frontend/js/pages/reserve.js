@@ -267,6 +267,21 @@
     if (form.elements.buyerPhone) {
       form.elements.buyerPhone.addEventListener('input', validatePhoneInput);
     }
+    const demoReserveBtn = document.getElementById('btn-demo-reserve');
+    if (demoReserveBtn) {
+      demoReserveBtn.addEventListener('click', () => {
+        clearErrors();
+        form.elements.buyerName.value = 'Demo Buyer';
+        form.elements.buyerEmail.value = 'buyer@kabuyo.ph';
+        form.elements.buyerPhone.value = '0917 555 0199';
+        validatePhoneInput();
+        if (form.elements.notes) {
+          form.elements.notes.value = 'Ready for 48-hour hold verification and viewing.';
+        }
+        const termsEl = document.getElementById('terms');
+        if (termsEl) termsEl.checked = true;
+      });
+    }
     confirmButton.addEventListener('click', submit);
     form.addEventListener('submit', (event) => {
       event.preventDefault();

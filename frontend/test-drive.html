@@ -290,27 +290,48 @@
 
           <!-- Step 3: Contact Form -->
           <form id="td-booking-form" style="display: flex; flex-direction: column; gap: 16px">
-            <div style="display: flex; align-items: center; gap: 8px">
-              <span
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span
+                  style="
+                    font-family: 'Lexend', sans-serif;
+                    font-size: 10px;
+                    font-weight: 600;
+                    color: #bfc8d0;
+                    letter-spacing: 1px;
+                  "
+                  >STEP 03</span
+                >
+                <span style="color: #444748">|</span>
+                <span
+                  style="
+                    font-family: 'Manrope', sans-serif;
+                    font-weight: 600;
+                    font-size: 18px;
+                    color: #ffffff;
+                  "
+                  >Driver Details</span
+                >
+              </div>
+              <button
+                type="button"
+                id="btn-demo-td"
                 style="
-                  font-family: 'Lexend', sans-serif;
-                  font-size: 10px;
-                  font-weight: 600;
-                  color: #bfc8d0;
-                  letter-spacing: 1px;
-                "
-                >STEP 03</span
-              >
-              <span style="color: #444748">|</span>
-              <span
-                style="
-                  font-family: 'Manrope', sans-serif;
-                  font-weight: 600;
-                  font-size: 18px;
+                  background: rgba(255, 255, 255, 0.08);
+                  border: 1px solid rgba(255, 255, 255, 0.18);
+                  border-radius: 999px;
+                  padding: 6px 12px;
                   color: #ffffff;
+                  font-size: 12px;
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 6px;
+                  cursor: pointer;
                 "
-                >Driver Details</span
               >
+                <i class="ph ph-lightning" aria-hidden="true"></i>
+                <span>Demo Fill</span>
+              </button>
             </div>
 
             <div

@@ -116,6 +116,20 @@
     const form = document.getElementById('td-booking-form');
     if (!form) return;
 
+    const demoTdBtn = document.getElementById('btn-demo-td');
+    if (demoTdBtn) {
+      demoTdBtn.addEventListener('click', () => {
+        const nameEl = document.getElementById('td-input-name');
+        const emailEl = document.getElementById('td-input-email');
+        const phoneEl = document.getElementById('td-input-phone');
+        const notesEl = document.getElementById('td-input-notes');
+        if (nameEl) nameEl.value = 'Demo Buyer';
+        if (emailEl) emailEl.value = 'buyer@kabuyo.ph';
+        if (phoneEl) phoneEl.value = '0917 555 0199';
+        if (notesEl) notesEl.value = 'Inspecting suspension, engine idle, and interior condition.';
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const errorBox = document.getElementById('td-form-error');
