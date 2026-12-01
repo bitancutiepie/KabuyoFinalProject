@@ -833,8 +833,6 @@
     set('count-reservations', kpis.activeHolds);
     set('count-testdrives', kpis.newTestDrives);
     set('count-sellers', kpis.pendingConsignments);
-    set('count-messages', kpis.newInquiries);
-    set('count-reviews', kpis.pendingReviews);
   }
 
   function renderTodo(kpis) {
@@ -852,20 +850,6 @@
         view: 'sellers',
         icon: 'ph-tag',
         priority: 'high',
-      },
-      {
-        count: kpis.newInquiries,
-        label: 'Customer inquiries awaiting specialist response',
-        view: 'messages',
-        icon: 'ph-chat-circle',
-        priority: 'medium',
-      },
-      {
-        count: kpis.pendingReviews,
-        label: 'Client testimonials and vehicle reviews to moderate',
-        view: 'reviews',
-        icon: 'ph-star',
-        priority: 'low',
       },
     ];
 
@@ -1513,41 +1497,6 @@
           '</div>',
       ],
     },
-    messages: {
-      body: 'inq-body',
-      columns: 7,
-      labels: ['Reference', 'Sender', 'Car', 'Topic', 'Received', 'Status', 'Actions'],
-      load: () => api().admin.inquiries({}),
-      row: (row) => [
-        '<span class="cell-strong num">' + esc(row.ref) + '</span>',
-        esc(row.name) + '<span class="cell-muted">' + esc(row.email) + '</span>',
-        esc(row.carTitle || 'General question'),
-        esc(row.subject || row.type || '—'),
-        esc(dateLabel(row.createdAt)),
-        pill(row.status),
-        '<div class="row-actions">' +
-          textButton('Replied', 'inq-replied', row.id, true) +
-          textButton('Close', 'inq-closed', row.id) +
-          '</div>',
-      ],
-    },
-    reviews: {
-      body: 'rev-body',
-      columns: 6,
-      labels: ['Author', 'Car', 'Rating', 'Submitted', 'Status', 'Actions'],
-      load: () => api().admin.reviews({}),
-      row: (row) => [
-        esc(row.authorName),
-        esc(row.carTitle || '—'),
-        '<span class="num">' + esc(row.rating) + ' / 5</span>',
-        esc(dateLabel(row.createdAt)),
-        pill(row.status),
-        '<div class="row-actions">' +
-          textButton('Publish', 'rev-published', row.id, true) +
-          textButton('Hide', 'rev-hidden', row.id) +
-          '</div>',
-      ],
-    },
   };
 
   async function loadQueue(name) {
@@ -1639,8 +1588,6 @@
     'reservations',
     'testdrives',
     'sellers',
-    'messages',
-    'reviews',
   ];
 
   const LOADERS = {
@@ -1648,8 +1595,6 @@
     reservations: loadReservations,
     testdrives: loadTestDrives,
     sellers: () => loadQueue('sellers'),
-    messages: () => loadQueue('messages'),
-    reviews: () => loadQueue('reviews'),
   };
 
   let switching = false;
@@ -2235,8 +2180,6 @@
         3: 'reservations',
         4: 'testdrives',
         5: 'sellers',
-        6: 'messages',
-        7: 'reviews',
       };
       if (keyMap[e.key]) {
         e.preventDefault();

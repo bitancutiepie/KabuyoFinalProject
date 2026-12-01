@@ -130,4 +130,17 @@
       if (slot) slot.textContent = '';
     }
   });
+
+  const demoSignupBtn = document.getElementById('btn-demo-signup');
+  if (demoSignupBtn) {
+    demoSignupBtn.addEventListener('click', function () {
+      clearErrors();
+      const suffix = String(Date.now()).slice(-4);
+      form.elements.fullName.value = 'Juan Dela Cruz';
+      form.elements.email.value = 'demo.buyer.' + suffix + '@kabuyo.ph';
+      form.elements.password.value = 'Buyer123!';
+      form.elements.confirmPassword.value = 'Buyer123!';
+      form.elements.terms.checked = true;
+    });
+  }
 })();

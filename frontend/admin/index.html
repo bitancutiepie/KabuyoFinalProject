@@ -87,19 +87,6 @@
           </a>
         </nav>
 
-        <p class="adm-side-label">Mailbox</p>
-
-        <nav class="adm-nav" aria-label="Mailbox">
-          <a class="adm-nav-item" href="#messages" data-view="messages">
-            <i class="ph ph-chat-circle ph-light"></i>Messages
-            <span class="adm-count" id="count-messages">0</span>
-          </a>
-          <a class="adm-nav-item" href="#reviews" data-view="reviews">
-            <i class="ph ph-star ph-light"></i>Reviews
-            <span class="adm-count" id="count-reviews">0</span>
-          </a>
-        </nav>
-
         <div class="adm-side-foot">
           <div class="adm-sidebar-account">
             <span class="adm-account-dot"><i class="ph ph-user ph-light"></i></span>
@@ -527,73 +514,6 @@
                   </tr>
                 </thead>
                 <tbody id="sell-body"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- Messages -->
-          <section class="adm-view" data-view-panel="messages" hidden>
-            <header class="view-head">
-              <div class="view-head-text">
-                <h1>Messages</h1>
-                <p>
-                  Customer inquiries, financing queries, and vehicle requests submitted via web
-                  storefront.
-                </p>
-              </div>
-            </header>
-            <div
-              class="table-wrap"
-              tabindex="0"
-              role="region"
-              aria-label="Vehicle inventory ledger"
-            >
-              <table class="grid">
-                <thead>
-                  <tr>
-                    <th>Reference</th>
-                    <th>From</th>
-                    <th>Car</th>
-                    <th>About</th>
-                    <th>Received</th>
-                    <th>Status</th>
-                    <th class="ta-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="inq-body"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- Reviews -->
-          <section class="adm-view" data-view-panel="reviews" hidden>
-            <header class="view-head">
-              <div class="view-head-text">
-                <h1>Reviews</h1>
-                <p>
-                  Customer testimonials and rating submissions awaiting moderation prior to
-                  publication.
-                </p>
-              </div>
-            </header>
-            <div
-              class="table-wrap"
-              tabindex="0"
-              role="region"
-              aria-label="Vehicle inventory ledger"
-            >
-              <table class="grid">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Car</th>
-                    <th>Stars</th>
-                    <th>Written</th>
-                    <th>Status</th>
-                    <th class="ta-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="rev-body"></tbody>
               </table>
             </div>
           </section>

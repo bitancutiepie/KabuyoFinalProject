@@ -111,4 +111,13 @@
       if (slot) slot.textContent = '';
     });
   });
+
+  const demoBuyerBtn = document.getElementById('btn-demo-buyer');
+  if (demoBuyerBtn) {
+    demoBuyerBtn.addEventListener('click', function () {
+      clearErrors();
+      form.elements.email.value = 'buyer@kabuyo.ph';
+      form.elements.password.value = 'Buyer123!';
+    });
+  }
 })();

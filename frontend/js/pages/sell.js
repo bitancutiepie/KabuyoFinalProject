@@ -772,6 +772,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#sell-consent').addEventListener('change', renderReview);
   $('#save-draft').addEventListener('click', saveDraft);
+  const demoSellBtn = $('#btn-demo-sell');
+  if (demoSellBtn) {
+    demoSellBtn.addEventListener('click', async () => {
+      $('#car-brand').value = 'Toyota';
+      updateModels('Toyota');
+      if (!$('#car-model').hidden) $('#car-model').value = 'Fortuner';
+      syncModelOther();
+      $('#car-year').value = '2022';
+      $('#car-mileage').value = '24500';
+      $('#car-transmission').value = 'Automatic';
+      $('#car-fuel').value = 'Diesel';
+      $('#car-body-type').value = 'SUV';
+      $('#car-seating').value = '7-Seater';
+      $('#car-condition').value = 'Excellent';
+      $('#car-accident').value = 'No';
+      $('#car-owners').value = '1';
+      $('#car-records').value = 'Yes';
+      $('#car-issues').value = 'Well maintained, casa-serviced with complete OR/CR.';
+      $('#sell-price').value = '1650000';
+      $('#seller-name').value = 'Adrian Balbuena';
+      $('#seller-contact').value = '0917 555 0199';
+      $('#seller-email').value = 'adrian.seller@kabuyo.ph';
+      $('#sell-consent').checked = true;
+
+      try {
+        const res = await fetch('/assets/cars/car-innova.png');
+        const blob = await res.blob();
+        PHOTO_SHOTS.forEach((shot) => {
+          const file = new File([blob], `${shot.id}.png`, { type: blob.type || 'image/png' });
+          if (photos[shot.id]) URL.revokeObjectURL(photos[shot.id].url);
+          const url = URL.createObjectURL(file);
+          photos[shot.id] = { file, url };
+          const row = document.querySelector(`.angle-shot[data-shot="${shot.id}"]`);
+          if (row) {
+            const thumb = row.querySelector('.angle-shot-thumb');
+            if (thumb) {
+              thumb.innerHTML = `<img src="${url}" alt="Demo photo">`;
+              thumb.hidden = false;
+            }
+            row.classList.add('has-photo');
+            const rm = row.querySelector('.angle-remove');
+            if (rm) rm.hidden = false;
+          }
+        });
+      } catch (err) {
+        /* ignore fallback */
+      }
+
+      updatePrice();
+      updatePhotoProgress();
+      renderReview();
+      setDraftStatus('Demo vehicle data and photos loaded.');
+    });
+  }
   const printBtn = $('#download-dossier');
   if (printBtn) printBtn.addEventListener('click', downloadDossier);
   $('#success-download').addEventListener('click', downloadDossier);
