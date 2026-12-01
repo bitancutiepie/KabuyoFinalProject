@@ -270,7 +270,7 @@
     const demoReserveBtn = document.getElementById('btn-demo-reserve');
     if (demoReserveBtn) {
       demoReserveBtn.addEventListener('click', () => {
-        clearErrors();
+        clearFieldErrors();
         form.elements.buyerName.value = 'Demo Buyer';
         form.elements.buyerEmail.value = 'buyer@kabuyo.ph';
         form.elements.buyerPhone.value = '0917 555 0199';

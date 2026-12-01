@@ -2031,8 +2031,10 @@
     $('td-cancel').addEventListener('click', () => setTestDrive('cancelled'));
 
     // queue tables
-    ['sell-body', 'inq-body', 'rev-body'].forEach((id) => {
-      $(id).addEventListener('click', (event) => {
+    ['sell-body'].forEach((id) => {
+      const tbody = $(id);
+      if (!tbody) return;
+      tbody.addEventListener('click', (event) => {
         const button = event.target.closest('[data-action]');
         if (button) runAction(button);
       });
