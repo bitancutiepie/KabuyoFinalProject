@@ -7,6 +7,7 @@ const { body } = require('express-validator');
 
 const asyncHandler = require('../../shared/infrastructure/http/async-handler.js');
 const { ok } = require('../../shared/infrastructure/http/respond.js');
+const { emitAdminUpdate } = require('../../shared/infrastructure/realtime/admin-events.js');
 const { validate } = require('../../shared/infrastructure/http/validate.js');
 const engagement = require('./engagement-repository.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
@@ -46,6 +47,7 @@ router.post(
       await audit.log(req.user.id, 'inquiry.create', 'inquiries', inquiry.id, inquiry.ref);
     }
 
+    emitAdminUpdate('inquiries');
     return ok(res, { inquiry }, 201);
   })
 );

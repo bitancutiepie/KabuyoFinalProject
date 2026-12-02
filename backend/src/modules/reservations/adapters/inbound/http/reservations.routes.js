@@ -9,6 +9,7 @@ const { body, param } = require('express-validator');
 
 const asyncHandler = require('../../../../../shared/infrastructure/http/async-handler.js');
 const { ok } = require('../../../../../shared/infrastructure/http/respond.js');
+const { emitAdminUpdate } = require('../../../../../shared/infrastructure/realtime/admin-events.js');
 const { AppError } = require('../../../../../shared/infrastructure/http/errors.js');
 const { validate } = require('../../../../../shared/infrastructure/http/validate.js');
 const { requireAuth } = require('../../../../../shared/infrastructure/auth/session.js');
@@ -137,6 +138,7 @@ router.post(
       status: 'reserved',
       expiresAt: reservation.expiresAt || null,
     });
+    emitAdminUpdate('reservations');
     return ok(res, { reservation }, 201);
   })
 );

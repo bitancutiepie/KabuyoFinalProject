@@ -2295,22 +2295,33 @@
         if (document.querySelector('dialog[open]') || !window.KabuyoModal || !window.KabuyoModal.confirm) {
           return;
         }
-        const meta =
-          type === 'sellers'
-            ? {
-                title: 'New Seller Request',
-                message: 'A new vehicle sell request just arrived in the queue.',
-                icon: 'ph-tag',
-                view: 'sellers',
-              }
-            : type === 'testdrives'
-              ? {
-                  title: 'New Test Drive Booking',
-                  message: 'A customer just booked a new test drive appointment.',
-                  icon: 'ph-calendar',
-                  view: 'testdrives',
-                }
-              : null;
+        const EVENT_META = {
+          sellers: {
+            title: 'New Seller Request',
+            message: 'A new vehicle sell request just arrived in the queue.',
+            icon: 'ph-tag',
+            view: 'sellers',
+          },
+          testdrives: {
+            title: 'New Test Drive Booking',
+            message: 'A customer just booked a new test drive appointment.',
+            icon: 'ph-calendar',
+            view: 'testdrives',
+          },
+          reservations: {
+            title: 'New Vehicle Reservation',
+            message: 'A buyer just placed a 48-hour hold on a vehicle.',
+            icon: 'ph-calendar-check',
+            view: 'reservations',
+          },
+          inquiries: {
+            title: 'New Customer Inquiry',
+            message: 'A customer just sent a new inquiry message.',
+            icon: 'ph-envelope-simple',
+            view: 'inquiries',
+          },
+        };
+        const meta = EVENT_META[type] || null;
         if (!meta) return;
         const go = await window.KabuyoModal.confirm({
           title: meta.title,
