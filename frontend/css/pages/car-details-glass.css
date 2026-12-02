@@ -1265,29 +1265,26 @@ li,
     font-size: 14px !important;
   }
 
-  /* Segmented Dossier Tabs: Horizontal Scroll Snap */
+  /* Segmented Dossier Tabs: Wrap cleanly inside container on mobile */
   .dossier-tabs {
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    overflow: visible;
+    width: 100%;
     border-radius: 16px;
     padding: 6px;
     gap: 6px;
     margin-bottom: 28px;
   }
 
-  .dossier-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
   .dossier-tab {
-    flex-shrink: 0;
-    scroll-snap-align: start;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 44px;
-    padding: 10px 18px;
+    padding: 10px 12px;
     font-size: 12.5px;
+    white-space: normal;
+    text-align: center;
   }
 
   .vehicle-dossier {
