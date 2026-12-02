@@ -338,6 +338,11 @@
           body: { status: status, adminNotes: adminNotes },
         });
       },
+      deleteConsignment: function (id) {
+        return request('/admin/sell-submissions/' + encodeURIComponent(id), {
+          method: 'DELETE',
+        });
+      },
       inquiries: function (params) {
         return request('/admin/inquiries' + qs(params));
       },

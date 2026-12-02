@@ -299,6 +299,19 @@ router.patch(
   })
 );
 
+router.delete(
+  '/sell-submissions/:id',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const removed = await admin.deleteConsignment(id);
+    if (!removed) throw AppError.notFound('That seller request does not exist.');
+    await audit.log(req.user.id, 'consignment.delete', 'sell_submissions', id, 'cleaned');
+    return ok(res, { deleted: true, id });
+  })
+);
+
 // ── inquiries ────────────────────────────────────────────────────────────
 router.get(
   '/inquiries',
@@ -324,6 +337,19 @@ router.patch(
       req.body.status
     );
     return ok(res, { updated: true, status: req.body.status });
+  })
+);
+
+router.delete(
+  '/sell-submissions/:id',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const removed = await admin.deleteConsignment(id);
+    if (!removed) throw AppError.notFound('That seller request does not exist.');
+    await audit.log(req.user.id, 'consignment.delete', 'sell_submissions', id, 'cleaned');
+    return ok(res, { deleted: true, id });
   })
 );
 
@@ -355,6 +381,19 @@ router.patch(
   })
 );
 
+router.delete(
+  '/sell-submissions/:id',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const removed = await admin.deleteConsignment(id);
+    if (!removed) throw AppError.notFound('That seller request does not exist.');
+    await audit.log(req.user.id, 'consignment.delete', 'sell_submissions', id, 'cleaned');
+    return ok(res, { deleted: true, id });
+  })
+);
+
 // ── reviews ──────────────────────────────────────────────────────────────
 router.get(
   '/reviews',
@@ -380,6 +419,19 @@ router.patch(
       req.body.status
     );
     return ok(res, { updated: true, status: req.body.status });
+  })
+);
+
+router.delete(
+  '/sell-submissions/:id',
+  idRule,
+  validate,
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const removed = await admin.deleteConsignment(id);
+    if (!removed) throw AppError.notFound('That seller request does not exist.');
+    await audit.log(req.user.id, 'consignment.delete', 'sell_submissions', id, 'cleaned');
+    return ok(res, { deleted: true, id });
   })
 );
 

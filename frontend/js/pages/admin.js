@@ -1494,6 +1494,7 @@
         '<div class="row-actions">' +
           textButton('Approve', 'sell-verified', row.id, true) +
           textButton('Reject', 'sell-rejected', row.id) +
+          textButton('Clean', 'sell-clean', row.id) +
           '</div>',
       ],
     },
@@ -1650,6 +1651,7 @@
     'sell-verified': (id) => api().admin.setConsignmentStatus(id, 'verified'),
     'sell-rejected': (id) =>
       api().admin.setConsignmentStatus(id, 'rejected', 'Rejected from the admin page.'),
+    'sell-clean': (id) => api().admin.deleteConsignment(id),
     'inq-replied': (id) => api().admin.setInquiryStatus(id, 'replied'),
     'inq-closed': (id) => api().admin.setInquiryStatus(id, 'closed'),
     'rev-published': (id) => api().admin.setReviewStatus(id, 'published'),
@@ -1699,6 +1701,14 @@
       tone: 'danger',
       icon: 'ph-x-circle',
       confirmIcon: 'ph-x',
+    },
+    'sell-clean': {
+      title: 'Clean Seller Request?',
+      message: 'Permanently remove this seller request from the queue? This cannot be undone.',
+      confirmText: 'Clean Request',
+      tone: 'danger',
+      icon: 'ph-trash',
+      confirmIcon: 'ph-trash',
     },
     'inq-closed': {
       title: 'Close Inquiry?',

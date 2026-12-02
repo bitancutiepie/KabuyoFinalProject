@@ -303,6 +303,11 @@ async function setStatus(table, id, status, adminNotes) {
   return result.affectedRows > 0;
 }
 
+async function deleteConsignment(id) {
+  const result = await db.execute('DELETE FROM sell_submissions WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
 async function simulateReservationExpiry(id, seconds = 10) {
   const sec = Math.max(1, Math.min(300, Math.floor(Number(seconds) || 10)));
   const result = await db.execute(
@@ -340,4 +345,5 @@ module.exports = {
   listReviews,
   STATUS_SETS,
   setStatus,
+  deleteConsignment,
 };
