@@ -55,17 +55,22 @@
     const intro = document.querySelector('h1 + p');
     if (intro) intro.textContent = message;
 
-    document
-      .querySelectorAll('[id^="cd-"], #hold-percent, #expires-at, #created-at')
-      .forEach((node) => {
-        if (node.tagName === 'DIV' && node.style.fontSize === '48px') node.textContent = '--';
-      });
+    document.querySelectorAll('#cd-hours, #cd-minutes, #cd-seconds').forEach((node) => {
+      node.textContent = '--';
+    });
+    setText('hold-percent', '—');
+    setText('reservation-ref', '—');
+    setText('created-at', '—');
+    setText('expires-at', '—');
 
-    const actions = document.querySelector('.btn-auth-white');
+    const bar = el('hold-bar');
+    if (bar) bar.style.width = '0%';
+
+    const actions = document.querySelector('.res-btn-white');
     if (actions) {
       actions.href = 'my-reservations.html';
-      const label = actions.querySelector('span');
-      if (label) label.textContent = 'GO TO MY RESERVATIONS';
+      const label = actions.querySelector('span:last-child');
+      if (label) label.textContent = 'Go to My Reservations';
     }
   }
 

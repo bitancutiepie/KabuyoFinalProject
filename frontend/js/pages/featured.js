@@ -42,8 +42,8 @@
       0.02;
     const deposit = Math.round(Number(car.price || 0) * depositRate);
     const depositLabel = formatPeso(deposit);
-    const hub = car.cityHub ? esc(car.cityHub) : 'NCR Vault · Manila';
-    const color = car.color ? esc(car.color) : 'Curated Finish';
+    const hub = car.cityHub ? esc(car.cityHub) : 'CJM Auto Garage · Batangas';
+    const color = car.color ? esc(car.color) : 'Standard Finish';
     const desc = car.description
       ? esc(car.description)
       : 'Hand-inspected, verified maintenance history, available for immediate handover.';
@@ -249,7 +249,7 @@
     cars = loadedCars;
     if (!cars.length) {
       grid.innerHTML =
-        '<p class="featured-empty">No vehicles are currently listed in the curated collection.</p>';
+        '<p class="featured-empty">No featured vehicles are currently listed.</p>';
       return;
     }
 
@@ -261,7 +261,7 @@
       '<div class="showroom-gallery-wrap">' +
       '<div class="showroom-gallery-header">' +
       '<div class="showroom-gallery-title">' +
-      '<span>CURATED VEHICLES</span>' +
+      '<span>FEATURED VEHICLES</span>' +
       '<span class="showroom-gallery-count" id="showroom-count">1 of ' +
       cars.length +
       '</span>' +
@@ -381,6 +381,6 @@
     })
     .catch(function () {
       grid.innerHTML =
-        '<p class="featured-empty">Could not load the curated showroom. Refresh to try again.</p>';
+        '<p class="featured-empty">Could not load featured vehicles. Refresh to try again.</p>';
     });
 })();

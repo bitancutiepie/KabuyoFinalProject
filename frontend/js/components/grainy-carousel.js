@@ -255,7 +255,7 @@
     ctx.font = '600 12.5px "Space Grotesk", -apple-system, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    var title = item.title || 'Curated Vehicle';
+    var title = item.title || 'Featured Vehicle';
     if (title.length > 25) {
       title = title.substring(0, 23) + '…';
     }

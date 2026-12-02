@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Account Required | KaBuyo Client Protocol</title>
+    <title>Sign In Required | KaBuyo</title>
     <meta
       name="description"
       content="Sign in or register to reserve verified vehicles, book test drives, or submit inquiries on KaBuyo."
@@ -101,6 +101,16 @@
       </div>
     </div>
 
+    <script>
+      (function () {
+        var next = new URLSearchParams(window.location.search).get('next');
+        if (!next) return;
+        var encoded = encodeURIComponent(next);
+        document.querySelectorAll('a[href="signup.html"], a[href="signin.html"]').forEach(function (a) {
+          a.href = a.getAttribute('href') + '?next=' + encoded;
+        });
+      })();
+    </script>
     <script src="js/components/transitions.js"></script>
   </body>
 </html>

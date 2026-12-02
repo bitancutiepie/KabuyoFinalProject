@@ -315,7 +315,7 @@
   filter: drop-shadow(0 4px 5px rgba(255, 255, 255, 0.25));
 }
 
-/* --- How CarBuyo Works ----------------------------------------------------
+/* --- How KaBuyo Works ----------------------------------------------------
    Two headlines stacked: line one in Manrope Light, line two in Manrope
    SemiBold, both 56px uppercase with a gradient fill. The frame leaves the
    badge slot empty above the heading, so the gap is kept, not the text. */

@@ -35,14 +35,14 @@
         currentHoldHours = Number(api.business.reservationHours);
       }
       if (!authRes || !authRes.user) {
-        window.location.href = 'account-required.html';
+        window.location.href = 'account-required.html?next=buyer-dashboard.html';
         return;
       }
       renderUserProfile(authRes.user);
       updateDynamicCopy();
     } catch (err) {
       console.warn('Auth check error on dashboard:', err);
-      window.location.href = 'account-required.html';
+      window.location.href = 'account-required.html?next=buyer-dashboard.html';
       return;
     }
 

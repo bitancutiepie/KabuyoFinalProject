@@ -162,7 +162,7 @@ function createPostgresReservationRepository(pool) {
       }
 
       if (reservationId === null) {
-        throw new Error('Could not allocate a reservation reference. Please try again.');
+        throw new Error('Could not generate a reservation reference. Please try again.');
       }
 
       await client.query("UPDATE cars SET status = 'reserved' WHERE id = $1", [carId]);

@@ -38,7 +38,7 @@
   }
   var EXPIRING_SOON_MS = 6 * 60 * 60 * 1000; // amber threshold
   var TICK_MS = 1000;
-  var DEALER = 'CJM Auto Garage — Batangas Flagship Pavilion';
+  var DEALER = 'CJM Auto Garage — Sta. Teresita, Batangas';
 
   var STATUS_ACTIVE = 'active';
   var STATUS_COMPLETED = 'completed';
@@ -207,7 +207,7 @@
   function badgeText(record, zone) {
     if (zone === 'active') return 'Active hold';
     if (zone === 'expiring') return 'Expiring soon';
-    if (zone === 'expired') return 'Allocation released';
+    if (zone === 'expired') return 'Hold expired';
     return record.status === STATUS_COMPLETED ? 'Completed' : 'Cancelled';
   }
 

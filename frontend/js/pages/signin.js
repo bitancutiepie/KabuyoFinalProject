@@ -22,7 +22,13 @@
 
   const alertBox = document.getElementById('signin-alert');
   const button = form.querySelector('button[type="submit"]');
-  const next = safeNext(new URLSearchParams(location.search).get('next'));
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const next = safeNext(rawNext);
+
+  if (rawNext) {
+    const signupLink = document.querySelector('a[href="signup.html"]');
+    if (signupLink) signupLink.href = 'signup.html?next=' + encodeURIComponent(rawNext);
+  }
 
   function showAlert(message) {
     if (!alertBox) return;
@@ -96,8 +102,11 @@
       if (!input) return;
       const revealing = input.type === 'password';
       input.type = revealing ? 'text' : 'password';
-      const icon = button.querySelector('.material-symbols-outlined');
-      if (icon) icon.textContent = revealing ? 'visibility_off' : 'visibility';
+      const icon = button.querySelector('.ph');
+      if (icon) {
+        icon.classList.toggle('ph-eye', !revealing);
+        icon.classList.toggle('ph-eye-slash', revealing);
+      }
       button.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
     });
   });

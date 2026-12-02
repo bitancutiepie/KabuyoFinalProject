@@ -189,7 +189,7 @@ async function create({ carId, userId, buyerName, buyerEmail, buyerPhone, contac
     }
 
     if (reservationId === null) {
-      throw new Error('Could not allocate a reservation reference. Please try again.');
+      throw new Error('Could not generate a reservation reference. Please try again.');
     }
 
     await conn.query("UPDATE cars SET status = 'reserved' WHERE id = ?", [carId]);

@@ -133,7 +133,7 @@ async function create({ values, files, userId }) {
     }
 
     if (submissionId === null) {
-      throw new Error('Could not allocate a submission reference. Please try again.');
+      throw new Error('Could not generate a submission reference. Please try again.');
     }
 
     if (files && files.length) {

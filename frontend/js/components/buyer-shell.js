@@ -15,10 +15,10 @@
       badgeId: 'bd-nav-holds-count',
     },
     { key: 'test-drive', href: 'test-drive.html', icon: 'ph-steering-wheel', label: 'Book Test Drive' },
-    { key: 'compare', href: 'compare.html', icon: 'ph-scales', label: 'Compare Vehicles' },
+    { key: 'compare', href: 'compare.html', icon: 'ph-scales', label: 'Compare Cars' },
     { key: 'loan', href: 'loan-calculator.html', icon: 'ph-calculator', label: 'Loan Calculator' },
-    { key: 'fleet', href: 'cars.html', icon: 'ph-car', label: 'Browse Fleet' },
-    { key: 'sell', href: 'sell.html', icon: 'ph-tag', label: 'Sell a Car' },
+    { key: 'fleet', href: 'cars.html', icon: 'ph-car', label: 'Browse Cars' },
+    { key: 'sell', href: 'sell.html', icon: 'ph-tag', label: 'Sell Your Car' },
   ];
 
   function esc(val) {

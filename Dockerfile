@@ -18,7 +18,7 @@ COPY --chown=node:node frontend ./frontend
 
 # Uploaded seller photos land here. This directory is EPHEMERAL on free hosting
 # tiers — see docs/DEPLOY.md for the storage-adapter remedy.
-RUN mkdir -p backend/src/uploads && chown node:node backend/src/uploads
+RUN mkdir -p backend/src/uploads src/uploads && chown -R node:node backend/src/uploads src/uploads
 
 USER node
 

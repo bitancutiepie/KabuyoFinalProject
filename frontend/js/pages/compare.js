@@ -78,8 +78,8 @@
       currentSlots[0] = parsed[0] || null;
       currentSlots[1] = parsed[1] || null;
     } else {
-      const car1 = Number(params.get('car1'));
-      const car2 = Number(params.get('car2') || params.get('carId'));
+      const car1 = Number(params.get('car1') || params.get('carId'));
+      const car2 = Number(params.get('car2'));
       currentSlots[0] = Number.isInteger(car1) && car1 > 0 ? car1 : null;
       currentSlots[1] = Number.isInteger(car2) && car2 > 0 ? car2 : null;
     }
@@ -234,10 +234,7 @@
       // 02 Mechanical
       updateSpecValue(
         `val-engine-${colIndex}`,
-        car.engine ||
-          (String(car.fuelLabel || '').toUpperCase() === 'DIESEL'
-            ? '2.5L Turbo Diesel'
-            : '1.5L Dual VVT-i'),
+        car.engine || '—',
         'compare-val-secondary'
       );
       updateSpecValue(
@@ -248,18 +245,14 @@
       updateSpecValue(`val-fuel-${colIndex}`, car.fuelLabel || 'Gasoline', 'compare-val-secondary');
       updateSpecValue(
         `val-drivetrain-${colIndex}`,
-        car.drivetrain || 'Front-Wheel Drive',
+        car.drivetrain || '—',
         'compare-val-secondary'
       );
 
       // 03 Cabin
-      const bodyKey = String(car.bodyType || car.bodyLabel || '').toUpperCase();
       updateSpecValue(
         `val-seats-${colIndex}`,
-        car.seatingCapacity ||
-          (bodyKey.includes('SUV') || bodyKey.includes('MPV') || bodyKey.includes('VAN')
-            ? '7–8 Seats'
-            : '5 Seats'),
+        car.seatingCapacity || '—',
         'compare-val-secondary'
       );
       updateSpecValue(`val-body-${colIndex}`, car.bodyLabel || 'Sedan', 'compare-val-secondary');

@@ -32,48 +32,48 @@ INSERT INTO cars
 VALUES
   (1, 'KBY-2021-0001', 'Isuzu', 'Sportivo X', '2.5 Ddi', 2021, 720000, 34812,
    'automatic', 'diesel', 'pickup', 'certified', 'Pearl White',
-   'NCR Vault · Quezon City', '160-point', 'available', 'AVAILABLE · 160-PT PASS',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'available', 'AVAILABLE · 160-PT PASS',
    'A 160-point certified pickup with documented service history, fresh from a single corporate fleet. Body and chassis inspected, undercarriage photographed and appraised.'),
 
   (2, 'KBY-2014-0002', 'Toyota', 'Innova', '2.5 D-4D E', 2014, 540000, 62490,
    'manual', 'diesel', 'mpv', 'used', 'Silver Metallic',
-   'NCR Vault · Taguig', 'clean-title', 'available', 'AVAILABLE · SINGLE OWNER',
+   'CJM Auto Garage · Sta. Teresita, Batangas', 'clean-title', 'available', 'AVAILABLE · SINGLE OWNER',
    'Single-owner family MPV with a clean title and complete registration. Diesel, manual, and mechanically sound with no recorded accident history.'),
 
   (3, 'KBY-2015-0003', 'Mitsubishi', 'Adventure', 'Super Sport', 2015, 435000, 78110,
    'manual', 'diesel', 'mpv', 'used', 'Arctic White',
-   'Visayas · Cebu Hub', 'clean-title', 'available', 'AVAILABLE · CLEAN TITLE',
-   'Workhorse AUV kept in the Visayas hub. Clean title, verified mileage, and a fresh timing and suspension service before listing.'),
+   'CJM Auto Garage · Sta. Teresita, Batangas', 'clean-title', 'available', 'AVAILABLE · CLEAN TITLE',
+   'Workhorse AUV kept at CJM Auto Garage · Sta. Teresita, Batangas. Clean title, verified mileage, and a fresh timing and suspension service before listing.'),
 
   (4, 'KBY-2023-0004', 'Toyota', 'Fortuner', '2.8 GR-S', 2023, 2390000, 14210,
    'automatic', 'diesel', 'suv', 'certified', 'Attitude Black',
-   'NCR Vault · Alabang', '160-point', 'reserved', 'RESERVED · 34H LEFT',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'reserved', 'RESERVED · 34H LEFT',
    'Flagship GR-S trim with adaptive suspension, full 160-point certification and factory warranty remaining. Currently under a 48-hour buyer hold.'),
 
   (5, 'KBY-2020-0005', 'Mitsubishi', 'Montero Sport', 'GT', 2020, 1420000, 41500,
    'automatic', 'diesel', 'suv', 'certified', 'Quartz Brown',
-   'NCR Vault · Makati', '160-point', 'available', 'AVAILABLE · 160-PT PASS',
-   'Seven-seat SUV with sunroof and 360-degree camera. Certified, fully documented, and available for immediate test drive in Makati.'),
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'available', 'AVAILABLE · 160-PT PASS',
+   'Seven-seat SUV with sunroof and 360-degree camera. Certified, fully documented, and available for immediate test drive in Sta. Teresita, Batangas.'),
 
   (6, 'KBY-2022-0006', 'Toyota', 'Vios', '1.5 G CVT', 2022, 760000, 19800,
    'automatic', 'gasoline', 'sedan', 'certified', 'Platinum White',
-   'NCR Vault · Ortigas', '160-point', 'available', 'AVAILABLE · LOW MILEAGE',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'available', 'AVAILABLE · LOW MILEAGE',
    'Low-mileage sedan ideal for daily city driving. Certified with a clean history, complete casa records, and no paintwork reported.'),
 
   -- Historical sold vehicles (power multi-month sales analytics)
   (7, 'KBY-2021-0007', 'Honda', 'Civic', '1.5 RS Turbo', 2021, 1180000, 28400,
    'automatic', 'gasoline', 'sedan', 'certified', 'Rallye Red',
-   'NCR Vault · Bonifacio Global City', '160-point', 'sold', 'SOLD · CERTIFIED',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'sold', 'SOLD · CERTIFIED',
    'Single owner RS Turbo model with complete casa documentation, retailed through consignment and closed with escrow.'),
 
   (8, 'KBY-2019-0008', 'Ford', 'Everest', '2.0 Bi-Turbo Titanium', 2019, 1250000, 49200,
    'automatic', 'diesel', 'suv', 'certified', 'Diffused Silver',
-   'NCR Vault · Alabang', '160-point', 'sold', 'SOLD · 160-PT PASS',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'sold', 'SOLD · 160-PT PASS',
    'Top of the line 4x2 Titanium with panoramic moonroof and leather interior. Successfully delivered to customer.'),
 
   (9, 'KBY-2020-0009', 'Toyota', 'Hilux', '2.8 Conquest 4x4', 2020, 1380000, 43100,
    'automatic', 'diesel', 'pickup', 'certified', 'Emotional Red',
-   'NCR Vault · Quezon City', '160-point', 'sold', 'SOLD · 160-PT PASS',
+   'CJM Auto Garage · Sta. Teresita, Batangas', '160-point', 'sold', 'SOLD · 160-PT PASS',
    'Flagship Conquest 4x4 with bedliner and off-road package. Delivered with 160-point certification pass.');
 
 -- ── car_images ───────────────────────────────────────────────────────────
@@ -94,8 +94,8 @@ INSERT INTO reservations
    contact_method, notes, deposit_amount, status, active_key, created_at, expires_at, updated_at)
 VALUES
   (1, 'KBY-R-DEMO01', 4, 2, 'Demo Buyer', 'buyer@kabuyo.ph', '+63 917 000 0002',
-   'phone', 'Requesting an afternoon viewing at the Alabang hub.',
-   119500.00, 'active', 1,
+   'phone', 'Requesting an afternoon viewing at CJM Auto Garage · Sta. Teresita, Batangas.',
+   47800.00, 'active', 1,
    DATE_SUB(NOW(), INTERVAL 14 HOUR), DATE_ADD(NOW(), INTERVAL 34 HOUR), NOW());
 
 -- ── completed holds for multi-month sales analytics ──────────────────────
@@ -104,28 +104,28 @@ INSERT INTO reservations
    contact_method, notes, deposit_amount, status, active_key, created_at, expires_at, updated_at)
 VALUES
   (2, 'KBY-R-DEMO02', 5, 3, 'Maria Santos', 'maria@example.com', '+63 917 000 0003',
-   'email', 'Closed at the Makati hub.', 50000.00, 'completed', NULL,
+   'email', 'Closed at CJM Auto Garage · Sta. Teresita, Batangas.', 28400.00, 'completed', NULL,
    DATE_SUB(NOW(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 6 DAY)),
 
   (3, 'KBY-R-DEMO03', 7, 4, 'Carlos Dalisay', 'carlos@example.com', '+63 917 000 0004',
-   'phone', 'Closed at BGC Vault.', 23600.00, 'completed', NULL,
+   'phone', 'Closed at CJM Auto Garage · Sta. Teresita, Batangas.', 23600.00, 'completed', NULL,
    DATE_SUB(NOW(), INTERVAL 95 DAY), DATE_SUB(NOW(), INTERVAL 93 DAY), DATE_SUB(NOW(), INTERVAL 93 DAY)),
 
   (4, 'KBY-R-DEMO04', 8, 2, 'Demo Buyer', 'buyer@kabuyo.ph', '+63 917 000 0002',
-   'email', 'Closed at Alabang hub with full payment.', 25000.00, 'completed', NULL,
+   'email', 'Closed at CJM Auto Garage · Sta. Teresita, Batangas with full payment.', 25000.00, 'completed', NULL,
    DATE_SUB(NOW(), INTERVAL 62 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY)),
 
   (5, 'KBY-R-DEMO05', 9, 3, 'Maria Santos', 'maria@example.com', '+63 917 000 0003',
-   'phone', 'Closed at Quezon City Vault.', 27600.00, 'completed', NULL,
+   'phone', 'Closed at CJM Auto Garage · Sta. Teresita, Batangas.', 27600.00, 'completed', NULL,
    DATE_SUB(NOW(), INTERVAL 32 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY));
 
 -- ── transactions (feed revenue & payments) ───────────────────────────────
 INSERT INTO transactions
   (id, ref_no, receipt_no, reservation_id, user_id, amount, kind, status, paid_at)
 VALUES
-  (1, 'KBY-T-DEMO01', 'RCPT-0001', 2, 3, 50000.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 8 DAY)),
-  (2, 'KBY-T-DEMO02', 'RCPT-0002', 2, 3, 1370000.00, 'balance', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 6 DAY)),
-  (3, 'KBY-T-DEMO03', 'RCPT-0003', 1, 2, 119500.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 14 HOUR)),
+  (1, 'KBY-T-DEMO01', 'RCPT-0001', 2, 3, 28400.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 8 DAY)),
+  (2, 'KBY-T-DEMO02', 'RCPT-0002', 2, 3, 1391600.00, 'balance', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 6 DAY)),
+  (3, 'KBY-T-DEMO03', 'RCPT-0003', 1, 2, 47800.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 14 HOUR)),
   (4, 'KBY-T-DEMO04', 'RCPT-0004', 3, 4, 23600.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 95 DAY)),
   (5, 'KBY-T-DEMO05', 'RCPT-0005', 3, 4, 1156400.00, 'balance', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 93 DAY)),
   (6, 'KBY-T-DEMO06', 'RCPT-0006', 4, 2, 25000.00, 'deposit', 'simulated_paid', DATE_SUB(NOW(), INTERVAL 62 DAY)),
@@ -168,20 +168,20 @@ INSERT INTO test_drives
    preferred_time, location, notes, status)
 VALUES
   (1, 'KBY-D-DEMO01', 5, 2, 'Demo Buyer', 'buyer@kabuyo.ph', '+63 917 000 0002',
-   DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'afternoon', 'NCR Vault · Makati',
+   DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'afternoon', 'CJM Auto Garage · Sta. Teresita, Batangas',
    'Interested in testing the sunroof, leather upholstery, and 360-degree camera system.', 'requested'),
 
   (2, 'KBY-D-DEMO02', 4, 4, 'Carlos Dalisay', 'carlos@example.com', '+63 917 000 0004',
-   DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'afternoon', 'NCR Vault · Alabang',
+   DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'afternoon', 'CJM Auto Garage · Sta. Teresita, Batangas',
    'Confirmed viewing slot. Buyer bringing mechanic for adaptive suspension inspection.', 'confirmed'),
 
   (3, 'KBY-D-DEMO03', 6, 3, 'Maria Santos', 'maria@example.com', '+63 917 000 0003',
-   DATE_SUB(CURDATE(), INTERVAL 2 DAY), 'morning', 'NCR Vault · Ortigas',
-   'Test drive completed along Ortigas Ave. Customer pleased with fuel efficiency.', 'completed'),
+   DATE_SUB(CURDATE(), INTERVAL 2 DAY), 'morning', 'CJM Auto Garage · Sta. Teresita, Batangas',
+   'Test drive completed around Sta. Teresita, Batangas. Customer pleased with fuel efficiency.', 'completed'),
 
   (4, 'KBY-D-DEMO04', 1, 2, 'Demo Buyer', 'buyer@kabuyo.ph', '+63 917 000 0002',
-   DATE_ADD(CURDATE(), INTERVAL 5 DAY), 'morning', 'NCR Vault · Quezon City',
-   'Customer wishes to test highway acceleration on Mindanao Avenue.', 'requested');
+   DATE_ADD(CURDATE(), INTERVAL 5 DAY), 'morning', 'CJM Auto Garage · Sta. Teresita, Batangas',
+   'Customer wishes to test highway acceleration around Sta. Teresita, Batangas.', 'requested');
 
 -- ── reviews ──────────────────────────────────────────────────────────────
 INSERT INTO reviews (id, car_id, user_id, author_name, rating, body, status) VALUES
@@ -190,7 +190,7 @@ INSERT INTO reviews (id, car_id, user_id, author_name, rating, body, status) VAL
   (2, 6, 3, 'Maria Santos', 4,
    'Clean unit, low mileage, and the paperwork was ready when I arrived.', 'published'),
   (3, 4, 4, 'Carlos Dalisay', 5,
-   'The Alabang hub staff were knowledgeable and transparent with the GR-S inspection checklist.', 'published'),
+   'The Sta. Teresita, Batangas garage staff were knowledgeable and transparent with the GR-S inspection checklist.', 'published'),
   (4, 5, 2, 'Demo Buyer', 5,
    'Fast appraisal and seamless bank financing assistance from the KaBuyo team.', 'published');
 
@@ -211,7 +211,7 @@ VALUES
    'diesel', 'Excellent', 'None', 'Single owner', 'Casa maintained every 5,000km',
    'None reported.', 1120000.00, 0.0650, 72800.00, 1047200.00,
    'Carlos Dalisay', '+63 917 000 0004', 'carlos@example.com', 1, 'inspection',
-   'Scheduled for 160-point mechanical check at Quezon City Hub.'),
+   'Scheduled for 160-point mechanical check at CJM Auto Garage · Sta. Teresita, Batangas.'),
 
   (3, 'KBY-S-DEMO03', 2, 'Mazda', '3', 2020, 24000, 'automatic',
    'gasoline', 'Like New', 'None', 'First owner', 'Complete dealership booklet',

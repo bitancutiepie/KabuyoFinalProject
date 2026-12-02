@@ -445,7 +445,7 @@ function renderReview() {
   dossier.innerHTML = `
     <div class="dossier-head">
       <div>
-        <div class="dossier-eyebrow">Seller submission dossier</div>
+        <div class="dossier-eyebrow">Seller submission summary</div>
         <div class="dossier-ref">Ref: <strong>${refId}</strong> &middot; Prepared ${preparedDate}</div>
       </div>
       <div class="dossier-status${missing.length ? '' : ' is-ready'}">${missing.length ? 'Draft' : 'Ready for review'}</div>
@@ -462,7 +462,7 @@ function renderReview() {
         ${dossierRow('Mileage', fieldValue('car-mileage') ? esc(`${fieldValue('car-mileage')} km`) : '')}
         ${dossierRow('Transmission', esc(pickOrOther('car-transmission', 'car-transmission-other')))}
         ${dossierRow('Fuel type', esc(pickOrOther('car-fuel', 'car-fuel-other')))}
-        ${dossierRow('Body architecture', esc(fieldValue('car-body-type')))}
+        ${dossierRow('Body type', esc(fieldValue('car-body-type')))}
         ${dossierRow('Seating capacity', fieldValue('car-seating') ? esc(`${fieldValue('car-seating')} Seats`) : '')}
         ${dossierRow('Overall condition', esc(fieldValue('car-condition')))}
         ${dossierRow('Accident history', esc(fieldValue('car-accident')))}
@@ -678,7 +678,7 @@ async function submitSubmission(button) {
       submission.vehicle.brand +
       ' ' +
       submission.vehicle.model +
-      ' is on file. Our acquisition team reviews new consignments within one business day.';
+      ' is on file. Our team reviews new sell requests within one business day.';
 
     const payout = $('#success-payout');
     if (payout) {
@@ -707,7 +707,7 @@ async function submitSubmission(button) {
     $('#sell-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (error) {
     const first = paintFieldErrors(error);
-    showAlert(first || error.message || 'Could not submit your consignment. Please try again.');
+    showAlert(first || error.message || 'Could not submit your listing. Please try again.');
     button.disabled = false;
     button.innerHTML = original;
     $('#sell-alert').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -775,6 +775,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const demoSellBtn = $('#btn-demo-sell');
   if (demoSellBtn) {
     demoSellBtn.addEventListener('click', async () => {
+      const originalLabel = demoSellBtn.innerHTML;
+      demoSellBtn.disabled = true;
+      demoSellBtn.textContent = 'Loading demo...';
+
       $('#car-brand').value = 'Toyota';
       updateModels('Toyota');
       if (!$('#car-model').hidden) $('#car-model').value = 'Fortuner';
@@ -798,9 +802,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const res = await fetch('/assets/cars/car-innova.png');
-        const blob = await res.blob();
+        if (!res.ok) throw new Error('Failed to load demo photo');
+        const rawBlob = await res.blob();
+        const compactBlob = await new Promise((resolve) => {
+          const img = new Image();
+          const tmpUrl = URL.createObjectURL(rawBlob);
+          img.onload = () => {
+            const maxW = 640;
+            const scale = Math.min(1, maxW / (img.naturalWidth || maxW));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round((img.naturalWidth || maxW) * scale));
+            canvas.height = Math.max(1, Math.round((img.naturalHeight || 360) * scale));
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob(
+                (jpeg) => {
+                  URL.revokeObjectURL(tmpUrl);
+                  resolve(jpeg || rawBlob);
+                },
+                'image/jpeg',
+                0.78
+              );
+            } else {
+              URL.revokeObjectURL(tmpUrl);
+              resolve(rawBlob);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(tmpUrl);
+            resolve(rawBlob);
+          };
+          img.src = tmpUrl;
+        });
+
+        const ext = compactBlob.type === 'image/jpeg' ? 'jpg' : 'png';
         PHOTO_SHOTS.forEach((shot) => {
-          const file = new File([blob], `${shot.id}.png`, { type: blob.type || 'image/png' });
+          const file = new File([compactBlob], `${shot.id}.${ext}`, {
+            type: compactBlob.type || 'image/jpeg',
+          });
           if (photos[shot.id]) URL.revokeObjectURL(photos[shot.id].url);
           const url = URL.createObjectURL(file);
           photos[shot.id] = { file, url };
@@ -818,6 +858,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } catch (err) {
         /* ignore fallback */
+      } finally {
+        demoSellBtn.disabled = false;
+        demoSellBtn.innerHTML = originalLabel;
       }
 
       updatePrice();

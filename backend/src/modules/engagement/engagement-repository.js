@@ -45,7 +45,7 @@ async function insertWithRef(table, prefix, columns, values) {
     }
   }
 
-  throw new Error('Could not allocate a reference. Please try again.');
+  throw new Error('Could not generate a reference. Please try again.');
 }
 
 // ── inquiries ────────────────────────────────────────────────────────────

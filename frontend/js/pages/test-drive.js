@@ -261,26 +261,26 @@
         carId: selectedCarId,
         preferredDate: selectedDate,
         preferredTime: selectedTime,
-        location: 'Batangas Flagship Pavilion',
-        notes: notes || 'Concierge Trial Booking',
+        location: 'CJM Auto Garage, Batangas',
+        notes: notes || 'Test Drive Booking',
       };
 
       const submitBtn = document.getElementById('td-submit-btn');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Allocating Atelier Specialist…';
+        submitBtn.textContent = 'Booking Your Test Drive…';
       }
 
       try {
-        if (global.KabuyoApi && global.KabuyoApi.testDrives) {
-          const res = await global.KabuyoApi.testDrives.create(payload);
-          const td = res && res.testDrive ? res.testDrive : {};
-          const ref = td.ref || 'TD-' + Date.now();
-          const bookedCarId = td.carId || selectedCarId || '';
-          window.location.href = `booking-confirmation.html?ref=${encodeURIComponent(ref)}&carId=${encodeURIComponent(bookedCarId)}&date=${encodeURIComponent(selectedDate)}&time=${encodeURIComponent(selectedTime)}`;
-        } else {
-          window.location.href = `booking-confirmation.html?ref=TD-MOCK-${Date.now()}&carId=${encodeURIComponent(selectedCarId || '')}`;
+        if (!global.KabuyoApi || !global.KabuyoApi.testDrives) {
+          throw new Error('Booking service is unavailable. Please refresh and try again.');
         }
+        const res = await global.KabuyoApi.testDrives.create(payload);
+        const td = res && res.testDrive ? res.testDrive : {};
+        const ref = td.ref || 'TD-' + Date.now();
+        const bookedCarId = td.carId || selectedCarId || '';
+        window.location.href = `booking-confirmation.html?ref=${encodeURIComponent(ref)}&carId=${encodeURIComponent(bookedCarId)}&date=${encodeURIComponent(selectedDate)}&time=${encodeURIComponent(selectedTime)}`;
       } catch (err) {
         console.error('Test drive booking error:', err);
         if (errorBox) {
@@ -288,7 +288,7 @@
         }
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Confirm Concierge Trial';
+          submitBtn.innerHTML = originalBtnHtml;
         }
       }
     });

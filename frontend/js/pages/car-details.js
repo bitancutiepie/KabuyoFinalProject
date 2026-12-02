@@ -35,7 +35,7 @@
     const facts = [
       ['Assurance', car.assuranceLabel || 'Listed'],
       ['Condition', car.conditionType === 'certified' ? 'Certified' : 'Used'],
-      ['Viewing hub', car.cityHub || 'Batangas'],
+      ['Viewing hub', car.cityHub || 'CJM Auto Garage · Sta. Teresita, Batangas'],
     ];
 
     grid.innerHTML = facts

@@ -115,6 +115,11 @@
     const carLink = el('breadcrumb-car');
     if (carLink) carLink.href = 'car-details.html?carId=' + data.id;
 
+    const backLink = document.querySelector('a.reserve-back');
+    if (backLink && data.id) {
+      backLink.href = 'car-details.html?carId=' + encodeURIComponent(data.id);
+    }
+
     if (data.status === 'reserved' || data.status === 'sold') {
       confirmButton.disabled = true;
       showAlert(

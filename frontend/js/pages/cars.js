@@ -110,7 +110,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (body) {
-      const needle = body.toLowerCase();
+      const rawBody = body.trim().toLowerCase();
+      const bodyAliases = {
+        mpv: 'mpv / auv',
+        van: 'mpv / auv',
+      };
+      const needle = bodyAliases[rawBody] || rawBody;
       document.querySelectorAll('.body-arch-pill').forEach((pill) => {
         if ((pill.dataset.body || '').toLowerCase() === needle) {
           pill.classList.add('selected');
@@ -121,9 +126,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (budget && budgetRange) {
       const max = Number(budgetRange.max);
-      if (budget < max) {
+      if (budget >= 2000000) {
+        budgetRange.value = max;
+        if (budgetValue) budgetValue.value = max;
+      } else if (budget < max) {
         budgetRange.value = budget;
         if (budgetValue) budgetValue.value = budget;
+      }
+      const budgetMinEl = document.getElementById('budget-range-min');
+      if (budgetMinEl) {
+        syncBudget(budgetMinEl, budgetRange);
+        paintBudgetValues(budgetMinEl, budgetRange);
       }
     }
   }
@@ -776,7 +789,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderVaultCabinet(ordered) {
     const label = document.getElementById('vault-cabinet-trigger-label');
-    if (label) label.textContent = `Open Vault Cabinet (${ordered.length})`;
+    if (label) label.textContent = `View All Cars (${ordered.length})`;
 
     const grid = document.getElementById('vault-cabinet-grid');
     const sub = document.getElementById('vault-cabinet-sub');
@@ -1400,7 +1413,7 @@ document.addEventListener('DOMContentLoaded', () => {
           input.checked = false;
         });
       const budgetMinEl = document.getElementById('budget-range-min');
-      if (budgetMinEl) budgetMinEl.value = budgetMinEl.min || '400000';
+      if (budgetMinEl) budgetMinEl.value = budgetMinEl.min || '300000';
       if (budgetRange) budgetRange.value = budgetRange.max || '2500000';
       if (budgetMinEl && budgetRange) {
         syncBudget(budgetMinEl, budgetRange);
@@ -1538,7 +1551,7 @@ document.addEventListener('DOMContentLoaded', () => {
       actionLink.classList.add('is-loading');
       actionLink.innerHTML = `
         <i class="ph ph-spinner-gap ph-bold spin-anim" aria-hidden="true"></i>
-        <span>Preparing Matrix...</span>
+        <span>Loading Comparison...</span>
         <span class="compare-progress-sweep"></span>
       `;
 

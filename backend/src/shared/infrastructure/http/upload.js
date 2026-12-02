@@ -6,19 +6,33 @@
  */
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const crypto = require('crypto');
 const multer = require('multer');
 const { config } = require('../config/env.js');
 const { AppError } = require('./errors.js');
 
-const uploadDir = path.resolve(__dirname, '..', '..', '..', '..', '..', config.uploads.dir);
-try {
-  fs.mkdirSync(uploadDir, { recursive: true });
-} catch (err) {
-  console.warn(
-    `[upload] could not create ${uploadDir}: ${err.message} — uploads will fail until the directory exists`
-  );
+function resolveWritableUploadDir() {
+  const candidates = [
+    path.resolve(__dirname, '..', '..', '..', '..', '..', config.uploads.dir),
+    path.resolve(__dirname, '..', '..', '..', 'uploads'),
+    path.join(os.tmpdir(), 'kabuyo-uploads'),
+  ];
+
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.accessSync(dir, fs.constants.W_OK);
+      return dir;
+    } catch (err) {
+      console.warn(`[upload] directory ${dir} is not writable (${err.message}); trying fallback`);
+    }
+  }
+
+  return candidates[0];
 }
+
+const uploadDir = resolveWritableUploadDir();
 
 const EXT_BY_MIME = {
   'image/jpeg': '.jpg',

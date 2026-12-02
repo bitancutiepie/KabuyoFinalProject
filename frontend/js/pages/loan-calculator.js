@@ -99,7 +99,7 @@
       const opt = document.createElement('option');
       opt.value = String(car.id);
       const priceStr = Number(car.price || 0).toLocaleString('en-PH');
-      opt.textContent = `${car.title || `${car.year || ''} ${car.make || ''} ${car.model || ''}`.trim()} — ₱${priceStr}`;
+      opt.textContent = `${car.title || `${car.year || ''} ${car.brand || car.make || ''} ${car.model || ''}`.trim()} — ₱${priceStr}`;
       select.appendChild(opt);
     });
 
@@ -139,7 +139,7 @@
       const info = document.createElement('div');
       const nameEl = document.createElement('p');
       nameEl.className = 'loan-preset-car-name';
-      nameEl.textContent = car.title || `${car.year || ''} ${car.make || ''} ${car.model || ''}`.trim();
+      nameEl.textContent = car.title || `${car.year || ''} ${car.brand || car.make || ''} ${car.model || ''}`.trim();
 
       const priceEl = document.createElement('p');
       priceEl.className = 'loan-preset-price';
@@ -168,7 +168,7 @@
     }
 
     const title = car
-      ? car.title || `${car.year || ''} ${car.make || ''} ${car.model || ''}`.trim()
+      ? car.title || `${car.year || ''} ${car.brand || car.make || ''} ${car.model || ''}`.trim()
       : 'Custom Amount';
     setText('loan-selected-car-name', title);
 
