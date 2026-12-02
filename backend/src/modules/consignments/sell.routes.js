@@ -187,7 +187,7 @@ router.post(
     }
 
     if (req.user) {
-      await audit.log(
+      void audit.log(
         req.user.id,
         'sell.create',
         'sell_submissions',

@@ -631,14 +631,67 @@ function paintFieldErrors(error) {
   return first;
 }
 
-/** Builds the multipart body: the form's own fields plus the photo files. */
-function buildSubmission() {
+/** Downscale large photos on the client so mobile/Render uploads stay fast. */
+function compressImageFile(file, maxWidth = 1200, quality = 0.78) {
+  if (!file || !file.type || !file.type.startsWith('image/') || file.size <= 200 * 1024) {
+    return Promise.resolve(file);
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const tmpUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      const w = img.naturalWidth || maxWidth;
+      const h = img.naturalHeight || maxWidth;
+      const scale = Math.min(1, maxWidth / w);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(tmpUrl);
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          URL.revokeObjectURL(tmpUrl);
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const baseName = String(file.name || 'photo').replace(/\.[^.]+$/, '');
+          resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+        },
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(tmpUrl);
+      resolve(file);
+    };
+    img.src = tmpUrl;
+  });
+}
+
+/** Builds the multipart body: the form's own fields plus compressed photo files. */
+async function buildSubmission() {
   const data = new FormData($('#sell-form'));
 
-  Object.keys(photos).forEach((shotId) => {
-    const entry = photos[shotId];
-    if (!entry || !entry.file) return;
-    data.append('photos', entry.file, entry.file.name);
+  const entries = Object.keys(photos)
+    .map((shotId) => ({ shotId, entry: photos[shotId] }))
+    .filter(({ entry }) => entry && entry.file);
+
+  const compressed = await Promise.all(
+    entries.map(async ({ shotId, entry }) => ({
+      shotId,
+      file: await compressImageFile(entry.file),
+    }))
+  );
+
+  compressed.forEach(({ shotId, file }) => {
+    data.append('photos', file, file.name);
     data.append('shotTypes', shotId);
   });
 
@@ -664,7 +717,8 @@ async function submitSubmission(button) {
   button.innerHTML = 'SUBMITTING...';
 
   try {
-    const result = await window.KabuyoApi.sell.submit(buildSubmission());
+    const formBody = await buildSubmission();
+    const result = await window.KabuyoApi.sell.submit(formBody);
     const submission = result.submission;
 
     // The printed dossier and the on-screen panel must show the same reference.
@@ -808,11 +862,11 @@ document.addEventListener('DOMContentLoaded', () => {
           const img = new Image();
           const tmpUrl = URL.createObjectURL(rawBlob);
           img.onload = () => {
-            const maxW = 640;
+            const maxW = 320;
             const scale = Math.min(1, maxW / (img.naturalWidth || maxW));
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round((img.naturalWidth || maxW) * scale));
-            canvas.height = Math.max(1, Math.round((img.naturalHeight || 360) * scale));
+            canvas.height = Math.max(1, Math.round((img.naturalHeight || 180) * scale));
             const ctx = canvas.getContext('2d');
             if (ctx) {
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -822,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   resolve(jpeg || rawBlob);
                 },
                 'image/jpeg',
-                0.78
+                0.65
               );
             } else {
               URL.revokeObjectURL(tmpUrl);
