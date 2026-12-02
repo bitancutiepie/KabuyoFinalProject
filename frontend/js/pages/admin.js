@@ -2235,13 +2235,39 @@
     $('admin-content').hidden = false;
 
     let sweeping = false;
+    let liveSyncing = false;
+    const LIVE_VIEWS = new Set([
+      'overview',
+      'inventory',
+      'reservations',
+      'sellers',
+      'test-drives',
+      'inquiries',
+    ]);
+
+    async function refreshLiveAdmin() {
+      if (liveSyncing || document.visibilityState !== 'visible') return;
+      if (document.querySelector('dialog[open]')) return;
+      liveSyncing = true;
+      try {
+        await loadSummary();
+        if (LIVE_VIEWS.has(state.view) && typeof LOADERS[state.view] === 'function') {
+          await LOADERS[state.view]();
+        }
+      } catch {
+        /* next tick retries */
+      } finally {
+        liveSyncing = false;
+      }
+    }
+
     if (api() && api().live) {
       api().live.subscribe(() => {
-        if (state.view === 'reservations') loadReservations();
-        else if (state.view === 'inventory') loadInventory();
-        else if (state.view === 'overview') loadOverview();
+        refreshLiveAdmin();
       });
     }
+
+    window.setInterval(refreshLiveAdmin, 4000);
     window.setInterval(async () => {
       const nodes = document.querySelectorAll('.res-countdown[data-expires]');
       if (!nodes.length) return;
