@@ -2840,6 +2840,110 @@ body.adm-drawer-locked {
   padding: 3px 6px;
 }
 
+/* ---------- Test Drive Appointments List ---------- */
+#td-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#td-list .appt {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#td-list .appt:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+#td-list .appt.is-selected {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.85);
+}
+
+#td-list .appt-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.3;
+}
+
+#td-list .appt-time strong {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#td-list .appt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#td-list .appt-main strong {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#td-list .appt-main span {
+  color: #94a3b8;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#td-list .appt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  #td-list .appt {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #td-list .appt-time {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    width: fit-content;
+  }
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .adm-view,

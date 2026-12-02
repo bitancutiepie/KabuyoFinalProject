@@ -2277,7 +2277,12 @@
       });
     }
 
-    window.setInterval(refreshLiveAdmin, 4000);
+    if (typeof window.EventSource === 'function') {
+      const es = new window.EventSource('/api/admin/events', { withCredentials: true });
+      es.addEventListener('update', () => {
+        refreshLiveAdmin();
+      });
+    }
     window.setInterval(async () => {
       const nodes = document.querySelectorAll('.res-countdown[data-expires]');
       if (!nodes.length) return;

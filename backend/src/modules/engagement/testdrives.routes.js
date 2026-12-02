@@ -10,6 +10,7 @@ const { ok } = require('../../shared/infrastructure/http/respond.js');
 const { validate } = require('../../shared/infrastructure/http/validate.js');
 const engagement = require('./engagement-repository.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
+const { emitAdminUpdate } = require('../../shared/infrastructure/realtime/admin-events.js');
 
 const router = express.Router();
 
@@ -55,6 +56,7 @@ router.post(
       await audit.log(req.user.id, 'testdrive.create', 'test_drives', testDrive.id, testDrive.ref);
     }
 
+    emitAdminUpdate('testdrives');
     return ok(res, { testDrive }, 201);
   })
 );

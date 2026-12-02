@@ -16,6 +16,7 @@ const { requireAuth } = require('../../shared/infrastructure/auth/session.js');
 const { sellUpload, handleUpload } = require('../../shared/infrastructure/http/upload.js');
 const sales = require('./consignment-repository.js');
 const audit = require('../../shared/infrastructure/audit/audit-log.js');
+const { emitAdminUpdate } = require('../../shared/infrastructure/realtime/admin-events.js');
 
 const router = express.Router();
 
@@ -195,6 +196,7 @@ router.post(
       );
     }
 
+    emitAdminUpdate('sellers');
     return ok(res, { submission }, 201);
   })
 );

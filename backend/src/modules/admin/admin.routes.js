@@ -13,6 +13,7 @@ const asyncHandler = require('../../shared/infrastructure/http/async-handler.js'
 const { ok } = require('../../shared/infrastructure/http/respond.js');
 const { AppError } = require('../../shared/infrastructure/http/errors.js');
 const { validate } = require('../../shared/infrastructure/http/validate.js');
+const { subscribe } = require('../../shared/infrastructure/realtime/admin-events.js');
 const { requireRole } = require('../../shared/infrastructure/auth/session.js');
 const admin = require('./admin-repository.js');
 const reservations = require('../reservations/adapters/outbound/persistence/mysql/reservation-repository.js');
@@ -24,6 +25,10 @@ const liveEvents = require('../../shared/infrastructure/events/live-events.js');
 const router = express.Router();
 
 router.use(requireRole('admin'));
+
+router.get('/events', (req, res) => {
+  subscribe(req, res);
+});
 
 const idRule = [param('id').isInt({ min: 1 }).withMessage('Unknown record.')];
 
