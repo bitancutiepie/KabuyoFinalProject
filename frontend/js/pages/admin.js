@@ -31,7 +31,7 @@
     resSelected: null,
     testDrives: [],
     tdMonth: new Date(),
-    tdFilter: '',
+    tdFilter: 'active',
     tdDay: null,
     tdSelected: null,
     chartInstances: {},
@@ -1286,7 +1286,11 @@
     ]);
   }
 
-  const tdMatches = (row) => !state.tdFilter || row.status === state.tdFilter;
+  const tdMatches = (row) => {
+    if (!state.tdFilter) return true;
+    if (state.tdFilter === 'active') return row.status === 'requested' || row.status === 'confirmed';
+    return row.status === state.tdFilter;
+  };
 
   function renderCalendar() {
     const month = state.tdMonth;
