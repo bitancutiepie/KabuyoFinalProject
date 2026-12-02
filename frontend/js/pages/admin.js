@@ -2283,8 +2283,45 @@
 
     if (typeof window.EventSource === 'function') {
       const es = new window.EventSource('/api/admin/events', { withCredentials: true });
-      es.addEventListener('update', () => {
-        refreshLiveAdmin();
+      es.addEventListener('update', async (ev) => {
+        await refreshLiveAdmin();
+        let payload = {};
+        try {
+          payload = JSON.parse(ev.data || '{}');
+        } catch {
+          payload = {};
+        }
+        const type = payload.type;
+        if (document.querySelector('dialog[open]') || !window.KabuyoModal || !window.KabuyoModal.confirm) {
+          return;
+        }
+        const meta =
+          type === 'sellers'
+            ? {
+                title: 'New Seller Request',
+                message: 'A new vehicle sell request just arrived in the queue.',
+                icon: 'ph-tag',
+                view: 'sellers',
+              }
+            : type === 'testdrives'
+              ? {
+                  title: 'New Test Drive Booking',
+                  message: 'A customer just booked a new test drive appointment.',
+                  icon: 'ph-calendar',
+                  view: 'testdrives',
+                }
+              : null;
+        if (!meta) return;
+        const go = await window.KabuyoModal.confirm({
+          title: meta.title,
+          message: meta.message,
+          confirmText: 'View Now',
+          cancelText: 'Dismiss',
+          tone: 'primary',
+          icon: meta.icon,
+          confirmIcon: 'ph-arrow-right',
+        });
+        if (go) showView(meta.view);
       });
     }
     window.setInterval(async () => {
