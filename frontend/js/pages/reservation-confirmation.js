@@ -82,6 +82,12 @@
     setText('created-at', formatStamp(receipt.createdAt));
     setText('expires-at', formatStamp(receipt.expiresAt));
 
+    if (car.id) {
+      document.querySelectorAll('a[href^="test-drive.html"]').forEach((link) => {
+        link.href = 'test-drive.html?carId=' + encodeURIComponent(car.id);
+      });
+    }
+
     const image = el('receipt-image');
     if (image && car.image) {
       image.onerror = () => {

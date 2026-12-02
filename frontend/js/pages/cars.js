@@ -498,19 +498,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let activeStagePrice = 0;
+  let activeStageCarId = 0;
   let finDpPct = 20;
   let finTermMonths = 60;
+  const FIN_ADDON_RATE_PCT = 8.5;
 
   function updateFinancingPopover() {
     const price = activeStagePrice;
-    const dpAmount = price * (finDpPct / 100);
+    const dpAmount = Math.round(price * (finDpPct / 100));
     const principal = Math.max(0, price - dpAmount);
-    const annualRate = 0.105;
-    const monthlyRate = annualRate / 12;
-    const monthly =
-      principal > 0
-        ? (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -finTermMonths))
-        : 0;
+    const totalInterest = Math.round(principal * (FIN_ADDON_RATE_PCT / 100) * (finTermMonths / 12));
+    const monthly = finTermMonths > 0 ? Math.round((principal + totalInterest) / finTermMonths) : 0;
     const { depositPct } = getBusinessMetrics();
     const holdDeposit = price * (depositPct / 100);
 
@@ -520,6 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const principalEl = document.getElementById('fin-calc-principal');
     const holdLabel = document.getElementById('fin-hold-label');
     const holdEl = document.getElementById('fin-calc-hold');
+    const fullCalcLink = document.getElementById('fin-calc-full-link');
 
     if (monthlyEl) monthlyEl.textContent = `${formatPeso(monthly)}/mo`;
     if (dpDisplay) dpDisplay.textContent = `${finDpPct}% (${formatPeso(dpAmount)})`;
@@ -527,6 +526,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (principalEl) principalEl.textContent = formatPeso(principal);
     if (holdLabel) holdLabel.textContent = `${depositPct}% Refundable Hold`;
     if (holdEl) holdEl.textContent = formatPeso(holdDeposit);
+    if (fullCalcLink) {
+      const qs = new URLSearchParams();
+      if (activeStageCarId) qs.set('carId', String(activeStageCarId));
+      qs.set('dp', String(finDpPct));
+      qs.set('term', String(finTermMonths));
+      qs.set('rate', String(FIN_ADDON_RATE_PCT));
+      fullCalcLink.href = `loan-calculator.html?${qs.toString()}`;
+    }
   }
 
   function updateStageHotspots(d) {
@@ -561,6 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = stageOrdered[stageIndex];
     const d = card.dataset;
     activeStagePrice = Number(d.price || 0);
+    activeStageCarId = Number(d.carId || 0);
 
     const brandEl = document.getElementById('stage-brand');
     const watermarkEl = document.getElementById('stage-watermark');

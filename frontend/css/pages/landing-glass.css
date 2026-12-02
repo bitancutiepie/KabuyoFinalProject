@@ -1708,10 +1708,10 @@
 }
 
 .showroom-thumb-card.is-active {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.32);
+  background: linear-gradient(160deg, rgba(26, 29, 36, 0.95) 0%, rgba(13, 15, 19, 0.98) 100%);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
     0 16px 36px -12px rgba(0, 0, 0, 0.85);
 }
 

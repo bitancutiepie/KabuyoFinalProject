@@ -156,23 +156,23 @@
     ctx.save();
     var r = Math.min(roundedRadius, w / 2, h / 2);
 
-    // 1. Card background
+    // 1. Card background (sleek dark obsidian glass on both desktop & mobile)
     drawRoundedRect(ctx, x, y, w, h, r);
 
     var cardGrad = ctx.createLinearGradient(x, y, x, y + h);
     if (isActive) {
-      cardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-      cardGrad.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
+      cardGrad.addColorStop(0, 'rgba(26, 29, 36, 0.95)');
+      cardGrad.addColorStop(1, 'rgba(13, 15, 19, 0.98)');
     } else {
-      cardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
-      cardGrad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+      cardGrad.addColorStop(0, 'rgba(18, 20, 25, 0.88)');
+      cardGrad.addColorStop(1, 'rgba(11, 12, 15, 0.94)');
     }
     ctx.fillStyle = cardGrad;
     ctx.fill();
 
-    // Card border
-    ctx.lineWidth = isActive ? 1.5 : 1;
-    ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.12)';
+    // Card border (subtle monochrome rim, no white enclosure)
+    ctx.lineWidth = isActive ? 1.25 : 1;
+    ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.32)' : 'rgba(255, 255, 255, 0.10)';
     ctx.stroke();
 
     // 2. Image container inside card
@@ -222,19 +222,22 @@
 
     ctx.restore();
 
-    // 3. Active badge pill on the image
+    // 3. Active badge pill on the image (dark frosted glass pill)
     if (isActive) {
       ctx.save();
-      var pillW = 68;
-      var pillH = 18;
+      var pillW = 70;
+      var pillH = 19;
       var pillX = imgX + 8;
       var pillY = imgY + 8;
-      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 9);
-      ctx.fillStyle = '#ffffff';
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 9.5);
+      ctx.fillStyle = 'rgba(11, 12, 14, 0.78)';
       ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.stroke();
 
-      ctx.fillStyle = '#0b0c0e';
-      ctx.font = '700 9px "Space Grotesk", -apple-system, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 8.5px "Space Grotesk", -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('SPOTLIGHT', pillX + pillW / 2, pillY + pillH / 2 + 0.5);
@@ -471,6 +474,15 @@
 
     if (this.gl && this.hasGL) {
       this.gl.viewport(0, 0, bw, bh);
+    }
+
+    this.itemWidth = this.cardWidth + this.gap;
+    this.centerOffset = (this.vw - this.cardWidth) / 2;
+    if (!this._hasPositioned) {
+      this._hasPositioned = true;
+      var initialX = this.activeIndex * this.itemWidth - this.centerOffset;
+      this.scrollX = initialX;
+      this.targetX = initialX;
     }
 
     this.requestRender = true;
@@ -821,7 +833,8 @@
 
         gl.uniform1f(self.uTime, now * 0.001);
         gl.uniform2f(self.uResolution, self.glCanvas.width, self.glCanvas.height);
-        gl.uniform1f(self.uEdgeWidth, self.edgeWidth);
+        var effectiveEdgeWidth = self.vw < 600 ? Math.min(self.edgeWidth, 0.07) : self.edgeWidth;
+        gl.uniform1f(self.uEdgeWidth, effectiveEdgeWidth);
         gl.uniform1f(self.uNoiseSpeed, self.noiseSpeed);
         gl.uniform1f(self.uGrainScale, self.grainScale);
         gl.uniform1f(self.uGrainAmount, self.grainAmount);

@@ -67,15 +67,13 @@
       const months = Number(term.value);
       const annual = Number(rate.value);
 
-      const principal = Math.round(price * (1 - downPct / 100));
-      const monthlyRate = annual / 100 / 12;
-      const monthly =
-        monthlyRate === 0
-          ? principal / months
-          : (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+      const downPayment = Math.round(price * (downPct / 100));
+      const principal = Math.max(0, price - downPayment);
+      const totalInterest = Math.round(principal * (annual / 100) * (months / 12));
+      const monthly = months > 0 ? Math.round((principal + totalInterest) / months) : 0;
 
       if ($('cd-dp-label'))
-        $('cd-dp-label').textContent = fmt((price * downPct) / 100) + ' (' + downPct + '%)';
+        $('cd-dp-label').textContent = fmt(downPayment) + ' (' + downPct + '%)';
       if ($('cd-term-label')) $('cd-term-label').textContent = months + ' Months';
       if ($('cd-rate-label')) $('cd-rate-label').textContent = annual.toFixed(1) + '% per year';
       if ($('cd-principal')) $('cd-principal').textContent = fmt(principal);
@@ -279,9 +277,12 @@
     renderSimilar(car.id);
     initVehicleDossierTabs();
 
-    // Every reserve link carries the car it belongs to.
+    // Every reserve and test-drive link carries the car it belongs to.
     document.querySelectorAll('a[href^="reserve.html"]').forEach((link) => {
       link.href = 'reserve.html?carId=' + encodeURIComponent(car.id);
+    });
+    document.querySelectorAll('a[href^="test-drive.html"]').forEach((link) => {
+      link.href = 'test-drive.html?carId=' + encodeURIComponent(car.id);
     });
 
     return heroReady;

@@ -122,7 +122,7 @@
           <div class="bc-details-matrix">
             <div class="bc-matrix-row">
               <span class="bc-matrix-label">Allocated Vehicle</span>
-              <span class="bc-matrix-val" id="bc-car-title">2021 Isuzu Sportivo X 2.5 Ddi</span>
+              <span class="bc-matrix-val" id="bc-car-title">Loading vehicle...</span>
             </div>
             <div class="bc-matrix-row">
               <span class="bc-matrix-label">Scheduled Date</span>
@@ -208,16 +208,22 @@
         const timeEl = document.getElementById('bc-scheduled-time');
         if (timeEl) timeEl.textContent = time + ' (60 Mins)';
 
+        const carEl = document.getElementById('bc-car-title');
         if (carId && window.KabuyoApi && window.KabuyoApi.cars) {
           window.KabuyoApi.cars
             .get(carId)
             .then((car) => {
-              if (car) {
-                const carEl = document.getElementById('bc-car-title');
-                if (carEl) carEl.textContent = car.title;
+              if (car && carEl) {
+                carEl.textContent = car.title || 'Selected Vehicle';
+              } else if (carEl) {
+                carEl.textContent = 'Selected Vehicle';
               }
             })
-            .catch(() => {});
+            .catch(() => {
+              if (carEl) carEl.textContent = 'Selected Vehicle';
+            });
+        } else if (carEl) {
+          carEl.textContent = 'Selected Vehicle';
         }
       })();
     </script>

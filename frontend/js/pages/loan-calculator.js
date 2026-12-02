@@ -45,7 +45,7 @@
 
     if (global.KabuyoApi && global.KabuyoApi.cars) {
       try {
-        const res = await global.KabuyoApi.cars.list();
+        const res = await global.KabuyoApi.cars.list({ limit: 100 });
         const rawList = Array.isArray(res) ? res : (res && Array.isArray(res.items) ? res.items : []);
         inventoryCars = rawList.filter((c) => !c.status || c.status === 'available');
         if (inventoryCars.length === 0) inventoryCars = rawList;
@@ -183,12 +183,33 @@
     updateApplyLink();
   }
 
+  function syncUrlState() {
+    if (!window.history || !window.history.replaceState) return;
+    const url = new URL(window.location.href);
+    if (selectedCarId) {
+      url.searchParams.set('carId', String(selectedCarId));
+    } else {
+      url.searchParams.delete('carId');
+    }
+    url.searchParams.delete('id');
+    url.searchParams.set('dp', String(downPaymentPct));
+    url.searchParams.set('term', String(termMonths));
+    url.searchParams.set('rate', String(interestRateApr));
+    window.history.replaceState({}, '', url.toString());
+  }
+
   function updateApplyLink() {
     const applyBtn = document.getElementById('loan-apply-btn');
-    if (!applyBtn) return;
-    applyBtn.href = selectedCarId
-      ? `reserve.html?carId=${encodeURIComponent(selectedCarId)}`
-      : 'reserve.html';
+    if (applyBtn) {
+      applyBtn.href = selectedCarId
+        ? `reserve.html?carId=${encodeURIComponent(selectedCarId)}`
+        : 'reserve.html';
+    }
+    document.querySelectorAll('a[href^="test-drive.html"]').forEach((link) => {
+      link.href = selectedCarId
+        ? `test-drive.html?carId=${encodeURIComponent(selectedCarId)}`
+        : 'test-drive.html';
+    });
   }
 
   function bindEvents() {
@@ -302,6 +323,11 @@
       'readout-tenure-note',
       `Over ${termMonths} months at ${interestRateApr.toFixed(2)}% per year`
     );
+
+    document.querySelectorAll('.loan-dp-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.getAttribute('data-pct')) === downPaymentPct);
+    });
+    syncUrlState();
   }
 
   function setText(id, text) {

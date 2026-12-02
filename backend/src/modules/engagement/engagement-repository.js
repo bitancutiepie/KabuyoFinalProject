@@ -107,7 +107,7 @@ async function createTestDrive(values, userId) {
     ]
   );
 
-  return { id, ref, status: 'requested' };
+  return { id, ref, carId, status: 'requested' };
 }
 
 // ── reviews ──────────────────────────────────────────────────────────────

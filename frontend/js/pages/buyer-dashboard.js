@@ -212,6 +212,12 @@
       tdBtn.href = car.id ? 'test-drive.html?carId=' + encodeURIComponent(car.id) : 'test-drive.html';
     }
 
+    if (car.id) {
+      document.querySelectorAll('a[href^="loan-calculator.html"]').forEach(function (link) {
+        link.href = 'loan-calculator.html?carId=' + encodeURIComponent(car.id);
+      });
+    }
+
     var releaseBtn = document.getElementById('bd-stage-release-btn');
     if (releaseBtn) {
       releaseBtn.hidden = !live;
