@@ -2255,7 +2255,7 @@
       'inventory',
       'reservations',
       'sellers',
-      'test-drives',
+      'testdrives',
       'inquiries',
     ]);
 
