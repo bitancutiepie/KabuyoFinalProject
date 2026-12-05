@@ -52,9 +52,17 @@ temp_*.docx
 *.docx
 *.pdf
 ~$*
+AGENTS.md
+.github/copilot-instructions.md
+docs/BOOTSTRAP.md
+docs/CARabao_ WebDev Final Proj.md
 docs/DASHBOARD.md
 docs/DEFENSE_VAULT_GUIDE.md
+docs/DEMO.md
 docs/QA-CHECKLIST.xlsx
+docs/TEAM.md
+docs/development-diary.md
+docs/diagrams/architecture-delta.html
 docs/reference/
 docs/superpowers/
 

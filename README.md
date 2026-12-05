@@ -23,7 +23,7 @@
 KaBuyo is an end-to-end automotive marketplace designed for regional Philippine dealership networks. It pairs an immersive, hardware-accelerated **Glassmorphism 2.0** front end with a resilient Node.js backend built on **Hexagonal Architecture** and database-backed analytics views.
 
 > [!NOTE]
-> Developed as a capstone final project on the **Business Analytics (BA)** track with System Management elements. For complete specifications, see [`docs/CARabao_ WebDev Final Proj.md`](docs/CARabao_%20WebDev%20Final%20Proj.md).
+> Developed as a capstone final project on the **Business Analytics (BA)** track with System Management elements.
 
 ---
 
@@ -80,7 +80,7 @@ Open **`http://localhost:5000/index.html`** in your browser.
 | [![Consignment Flow](docs/screenshots/sell.png)](docs/screenshots/sell.png) | [![Admin Analytics](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png) |
 | *Structured intake with 10-angle photo guidance & server-computed 6.5% commission* | *Live showroom telemetry: KPI counters, pending action queues & SQL-fed trends* |
 
-> Full desktop (`1440×900`) and mobile (`390×844`) captures for all 14 pages are in [`docs/screenshots/desktop/`](docs/screenshots/desktop/) and [`docs/screenshots/mobile/`](docs/screenshots/mobile/). For the capstone presentation plan, see [`docs/PRESENTATION_GUIDE.docx`](docs/PRESENTATION_GUIDE.docx).
+> Full desktop (`1440×900`) and mobile (`390×844`) captures for all 14 pages are in [`docs/screenshots/desktop/`](docs/screenshots/desktop/) and [`docs/screenshots/mobile/`](docs/screenshots/mobile/).
 
 ---
 
