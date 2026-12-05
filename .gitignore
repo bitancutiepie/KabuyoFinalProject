@@ -46,9 +46,17 @@ skills-lock.json
 .github/agents/
 .github/hooks/
 
-# Temporary generated artifacts & documentation drafts
+# Temporary generated artifacts & private academic/defense documentation
 temp_*.docx
 *.tmp
+*.docx
+*.pdf
+~$*
+docs/DASHBOARD.md
+docs/DEFENSE_VAULT_GUIDE.md
+docs/QA-CHECKLIST.xlsx
+docs/reference/
+docs/superpowers/
 
 # Local pre-redesign snapshots
 backups/
